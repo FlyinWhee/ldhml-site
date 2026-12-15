@@ -134,3 +134,4 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 | `docs/decisions.md` | You want to know why something is done this way, or what was tried and dropped |
 | `docs/tools.md` | You touch the admin or captain tools, sign-in, the database, or deploy them |
 | `docs/open-items.md` | You look for the next task |
+| `docs/redesign/README.md` | You work on the redesign (Dek Mixte branding, navigation, phone-first pages). Has a clickable prototype in `docs/redesign/prototype/` |
