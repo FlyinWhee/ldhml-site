@@ -25,6 +25,16 @@ How to use the prototype:
 The owner also has a design canvas on claude.ai with static mockups (home pages, calendar, ribbon variants, navigation).
 You cannot open it. Everything you need from it is in this file and in the prototype.
 
+### Repo rules the prototype does not follow (do not copy these parts)
+
+The prototype is a quick reference. It breaks some hard rules of `CLAUDE.md`. The real site must keep them:
+- **Player links:** the prototype links players with the NBHPA `player_id`. The site must use **our id** (`L0001`) through `pLink` / `U()` (rule 7).
+- **Strings:** the prototype hard-codes French text. Every visible string goes through `STR` (fr and en) (rule 8).
+- **Team look:** the prototype draws its own team chips and colours. Use the helpers in `shared/look.js` (rule 7, `docs/presentation.md`).
+- **Links:** content links use class `lnk`, never `more` (rule 9).
+- **Scope:** the prototype adds all teams together for a substitute. Keep "main team" as the default (D13).
+- **Live data:** the prototype reads only the cache. The site must stay 100 % functional with live data (`site/js/3-live.js`), and keep the polling rates (rule 3).
+
 ## 2. The owner's intent (in his words, short)
 
 - "Bring the branding of the banner to the site": the pink and cyan colours, the slanted stripes, the tone.
