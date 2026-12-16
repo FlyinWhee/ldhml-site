@@ -59,4 +59,4 @@ Commit message style: short, imperative. The session tooling appends co-author t
 The Cloudflare Worker proxy and its `LDHML_API` hook were removed (2026-10-15). See `decisions.md`. The Cloudflare Worker and the GitHub variable `LDHML_API` may still exist in the owner's accounts; they are unused.
 
 ## Permission (open question)
-There is no contract with NBHPA about use of their public endpoints and team logos. The owner will contact them. Until then: keep rates low, send no more than the current polling, no photos, say on the site that it is unofficial (the hub footer does).
+There is no contract with NBHPA about use of their public endpoints and team logos. The owner will contact them. Until then: keep rates low, send no more than the current polling, no photos, never say or suggest that the site is official. (The "Aperçu non officiel" footer line was removed, owner, 2026-12-15.)

@@ -58,7 +58,7 @@ Test: `site/test-live.mjs` step "1b". Never use `played(g)` alone to decide "fin
 ## Cache-first box scores
 Box scores of finished games never change. The league does not correct games after they are played (owner, 2026-11-08); only the first hours can move while the scorekeeper finishes the sheet. The build seeds `D.box.games`. The page computes the difference with the live schedule:
 
-- `boxNeeds(route)`: which played games this page needs. `SCOPE='main'` (default) or `route=standings`: all played games. `SCOPE='all'`: game page: that game; team: that team's games; player: games of the player's teams; home/live: games of the last game day and today. Tonight's games are always added.
+- `boxNeeds(route)`: which played games this page needs. `SCOPE='main'` (default) or `route=standings`: all played games. `SCOPE='all'`: game page: that game; team: that team's games; player: games of the player's teams; team and player pages on "Total" or "Séries" also need the playoff games; home/live: games of the last game day and today. Tonight's games are always added.
 - `boxMissing(g)`: true if the game is played, not cancelled, not live, not in `BX.fresh`, and either has no box, or has a goal row shorter than 6 items (old format), or the cache was saved less than 6 h after the game start (`LDParsers.boxUnsettled(g, meta.fetchedAt)`, the same rule as the scraper).
 - Per tick: at most 3 recap fetches (`todo.slice(0,3)`). A failure sets `BX.fail[id] = now + 2 min`.
 - `BX.total` feeds the pill `#boxload` ("Loading N game(s)..."). It hides when offline. It counts down as each recap request ends, and `run()` redraws the pill at its start, so the pill hides even on a tick with no request (past bug: it stayed on screen after the last box score).

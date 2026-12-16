@@ -131,6 +131,13 @@ if (poGames.some((g) => g.as != null)) {
   const poG = poGames.find((g) => g.as != null && data.po.box.games[g.id]);
   await go('#team-' + poG.away);
   const mine = (list) => list.filter((g) => g.away === poG.away || g.home === poG.away).length;
+  assert.ok(w.document.querySelector('[data-set="comp.v=all"][aria-pressed="true"]'), 'during the playoffs a team page starts with the total');
+  assert.equal(w.document.querySelectorAll('.tg').length, mine(data.games) + mine(poGames), 'team page, total: every game');
+  const gpOf = () => Object.fromEntries([...w.document.querySelectorAll('.p-roster tbody tr')].map((tr) => [tr.querySelector('a').getAttribute('href') + tr.closest('[data-keepx]').dataset.keepx, +tr.children[1].textContent]));
+  const tot = gpOf();
+  await press('season'); const se = gpOf(); await press('po'); const pl = gpOf();
+  assert.ok(Object.keys(tot).length && Object.keys(tot).every((k) => tot[k] === (se[k] || 0) + (pl[k] || 0)), 'team page: games of the total = season + playoffs, for each person');
+  await press('season');
   assert.equal(w.document.querySelectorAll('.tg').length, mine(data.games), 'team page, season: the season games only');
   assert.ok(!w.document.querySelector('.p-roster [data-scope]'), 'team page: no substitute-games switch (every number is for this team)');
   const reg = w.document.querySelector('[data-set="team.group=reg"]'), sub = w.document.querySelector('[data-set="team.group=sub"]');
@@ -146,6 +153,12 @@ if (poGames.some((g) => g.as != null)) {
   await go('#player-' + one); hrefs().forEach((x) => seen.add(x));
   const logDates = () => [...w.document.querySelectorAll('.pmain .tbl tbody a[href^="#game-"]')].map((a) => a.getAttribute('href').slice(6));
   assert.ok(logDates().length && logDates().every((id) => poGames.some((g) => g.id === id)), 'player page follows the choice: playoff games only');
+  // the total of a person = season + playoffs (tiles: games, goals, assists, points)
+  const tiles = () => [...w.document.querySelectorAll('.pside .tiles .led')].map((x) => Number(x.getAttribute('aria-label')));
+  const tp = tiles(); await press('season'); const ts = tiles(); await press('all'); const ta = tiles();
+  if (ta.length === 4 && ts.length === 4 && tp.length === 4) assert.deepEqual(ta, ts.map((x, i) => x + tp[i]), 'player page: total = season + playoffs');
+  await go('#players'); assert.ok(!w.document.querySelector('[data-set="comp.v=all"]') && w.document.querySelector('[data-set="comp.v=season"][aria-pressed="true"]'), 'Stats: no total, the season instead');
+  await press('po');
   for (const h of ['#players', '#goalies', '#leaders']) { await go(h); assert.ok(main().length > 100 && w.document.querySelector('[data-set="comp.v=po"][aria-pressed="true"]'), h + ' shows the playoffs'); }
   await press('season');
   await go('#player-' + one);
@@ -227,8 +240,7 @@ assert.equal(menu.length, data.registry.length, 'the league menu lists every lea
 assert.equal(menu.find((a) => a.getAttribute('aria-current')).getAttribute('href'), '../' + (lgc.path || slug) + '/', 'the menu marks the current league');
 assert.ok(w.document.querySelector('.lgsw-m a[href="../"]') && w.document.querySelector('.lgsw-m a[href="../../"]'), 'the menu links to the section and to the entry page');
 assert.ok(data.registry.every((l) => l.path && cfg.leagues.find((c) => c.slug === l.slug).section === lgc.section), 'the menu lists only the leagues of this section');
-assert.ok(w.document.querySelector('#foot a[href="../"]'), 'footer links to the section page');
-assert.ok(w.document.querySelector('#foot a[href="../../"]'), 'footer links to the LDHML entry page');
+assert.ok(!w.document.querySelector('#foot a') && w.document.querySelector('#foot [data-lang]'), 'the footer has the language only');
 // a person with several NBHPA player_id rows in this league is listed once
 await go('#players');
 w.document.querySelector('[data-scope="all"]') && w.document.querySelector('[data-scope="all"]').click(); await wait();

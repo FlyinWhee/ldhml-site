@@ -19,7 +19,6 @@ var STR = {
     leagues: 'Ligues', teams: 'équipes', games: 'matchs', played: 'matchs joués', pts: 'PTS',
     leader: 'En tête', scorer: 'Meilleur pointeur', nights: 'Prochaines soirées', tonight: 'Ce soir',
     noNight: 'Aucun match à venir pour le moment.', po: 'Séries', gm: 'match', gms: 'matchs', mainNav: 'Menu principal', switchL: 'Changer de ligue', langName: 'English', langAria: 'Switch to English', meLine: 'Ta fiche', tagline: 'Ta ligue, ton sport, ta gang', leagueFull: 'Ligue de dek hockey mixte de Lanaudière', noNext: 'saison terminée', wordHome: 'Accueil LDHML',
-    footSource: 'Aperçu non officiel. Tous les chiffres viennent des données publiques de la ligue NBHPA.',
     of: 'sur', gp: 'MJ', noGames: 'Pas de match joué', pointsShort: 'pts',
     sections: 'Sections', nLeagues: '{n} ligues', nLeague: '{n} ligue', nTeams: '{n} équipes', nPeople: '{n} joueurs', openSection: 'Ouvrir la section {s}',
     allOf: 'Toutes les ligues {s}', hubName: 'Accueil LDHML', home: 'Ligues', players: 'Joueurs', people: 'joueurs',
@@ -36,7 +35,6 @@ var STR = {
     leagues: 'Leagues', teams: 'teams', games: 'games', played: 'games played', pts: 'PTS',
     leader: 'Leading', scorer: 'Top scorer', nights: 'Next game nights', tonight: 'Tonight',
     noNight: 'No upcoming games for now.', po: 'Playoffs', gm: 'game', gms: 'games', mainNav: 'Main menu', switchL: 'Change league', langName: 'Français', langAria: 'Passer au français', meLine: 'Your page', tagline: 'Your league, your sport, your crew', leagueFull: 'Lanaudière mixed dek hockey league', noNext: 'season over', wordHome: 'LDHML home',
-    footSource: 'Unofficial preview. All numbers come from the public NBHPA league data.',
     of: 'of', gp: 'GP', noGames: 'No game played yet', pointsShort: 'pts',
     sections: 'Sections', nLeagues: '{n} leagues', nLeague: '{n} league', nTeams: '{n} teams', nPeople: '{n} players', openSection: 'Open the {s} section',
     allOf: 'All {s} leagues', hubName: 'LDHML home', home: 'Leagues', players: 'Players', people: 'players',
@@ -364,8 +362,7 @@ function render(keepScroll) {
     switcher: LDLook.switcher({ label: sec ? nameOf(S) : t('leagues'), small: season(), title: t('switchL'), groups: menuGroups() }) });
   if (sec) { renderSection(keepScroll); $('#main').insertAdjacentHTML('afterbegin', navOf('seg full hseg')); } else renderRoot();
   $('#cband').innerHTML = LDLook.band(t('tagline'), t('leagueFull'));
-  $('#foot').innerHTML = '<p>' + t('footSource') + '</p><p>' + (sec ? '<a href="' + esc(H.up || '../') + '">' + t('hubName') + '</a> · ' : '') +
-    '<button type="button" class="lnk langb" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + t('langAria') + '">' + t('langName') + '</button></p>';
+  $('#foot').innerHTML = '<p><button type="button" class="lnk langb" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + t('langAria') + '">' + t('langName') + '</button></p>';
 }
 
 document.addEventListener('click', function (e) {
