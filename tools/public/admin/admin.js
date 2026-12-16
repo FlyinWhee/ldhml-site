@@ -164,6 +164,7 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       rfLast: 'Dernière publication : {at}, par {by} ({lg}).', rfNever: 'Aucune publication depuis les outils.', rfLeagues: 'Ligues à lire', rfDataOf: 'données du {d}', rfNoData: 'pas de données',
       rfPace: 'Environ 4 requêtes par ligue, plus les sommaires de match récents ; une à la fois, 1,5 s entre chacune (environ 1 minute pour tout). Gardez cet onglet ouvert : la lecture s’arrête quand il est caché.',
       rfGo: 'Lancer le rafraîchissement', rfStop: 'Arrêter', rfLog: 'Journal', rfOpenLink: 'ouvrir', rfSuperOnly: 'Réservé aux super admins.',
+      rf_loadErr: 'Impossible de charger la dernière version des étapes. Rien n’a été lu. Rechargez la page, puis relancez.',
       rf_base: 'Départ : commit {sha} de {repo} ({branch}).', rf_baseErr: 'Impossible de lire le dépôt GitHub ({error}).',
       rf_notConfigured: 'Pas encore configuré : le Worker n’a pas le secret GITHUB_TOKEN (docs/tools.md).',
       rf_league: '{lg} : lecture de NBHPA…', rf_step_standings: 'classement', rf_step_players: 'statistiques des joueurs', rf_step_goalies: 'statistiques des gardiens', rf_step_schedule: 'calendrier',
@@ -182,6 +183,7 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       rf_build: 'Construction du site : {status}…', rf_live: 'Le site public est à jour.', rf_buildFail: 'La construction du site a échoué : voir GitHub Actions.',
       rf_buildLong: 'La construction prend du temps : vérifiez le site dans quelques minutes.',
       rfSt_queued: 'en file d’attente', rfSt_in_progress: 'en cours', rfSt_waiting: 'en attente', rfSt_pending: 'en attente', rfSt_requested: 'demandée', rfSt_unknown: 'inconnue',
+      rfE_reload_page: 'cette page est une ancienne version : rechargez-la, puis relancez',
       rfE_too_soon: 'une publication a eu lieu il y a moins de 2 minutes', rfE_moved: 'le dépôt a changé pendant la lecture (relancez)', rfE_check: 'un fichier n’a pas passé les vérifications',
       rfE_not_configured: 'le secret GITHUB_TOKEN manque', rfE_github: 'GitHub a refusé', rfE_super_only: 'réservé aux super admins', rfE_demo_readonly: 'refusé par la démo',
       cf_multi: 'Plusieurs équipes', noTeamShort: 'Aucune équipe', backConfig: '← Configuration', capsManage: 'Gérer les capitaines →', capsSumAll: 'capitaines',
@@ -285,6 +287,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       rfLast: 'Last publish: {at}, by {by} ({lg}).', rfNever: 'No publish from the tools yet.', rfLeagues: 'Leagues to read', rfDataOf: 'data of {d}', rfNoData: 'no data',
       rfPace: 'About 4 requests per league, plus the recent box scores; one at a time, 1.5 s apart (about 1 minute in all). Keep this tab open: reading pauses while it is hidden.',
       rfGo: 'Start the refresh', rfStop: 'Stop', rfLog: 'Log', rfOpenLink: 'open', rfSuperOnly: 'Super admins only.',
+      rf_loadErr: 'Cannot load the newest version of the steps. Nothing was read. Reload the page, then start again.',
       rf_base: 'Start: commit {sha} of {repo} ({branch}).', rf_baseErr: 'Cannot read the GitHub repository ({error}).',
       rf_notConfigured: 'Not set up yet: the Worker has no GITHUB_TOKEN secret (docs/tools.md).',
       rf_league: '{lg}: reading NBHPA…', rf_step_standings: 'standings', rf_step_players: 'player stats', rf_step_goalies: 'goalie stats', rf_step_schedule: 'schedule',
@@ -303,6 +306,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       rf_build: 'Site build: {status}…', rf_live: 'The public site is up to date.', rf_buildFail: 'The site build failed: see GitHub Actions.',
       rf_buildLong: 'The build takes a while: check the site in a few minutes.',
       rfSt_queued: 'queued', rfSt_in_progress: 'in progress', rfSt_waiting: 'waiting', rfSt_pending: 'pending', rfSt_requested: 'requested', rfSt_unknown: 'unknown',
+      rfE_reload_page: 'this page is an old version: reload it, then start again',
       rfE_too_soon: 'a publish ran less than 2 minutes ago', rfE_moved: 'the repository changed during the reading (start again)', rfE_check: 'a file failed the checks',
       rfE_not_configured: 'the GITHUB_TOKEN secret is missing', rfE_github: 'GitHub refused', rfE_super_only: 'super admins only', rfE_demo_readonly: 'refused by the demo',
       cf_multi: 'Several teams', noTeamShort: 'No team', backConfig: '← Setup', capsManage: 'Manage the captains →', capsSumAll: 'captains',
@@ -547,6 +551,21 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       '<fieldset class="ta-rf-lgs"><legend>' + t('rfLeagues') + '</legend><ul>' + lgs + '</ul></fieldset><p class="note">' + t('rfPace') + '</p><div class="ta-btns">' + btn + '</div>' +
       (rf ? '<h2 class="ta-rf-h">' + t('rfLog') + '</h2><ol class="ta-rflog" id="ta-rflog" aria-live="polite">' + rf.log.map(rfLine).join('') + '</ol>' : '') + '</section>';
   }
+  /* An admin tab can stay open for weeks, with the scripts of the day it was opened (7 December 2026: such a tab read no
+   * playoffs). So each run first loads the newest steps from the server. */
+  function rfLatest() {
+    return ['/assets/parsers.js', '/assets/refresh.js', '/admin/refresh-run.js'].reduce(function (p, src) {
+      return p.then(function () {
+        return new Promise(function (ok, no) {
+          var s = document.createElement('script');
+          s.src = src + '?t=' + Date.now();
+          s.onload = function () { s.remove(); ok(); };
+          s.onerror = function () { s.remove(); no(new Error(src)); };
+          document.head.appendChild(s);
+        });
+      });
+    }, Promise.resolve());
+  }
   function rfStart() {
     var leagues = S.data.leagues.filter(function (l) { return (S.rfSel || {})[l.slug] !== false; }).map(function (l) { return l.slug; });
     var rf = S.rf = { running: true, log: [], ctl: { stop: false } };
@@ -556,7 +575,9 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       var ol = S.rf === rf && $('#ta-rflog'); if (ol) ol.insertAdjacentHTML('beforeend', rfLine(e));
     };
     render();
-    window.LDRefreshRun({ api: api, leagues: leagues, ctl: rf.ctl, log: add }).then(function (res) { rf.result = res; }, function (e) { add('leagueErr', { lg: '—', msg: e && e.message }, 'err'); })
+    rfLatest().then(function () {
+      return window.LDRefreshRun({ api: api, leagues: leagues, ctl: rf.ctl, log: add }).then(function (res) { rf.result = res; }, function (e) { add('leagueErr', { lg: '—', msg: e && e.message }, 'err'); });
+    }, function () { add('loadErr', {}, 'err'); })
       .then(function () { rf.running = false; if (S.tab === 'refresh') refresh(); });
   }
   // the base commit and the date of each league's saved data (GitHub, never NBHPA)

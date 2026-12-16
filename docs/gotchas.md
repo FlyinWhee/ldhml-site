@@ -74,3 +74,8 @@ In tools/wrangler.jsonc, "routes" is inherited by env.demo. With the real custom
 - **Widths change when the fonts arrive.** The calendar strip is centred again on `document.fonts.ready` (`centerNight`).
 - **A view must not read "regular season" when it means "latest night".** During the playoffs the latest night is in `allGames` / `NIGHTS`, not in `D.games`. Two tests had this bug.
 - **The test clock:** `site/test-ui.mjs` sets `LDHML_NOW` to the next game night of the data, so it passes at any date.
+
+## An admin tab keeps old scripts (2026-12-07)
+The admin refresh of 7 December saved no playoffs, although the playoff steps were online since 25 November. The leagues were saved 6 to 10 seconds apart; with the playoffs the pauses alone take 12 seconds, so the run used the old steps: most likely a tab opened before 25 November (a page keeps its scripts until it is reloaded). Two protections:
+- Each run loads `parsers.js`, `refresh.js` and `refresh-run.js` again first (`rfLatest` in `tools/public/admin/admin.js`). If they do not load, nothing is read.
+- The publish sends `steps`. The Worker refuses a number under `STEPS` (`tools/src/publish.js`) with `reload_page`. Raise both numbers when the steps read something new that old pages would miss.

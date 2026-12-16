@@ -8,7 +8,7 @@ Status as of 2026-10-15.
 - **Owner cleanup:** delete the Worker in the Cloudflare account and the GitHub variable `LDHML_API` (the repo no longer uses them). Keep the rest as is.
 
 ## Redesign (December 2026)
-- **Admin refresh and the playoffs (later, owner 2026-12-15):** the refresh of 7 December from the admin page did not update `playoffs.json`. The local script does (`npm run fetch:force`). Cause not confirmed: maybe the deployed tools run an older version. Until it is fixed, use the local script during the playoffs.
+- **Admin refresh and the playoffs:** fixed in the code (2026-12-15), **not deployed yet** (`npm run build`, then `npx wrangler deploy -c tools/wrangler.jsonc`). Until then: reload the admin page before a refresh. Cause and fix: `docs/gotchas.md`, "An admin tab keeps old scripts". Also check: `https://admin.ldhml.com/api/public/season` answers `season: null` (no live season in the tools), so the refresh uses the playoff no. of `leagues.json`.
 - **One accent for every league?** The owner may decide later (`site/themes.mjs`).
 - **Desktop pass (next big step, owner 2026-12-15: "much needed"):** the layouts are phone first; the wide-screen layouts need their own design.
 - **The tools' look:** captains and admins move to the new look, but not right away (owner, 2026-12-15).

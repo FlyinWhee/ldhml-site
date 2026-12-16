@@ -14,6 +14,8 @@ const FILE = /^data\/([a-z0-9-]{1,20})\/(meta|teams|games|players|goalies|box|pl
 const NEEDED = 6;   // the six season files of a league; playoffs.json is optional (a league with a playoff season)
 const REGISTRY = 'registry/people.json';
 const MAX_FILE = 2 * 1024 * 1024, MAX_BODY = 12 * 1024 * 1024, GAP_S = 120;   // a publish at most every 2 minutes
+// The steps the browser ran ("steps" in the publish). 2 = with the playoffs. A tab opened before that sends none: refused.
+const STEPS = 2;
 
 const repoOf = (env) => env.GITHUB_REPO || 'FlyinWhee/ldhml-site';
 const branchOf = (env) => env.GITHUB_BRANCH || 'main';
@@ -123,6 +125,7 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     if (last && now() - last < GAP_S) return fail(429, 'too_soon', { wait: GAP_S - (now() - last) });
     const b = await readJson(req, MAX_BODY);
     if (!b || !/^[0-9a-f]{40}$/.test(String(b.base)) || !isObj(b.files)) return fail(400, 'body');
+    if (!(b.steps >= STEPS)) return fail(409, 'reload_page');
     const cfg = await rawJson(env, b.base, 'leagues.json');
     if (!cfg || !Array.isArray(cfg.leagues)) return fail(502, 'github_leagues');
     const slugs = new Set(cfg.leagues.map((l) => l.slug));

@@ -97,7 +97,7 @@
 
     if (ctl.stop) { log('stopped', {}, 'warn'); return { state: 'stopped' }; }
     log('publishing', { n: Object.keys(files).length });
-    var p = await o.api('/refresh/publish', 'POST', { base: base.sha, files: files });
+    var p = await o.api('/refresh/publish', 'POST', { steps: 2, base: base.sha, files: files });
     if (!p.ok) { log('pubErr', { error: (p.data && p.data.error) || p.status, detail: p.data && (p.data.problem || p.data.path || p.data.step || p.data.wait) || '' }, 'err'); return { state: 'error' }; }
     log('published', { sha: p.data.commit.slice(0, 7), url: p.data.url }, 'ok');
 

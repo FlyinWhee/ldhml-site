@@ -862,6 +862,16 @@ const dom = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, src)
   beforeParse(w) {
     w.Date = fixClock(w.Date);
     w.confirm = () => true;
+    // jsdom loads no file: a script added by the page (the newest refresh steps) runs from the build
+    w.loaded = [];
+    const add = w.Node.prototype.appendChild;
+    w.Node.prototype.appendChild = function (n) {
+      const src = n.tagName === 'SCRIPT' && n.getAttribute('src');
+      if (!src) return add.call(this, n);
+      w.loaded.push(src.split('?')[0]);
+      setTimeout(() => { if (w.loadFails) return n.onerror(); w.eval(scripts[src.split('?')[0]]); n.onload(); }, 0);
+      return n;
+    };
     // jsdom has no layout: a scroll position the page can read and set (shared/scroll.js)
     let sy = 0; Object.defineProperty(w, 'scrollY', { get: () => sy, configurable: true });
     w.scrollTo = (x, y) => { sy = y || 0; w.dispatchEvent(new w.Event('scroll')); };
@@ -994,9 +1004,16 @@ assert.equal(w.scrollY, 0, 'a link to a page seen before is a new visit: the top
   assert.ok(/\d{4}|20\d\d/.test(d.querySelector('.ta-rf-lg .note').textContent), 'each league shows the date of its saved data');
   for (const l of lgs.filter((x) => x.slug !== 'retro')) { const c = d.querySelector('[data-rf-lg="' + l.slug + '"]'); c.checked = false; c.dispatchEvent(new w.Event('change', { bubbles: true })); }
   await wait(20);
+  const logText = () => d.getElementById('ta-rflog').textContent;
+  // the newest steps do not load: nothing is read
+  w.loadFails = true; d.querySelector('[data-rf-go]').click(); await wait(100);
+  assert.ok(/dernière version des étapes/.test(logText()) && !nb.length && !gh.trees.length, 'no newest steps: no reading, no publish');
+  w.loadFails = false; w.loaded.length = 0;
+  // a tab opened long ago holds old steps: the run replaces them first (7 December 2026: no playoffs were read)
+  w.LDRefreshRun = () => { throw new Error('old steps'); };
   d.querySelector('[data-rf-go]').click();
   for (let i = 0; i < 100 && !d.querySelector('[data-rf-go]'); i++) await wait(30);
-  const logText = () => d.getElementById('ta-rflog').textContent;
+  assert.deepEqual([...w.loaded], ['/assets/parsers.js', '/assets/refresh.js', '/admin/refresh-run.js'], 'each run loads the newest steps');
   assert.ok(/Le site public est à jour/.test(logText()), 'the run ends with the site up to date:\n' + logText());
   for (const x of ['Départ : commit aaaaaaa', 'Séries : saison NBHPA no 4409', 'Retro : lecture de NBHPA', 'classement', 'statistiques des joueurs', 'calendrier', 'séries : calendrier', 'Retro : 2 équipes, 1 matchs, 1 joueurs, 1 gardiens, 0 sommaires', 'Retro, séries : 1 matchs', 'box score 9990001 skipped', 'Registre des personnes', 'Envoi de 8 fichiers', 'Publié : commit bbbbbbb'])
     assert.ok(logText().includes(x), 'the log says: ' + x + '\n' + logText());
@@ -1022,31 +1039,33 @@ assert.equal(w.scrollY, 0, 'a link to a page seen before is a new visit: the top
   assert.ok(await DB.prepare("SELECT 1 FROM audit WHERE action = 'data.publish' AND target = 'github:bbbbbbb'").first(), 'the publish is in the log');
   // the Worker's own checks (rule 4; registry rules), and the pace between publishes
   const files = Object.fromEntries(gh.trees[0].tree.map((x) => [x.path, x.content]));
-  let r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files } });
+  let r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files } });
   assert.equal(r.status, 429, 'one publish every 2 minutes at most');
   await DB.prepare("UPDATE audit SET at = at - 600 WHERE action = 'data.publish'").run();
-  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files: { ...files, 'data/retro/games.json': '[]' } } });
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files } });
+  assert.ok(r.status === 409 && r.data.error === 'reload_page', 'the steps of an old tab (before the playoffs): refused');
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files: { ...files, 'data/retro/games.json': '[]' } } });
   assert.ok(r.status === 400 && r.data.problem === 'games', 'no games: refused');
-  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files: { 'data/retro/games.json': files['data/retro/games.json'] } } });
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files: { 'data/retro/games.json': files['data/retro/games.json'] } } });
   assert.ok(r.status === 400 && r.data.error === 'incomplete', 'a league goes with all its files');
-  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files: { ...files, 'site/js/1-core.js': 'x' } } });
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files: { ...files, 'site/js/1-core.js': 'x' } } });
   assert.ok(r.status === 400 && r.data.error === 'path', 'only data/ and the registry');
-  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files: { ...files, 'data/retro/playoffs.json': '{"meta":{}}' } } });
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files: { ...files, 'data/retro/playoffs.json': '{"meta":{}}' } } });
   assert.ok(r.status === 400 && r.data.problem === 'playoffs', 'a bad playoff file: refused');
-  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files: { ...files, 'leagues.json': '{}' } } });
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files: { ...files, 'leagues.json': '{}' } } });
   assert.ok(r.status === 400 && r.data.error === 'path', 'the browser never sends leagues.json (the Worker writes the playoff line itself)');
   const regGone = JSON.parse(files['registry/people.json']); regGone.people.shift();
-  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files: { ...files, 'registry/people.json': JSON.stringify(regGone) } } });
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files: { ...files, 'registry/people.json': JSON.stringify(regGone) } } });
   assert.ok(r.status === 400 && /^registry/.test(r.data.problem), 'a person removed from the registry: refused');
   const regMoved = JSON.parse(files['registry/people.json']); regMoved.people[0].nid = '1';
-  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files: { ...files, 'registry/people.json': JSON.stringify(regMoved) } } });
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files: { ...files, 'registry/people.json': JSON.stringify(regMoved) } } });
   assert.ok(r.status === 400 && /^registry\.changed/.test(r.data.problem), 'an id that changes person: refused');
   assert.equal(gh.trees.length, 1, 'nothing refused reached GitHub');
   // another playoff season in the tools: the publish writes it into leagues.json (one line), in the same commit
   await DB.prepare('UPDATE seasons SET nbhpa_playoff_season_id = 4410 WHERE id = ?').bind(seasonId).run();
   r = await call('/api/admin/refresh/base', { cookie: jar.c });
   assert.deepEqual(r.data.playoffs, { seasonId: 4410, seasonName: 'Séries ' + season.seasonName }, 'the refresh reads the playoff season of the tools');
-  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { base: SHA0, files } });
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files } });
   assert.equal(r.status, 200, 'published with the new playoff season');
   const lj = gh.trees[1].tree.find((x) => x.path === 'leagues.json');
   const before = await readFile(path.join(root, 'leagues.json'), 'utf8');
