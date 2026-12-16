@@ -78,6 +78,11 @@ assert.ok(!calls.some((c) => c.u.startsWith('/livegame_json/') && !c.u.includes(
 assert.ok(w.document.querySelector('.livebadge'), 'live badge shown');
 assert.ok(w.document.querySelector('.navdot'), 'nav dot shown while a game is on');
 assert.ok(w.document.querySelector('.lv.is-live .led'), 'live card has LED digits');
+assert.ok(w.document.querySelector('#ribbon .rib-live[href="#live"]') && w.document.querySelector('.nav [data-nav="live"] .navdot') && w.document.querySelector('#tabbar [data-tab="live"] .navdot'), 'a way to the live page on every page while a game is on');
+assert.equal(w.document.querySelector(`#ribbon .rd[href="#schedule-${nextGame.date}"] + .rg`).className.includes('live'), true, 'the live game comes first in its night, in red');
+w.location.hash = '#home'; await wait(20);
+assert.ok(w.document.querySelector('.gr.is-live') && w.document.querySelector('.golive[href="#live"]') && w.document.querySelector('#ribbon .rg.live'), 'home: the live game is highlighted, with a button to the live page and the ribbon');
+w.location.hash = '#live'; await wait(20);
 assert.match(main(), /08\.41|8.41/, 'period clock is shown');
 assert.ok(w.document.querySelector('.pbx > b').textContent.includes('01:12'), 'penalty time left is shown');
 assert.match(main(), /Gab Home/, 'goalie name cleaned from "#30 - " prefix');
@@ -126,6 +131,7 @@ w.LDHML_TEST.state.games[gid].next = 0;
 await w.LDHML_TEST.tick();
 assert.equal(w.LDHML_TEST.state.games[gid].state, 'over');
 assert.ok(!w.document.querySelector('.livebadge'), 'badge gone when the game is over');
+assert.ok(!w.document.querySelector('.rib-live, .navdot, .rg.live'), 'the live entries leave with it');
 assert.ok(w.LDHML_TEST.state.settleAt > 0, 'a refresh of the stats is planned after the final');
 
 // 6. no network: the status line says so

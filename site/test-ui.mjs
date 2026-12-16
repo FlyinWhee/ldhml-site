@@ -126,8 +126,8 @@ if (data.po) {
   }
 } else assert.ok(!w.document.querySelector('.nav a[href="#playoffs"]'), 'no playoffs link without playoffs');
 // 2d. menus: five tabs on phones, the same in the header (with "Séries" during the playoffs); stats are one page with three segments
-assert.deepEqual([...w.document.querySelectorAll('#tabbar a')].map((a) => a.getAttribute('href')), ['#home', '#schedule', ...(poGames.length ? ['#playoffs'] : []), '#standings', '#leaders', '#me'], 'phone tabs, with Séries during the playoffs');
-assert.deepEqual([...w.document.querySelectorAll('.nav a')].map((a) => a.getAttribute('href')).filter((h) => h !== '#playoffs'), ['#home', '#schedule', '#standings', '#leaders', '#me'], 'header links');
+assert.deepEqual([...w.document.querySelectorAll('#tabbar a')].map((a) => a.getAttribute('href')), ['#home', '#live', '#schedule', ...(poGames.length ? ['#playoffs'] : []), '#standings', '#leaders', '#me'], 'phone tabs, with Séries during the playoffs');
+assert.deepEqual([...w.document.querySelectorAll('.nav a')].map((a) => a.getAttribute('href')).filter((h) => h !== '#playoffs'), ['#home', '#live', '#schedule', '#standings', '#leaders', '#me'], 'header links');
 for (const h of ['#leaders', '#players', '#goalies']) {
   await go(h);
   assert.equal(w.document.querySelector('#main .seg [aria-current]').getAttribute('href'), h, 'the segment of ' + h + ' is marked');

@@ -12,7 +12,7 @@
   --pink: #FF2D87; --cyan: #22C3F3; --silver: #D5D8E6;
   --acc: #FF2D87; --acct: #FF5CA8; --acc2: #22C3F3; --acc2t: #7FDBFF; --on-acc: #0A0B14;
   --gold: #D9B51E; --on-gold: #1A1604; --me-row: #221E0E;
-  --led-on: #FF8A3D; --led-off: #1B1D36; --live: #E5253B;
+  --led-on: #FF8A3D; --led-off: #1B1D36; --live: #E5253B; --live-bg: #34101C;
   --good: #6FD69A; --bad: #FF9CB8;
   --f-disp: 'Saira', 'Arial Narrow', sans-serif;
   --f-text: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -91,6 +91,14 @@ a.icobtn:hover, button.icobtn:hover { border-color: var(--acc2); }
 .rg { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px 9px 5px 8px; min-width: 88px; color: var(--ink); }
 .rg:hover, .rd:hover, .rib-cal:hover { background: var(--card); }
 .rg.me { box-shadow: inset 0 -3px 0 var(--gold); }
+.rg.live { background: var(--live-bg); box-shadow: inset 0 3px 0 var(--live); }
+.rg.live.me { box-shadow: inset 0 3px 0 var(--live), inset 0 -3px 0 var(--gold); }
+.rg.live .st { color: #FFB3BE; }
+.rg.live:hover, .gr.is-live:hover { background: #4A1324; }
+.ribbon .rib-live { flex: none; width: 62px; display: grid; justify-items: center; align-content: center; gap: 5px; background: var(--live); color: #fff; text-align: center; }
+.rib-live b { max-width: 48px; font: 800 10.5px/1.15 var(--f-text); letter-spacing: .04em; text-transform: uppercase; }
+.rib-live:hover { filter: brightness(1.12); }
+.rib-live u { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pulse 1.4s ease-in-out infinite; }
 .rg .st { display: flex; justify-content: space-between; gap: 8px; font: 800 9.5px/1.3 var(--f-text); letter-spacing: .04em; color: #7FDBFF; white-space: nowrap; }
 .rg .st i { font-style: normal; font-weight: 600; color: var(--dim); }
 .rg .st u { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #FF4A5E; }
@@ -144,8 +152,8 @@ a.icobtn:hover, button.icobtn:hover { border-color: var(--acc2); }
 .navdot { position: absolute; top: 6px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #FF4A5E; }
 
 /* ---------- phone tabs ---------- */
-.tabbar { position: fixed; z-index: 30; inset: auto 0 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 5px 2px calc(7px + env(safe-area-inset-bottom, 0px)); background: #0D0E1C; border-top: 1px solid var(--line); }
-.tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; color: var(--mut); font: 600 11px/1.2 var(--f-text); text-decoration: none; }
+.tabbar { position: fixed; z-index: 30; inset: auto 0 0 0; display: flex; padding: 5px 2px calc(7px + env(safe-area-inset-bottom, 0px)); background: #0D0E1C; border-top: 1px solid var(--line); }
+.tabbar a { position: relative; flex: 1 1 auto; min-width: 42px; padding: 0 2px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; color: var(--mut); font: 600 11px/1.2 var(--f-text); text-decoration: none; }
 .tabbar a[aria-current] { color: var(--acct); font-weight: 800; }
 .tabbar a[aria-current]::before { content: ""; position: absolute; top: -6px; width: 32px; height: 4px; background: var(--acc); transform: skewX(-30deg); }
 .tabbar .navdot { top: 4px; right: calc(50% - 18px); }
@@ -219,6 +227,8 @@ a.chip:hover { filter: brightness(1.25); }
 .gr:first-child { border-top: 0; }
 .gr:hover, .tg:hover { background: var(--card); }
 .gr.me { background: var(--me-row); box-shadow: inset 3px 0 0 var(--gold); }
+.gr.is-live { background: var(--live-bg); box-shadow: inset 4px 0 0 var(--live); }
+.gr.is-live .sc { font-size: 20px; color: var(--white); }
 .gr-w { display: grid; justify-items: start; gap: 3px; padding: 0 6px 0 14px; }
 .gr-w .tm { font: italic 900 18px/1.1 var(--f-disp); color: var(--white); }
 .gr-w small { color: var(--mut); font-size: 11.5px; white-space: nowrap; }
@@ -264,10 +274,9 @@ a.kv:hover { background: var(--card); }
 .home, .two { display: grid; grid-template-columns: minmax(0, 1fr); }
 .home { gap: 30px; }
 .home > * { margin: 0; min-width: 0; }
-body:has(.home) .ribbon { display: none; }  /* the page shows these same games */
 .nsec > .lab { margin-bottom: 6px; }
 .nsec:not(.lead) .sec-h h2 { font-size: 18px; }
-.golive { display: flex; margin-top: 14px; }
+.btn.golive { display: flex; margin-top: 14px; background: var(--live); color: #fff; }
 .two > div + div > .sec:first-child { margin-top: 26px; }
 .two > div { min-width: 0; }
 .mestrip { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
@@ -528,7 +537,7 @@ body:has(.home) .ribbon { display: none; }  /* the page shows these same games *
 /* ---------- layout by width ---------- */
 @media (max-width: 899px) {
   :root { --tabbar: 62px; }
-  .tabbar:has([data-tab="playoffs"]) a { font-size: 10px; }  /* six tabs */
+  .tabbar a { font-size: 10px; }  /* six tabs, seven in the playoffs: as wide as their word */
   .tbl .stick .who { max-width: 188px; }
   .tbl td .tl.wide { display: none; }
   .lgsw { position: static; }  /* the menu takes the width of the header */
@@ -591,10 +600,16 @@ body:has(.home) .ribbon { display: none; }  /* the page shows these same games *
   .cband .st span:last-child { right: -60px; }
 }
 @media (min-width: 900px) and (max-width: 1120px) {
-  .nav a { padding: 0 8px; font-size: 12px; letter-spacing: .02em; }
+  .nav a { padding: 0 8px; font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
   .wm { height: 40px; }
   .hd-in { gap: 10px; }
 }
+@media (min-width: 900px) and (max-width: 1020px) {
+  .nav a { padding: 0 5px; font-size: 11.5px; letter-spacing: 0; }
+  .wm { height: 32px; }
+  .lgsw summary small { display: none; }
+}
+@media (max-width: 340px) { .tabbar a { font-size: 9px; padding: 0 1px; min-width: 36px; letter-spacing: -.02em; } }
 @media (min-width: 1100px) {
   .p-leaders .abbs { display: none; }
   .tabs3 { margin-top: 24px; display: grid; gap: 24px; grid-template-columns: minmax(0, 330px) minmax(0, 1fr) minmax(0, 270px); align-items: start; }

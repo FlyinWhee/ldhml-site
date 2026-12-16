@@ -130,7 +130,7 @@
   /* ================= home =================
    * Short on purpose (owner, 2026-12-15): it answers "what is my next game?", then "what happens in the league now?".
    * First the visitor's own player, then two game nights, the one that matters most first. No tables here: the standings
-   * and the stats have their own place in the menu. The ribbon is hidden here (style.css): it shows these same games. */
+   * and the stats have their own place in the menu. */
   function relDay(date) {
     var d = Math.round((parseD(date) - parseD(todayStr())) / 864e5);
     return d === 0 ? t('tonightS') : d === 1 ? t('tomorrow') : d === -1 ? t('yesterday') : t(d > 0 ? 'inDays' : 'daysAgo', { n: Math.abs(d) });
@@ -713,34 +713,37 @@
   }
 
   /* ================= chrome: ribbon, header, tab bar, search, footer ================= */
-  /* Score ribbon (every page but the home page, where it is hidden): the last night, the next night and the one after, NHL style. A game cell opens the game. */
+  /* Score ribbon (every page, the home page too: owner, 2026-12-15). While a game is live, a red cell to the live page stays at
+   * its left, and the live games come first, in red. It shows: the last night, the next night and the one after, NHL style. A game cell opens the game. */
   function renderRibbon() {
     var el = $('#ribbon'); if (!el) return;
+    var live = liveList().length, isLv = function (g) { return !!liveOf(g.id); };
     var n = nightsNow(), nights = n.cur ? [n.last, n.cur, n.after] : [n.prev, n.last];
     var html = nights.filter(Boolean).map(function (x) {
       var d = parseD(x.date), dd = function (o) { return esc(d.toLocaleDateString(loc(), o).replace('.', '')); };
-      var gs = x.games.filter(mineG).concat(x.games.filter(function (g) { return !mineG(g); }));
+      var rank = function (g) { return isLv(g) ? 0 : mineG(g) ? 1 : 2; };
+      var gs = [0, 1, 2].reduce(function (l, k) { return l.concat(x.games.filter(function (g) { return rank(g) === k; })); }, []);
       return '<a class="rd' + (x === n.cur ? ' nx' : '') + '" href="' + nightHref(x) + '" aria-label="' + esc(fmtDay(x.date)) + '"><span>' + dd({ weekday: 'short' }) + '</span><b>' + d.getDate() + '</b><span>' + dd({ month: 'short' }) + '</span></a>' + gs.map(function (g0) {
         var g = eff(g0), st = gameState(g), score = st === 'final' || st === 'live';
         var line = function (id, sc, other) { var abb = abbOfTeam(id); return '<span class="t' + (st === 'final' && sc < other ? ' lo' : '') + '"><i style="--tc:' + colorOf(abb) + '"></i><span>' + esc(abb) + '</span>' + (score ? '<b>' + sc + '</b>' : '<em>' + recOf(id) + '</em>') + '</span>'; };
         return '<a class="rg' + (mineG(g) ? ' me' : '') + (st === 'live' ? ' live' : '') + '" href="#game-' + esc(g.id) + '"><span class="st"><span>' + (st === 'live' ? '<u></u>' + esc(clockLabel(liveOf(g.id))) : st === 'final' ? t('final') : st === 'cxl' ? t('cancelled') : esc(fTime(g.time))) + '</span>' + (g.court ? '<i>S' + esc(g.court) + '</i>' : '') + '</span>' + line(g.away, g.as, g.hs) + line(g.home, g.hs, g.as) + '</a>';
       }).join('');
     }).join('');
-    var out = '<div class="rib-sc">' + html + '</div><a class="rib-cal" href="#schedule" aria-label="' + t('fullCal') + '" title="' + t('fullCal') + '">' + ICON_CAL + '</a>';
-    /* shown again after the home page: put the next night in view again */
-    var shown = el.clientWidth > 0;
-    if (el._html === out && el._shown === shown) return;
-    var sc = $('.rib-sc', el), x0 = sc && el._shown && shown ? sc.scrollLeft : -1;
-    el._html = out; el._shown = shown; el.innerHTML = out; el.setAttribute('aria-label', t('ribbonL'));
+    var out = (live ? '<a class="rib-live" href="#live"><u></u><b>' + t('live') + '</b></a>' : '') + '<div class="rib-sc">' + html + '</div><a class="rib-cal" href="#schedule" aria-label="' + t('fullCal') + '" title="' + t('fullCal') + '">' + ICON_CAL + '</a>';
+    if (el._html === out) return;
+    /* a game starts or ends: tonight in view again; else the strip stays where the visitor left it */
+    var sc = $('.rib-sc', el), x0 = sc && el._live === live ? sc.scrollLeft : -1;
+    el._html = out; el._live = live; el.innerHTML = out; el.setAttribute('aria-label', t('ribbonL'));
     sc = $('.rib-sc', el);
     if (x0 >= 0) sc.scrollLeft = x0;
-    else { var nx = $('.rd.nx', el); if (nx && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, nx.offsetLeft - 96); }
+    else { var nx = $('.rd.nx', el); if (nx && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, nx.offsetLeft - (live ? 0 : 96)); }
   }
   /* The main menu: tabs at the bottom on phones, links in the header on wide screens. The same pages in both, with "Séries" while the league has playoffs. */
-  var menuKeys = function () { return ['home', 'schedule'].concat(PO.on ? ['playoffs'] : [], ['standings', 'leaders', 'me']); };
+  var menuKeys = function () { return ['home', 'live', 'schedule'].concat(PO.on ? ['playoffs'] : [], ['standings', 'leaders', 'me']); };
   var tabName = function (k) { return t(k === 'leaders' ? 'stats' : k); };
   var TAB_ICONS = {
     home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+    live: '<circle cx="12" cy="12" r="2.5"/><path d="M7.5 16.5a6.4 6.4 0 0 1 0-9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.7 19.3a10.3 10.3 0 0 1 0-14.6M19.3 4.7a10.3 10.3 0 0 1 0 14.6"/>',
     playoffs: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5v1A3.5 3.5 0 0 0 8 10.5M16 6h3.5v1a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/>',
     schedule: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     standings: '<path d="M4 6h16M4 12h16M4 18h10"/>',
@@ -751,7 +754,7 @@
     if (k === 'me' && ME) return '<span class="av">' + esc(ME.name.split(/[\s-]+/).filter(Boolean).map(function (w) { return w.charAt(0); }).filter(function (c, i, l) { return i === 0 || i === l.length - 1; }).join('').toUpperCase()) + '</span>';
     return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TAB_ICONS[k] + '</svg>';
   }
-  var liveDot = function (k) { return k === 'home' && liveList().length ? '<i class="navdot" aria-hidden="true"></i>' : ''; };
+  var liveDot = function (k) { return k === 'live' && liveList().length ? '<i class="navdot" aria-hidden="true"></i>' : ''; };
   function renderChrome() {
     var nav = menuKeys(), reg = D.registry || [], secs = D.sections || {};
     var groups = [{ name: D.section ? secName(D.section) : '', links: reg.map(function (l) { return { href: (D.base || '../') + (l.path || l.slug) + '/', label: l.short, logo: l.logo, theme: l.theme, on: l.slug === LG.slug }; })
@@ -776,7 +779,7 @@
   }
   function markNav() {
     var r = parseRoute();
-    var key = r.me ? 'me' : { team: 'standings', player: 'leaders', players: 'leaders', goalies: 'leaders', live: 'home' }[r.name] || (r.name === 'game' ? (PO.on && (gameById[r.id] || {}).po ? 'playoffs' : 'schedule') : r.name);
+    var key = r.me ? 'me' : { team: 'standings', player: 'leaders', players: 'leaders', goalies: 'leaders' }[r.name] || (r.name === 'game' ? (PO.on && (gameById[r.id] || {}).po ? 'playoffs' : 'schedule') : r.name);
     var mark = function (attr, k) { Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (a) { if (a.getAttribute(attr) === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
     mark('data-nav', key); mark('data-tab', key);
   }
