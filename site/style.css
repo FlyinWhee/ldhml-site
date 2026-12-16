@@ -144,7 +144,7 @@ a.icobtn:hover, button.icobtn:hover { border-color: var(--acc2); }
 .navdot { position: absolute; top: 6px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #FF4A5E; }
 
 /* ---------- phone tabs ---------- */
-.tabbar { position: fixed; z-index: 30; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 5px 2px calc(7px + env(safe-area-inset-bottom, 0px)); background: #0D0E1C; border-top: 1px solid var(--line); }
+.tabbar { position: fixed; z-index: 30; inset: auto 0 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 5px 2px calc(7px + env(safe-area-inset-bottom, 0px)); background: #0D0E1C; border-top: 1px solid var(--line); }
 .tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; color: var(--mut); font: 600 11px/1.2 var(--f-text); text-decoration: none; }
 .tabbar a[aria-current] { color: var(--acct); font-weight: 800; }
 .tabbar a[aria-current]::before { content: ""; position: absolute; top: -6px; width: 32px; height: 4px; background: var(--acc); transform: skewX(-30deg); }
@@ -297,6 +297,15 @@ a.kv:hover { background: var(--card); }
 .whob .go { color: var(--gold); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .narrow { max-width: 620px; margin: 0 auto; }
 
+.meban { display: flex; align-items: stretch; margin: 0 0 20px; border: 1px solid var(--line2); border-left: 4px solid var(--gold); border-radius: 8px; background: var(--card); }
+.meban a { flex: 1; min-width: 0; padding: 9px 4px 9px 12px; color: var(--ink); text-decoration: none; }
+.meban a:hover b { text-decoration: underline; }
+.meban b { display: block; font-size: 14px; }
+.meban span { color: var(--mut); font-size: 13px; }
+.meban button { flex: none; width: 44px; min-height: 44px; border: 0; background: none; color: var(--mut); }
+.meban button:hover { color: var(--white); }
+.sec + .meban { margin-top: 20px; }
+
 /* ---------- calendar ---------- */
 .ntbar { display: flex; align-items: center; gap: 8px; }
 .nts { position: relative; flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; padding: 3px; scrollbar-width: none; }
@@ -373,7 +382,7 @@ a.kv:hover { background: var(--card); }
 .pbar .nx { font-size: 13.5px; }
 .mine-t { color: var(--gold); font-weight: 700; font-size: 13px; }
 .mebtn { margin-left: auto; min-height: 40px; padding: 0 13px; }
-.mebtn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.mebtn { border-color: var(--gold); color: var(--gold); }
 .pteams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .pteams a { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 4px; color: var(--ink); text-decoration: none; font-weight: 600; }
 .pteams a:hover span:last-child { text-decoration: underline; }
@@ -516,6 +525,7 @@ a.kv:hover { background: var(--card); }
 /* ---------- layout by width ---------- */
 @media (max-width: 899px) {
   :root { --tabbar: 62px; }
+  .tabbar:has([data-tab="playoffs"]) a { font-size: 10px; }  /* six tabs */
   .tbl .stick .who { max-width: 188px; }
   .tbl td .tl.wide { display: none; }
   .lgsw { position: static; }  /* the menu takes the width of the header */

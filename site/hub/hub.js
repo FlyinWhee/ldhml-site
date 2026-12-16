@@ -41,11 +41,11 @@ var STR = {
     sections: 'Sections', nLeagues: '{n} leagues', nLeague: '{n} league', nTeams: '{n} teams', nPeople: '{n} players', openSection: 'Open the {s} section',
     allOf: 'All {s} leagues', hubName: 'LDHML home', home: 'Leagues', players: 'Players', people: 'players',
     filter: 'Filter by name', nShown: '{n} players', noPlayers: 'No player matches.', player: 'Player',
-    rating: 'Rating', ratingS: 'Skater rating', ratingG: 'Goalie rating', ratingSShort: 'Rtg S', ratingGShort: 'Rtg G', ratingNote: 'The rating comes from NBHPA. A skater rating and a goalie rating are separate. A lower number is a stronger rating (H8 is stronger than H12). A rating range stays inside one scale (H, W or J).',
-    skater: 'Skater', goalie: 'Goalie', otherSection: 'Also plays in the {s} section:',
+    rating: 'Rating', ratingS: 'Player rating', ratingG: 'Goalie rating', ratingSShort: 'Rtg S', ratingGShort: 'Rtg G', ratingNote: 'The rating comes from NBHPA. A player rating and a goalie rating are separate. A lower number is a stronger rating (H8 is stronger than H12). A rating range stays inside one scale (H, W or J).',
+    skater: 'Player', goalie: 'Goalie', otherSection: 'Also plays in the {s} section:',
     profile: '{s} profile', notFound: 'Player not found', notFoundText: 'This person does not play in the {s} leagues this season.', back: 'Back to the players',
     snapNote: 'Numbers of {t}. The league pages have the live numbers.', ownRanks: 'Section ratings',
-    allSex: 'All', women: 'Women', men: 'Men', allRoles: 'All roles', skaters: 'Skaters', goalies: 'Goalies', sortRank: 'Click to sort: strongest first, then weakest first.', filters: 'Filters', close: 'Close', sexLabel: 'Sex', roleLabel: 'Role', showN: 'Show {n} players', rankFrom: 'From…', rankTo: 'To…', otherRanks: 'Other', rankOrder: 'A lower number is a stronger rating: H8 is stronger than H12. W7+ is between W6 and W7. H, W and J are separate scales.', noRank: 'No rating', allLeaguesF: 'All leagues', clearFilters: 'Clear filters',
+    allSex: 'All', women: 'Women', men: 'Men', allRoles: 'All roles', skaters: 'Players', goalies: 'Goalies', sortRank: 'Click to sort: strongest first, then weakest first.', filters: 'Filters', close: 'Close', sexLabel: 'Sex', roleLabel: 'Role', showN: 'Show {n} players', rankFrom: 'From…', rankTo: 'To…', otherRanks: 'Other', rankOrder: 'A lower number is a stronger rating: H8 is stronger than H12. W7+ is between W6 and W7. H, W and J are separate scales.', noRank: 'No rating', allLeaguesF: 'All leagues', clearFilters: 'Clear filters',
     inLeague: '{p}: stats in {l}', mainTag: 'Main team', subShort: 'SUB:', subFor: 'Subbed for', leaguesTeams: 'Leagues and teams',
     cG: 'G', cA: 'A', cP: 'PTS', cPim: 'PIM', cW: 'W', cL: 'L', cT: 'T', cSv: 'SV%'
   }

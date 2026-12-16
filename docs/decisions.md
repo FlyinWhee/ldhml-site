@@ -124,6 +124,8 @@ Choices made during the work (the owner can change them):
 - Game lists: the whole row is one link to the game. The team names in it are not links (an exception to rule 7).
 - The Teams page (alphabetical cards) is merged into the standings. `#teams` still works.
 - Joueurs, Gardiens, Meneurs are one "Stats" page with three segments. This replaces the "Statistiques" menu of 2026-11-25.
-- "Séries" is a desktop link, not a phone tab (five tabs is the limit). The home page, the calendar and the standings link to it.
-- "C'est moi" keeps the player in the browser only. No account, nothing is sent.
+- "Séries" is in the phone tabs too, during the playoffs (owner, 2026-12-15: "must be in the mobile menu").
+- "C'est moi" keeps the player in the browser only. No account, nothing is sent. Linking and unlinking happen on the "Moi" page only; the home page has a small banner that can be closed (owner, 2026-12-15: less invasive).
+- **Words: this is ball hockey.** Never "patineurs" or "skaters" in a visible text: "Joueurs" / "Players" (owner, 2026-12-15). The code keeps `skater` as a name.
+- The Teams page merged into the standings: approved by the owner (2026-12-15).
 - The tools (admin, captains) keep their look: `tools/site-classic.css` is a frozen copy of the old CSS.

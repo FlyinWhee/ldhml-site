@@ -73,7 +73,7 @@ The template wraps the result in `(function(){ 'use strict'; ... })();`. So **a 
   `skaters`, `goalies` (scoped list, see below), `people` (one entry per person, with `.skater` and `.goalie`).
 - The live engine mutates `D` (new standings, games, players, box scores) and sets `LIVE.modelDirty`; `flush()` calls `buildModel()` and re-renders.
 - State kept in the page: `ui` (sort, filters), `SCOPE`, `lang`, `LIVE`. Nothing else is global.
-- Storage (all optional, wrapped in try/catch): `ldhml-lang`, `ldhml-scope`, `ldhml-me` (the visitor's own player).
+- Storage (all optional, wrapped in try/catch): `ldhml-lang`, `ldhml-scope`, `ldhml-me` (the visitor's own player), `ldhml-me-hide` (home banner closed).
 
 ### Scope: "main team" vs "all"
 

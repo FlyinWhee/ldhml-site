@@ -13,14 +13,14 @@ Keep this style: do not add `import`, `class`, a bundler or a library. Files are
 ## Page frame (redesign, December 2026)
 - **Ribbon** (`#ribbon`, `renderRibbon`): above the header on every league page. Last night, next night, the one after (season over: the two last nights). A day cell opens the night, a game cell opens the game. The visitor's game comes first, with a gold line. It uses the data already on the page: **no extra request**. It is written again only when its html changes.
 - **Header** (`LDLook.headBar`, `LDLook.switcher` in `shared/look.js`, the same on the hub pages): wordmark, league menu (`details.lgsw`), links (900 px and up), search button. It must fit a 360 px wide phone.
-- **Tabs** (`#tabbar`, under 900 px): Accueil, Calendrier, Classement, Stats, Moi (`TABS`). "Séries" has no tab: it is in the desktop links, and linked from the home page, the calendar and the standings.
+- **Tabs** (`#tabbar`, under 900 px): Accueil, Calendrier, Séries (only while the league has playoffs), Classement, Stats, Moi. `menuKeys()` gives the same list to the tabs and to the desktop links.
 - **Closing band** (`#cband`) and **footer** (source, section and entry links, language). There are no floating buttons.
 
 ## Views (`VIEWS` in 2-views.js)
 `home, me, playoffs, standings, schedule, players, goalies, leaders, live, team, player, game`. A view returns an HTML string.
 - `#schedule` opens the next night; `#schedule-YYYY-MM-DD` a given night. `#players`, `#goalies`, `#leaders` are the three segments of one Stats page. `#teams` (old links) opens the standings, which are the team list. `#me` is the page of the visitor's player, or the picker.
 - `render(keepScroll)` writes `#main` and the ribbon, marks the menus, sets `document.title`, resets the scroll unless `keepScroll`. Lists that scroll sideways have `data-keepx="<id>"`: they keep their place on a redraw.
-- **"C'est moi"** (`ME`, `localStorage ldhml-me` = `{ id, name, at }`): the visitor picks a player once (`data-me`). The home page, the ribbon, the calendar and the tables then mark that person and the team in gold. It is our person id, so it works in every league. Nothing is sent.
+- **"C'est moi"** (`ME`, `localStorage ldhml-me` = `{ id, name, at }`): the visitor links a player once, **only on the "Moi" page** (`data-me`); their own page has the unlink button, other player pages have none. Without a player, the home page shows a small banner to "Moi" that closes for good (`ldhml-me-hide`). The home page, the ribbon, the calendar and the tables then mark that person and the team in gold. It is our person id, so it works in every league. Nothing is sent.
 - **Game rows** (`gameRow`): the one list form of a game (home, calendar, playoffs, live). The whole row opens the game.
 - **Team page**: three panes (`ui.team.tab`), all in the page. Phones show one; 1100 px and up shows the three side by side. The box score works the same way (`ui.game.side`).
 - **Calendar files** (`data-ics="all | team-<id> | game-<id>"`): made in the browser from the games on the page. The event id is stable (`game-<id>@ldhml.com`).

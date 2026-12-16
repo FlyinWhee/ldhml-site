@@ -70,7 +70,7 @@ leagues.json + site/* + shared/parsers.js + assets/ ---- build.mjs ---> dist/ (s
    A summary page links to the page with the full data (for example a section profile links to the person's page in each league). See `docs/presentation.md`.
    A player link uses **our id** (`L0001`), never an NBHPA `player_id`. Box scores hold `player_id` values: map them with `U()` (or pass them to `pLink`, which does it).
    **One dark look** (owner, 2026-12-15): no light theme. One accent colour per league, in one table (`site/themes.mjs`). Gold is only for the visitor's own player and team ("C'est moi").
-8. **French and English.** Every visible string goes through `STR` in `site/js/1-core.js` (fr and en). Never hard-code a user-facing string in a view.
+8. **French and English.** Every visible string goes through `STR` in `site/js/1-core.js` (fr and en). Never hard-code a user-facing string in a view. This is ball hockey: write "Joueurs" / "Players", never "patineurs" / "skaters".
 9. **Content links use class `lnk`, never `more`.** `.more` is the fixed mobile menu. Using it for a link breaks the mobile layout.
 10. **Open legal question:** NBHPA has not given permission for outside sites to use their public endpoints and logos. The owner will raise it with them. Do not add new data sources or heavier polling before that talk. Do not claim the site is "official".
 11. **Never change, reuse or delete an id in `registry/people.json`.** Do not regenerate the file. See `registry/CLAUDE.md`.

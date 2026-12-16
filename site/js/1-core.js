@@ -27,6 +27,10 @@
     ME = id && people[id] ? { id: id, name: people[id].name, at: (D.section ? D.section.path + '/' : '') + (LG.path || LG.slug) + '/' } : null;
     try { if (ME) localStorage.setItem('ldhml-me', JSON.stringify(ME)); else localStorage.removeItem('ldhml-me'); } catch (e) { /* storage can be blocked */ }
   }
+  /* The home page banner about it: closed once, it stays closed on this device. */
+  var ME_HIDE = false;
+  try { ME_HIDE = localStorage.getItem('ldhml-me-hide') === '1'; } catch (e) { /* storage can be blocked */ }
+  function hideMeBanner() { ME_HIDE = true; try { localStorage.setItem('ldhml-me-hide', '1'); } catch (e) { /* ignore */ } }
   var meHere = function () { return ME && people[ME.id] ? people[ME.id] : null; };
   var isMe = function (id) { return !!ME && ME.id === id; };
   /* Their team in this league (code), or ''. */
@@ -44,7 +48,7 @@
       all: 'All', allTeams: 'All teams', women: 'Women', men: 'Men',
       filterPlayers: 'Filter by name', nPlayers: '{n} players', nGoalies: '{n} goalies',
       record: 'Record', pts: 'Points', gf: 'Goals for', ga: 'Goals against', diff: 'Goal difference', gfpg: 'Goals per game',
-      alsoPlayed: 'Subbed for', skaterStats: 'Skater stats', goalieStats: 'Goalie stats',
+      alsoPlayed: 'Subbed for', skaterStats: 'Player stats', goalieStats: 'Goalie stats',
       notFound: 'Page not found', notFoundText: 'This page does not exist in the current snapshot.', backHome: 'Back to the home page',
       noPlayers: 'No players match these filters.', noData: 'No data yet.',
       footSource: 'Unofficial preview. All numbers come from the public NBHPA league data.',
@@ -64,19 +68,19 @@
       scopeMain: 'Main team', scopeAll: 'All teams', scopeLabel: 'Stats shown',
       alsoShort: 'SUB:', subs: 'Substitutes', subsNote: 'Players of other teams who filled in. Numbers are for games with this team only.', byTeam: 'By team', mainTag: 'Main team', teamCol: 'Team',
       shotsLive: 'Shots on goal', assistsLabel: 'Assists:', hubName: 'LDHML home', footHub: 'All LDHML leagues', clockLabel: 'Clock', openGame: 'Open the game page',
-      ratingS: 'Skater rating', ratingG: 'Goalie rating', alsoIn: 'See also:', sectionProfile: '{s} profile', allLeaguesOf: 'All {s} leagues', footSection: 'All {s} leagues', inLeague: '{p}: stats in {l}', subTag: 'SUB',
+      ratingS: 'Player rating', ratingG: 'Goalie rating', alsoIn: 'See also:', sectionProfile: '{s} profile', allLeaguesOf: 'All {s} leagues', footSection: 'All {s} leagues', inLeague: '{p}: stats in {l}', subTag: 'SUB',
       playoffs: 'Playoffs', poTag: 'Playoffs',
-      poRecords: 'Playoff records', poSkaters: 'Playoff skaters', poGoalies: 'Playoff goalies', poLeaders: 'Playoff leaders',
+      poRecords: 'Playoff records', poSkaters: 'Playoff players', poGoalies: 'Playoff goalies', poLeaders: 'Playoff leaders',
       poNoStats: 'The playoff stats appear here after the first playoff game.', poStatsNote: 'Playoff numbers come from the box scores: every team, substitute games included.',
       seasonRank: 'Season rank', seasonCol: 'Season', poCol: 'Playoffs', totalCol: 'Total', seasonAndPo: 'Season and playoffs', poLog: 'Playoff game log',
       allPlayoffs: 'All playoffs', poNext: 'Next playoff games', poResults: 'Playoff results',
-      stats: 'Stats', statsTitle: 'Statistics', me: 'Me', skTab: 'Skaters', tonightT: 'Tonight', lastNightT: 'Last game night', nextNightT: 'Next game night',
+      stats: 'Stats', statsTitle: 'Statistics', me: 'Me', skTab: 'Players', tonightT: 'Tonight', lastNightT: 'Last game night', nextNightT: 'Next game night',
       yourNext: 'Your next game', yourLive: 'Your game', inDays: 'in {n} days', tomorrow: 'tomorrow', tonightS: 'tonight', preview: 'Preview', yourSeason: 'Your season', yourPage: 'Your page', lastGame: 'Last game',
-      whoTitle: 'Who are you?', whoText: 'Pick your name once. The site then shows your next game and your stats first. No account: the choice stays on this device.', whoPh: 'Your name', thatsMe: 'This is me', welcome: 'Welcome', changeMe: 'Change player',
+      whoTitle: 'Who are you?', whoText: 'Pick your name once. The site then shows your next game and your stats first. No account: the choice stays on this device.', whoPh: 'Your name', thatsMe: 'This is me', welcome: 'Welcome', unlinkMe: 'Unlink this player', meBan: 'Link your player', meBanT: 'Your next game and your stats first.', meHide: 'Do not show this again',
       notHere: '{p} does not play in this league this season.', noNext: 'No upcoming game for {t}.', yourTeam: 'Your team',
       week: 'Week {n}', poWeek: 'Playoffs {n}', nGoals: '{n} goals', todayLink: 'Today', noTeamGame: 'This team has no game that night.', prevNight: 'Previous game night', nextNightA: 'Following game night', nGm: '{n} gm', allShort: 'All',
       icsTeam: 'Calendar: {t}', icsLeague: 'League calendar', icsGame: 'Add to my calendar', ptsRule: 'W = 2 pts, T = 1 pt.',
-      nextShort: 'Next', tabGames: 'Games', tabRoster: 'Roster', regulars: 'Regular skaters', duel: 'Meeting', firstDuel: 'First meeting of the season', watch: 'Players to watch', period: 'Period {n}', overtime: 'Overtime',
+      nextShort: 'Next', tabGames: 'Games', tabRoster: 'Roster', regulars: 'Regular players', duel: 'Meeting', firstDuel: 'First meeting of the season', watch: 'Players to watch', period: 'Period {n}', overtime: 'Overtime',
       race: 'The race to the playoffs', raceCup: 'The race to the championship', leagueFull: 'Lanaudière mixed dek hockey league', womanNote: 'Her goals count for 2 on the team score.', tie: '(tied)', seeAll: 'All', womenPts: 'Points · women', noAssist: 'Unassisted',
       teamGoalS: 'Scorer not recorded', close: 'Close', mainNav: 'Main menu', ribbonL: 'Scores and next games', fullCal: 'Full schedule', switchL: 'Change league', langName: 'Français', langAria: 'Passer au français', scopeShort: 'Main team only: substitute games for other teams are left out.', scopeShortAll: 'Every game in this league, substitute games included.', womanGoal: 'A goal by a woman counts for 2 on the team score, 1 in these stats.', plusSubs: 'Also subbed for: {t}', regSeason: 'regular season', vsS: 'vs', liveAll: 'Follow live'
     },
@@ -115,9 +119,9 @@
       poNoStats: 'Les statistiques des séries apparaissent ici après le premier match des séries.', poStatsNote: 'Les chiffres des séries viennent des feuilles de match : toutes les équipes, remplacements inclus.',
       seasonRank: 'Rang saison', seasonCol: 'Saison', poCol: 'Séries', totalCol: 'Total', seasonAndPo: 'Saison et séries', poLog: 'Journal des séries',
       allPlayoffs: 'Toutes les séries', poNext: 'Prochains matchs des séries', poResults: 'Résultats des séries',
-      stats: 'Stats', statsTitle: 'Statistiques', me: 'Moi', skTab: 'Patineurs', tonightT: 'Ce soir', lastNightT: 'Dernière soirée', nextNightT: 'Prochaine soirée',
+      stats: 'Stats', statsTitle: 'Statistiques', me: 'Moi', skTab: 'Joueurs', tonightT: 'Ce soir', lastNightT: 'Dernière soirée', nextNightT: 'Prochaine soirée',
       yourNext: 'Ton prochain match', yourLive: 'Ton match', inDays: 'dans {n} jours', tomorrow: 'demain', tonightS: 'ce soir', preview: 'Aperçu', yourSeason: 'Ta saison', yourPage: 'Ta fiche', lastGame: 'Dernier match',
-      whoTitle: 'Qui es-tu ?', whoText: 'Choisis ton nom une fois. Le site montre ensuite ton prochain match et tes stats en premier. Sans compte : le choix reste sur cet appareil.', whoPh: 'Ton nom', thatsMe: 'C’est moi', welcome: 'Bienvenue', changeMe: 'Changer de joueur',
+      whoTitle: 'Qui es-tu ?', whoText: 'Choisis ton nom une fois. Le site montre ensuite ton prochain match et tes stats en premier. Sans compte : le choix reste sur cet appareil.', whoPh: 'Ton nom', thatsMe: 'C’est moi', welcome: 'Bienvenue', unlinkMe: 'Dissocier ce joueur', meBan: 'Associe ton joueur', meBanT: 'Ton prochain match et tes stats en premier.', meHide: 'Ne plus afficher',
       notHere: '{p} ne joue pas dans cette ligue cette saison.', noNext: 'Aucun match à venir pour {t}.', yourTeam: 'Ton équipe',
       week: 'Sem. {n}', poWeek: 'Séries {n}', nGoals: '{n} buts', todayLink: 'Aujourd’hui', noTeamGame: 'Cette équipe ne joue pas ce soir-là.', prevNight: 'Soirée précédente', nextNightA: 'Soirée suivante', nGm: '{n} m.', allShort: 'Toutes',
       icsTeam: 'Agenda : {t}', icsLeague: 'Agenda de la ligue', icsGame: 'Ajouter à mon agenda', ptsRule: 'V = 2 pts, N = 1 pt.',

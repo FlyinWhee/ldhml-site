@@ -32,7 +32,7 @@ If you change polling, rules or the live markup, update this test in the same co
 1. `npm test` passes.
 2. Open `dist/draft/retro/index.html` (a file is fine), plus `dist/index.html` and a section page with a player profile, at 1280 px and at 400 px wide. Visit: home, standings, a team, a player, a game with a box score, schedule, live.
 3. Header: at 900-1100 px the nav is one row, or cleanly two rows. No overlap of links with the fixed mobile menu at 400 px.
-4. Toggle language (EN, in the footer). Pick a player with "C'est moi": the home page, the ribbon and the tables mark that person in gold. Check the contrast on the live card and the scoreboard.
+4. Toggle language (EN, in the footer). Link a player on the "Moi" page: the home page, the ribbon and the tables mark that person in gold. Check the contrast on the live card and the scoreboard.
 5. Open the league menu in the header (it must not be cut at 360 px); switch league; footer link to the hub works.
 6. Game night only (real data): `#live` shows LIVE badge, clock, score, goalies, penalty box only when someone is in it; click the top of a card: goes to the game page; the game page stays LIVE (not FINAL) while play continues; a finished game goes to the collapsed section below.
 7. Network panel: requests are spaced, no `livegame/` page, nothing while the tab is in the background.

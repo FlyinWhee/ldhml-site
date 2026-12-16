@@ -10,7 +10,8 @@ Status as of 2026-10-15.
 ## Redesign (December 2026)
 - **Admin refresh and the playoffs (later, owner 2026-12-15):** the refresh of 7 December from the admin page did not update `playoffs.json`. The local script does (`npm run fetch:force`). Cause not confirmed: maybe the deployed tools run an older version. Until it is fixed, use the local script during the playoffs.
 - **One accent for every league?** The owner may decide later (`site/themes.mjs`).
-- **The tools' look:** still the old one. To decide: move them to the new look or not.
+- **Desktop pass (next big step, owner 2026-12-15: "much needed"):** the layouts are phone first; the wide-screen layouts need their own design.
+- **The tools' look:** captains and admins move to the new look, but not right away (owner, 2026-12-15).
 - **Wordmark:** `assets/logos/wordmark.webp` is cut from the banner picture. A vector or a larger original would be sharper.
 
 ## Phase 2: tools for captains and admins (planned)

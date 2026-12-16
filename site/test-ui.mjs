@@ -126,7 +126,7 @@ if (data.po) {
   }
 } else assert.ok(!w.document.querySelector('.nav a[href="#playoffs"]'), 'no playoffs link without playoffs');
 // 2d. menus: five tabs on phones, the same in the header (with "Séries" during the playoffs); stats are one page with three segments
-assert.deepEqual([...w.document.querySelectorAll('#tabbar a')].map((a) => a.getAttribute('href')), ['#home', '#schedule', '#standings', '#leaders', '#me'], 'phone tabs');
+assert.deepEqual([...w.document.querySelectorAll('#tabbar a')].map((a) => a.getAttribute('href')), ['#home', '#schedule', ...(poGames.length ? ['#playoffs'] : []), '#standings', '#leaders', '#me'], 'phone tabs, with Séries during the playoffs');
 assert.deepEqual([...w.document.querySelectorAll('.nav a')].map((a) => a.getAttribute('href')).filter((h) => h !== '#playoffs'), ['#home', '#schedule', '#standings', '#leaders', '#me'], 'header links');
 for (const h of ['#leaders', '#players', '#goalies']) {
   await go(h);
@@ -135,6 +135,12 @@ for (const h of ['#leaders', '#players', '#goalies']) {
 }
 // 2e. "C'est moi": the visitor picks a player; the home page, the tab and the rows of that person follow. Nothing is sent.
 {
+  await go('#home');
+  assert.ok(w.document.querySelector('.meban a[href="#me"]') && !w.document.getElementById('who'), 'home: a small banner to "Moi", not the picker');
+  w.document.querySelector('[data-mehide]').click(); await wait();
+  assert.ok(!w.document.querySelector('.meban') && w.localStorage.getItem('ldhml-me-hide') === '1', 'the banner closes and stays closed');
+  await go('#player-' + uidOf(data.players[0]));
+  assert.ok(!w.document.querySelector('#main [data-me]'), 'no link button on the player pages');
   await go('#me');
   const inp = w.document.getElementById('who');
   assert.ok(inp, 'no player yet: the picker');
@@ -142,17 +148,18 @@ for (const h of ['#leaders', '#players', '#goalies']) {
   inp.value = p.name; inp.dispatchEvent(new w.Event('input', { bubbles: true })); await wait();
   w.document.querySelector(`[data-me="${id}"]`).click(); await wait();
   assert.equal(JSON.parse(w.localStorage.getItem('ldhml-me')).id, id, 'the choice is kept in this browser');
-  assert.ok(main().includes(w.document.querySelector('.mebtn').textContent) && w.document.querySelector('.mebtn[aria-pressed="true"]'), '"Moi" is now the page of that person');
+  assert.ok(w.document.querySelector('.mebtn') && main().toLowerCase().includes(p.name.toLowerCase().replace(/\s+/g, ' ')), '"Moi" is now the page of that person, with the unlink button');
   assert.ok(w.document.querySelector('#tabbar .av'), 'the tab shows the initials');
   await go('#home');
-  assert.ok(w.document.querySelector(`.mestrip a[href="#player-${id}"]`) && !w.document.getElementById('who'), 'the home page starts with the player');
+  assert.ok(w.document.querySelector('.mestrip a[href="#me"]') && !w.document.getElementById('who'), 'the home page starts with the player');
   await go('#players');
   assert.ok(w.document.querySelector(`tr.me a[href="#player-${id}"]`), 'the row of the player is marked');
-  await go('#player-' + id);
+  await go('#me');
   w.document.querySelector('.mebtn').click(); await wait();
-  assert.equal(w.localStorage.getItem('ldhml-me'), null, 'the same button drops the choice');
+  assert.equal(w.localStorage.getItem('ldhml-me'), null, 'the button drops the choice');
+  assert.ok(w.document.getElementById('who'), '"Moi" shows the picker again');
   await go('#home');
-  assert.ok(w.document.getElementById('who'), 'the home page asks again');
+  assert.ok(!w.document.querySelector('.meban'), 'a closed banner does not come back');
 }
 // 2f. calendar file: one event per game to play, in UTC
 if (openDays.length) {

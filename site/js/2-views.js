@@ -174,16 +174,17 @@
     var gk = goalieFirst(p), s = gk ? p.goalie || p.poG : p.skater || p.poS; if (!s) return '';
     var log = (gk ? (PO.logG[p.id] || []).concat(logG[p.id] || []) : (PO.logS[p.id] || []).concat(logS[p.id] || [])).slice().sort(byDateDesc), x = log[0];
     var po = gk ? p.poG : p.poS, q = goalies.filter(function (y) { return y.gp >= 2; });
-    return '<article class="box myse"><div class="lc-h"><h3>' + t('yourSeason') + '</h3><a href="#player-' + p.id + '">' + t('yourPage') + ' →</a></div>' + (gk ? gkTiles(s) : skTiles(s)) +
+    return '<article class="box myse"><div class="lc-h"><h3>' + t('yourSeason') + '</h3><a href="#me">' + t('yourPage') + ' →</a></div>' + (gk ? gkTiles(s) : skTiles(s)) +
       (gk ? (rankIn(q, function (y) { return y.pct; }, p.id) ? kv(t('saves'), rankIn(q, function (y) { return y.pct; }, p.id), '#goalies') : '') : p.skater ? skRanks(p) : '') +
       (po && s !== po ? kv(t('playoffs'), numsLine(po, gk), '#playoffs') : '') +
       (tm ? '<div class="kv"><a class="tl" href="#team-' + tm.id + '">' + esc(tm.name) + ' · ' + ord(tm.pos) + ' · ' + recOf(tm.id) + '</a>' + formHtml(tm.id) + '</div>' : '') +
       (x ? kv(t('lastGame') + ' · ' + esc(fmtShort(x.game.date)) + ' ' + t('vsS') + ' ' + esc(abbOfTeam(x.opp)), gk ? x.sv + '/' + x.sa : x.g + ' ' + L('g')[0] + ' · ' + x.a + ' ' + L('a')[0], '#game-' + x.game.id) : '') + '</article>';
   }
   function meHtml(n) {
-    var p = meHere(); if (!p) return whoHtml();
+    /* No player: a small banner to the "Moi" page, with a close button. A player of another league: nothing here. */
+    var p = meHere(); if (!p) return ME || ME_HIDE ? '' : '<aside class="meban"><a href="#me"><b>' + t('meBan') + ' →</b><span>' + t('meBanT') + '</span></a><button type="button" data-mehide aria-label="' + t('meHide') + '" title="' + t('meHide') + '">✕</button></aside>';
     var tm = TA[myTeam()], no = jerseyOf(p.id);
-    return '<section class="sec mine"><div class="mestrip"><a href="#player-' + p.id + '">' + (tm ? tchip(tm.abb) : '') + '<b>' + esc(p.name) + '</b>' + (no ? '<small>#' + esc(no) + '</small>' : '') + '</a>' + (n.cur ? '<span class="kick">' + nightTag(n.cur) + '</span>' : '') + '</div>' +
+    return '<section class="sec mine"><div class="mestrip"><a href="#me">' + (tm ? tchip(tm.abb) : '') + '<b>' + esc(p.name) + '</b>' + (no ? '<small>#' + esc(no) + '</small>' : '') + '</a>' + (n.cur ? '<span class="kick">' + nightTag(n.cur) + '</span>' : '') + '</div>' +
       '<div class="mineg">' + (tm ? nextGameHtml(p, tm) : '') + mySeasonHtml(p, tm) + '</div></section>';
   }
   var nightHref = function (n) { return '#schedule-' + n.date; };
@@ -208,7 +209,7 @@
       '<section class="sec">' + secH(t('leaders'), '#leaders', t('allLeaders')) + '<div class="lg one">' + leaderCard(pick('pts'), 5) + leaderCard(pick('g'), 5) + leaderCard(pick('svp'), 5) + '</div></section></div></div>';
   }
   /* "Moi" without a chosen player (or one who does not play in this league). With one: the tab opens the player page. */
-  function viewMe() { return '<div class="narrow">' + whoHtml() + (ME && !meHere() ? '<p class="note"><button type="button" class="btn o" data-me="">' + t('changeMe') + '</button></p>' : '') + '</div>'; }
+  function viewMe() { return '<div class="narrow">' + whoHtml() + (ME && !meHere() ? '<p class="note"><button type="button" class="btn o" data-me="">' + t('unlinkMe') + '</button></p>' : '') + '</div>'; }
 
   function poRecordCols(compact) {
     var cols = [
@@ -482,8 +483,8 @@
     return '<section class="sec">' + secH(t('seasonAndPo')) + out + '</section>';
   }
 
-  /* "C'est moi": pick this person, or drop the choice. */
-  var meBtn = function (id) { return '<button type="button" class="btn ' + (isMe(id) ? 'o' : 'p') + ' mebtn" data-me="' + (isMe(id) ? '' : id) + '" aria-pressed="' + isMe(id) + '">' + (isMe(id) ? '★ ' : '') + t('thatsMe') + '</button>'; };
+  /* The visitor links a player on the "Moi" page only (viewMe). Their own page has the button that drops the choice; other player pages have nothing. */
+  var meBtn = function (id) { return isMe(id) ? '<button type="button" class="btn o mebtn" data-me="">★ ' + t('unlinkMe') + '</button>' : ''; };
   function viewPlayer(r) {
     var pp = people[r.id]; if (!pp) return viewNotFound();
     var sk = pp.skater, gl = pp.goalie, no = jerseyOf(pp.id), rk = pp.rank, gf = goalieFirst(pp);
@@ -732,11 +733,12 @@
     if (x0 >= 0) sc.scrollLeft = x0;
     else { var nx = $('.rd.nx', el); if (nx && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, nx.offsetLeft - 96); }
   }
-  /* The main menu. Phones: the five tabs at the bottom. Wide screens: the same in the header, with "Séries" while the league has playoffs. */
-  var TABS = ['home', 'schedule', 'standings', 'leaders', 'me'];
+  /* The main menu: tabs at the bottom on phones, links in the header on wide screens. The same pages in both, with "Séries" while the league has playoffs. */
+  var menuKeys = function () { return ['home', 'schedule'].concat(PO.on ? ['playoffs'] : [], ['standings', 'leaders', 'me']); };
   var tabName = function (k) { return t(k === 'leaders' ? 'stats' : k); };
   var TAB_ICONS = {
     home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+    playoffs: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5v1A3.5 3.5 0 0 0 8 10.5M16 6h3.5v1a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/>',
     schedule: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     standings: '<path d="M4 6h16M4 12h16M4 18h10"/>',
     leaders: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
@@ -748,14 +750,14 @@
   }
   var liveDot = function (k) { return k === 'home' && liveList().length ? '<i class="navdot" aria-hidden="true"></i>' : ''; };
   function renderChrome() {
-    var nav = PO.on ? ['home', 'schedule', 'playoffs', 'standings', 'leaders', 'me'] : TABS, reg = D.registry || [], secs = D.sections || {};
+    var nav = menuKeys(), reg = D.registry || [], secs = D.sections || {};
     var groups = [{ name: D.section ? secName(D.section) : '', links: reg.map(function (l) { return { href: (D.base || '../') + (l.path || l.slug) + '/', label: l.short, logo: l.logo, theme: l.theme, on: l.slug === LG.slug }; })
       .concat(D.section ? [{ href: D.base || '../', label: t('allLeaguesOf', { s: secName(D.section) }) }] : []) },
       { name: '', links: Object.keys(secs).filter(function (k) { return !D.section || k !== D.section.key; }).map(function (k) { return { href: (D.root || '../../') + secs[k].path + '/', label: t('allLeaguesOf', { s: secName(secs[k]) }) }; }).concat([{ href: D.root || '../../', label: t('hubName') }]) }];
     $('#top').innerHTML = LDLook.headBar({ home: '#home', homeLabel: t('home'), switcher: LDLook.switcher({ label: LG.short, small: season(), logo: (reg.filter(function (l) { return l.slug === LG.slug; })[0] || {}).logo, title: t('switchL'), groups: groups }),
       nav: '<nav class="nav" aria-label="' + t('mainNav') + '">' + nav.map(function (k) { return '<a href="#' + k + '" data-nav="' + k + '">' + (k === 'me' ? tabIcon(k) : '') + '<span>' + tabName(k) + '</span>' + liveDot(k) + '</a>'; }).join('') + '</nav>',
       end: '<button type="button" class="icobtn" data-search aria-label="' + t('search') + '">' + ICON_SEARCH + '</button>' });
-    $('#tabbar').innerHTML = TABS.map(function (k) { return '<a href="#' + k + '" data-tab="' + k + '">' + tabIcon(k) + '<span>' + tabName(k) + '</span>' + liveDot(k) + '</a>'; }).join('');
+    $('#tabbar').innerHTML = nav.map(function (k) { return '<a href="#' + k + '" data-tab="' + k + '">' + tabIcon(k) + '<span>' + tabName(k) + '</span>' + liveDot(k) + '</a>'; }).join('');
     $('#tabbar').setAttribute('aria-label', t('mainNav'));
     if (!$('#gs') || $('#ov').getAttribute('data-l') !== lang) {
       $('#ov').setAttribute('data-l', lang); $('#ov').setAttribute('aria-label', t('search'));
@@ -773,7 +775,7 @@
     var r = parseRoute();
     var key = r.me ? 'me' : { team: 'standings', player: 'leaders', players: 'leaders', goalies: 'leaders', live: 'home' }[r.name] || (r.name === 'game' ? (PO.on && (gameById[r.id] || {}).po ? 'playoffs' : 'schedule') : r.name);
     var mark = function (attr, k) { Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (a) { if (a.getAttribute(attr) === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
-    mark('data-nav', key); mark('data-tab', key === 'playoffs' ? 'schedule' : key);
+    mark('data-nav', key); mark('data-tab', key);
   }
 
   var VIEWS = { home: viewHome, me: viewMe, playoffs: viewPlayoffs, standings: viewStandings, schedule: viewSchedule, players: viewPlayers, goalies: viewGoalies, leaders: viewLeaders, live: viewLive, team: viewTeam, player: viewPlayer, game: viewGame };
@@ -888,13 +890,14 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
     LDLook.closeSwitchers(e.target);
-    var el = e.target.closest('[data-set],[data-sort],[data-sortgo],[data-lang],[data-scope],[data-me],[data-ics],[data-search],[data-search-close]');
+    var el = e.target.closest('[data-set],[data-sort],[data-sortgo],[data-lang],[data-scope],[data-me],[data-mehide],[data-ics],[data-search],[data-search-close]');
     if (!el) { if (e.target.closest('.gs-item')) closeSearch(); return; }
     var at = function (k) { return el.getAttribute('data-' + k); }, has = function (k) { return el.hasAttribute('data-' + k); };
     if (has('search')) openSearch();
     else if (has('search-close')) closeSearch();
     else if (has('ics')) downloadIcs(at('ics'));
-    else if (has('me')) { setMe(at('me')); renderChrome(); render(false); }
+    else if (has('mehide')) { hideMeBanner(); render(true); $('#main').focus({ preventScroll: true }); }
+    else if (has('me')) { setMe(at('me')); renderChrome(); if (!ME && location.hash !== '#me') location.hash = '#me'; else render(false); }
     else if (has('set')) { var kv = at('set').split('='); setPath(kv[0], kv[1]); render(true); refocus('set', at('set')); }
     else if (has('scope')) {
       SCOPE = at('scope');
