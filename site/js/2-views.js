@@ -128,13 +128,30 @@
   }
 
   /* ================= home =================
-   * The order follows the moment: tonight's games first on a game night; then the visitor's own player (next game, season);
-   * then the last night, the next night, the standings and the leaders. */
-  function tonightHtml(n) {
-    var list = n.cur.games, isLive = function (g) { return !!liveOf(g.id); };
-    var lv = list.filter(isLive), rest = list.filter(function (g) { return !isLive(g); });
-    return '<section class="sec tonight"><span class="tag c">' + t('tonightT') + '</span>' + (n.cur.po ? ' <span class="tag">' + nightTag(n.cur) + '</span>' : '') + title1(fmtDay(n.cur.date)) +
-      (lv.length ? '<div class="lvs">' + lv.map(liveCard).join('') + '</div><p class="note"><a class="lnk" href="#live">' + t('liveAll') + ' →</a></p>' : '') + (rest.length ? gameRows(rest, allPo(n.cur)) : '') + '</section>';
+   * Short on purpose (owner, 2026-12-15): it answers "what is my next game?", then "what happens in the league now?".
+   * First the visitor's own player, then two game nights, the one that matters most first. No tables here: the standings
+   * and the stats have their own place in the menu. The ribbon is hidden here (style.css): it shows these same games. */
+  function relDay(date) {
+    var d = Math.round((parseD(date) - parseD(todayStr())) / 864e5);
+    return d === 0 ? t('tonightS') : d === 1 ? t('tomorrow') : d === -1 ? t('yesterday') : t(d > 0 ? 'inDays' : 'daysAgo', { n: Math.abs(d) });
+  }
+  function nightSec(n, lead) {
+    /* a live game is a row with its clock and score; the full board is one tap away (#live) */
+    var today = n.date === todayStr();
+    return '<section class="sec nsec' + (lead ? ' lead' : '') + '"><p class="lab c">' + (today ? t('tonightT') : t(n.date < todayStr() ? 'lastNightT' : 'nextNightT') + ' · ' + relDay(n.date)) + '</p>' +
+      secH(fmtDay(n.date), nightHref(n), nightTag(n)) +
+      gameRows(n.games, allPo(n)) + (nightLive(n) ? '<a class="btn p golive" href="#live">' + t('liveAll') + ' →</a>' : '') + '</section>';
+  }
+  var nightLive = function (n) { return !!n && n.games.some(function (g) { return !!liveOf(g.id); }); };
+  /* The two nights of the home page. Tonight first, with the last night until tonight's games are over, then with the next one.
+   * Another day: the last night and the next night, the closest to today first (the results when it is a tie). */
+  function homeNights() {
+    var n = nightsNow(), td = todayStr(), far = function (x) { return Math.abs(parseD(x.date) - parseD(td)); };
+    if (n.today) {
+      var over = n.cur.games.every(function (g) { return g.cancelled || (!liveOf(g.id) && played(eff(g))); });
+      return [n.cur, (over && n.after) || n.last || n.after].filter(Boolean);
+    }
+    return [n.last, n.cur].filter(Boolean).sort(function (a, b) { return far(a) - far(b) || (a.date < b.date ? -1 : 1); });
   }
   function whoHtml() {
     return '<section class="sec"><div class="neon whoc"><p class="lab c">' + t('welcome') + '</p>' + '<h2 class="ph"><span>' + t('whoTitle') + '</span></h2>' +
@@ -152,12 +169,12 @@
     var td = todayStr();
     var g0 = allGames.filter(function (g) { return (g.away === tm.id || g.home === tm.id) && !g.cancelled && g.date >= td && (liveOf(g.id) || !played(eff(g))); })[0];
     if (!g0) return '<p class="note nonext">' + esc(t('noNext', { t: tm.name })) + '</p>';
-    var g = eff(g0), lv = g._live ? liveOf(g.id) : null, days = Math.round((parseD(g.date) - parseD(td)) / 864e5);
+    var g = eff(g0), lv = g._live ? liveOf(g.id) : null;
     var line = function (id, sc) {
       var x = T[id] || { abb: '?', name: '?' };
       return '<span class="ng-l">' + tchip(x.abb) + '<span class="n">' + esc(x.name) + '</span>' + (lv ? led(sc, '', 24) : '<small class="num">' + recOf(id) + ' · ' + ord(x.pos) + '</small>') + '</span>';
     };
-    return '<article class="neon ng"><a class="ng-a" href="#game-' + esc(g.id) + '"><span class="lab c">' + (lv ? t('yourLive') + ' ' + liveBadge(lv) : t('yourNext') + ' · ' + (days === 0 ? t('tonightS') : days === 1 ? t('tomorrow') : t('inDays', { n: days }))) + '</span>' +
+    return '<article class="neon ng"><a class="ng-a" href="#game-' + esc(g.id) + '"><span class="lab c">' + (lv ? t('yourLive') + ' ' + liveBadge(lv) : t('yourNext') + ' · ' + relDay(g.date)) + '</span>' +
       '<span class="ng-d"><b>' + esc(fTime(g.time)) + '</b> ' + esc(fmtShort(g.date)) + poChip(g) + '</span>' + line(g.away, g.as) + line(g.home, g.hs) +
       '<span class="ng-f"><span>' + esc(venueLine(g)) + '</span><b>' + t(lv ? 'openGame' : 'preview') + ' ›</b></span></a>' +
       (lv ? '' : '<button type="button" class="icobtn" data-ics="game-' + esc(g.id) + '" aria-label="' + t('icsGame') + '" title="' + t('icsGame') + '">' + ICON_CALADD + '</button>') + '</article>';
@@ -170,43 +187,27 @@
   function skRanks(p) {
     return kv(t('points'), rankIn(skaters, function (x) { return x.p; }, p.id), '#players') + kv(t('goals'), rankIn(skaters, function (x) { return x.g; }, p.id), '#players') + kv(t('assists'), rankIn(skaters, function (x) { return x.a; }, p.id), '#players');
   }
+  /* The season in short: the key numbers, the team, the last game. The ranks and the rest are on the "Moi" page. */
   function mySeasonHtml(p, tm) {
     var gk = goalieFirst(p), s = gk ? p.goalie || p.poG : p.skater || p.poS; if (!s) return '';
-    var log = (gk ? (PO.logG[p.id] || []).concat(logG[p.id] || []) : (PO.logS[p.id] || []).concat(logS[p.id] || [])).slice().sort(byDateDesc), x = log[0];
-    var po = gk ? p.poG : p.poS, q = goalies.filter(function (y) { return y.gp >= 2; });
+    var x = (gk ? (PO.logG[p.id] || []).concat(logG[p.id] || []) : (PO.logS[p.id] || []).concat(logS[p.id] || [])).slice().sort(byDateDesc)[0];
     return '<article class="box myse"><div class="lc-h"><h3>' + t('yourSeason') + '</h3><a href="#me">' + t('yourPage') + ' →</a></div>' + (gk ? gkTiles(s) : skTiles(s)) +
-      (gk ? (rankIn(q, function (y) { return y.pct; }, p.id) ? kv(t('saves'), rankIn(q, function (y) { return y.pct; }, p.id), '#goalies') : '') : p.skater ? skRanks(p) : '') +
-      (po && s !== po ? kv(t('playoffs'), numsLine(po, gk), '#playoffs') : '') +
       (tm ? '<div class="kv"><a class="tl" href="#team-' + tm.id + '">' + esc(tm.name) + ' · ' + ord(tm.pos) + ' · ' + recOf(tm.id) + '</a>' + formHtml(tm.id) + '</div>' : '') +
       (x ? kv(t('lastGame') + ' · ' + esc(fmtShort(x.game.date)) + ' ' + t('vsS') + ' ' + esc(abbOfTeam(x.opp)), gk ? x.sv + '/' + x.sa : x.g + ' ' + L('g')[0] + ' · ' + x.a + ' ' + L('a')[0], '#game-' + x.game.id) : '') + '</article>';
   }
-  function meHtml(n) {
+  /* While a game is live, the season stays out of the way: your game, then tonight. */
+  function meHtml() {
     /* No player: a small banner to the "Moi" page, with a close button. A player of another league: nothing here. */
     var p = meHere(); if (!p) return ME || ME_HIDE ? '' : '<aside class="meban"><a href="#me"><b>' + t('meBan') + ' →</b><span>' + t('meBanT') + '</span></a><button type="button" data-mehide aria-label="' + t('meHide') + '" title="' + t('meHide') + '">✕</button></aside>';
     var tm = TA[myTeam()], no = jerseyOf(p.id);
-    return '<section class="sec mine"><div class="mestrip"><a href="#me">' + (tm ? tchip(tm.abb) : '') + '<b>' + esc(p.name) + '</b>' + (no ? '<small>#' + esc(no) + '</small>' : '') + '</a>' + (n.cur ? '<span class="kick">' + nightTag(n.cur) + '</span>' : '') + '</div>' +
-      '<div class="mineg">' + (tm ? nextGameHtml(p, tm) : '') + mySeasonHtml(p, tm) + '</div></section>';
+    return '<section class="sec mine"><div class="mestrip"><a href="#me">' + (tm ? tchip(tm.abb) : '') + '<b>' + esc(p.name) + '</b>' + (no ? '<small>#' + esc(no) + '</small>' : '') + '</a></div>' +
+      '<div class="mineg">' + (tm ? nextGameHtml(p, tm) : '') + (tm && nightLive(nightsNow().cur) ? '' : mySeasonHtml(p, tm)) + '</div></section>';
   }
   var nightHref = function (n) { return '#schedule-' + n.date; };
   /* A night of playoff games only says "Séries" once, in its header. */
   var allPo = function (n) { return { noPo: n.games.every(function (g) { return g.po; }) }; };
-  function nightSec(n, title) {
-    return '<section class="sec">' + secH(title, nightHref(n), (n.po ? nightTag(n) + ' · ' + parseD(n.date).toLocaleDateString(loc(), { day: 'numeric', month: 'short' }) : fmtShort(n.date))) + gameRows(n.games, allPo(n)) + (n.po ? '<p class="note"><a class="lnk" href="#playoffs">' + t('allPlayoffs') + ' →</a></p>' : '') + '</section>';
-  }
-  function miniStandings(n) {
-    var rows = teams.slice(0, n), mt = TA[myTeam()];
-    if (mt && rows.indexOf(mt) < 0) rows.push(mt);
-    return '<div class="box lc"><ol>' + rows.map(function (x) {
-      return '<li class="' + (mt === x ? 'me' : '') + '"><span class="rk num">' + x.pos + '</span>' + tchip(x.abb, true) + '<a class="tl nm" href="#team-' + x.id + '">' + esc(x.name) + '</a><span class="rec num">' + recOf(x.id) + '</span><b class="val num">' + x.pts + '</b></li>';
-    }).join('') + '</ol></div>';
-  }
   function viewHome() {
-    var n = nightsNow(), later = n.today ? n.after : n.cur;
-    var defs = leaderDefs(), pick = function (id) { return defs.filter(function (d) { return d.id === id; })[0]; };
-    return '<div class="home"><div>' + (n.today ? tonightHtml(n) : '') + meHtml(n) +
-      (n.last ? nightSec(n.last, t('lastNightT')) : '') + (later ? nightSec(later, t('nextNightT')) : '') + '</div><div>' +
-      '<section class="sec">' + secH(t('standings'), '#standings', t('fullStandings')) + miniStandings(5) + '</section>' +
-      '<section class="sec">' + secH(t('leaders'), '#leaders', t('allLeaders')) + '<div class="lg one">' + leaderCard(pick('pts'), 5) + leaderCard(pick('g'), 5) + leaderCard(pick('svp'), 5) + '</div></section></div></div>';
+    return '<div class="home">' + meHtml() + homeNights().map(function (n, i) { return nightSec(n, !i); }).join('') + '</div>';
   }
   /* "Moi" without a chosen player (or one who does not play in this league). With one: the tab opens the player page. */
   function viewMe() { return '<div class="narrow">' + whoHtml() + (ME && !meHere() ? '<p class="note"><button type="button" class="btn o" data-me="">' + t('unlinkMe') + '</button></p>' : '') + '</div>'; }
@@ -712,7 +713,7 @@
   }
 
   /* ================= chrome: ribbon, header, tab bar, search, footer ================= */
-  /* Score ribbon (every page): the last night, the next night and the one after, NHL style. A game cell opens the game. */
+  /* Score ribbon (every page but the home page, where it is hidden): the last night, the next night and the one after, NHL style. A game cell opens the game. */
   function renderRibbon() {
     var el = $('#ribbon'); if (!el) return;
     var n = nightsNow(), nights = n.cur ? [n.last, n.cur, n.after] : [n.prev, n.last];
@@ -726,9 +727,11 @@
       }).join('');
     }).join('');
     var out = '<div class="rib-sc">' + html + '</div><a class="rib-cal" href="#schedule" aria-label="' + t('fullCal') + '" title="' + t('fullCal') + '">' + ICON_CAL + '</a>';
-    if (el._html === out) return;
-    var sc = $('.rib-sc', el), x0 = sc ? sc.scrollLeft : -1;
-    el._html = out; el.innerHTML = out; el.setAttribute('aria-label', t('ribbonL'));
+    /* shown again after the home page: put the next night in view again */
+    var shown = el.clientWidth > 0;
+    if (el._html === out && el._shown === shown) return;
+    var sc = $('.rib-sc', el), x0 = sc && el._shown && shown ? sc.scrollLeft : -1;
+    el._html = out; el._shown = shown; el.innerHTML = out; el.setAttribute('aria-label', t('ribbonL'));
     sc = $('.rib-sc', el);
     if (x0 >= 0) sc.scrollLeft = x0;
     else { var nx = $('.rd.nx', el); if (nx && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, nx.offsetLeft - 96); }

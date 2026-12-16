@@ -133,6 +133,14 @@ for (const h of ['#leaders', '#players', '#goalies']) {
   assert.equal(w.document.querySelector('#main .seg [aria-current]').getAttribute('href'), h, 'the segment of ' + h + ' is marked');
   assert.equal(w.document.querySelector('#tabbar [aria-current]').getAttribute('href'), '#leaders', 'Stats is marked on ' + h);
 }
+// 2d-2. the home page stays short (owner, 2026-12-15): two game nights at most, no standings, no leaders
+{
+  await go('#home');
+  const secs = [...w.document.querySelectorAll('.home > .nsec')];
+  assert.ok(secs.length >= 1 && secs.length <= 2, 'home: one or two nights');
+  assert.ok(!w.document.querySelector('.home .tbl, .home ol'), 'home: no table, no ranking');
+  assert.ok(secs.every((s) => s.querySelector('.gr') && s.querySelector('.sec-h a[href^="#schedule-"]')), 'each night has its games and a link to the night');
+}
 // 2e. "C'est moi": the visitor picks a player; the home page, the tab and the rows of that person follow. Nothing is sent.
 {
   await go('#home');

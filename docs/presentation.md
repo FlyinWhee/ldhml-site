@@ -4,6 +4,7 @@
 **This site is for data nerds.** Nobody else reads the stats site of a recreational ball hockey league. So:
 - Show the data in full. Give the context a stats reader needs: denominators ("12 of 30 games"), thresholds ("min. 2 GP"), the date of the data, and what the source does not record.
 - **Every piece of data links to the page that has more detail about it.** A team goes to its team page, a person to their page in that league, a date or a score to the game page, and a league to its home page.
+- **The home page guides, the other pages are dense** (owner, 2026-12-15). On the home page every block must answer "what matters now?". If a menu item already shows it, it does not go on the home page.
 - **A league, a team or a person looks the same on every page.** The same logo, colors, badge and name, everywhere on the platform (league pages, section pages, entry page, and the tools to come).
 - A summary page (section, entry, a future captain tool) always links to the page where the full data is. Example: on a section profile, the league badge opens the person's page in that league.
 

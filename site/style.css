@@ -222,8 +222,9 @@ a.chip:hover { filter: brightness(1.25); }
 .gr-w { display: grid; justify-items: start; gap: 3px; padding: 0 6px 0 14px; }
 .gr-w .tm { font: italic 900 18px/1.1 var(--f-disp); color: var(--white); }
 .gr-w small { color: var(--mut); font-size: 11.5px; white-space: nowrap; }
-.gr-w .livebadge { padding: 2px 5px; font-size: 9.5px; letter-spacing: 0; gap: 4px; white-space: normal; }
-.gr-w .livebadge em { border: 0; padding: 0; }
+.gr-w .livebadge { display: grid; gap: 2px; padding: 4px 5px; font-size: 9.5px; letter-spacing: 0; white-space: nowrap; }
+.gr-w .livebadge::before, .gr-w .livebadge > i { display: none; }
+.gr-w .livebadge em { border: 0; padding: 0; margin: 0; font-size: 11px; }
 .fin, .pre { font: 800 11px/1.3 var(--f-text); letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .cxl { font: 800 11px/1.3 var(--f-text); letter-spacing: .04em; text-transform: uppercase; color: var(--bad); }
 .gr-t { display: grid; min-width: 0; }
@@ -261,18 +262,21 @@ a.kv:hover { background: var(--card); }
 
 /* ---------- home ---------- */
 .home, .two { display: grid; grid-template-columns: minmax(0, 1fr); }
-.home > div + div > .sec:first-child, .two > div + div > .sec:first-child { margin-top: 26px; }
-.home > div, .two > div { min-width: 0; }
-.tonight .ph { display: table; }
-.tonight .tag { margin-left: 4px; }
+.home { gap: 30px; }
+.home > * { margin: 0; min-width: 0; }
+body:has(.home) .ribbon { display: none; }  /* the page shows these same games */
+.nsec > .lab { margin-bottom: 6px; }
+.nsec:not(.lead) .sec-h h2 { font-size: 18px; }
+.golive { display: flex; margin-top: 14px; }
+.two > div + div > .sec:first-child { margin-top: 26px; }
+.two > div { min-width: 0; }
 .mestrip { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .mestrip a { display: flex; align-items: center; gap: 9px; min-height: 40px; min-width: 0; color: var(--ink); text-decoration: none; }
 .mestrip b { font: italic 800 18px/1.1 var(--f-disp); text-transform: uppercase; }
 .mestrip a:hover b { color: var(--gold); }
 .mestrip b::before { content: "★ "; color: var(--gold); font-style: normal; }
 .mestrip small { color: var(--mut); }
-.mestrip .kick { flex: none; letter-spacing: .12em; }
-.mineg { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.mineg { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .ng { position: relative; }
 .ng-a { display: grid; gap: 8px; padding: 16px 18px; color: var(--ink); text-decoration: none; }
 .ng-d { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-right: 48px; color: var(--ink2); }
@@ -297,14 +301,13 @@ a.kv:hover { background: var(--card); }
 .whob .go { color: var(--gold); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .narrow { max-width: 620px; margin: 0 auto; }
 
-.meban { display: flex; align-items: stretch; margin: 0 0 20px; border: 1px solid var(--line2); border-left: 4px solid var(--gold); border-radius: 8px; background: var(--card); }
+.meban { display: flex; align-items: stretch; border: 1px solid var(--line2); border-left: 4px solid var(--gold); border-radius: 8px; background: var(--card); }
 .meban a { flex: 1; min-width: 0; padding: 9px 4px 9px 12px; color: var(--ink); text-decoration: none; }
 .meban a:hover b { text-decoration: underline; }
 .meban b { display: block; font-size: 14px; }
 .meban span { color: var(--mut); font-size: 13px; }
 .meban button { flex: none; width: 44px; min-height: 44px; border: 0; background: none; color: var(--mut); }
 .meban button:hover { color: var(--white); }
-.sec + .meban { margin-top: 20px; }
 
 /* ---------- calendar ---------- */
 .ntbar { display: flex; align-items: center; gap: 8px; }
@@ -532,6 +535,7 @@ a.kv:hover { background: var(--card); }
   .lgsw-m { left: 14px; right: 14px; width: auto; max-width: 360px; top: calc(100% - 4px); }
 }
 @media (max-width: 374px) {
+  .nsec .sec-h h2 { font-size: 18px; }
   .hd-in { gap: 6px; padding-inline: 10px; }
   .wm { height: 26px; }
   .lgsw summary .mk { display: none; }
@@ -564,9 +568,19 @@ a.kv:hover { background: var(--card); }
   .nav { display: flex; flex: 1; justify-content: flex-end; min-width: 0; }
   .ph { font-size: 40px; }
   .sec-h h2, h2.ph, .whoc .ph { font-size: 26px; }
-  .home { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 32px; }
+  .home { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px 32px; align-items: start; }
+  .home > .mine, .home > .meban, .home > .nsec:only-child { grid-column: 1 / -1; }
+  .home .mineg { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; }
+  .home .ng-a { height: 100%; align-content: space-between; padding: 20px 24px; }
+  .home .ng-d b:first-child { font-size: 46px; }
+  .home .ng-l { font-size: 20px; }
+  .nsec .sec-h h2, .nsec:not(.lead) .sec-h h2 { font-size: 24px; }
+  .home .mineg:has(.nonext), .home .mineg > :only-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .home > .nsec.lead:last-child { grid-column: 1 / -1; }
+  .golive { width: max-content; }
+  .meban a { display: flex; align-items: center; gap: 14px; }
   .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-  .home > div + div > .sec:first-child, .two > div + div > .sec:first-child { margin-top: 0; }
+  .two > div + div > .sec:first-child { margin-top: 0; }
   .two > div > .sec { margin-top: 0; }
   .crest-lg { width: 92px; height: 92px; }
   .seg.full { width: max-content; }

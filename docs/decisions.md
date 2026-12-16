@@ -128,4 +128,5 @@ Choices made during the work (the owner can change them):
 - "C'est moi" keeps the player in the browser only. No account, nothing is sent. Linking and unlinking happen on the "Moi" page only; the home page has a small banner that can be closed (owner, 2026-12-15: less invasive).
 - **Words: this is ball hockey.** Never "patineurs" or "skaters" in a visible text: "Joueurs" / "Players" (owner, 2026-12-15). The code keeps `skater` as a name.
 - The Teams page merged into the standings: approved by the owner (2026-12-15).
+- **The home page is short** (owner, 2026-12-15: "there's too much stuff", "I don't know what I'm supposed to be looking at"). It answers two questions: my next game, and what happens in the league now or just before. The standings, the leaders, the personal ranks and the ribbon (same games as the page) left the home page. Information density is for the pages people choose to open.
 - The tools (admin, captains) keep their look: `tools/site-classic.css` is a frozen copy of the old CSS.
