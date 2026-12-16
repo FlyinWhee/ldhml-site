@@ -108,6 +108,13 @@ a.icobtn:hover, button.icobtn:hover { border-color: var(--acc2); }
 .rg .t em { text-align: right; font: 500 10.5px/1 var(--f-text); color: var(--mut); font-variant-numeric: tabular-nums; }
 .rg .lo { color: var(--dim); }
 .ribbon .rib-cal { flex: none; width: 46px; display: grid; place-items: center; border-left: 1px solid var(--line); border-right: 0; color: var(--ink); }
+/* arrows: for a mouse only, a finger swipes */
+.rib-ar { display: none; flex: none; width: 34px; place-items: center; padding: 0; border: 0; border-radius: 0; background: var(--card2); color: var(--ink); cursor: pointer; }
+.rib-ar[data-rib="-1"] { border-right: 1px solid var(--line); }
+.rib-ar[data-rib="1"] { border-left: 1px solid var(--line); }
+.rib-ar:hover { background: var(--card); color: var(--white); }
+.rib-ar[aria-disabled="true"] { color: var(--dim); opacity: .45; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .ribbon:not(.fits) .rib-ar { display: grid; } }
 
 /* ---------- header ---------- */
 .top { position: relative; z-index: 20; background: var(--bg); }

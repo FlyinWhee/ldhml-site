@@ -61,6 +61,11 @@ for (const h of ['#home', '#standings']) { await go(h); assert.ok(w.document.que
 const ribDays = [...w.document.querySelectorAll('#ribbon .rd')].map((a) => a.getAttribute('href').slice(10));
 assert.ok(ribDays.includes(doneDays.filter((x) => x < today).at(-1)), 'ribbon shows the last night');
 if (openDays.length) assert.equal(w.document.querySelector('#ribbon .rd.nx').getAttribute('href'), '#schedule-' + openDays[0], 'ribbon marks the next night');
+const nightsAll = new Set([...data.games, ...((data.po && data.po.games) || [])].map((g) => g.date));
+assert.equal(ribDays.length, nightsAll.size, 'ribbon holds every night');
+assert.equal(w.document.querySelectorAll('#ribbon button[data-rib]').length, 2, 'ribbon has an arrow at each end');
+{ const sc = w.document.querySelector('#ribbon .rib-sc'); let by = 0; sc.scrollBy = (o) => { by = o.left; }; Object.defineProperty(sc, 'clientWidth', { value: 1000 });
+  w.document.querySelector('[data-rib="1"]').click(); assert.ok(by > 0, 'right arrow moves the ribbon'); w.document.querySelector('[data-rib="-1"]').click(); assert.ok(by < 0, 'left arrow moves it back'); }
 // 1d. "#teams" (old links) opens the standings, which are the team list
 await go('#teams');
 assert.equal(w.document.querySelectorAll('#main .tbl tbody tr').length, data.teams.length, 'the standings list every team');
