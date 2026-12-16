@@ -29,7 +29,7 @@ Cloudflare account owner: **Mathieu (personal account), for now** (2026-10-16). 
 browser ── /admin/ (pages, static assets: dist-tools/) ── /api/admin/... ──> Worker ──> D1
                                                                  └── reads /data/season.json (our snapshot; never NBHPA)
 ```
-- `build.mjs` writes `dist-tools/`: `tools/public/*`, `assets/site.css` (the site CSS with themes, badges, league logos), `assets/look.js`, `assets/ranks.js`, `data/season.json`. It also writes the same JSON at `dist/api/season.json` on the stats site (public data: leagues, teams, players and our ids).
+- `build.mjs` writes `dist-tools/`: `tools/public/*`, `assets/site.css` (`tools/site-classic.css`, the site look from before the December 2026 redesign, frozen, plus the league logos), `assets/look.js`, `assets/ranks.js`, `data/season.json`. It also writes the same JSON at `dist/api/season.json` on the stats site (public data: leagues, teams, players and our ids).
 - **Seasons** are a table. Every feature row links to a season. A captain's access is: one team, one league, one season (`captain_access`). Team names are copied at grant time. Revoked rows stay for history.
 - A team can be granted only when the season's NBHPA id matches the season in the data (`no_season_data` otherwise).
 

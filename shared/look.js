@@ -1,12 +1,13 @@
 /* How teams look, on every page (league pages, section pages, entry page). Read docs/presentation.md first.
  *
  * One file, so a team has the same colour, the same badge and the same name everywhere.
- * It runs in the browser (inlined by build.mjs into every page). ES5, no DOM access, returns HTML strings.
+ * It runs in the browser (inlined by build.mjs into every page). ES5, returns HTML strings (only closeSwitchers touches the page).
  *   LDLook.teamColor(slug, abb)    [colour, ink]: the ink is the text colour on top of the team colour
  *   LDLook.colorVar(slug, abb)     value for style="--tc:..." (sets --tc and --tx together)
  *   LDLook.crest(team, slug, size) team badge: the team colour with the code, and the team logo on top when it loads
  *   LDLook.abbLink(team, slug, href)  team code chip in the team colour, a link (title = full name)
  *   LDLook.leagueBadge(league, o)  league badge, a container: the league part (context link) + the team chips inside
+ *   LDLook.headBar(o), switcher(o), band(title, sub)  page header, league menu, closing band
  * team = { abb, name?, logo? }. size = '' | 'sm' | 'lg'.
  * A page that shows crests needs the two image handlers that the league pages and hub.js have: a logo gets class "ok"
  * when it loads (CSS shows it), and is removed when it fails (the colour and the code stay).
@@ -65,5 +66,29 @@
     var teams = (o.teams || []).map(function (tm) { return abbLink(tm, league.slug, tm.href); }).join('');
     return '<span class="lgb' + (o.size ? ' lgb-' + o.size : '') + '" data-t="' + esc(o.theme || league.theme || 'default') + '">' + head + (teams ? '<span class="abbs">' + teams + '</span>' : '') + '</span>';
   }
-  root.LDLook = { LOGO_BASE: LOGO_BASE, teamColor: teamColor, colorVar: colorVar, crest: crest, abbLink: abbLink, leagueBadge: leagueBadge };
+  /* ---- page frame: the same header and closing band on every page (league, section, entry) ---- */
+  var mark = function (logo) { return logo ? '<span class="mk lg-logo-' + esc(logo) + '" aria-hidden="true"></span>' : '<span class="mk dot" aria-hidden="true"></span>'; };
+  var STRIPES = '<span><i></i><i></i><i></i></span>';
+  /* League menu. o = { label, small, logo (logo key), title, groups: [{ name, links: [{ href, label, logo, theme, on }] }] } */
+  function switcher(o) {
+    return '<details class="lgsw"><summary aria-label="' + esc(o.title + ' : ' + o.label) + '">' + (o.logo ? mark(o.logo) : '') + '<span><b>' + esc(o.label) + '</b><small>' + esc(o.small || '') + '</small></span></summary><div class="lgsw-m">' +
+      o.groups.map(function (g) {
+        return '<div>' + (g.name ? '<p class="lab">' + esc(g.name) + '</p>' : '') + g.links.map(function (l) {
+          return '<a href="' + esc(l.href) + '"' + (l.theme ? ' data-t="' + esc(l.theme) + '"' : '') + (l.on ? ' aria-current="page"' : '') + '>' + (l.theme ? mark(l.logo) : '') + '<span>' + esc(l.label) + '</span></a>';
+        }).join('') + '</div>';
+      }).join('') + '</div></details>';
+  }
+  /* o = { home (href of the wordmark), homeLabel, switcher, nav, end }: html parts. The wordmark is the CSS class "wm" (build.mjs). */
+  function headBar(o) {
+    return '<div class="hd"><div class="hd-st" aria-hidden="true">' + STRIPES + '</div><div class="hd-in"><a class="wm" href="' + esc(o.home) + '" aria-label="LDHML, ' + esc(o.homeLabel) + '"></a>' +
+      (o.switcher || '') + (o.nav || '') + (o.end ? '<div class="hd-end">' + o.end + '</div>' : '') + '</div></div><div class="slant" aria-hidden="true"><i></i><i></i><i></i></div>';
+  }
+  function band(title, sub) {
+    return '<div class="st" aria-hidden="true">' + STRIPES + STRIPES + '</div><h2 class="ph"><span>' + esc(title) + '</span></h2><p>' + esc(sub) + '</p>';
+  }
+  /* A click outside the open league menu closes it. el: the clicked element (null: close always). */
+  function closeSwitchers(el) {
+    Array.prototype.forEach.call(document.querySelectorAll('.lgsw[open]'), function (d) { if (!el || !d.contains(el)) d.removeAttribute('open'); });
+  }
+  root.LDLook = { headBar: headBar, switcher: switcher, band: band, closeSwitchers: closeSwitchers, LOGO_BASE: LOGO_BASE, teamColor: teamColor, colorVar: colorVar, crest: crest, abbLink: abbLink, leagueBadge: leagueBadge };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,8 +1,5 @@
   var D = JSON.parse(document.getElementById('league-data').textContent);
   /* D.league: this league (slug, theme, short name). D.registry: every league. D.base: path to the LDHML home page. */
-  /* The league theme can be switched off for the default look. The choice is saved in the browser and shared by every page. */
-  var THEME_ON = true;
-  try { THEME_ON = localStorage.getItem('ldhml-theme') !== 'off'; } catch (e) { /* storage can be blocked */ }
   var LG = D.league || { slug: 'retro', theme: 'retro', short: 'Retro', name: 'LDHML Retro' };
   /* People have our own ids ("L0001", see registry/people.json). NBHPA gives a person one nid and sometimes several
    * player_id values (registrations). D.ids from the build: pids { player_id: id }, nids { nid: id },
@@ -21,99 +18,112 @@
   };
   var norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
 
+  /* ================= the visitor's own player ("C'est moi") =================
+   * Chosen once, kept in this browser only (no account, nothing is sent). Our person id is the same in every league, so one
+   * choice works on every page. { id, name, at: page where it was chosen (from the site root) } */
+  var ME = null;
+  try { ME = JSON.parse(localStorage.getItem('ldhml-me') || 'null'); if (!ME || !/^[A-Za-z0-9]+$/.test(ME.id || '')) ME = null; } catch (e) { ME = null; }
+  function setMe(id) {
+    ME = id && people[id] ? { id: id, name: people[id].name, at: (D.section ? D.section.path + '/' : '') + (LG.path || LG.slug) + '/' } : null;
+    try { if (ME) localStorage.setItem('ldhml-me', JSON.stringify(ME)); else localStorage.removeItem('ldhml-me'); } catch (e) { /* storage can be blocked */ }
+  }
+  var meHere = function () { return ME && people[ME.id] ? people[ME.id] : null; };
+  var isMe = function (id) { return !!ME && ME.id === id; };
+  /* Their team in this league (code), or ''. */
+  var myTeam = function () { var p = meHere(); return p ? p.main || p.teams[0] || '' : ''; };
+  var mineG = function (g) { var a = myTeam(), tm = a && TA[a]; return !!tm && (g.away === tm.id || g.home === tm.id); };
+
   /* ================= language ================= */
   var STR = {
     en: {
       home: 'Home', standings: 'Standings', schedule: 'Schedule', players: 'Players', goalies: 'Goalies', leaders: 'Leaders',
       search: 'Search teams and players', noMatch: 'No team or player found', lang: 'FR',
-      finals: '{n} final scores', progress: '{p} of {n} games played, {g} goals scored',
-      nextNight: 'Next game night', fullStandings: 'Full standings', fullSchedule: 'Full schedule', allLeaders: 'All leaders',
-      nextGames: 'Next games', game: 'game', games: 'games', rank: 'Rank', team: 'Team', player: 'Player', goalie: 'Goalie', teams: 'Teams',
-      final: 'Final', cancelled: 'Cancelled', summary: 'Official summary',
-      all: 'All', results: 'Results', upcoming: 'Upcoming', allTeams: 'All teams', women: 'Women', men: 'Men', allPlayers: 'All players',
-      filterPlayers: 'Filter by name', nPlayers: '{n} players', nGoalies: '{n} goalies', nGames: '{n} games',
-      standingsLede: 'Points are 2 for a win and 1 for a tie. Click a column to sort.',
-      scheduleLede: 'Every game of the regular season, with scores as they come in.',
-      playersLede: 'Skater stats combine all the teams a player has played for this season.',
-      goaliesLede: 'Goalie stats for the season. Leaders need at least 2 games played.',
-      leadersLede: 'Top 10 in each category. Per-game and goalie leaders need at least 2 games played.',
-      skaters: 'Skaters', record: 'Record', pts: 'Points', gf: 'Goals for', ga: 'Goals against', diff: 'Goal difference', gfpg: 'Goals per game',
-      leagueRank: 'League rank', last5: 'Last 5 games', scheduleResults: 'Schedule and results', officialTeam: 'Official team page',
-      alsoPlayed: 'Subbed for', rating: 'Rating', skaterStats: 'Skater stats', goalieStats: 'Goalie stats', combined: 'Stats combine every team this person played for this season.',
+      fullStandings: 'Full standings', allLeaders: 'All leaders',
+      game: 'game', games: 'games', rank: 'Rank', team: 'Team', player: 'Player', goalie: 'Goalie', teams: 'Teams',
+      final: 'Final', cancelled: 'Cancelled',
+      all: 'All', allTeams: 'All teams', women: 'Women', men: 'Men',
+      filterPlayers: 'Filter by name', nPlayers: '{n} players', nGoalies: '{n} goalies',
+      record: 'Record', pts: 'Points', gf: 'Goals for', ga: 'Goals against', diff: 'Goal difference', gfpg: 'Goals per game',
+      alsoPlayed: 'Subbed for', skaterStats: 'Skater stats', goalieStats: 'Goalie stats',
       notFound: 'Page not found', notFoundText: 'This page does not exist in the current snapshot.', backHome: 'Back to the home page',
-      noGames: 'No games match these filters.', noPlayers: 'No players match these filters.', noData: 'No data yet.',
-      footUpdated: 'Data updated: {t}', footSource: 'Unofficial preview. All numbers come from the public NBHPA league data.',
-      chW: 'W', chL: 'L', chT: 'T', place: '{n}', wonOver: 'Won {a}-{b} against {o}', lostTo: 'Lost {a}-{b} to {o}', tiedWith: 'Tied {a}-{b} with {o}',
-      streak: 'Streak', min2: 'min. 2 GP', ptsPerGame: 'Points per game', penMin: 'Penalty minutes', saves: 'Save %', gaaFull: 'Goals against average',
+      noPlayers: 'No players match these filters.', noData: 'No data yet.',
+      footSource: 'Unofficial preview. All numbers come from the public NBHPA league data.',
+      chW: 'W', chL: 'L', chT: 'T', wonOver: 'Won {a}-{b} against {o}', lostTo: 'Lost {a}-{b} to {o}', tiedWith: 'Tied {a}-{b} with {o}',
+      min2: 'min. 2 GP', ptsPerGame: 'Points per game', penMin: 'Penalty minutes', saves: 'Save %', gaaFull: 'Goals against average',
       wins: 'Wins', shutouts: 'Shutouts', points: 'Points', goals: 'Goals', assists: 'Assists',
-      boxScore: 'Box score', total: 'Total', gameLog: 'Game log', date: 'Date', opp: 'Opponent', result: 'Result', scoring: 'Scoring',
+      boxScore: 'Box score', total: 'Total', gameLog: 'Game log', date: 'Date', opp: 'Opponent', result: 'Result',
       penalties: 'Penalties', noPens: 'No penalties', teamGoal: 'Team goal (scorer not recorded)', shots: 'Shots', officialFeed: 'Official NBHPA live feed', doneGames: 'Finished games ({n})', liveBox: 'Live box score →', boxLoading: 'Loading {n} game(s) from the league…', noBox: 'The box score for this game is not available yet.',
-      noGoalie: 'No goalie recorded', gameNight: 'Game night', seasonTotal: 'Season', timeline: 'Goal timeline',
+      noGoalie: 'No goalie recorded', seasonTotal: 'Season', timeline: 'Goal timeline',
       logGap: 'The game log lists {n} games. The league’s season totals count {gp}.', dblLegend: 'Number = team score. Ringed dot = goal worth 2.', ambNote: 'A goal by a woman counts for 2. Some goals have no scorer in the league data, so their value is unknown. A score marked + is a minimum.', unscored: '{n} of {total} goals have no scorer in the league data.',
-      officialPlayer: 'Official player page', minor: 'minor', court: 'Court', vs: 'vs', at: 'at', ot: 'OT', per: 'P{n}', saved: 'saves', noLog: 'No game log yet.',
-      firstGame: 'Game', surface: 'Court {n}', fullBox: 'Full box score', away: 'Away', home: 'Home', hit: 'Hot streak', night: 'Night',
-      live: 'Live', liveNow: 'LIVE', tonight: '{n} games tonight', liveLede: 'Scores, shots and penalties update by themselves while a game is on. You do not need to reload the page.',
-      noGameToday: 'No game today. Next game night: {d}.', noGameLeft: 'No game left this season. Last game night: {d}.', inBox: 'In the penalty box', goalieOn: 'Goalie', notStarted: 'Not started', pregame: 'Starts at {t}',
-      recentGoals: 'Latest goals', detailsSoon: 'Goal and penalty details appear here when the league publishes them.', liveFinalWait: 'Final. The league is still updating the box score.',
-      liveFresh: 'Live. Checked {a}.', liveChecking: 'Checking for live data…', liveOffline: 'Showing data from {t}. Live updates are not available right now.', ago: '{n} s ago', agoMin: '{n} min ago', justNow: 'just now',
+      minor: 'minor', ot: 'OT', per: 'P{n}', noLog: 'No game log yet.',
+      surface: 'Court {n}',
+      live: 'Live', liveNow: 'LIVE', liveLede: 'Scores, shots and penalties update by themselves while a game is on. You do not need to reload the page.',
+      noGameToday: 'No game today. Next game night: {d}.', noGameLeft: 'No game left this season. Last game night: {d}.', inBox: 'In the penalty box', goalieOn: 'Goalie', pregame: 'Starts at {t}',
+      recentGoals: 'Latest goals', detailsSoon: 'Goal and penalty details appear here when the league publishes them.',
+      liveOffline: 'Showing data from {t}. Live updates are not available right now.', ago: '{n} s ago', agoMin: '{n} min ago', justNow: 'just now',
       scopeMain: 'Main team', scopeAll: 'All teams', scopeLabel: 'Stats shown',
-      scopeNoteMain: 'Each player counts only what he did for his main team (the team he played most games for). Substitute games for other teams are left out.',
-      scopeNoteAll: 'Each player counts every game he played in this league, for all teams, substitute games included. This matches the totals on the official site.',
-      alsoShort: 'SUB:', more: 'More', subs: 'Substitutes', subsNote: 'Players of other teams who filled in. Numbers are for games with this team only.', byTeam: 'By team', mainTag: 'Main team', teamCol: 'Team',
-      teamsLede: 'All {n} teams in standings order. Open a team for its roster, substitutes and schedule.',
-      shotsLive: 'Shots on goal', pickLabel: 'League', searchPh: 'Search', assistsLabel: 'Assists:', themeLabel: 'Theme', themeTipOff: 'Switch off the league theme (default look)', themeTipOn: 'Switch the league theme on', hubName: 'LDHML home', allLeagues: 'All leagues', footHub: 'All LDHML leagues', clockLabel: 'Clock', openGame: 'Open the game page',
+      alsoShort: 'SUB:', subs: 'Substitutes', subsNote: 'Players of other teams who filled in. Numbers are for games with this team only.', byTeam: 'By team', mainTag: 'Main team', teamCol: 'Team',
+      shotsLive: 'Shots on goal', assistsLabel: 'Assists:', hubName: 'LDHML home', footHub: 'All LDHML leagues', clockLabel: 'Clock', openGame: 'Open the game page',
       ratingS: 'Skater rating', ratingG: 'Goalie rating', alsoIn: 'See also:', sectionProfile: '{s} profile', allLeaguesOf: 'All {s} leagues', footSection: 'All {s} leagues', inLeague: '{p}: stats in {l}', subTag: 'SUB',
-      playoffs: 'Playoffs', statsMenu: 'Stats', poTag: 'Playoffs', poLede: 'The playoff games of the season. They do not count in the season standings or the season stats: their numbers are here, and next to the season numbers on each team and player page.',
-      poRecords: 'Playoff records', poGames: 'Playoff games', poSkaters: 'Playoff skaters', poGoalies: 'Playoff goalies', poLeaders: 'Playoff leaders',
+      playoffs: 'Playoffs', poTag: 'Playoffs',
+      poRecords: 'Playoff records', poSkaters: 'Playoff skaters', poGoalies: 'Playoff goalies', poLeaders: 'Playoff leaders',
       poNoStats: 'The playoff stats appear here after the first playoff game.', poStatsNote: 'Playoff numbers come from the box scores: every team, substitute games included.',
       seasonRank: 'Season rank', seasonCol: 'Season', poCol: 'Playoffs', totalCol: 'Total', seasonAndPo: 'Season and playoffs', poLog: 'Playoff game log',
-      allPlayoffs: 'All playoffs', scheduleLedePo: 'Every game of the season and of the playoffs, with scores as they come in.', poRecordShort: 'Playoffs', poNext: 'Next playoff games', poNextLine: 'Next playoff games: {d}, {n} (above).', poResults: 'Playoff results'
+      allPlayoffs: 'All playoffs', poNext: 'Next playoff games', poResults: 'Playoff results',
+      stats: 'Stats', statsTitle: 'Statistics', me: 'Me', skTab: 'Skaters', tonightT: 'Tonight', lastNightT: 'Last game night', nextNightT: 'Next game night',
+      yourNext: 'Your next game', yourLive: 'Your game', inDays: 'in {n} days', tomorrow: 'tomorrow', tonightS: 'tonight', preview: 'Preview', yourSeason: 'Your season', yourPage: 'Your page', lastGame: 'Last game',
+      whoTitle: 'Who are you?', whoText: 'Pick your name once. The site then shows your next game and your stats first. No account: the choice stays on this device.', whoPh: 'Your name', thatsMe: 'This is me', welcome: 'Welcome', changeMe: 'Change player',
+      notHere: '{p} does not play in this league this season.', noNext: 'No upcoming game for {t}.', yourTeam: 'Your team',
+      week: 'Week {n}', poWeek: 'Playoffs {n}', nGoals: '{n} goals', todayLink: 'Today', noTeamGame: 'This team has no game that night.', prevNight: 'Previous game night', nextNightA: 'Following game night', nGm: '{n} gm', allShort: 'All',
+      icsTeam: 'Calendar: {t}', icsLeague: 'League calendar', icsGame: 'Add to my calendar', ptsRule: 'W = 2 pts, T = 1 pt.',
+      nextShort: 'Next', tabGames: 'Games', tabRoster: 'Roster', regulars: 'Regular skaters', duel: 'Meeting', firstDuel: 'First meeting of the season', watch: 'Players to watch', period: 'Period {n}', overtime: 'Overtime',
+      race: 'The race to the playoffs', raceCup: 'The race to the championship', leagueFull: 'Lanaudière mixed dek hockey league', womanNote: 'Her goals count for 2 on the team score.', tie: '(tied)', seeAll: 'All', womenPts: 'Points · women', noAssist: 'Unassisted',
+      teamGoalS: 'Scorer not recorded', close: 'Close', mainNav: 'Main menu', ribbonL: 'Scores and next games', fullCal: 'Full schedule', switchL: 'Change league', langName: 'Français', langAria: 'Passer au français', scopeShort: 'Main team only: substitute games for other teams are left out.', scopeShortAll: 'Every game in this league, substitute games included.', womanGoal: 'A goal by a woman counts for 2 on the team score, 1 in these stats.', plusSubs: 'Also subbed for: {t}', regSeason: 'regular season', vsS: 'vs', liveAll: 'Follow live'
     },
     fr: {
       home: 'Accueil', standings: 'Classement', schedule: 'Calendrier', players: 'Joueurs', goalies: 'Gardiens', leaders: 'Meneurs',
       search: 'Chercher une équipe ou un joueur', noMatch: 'Aucune équipe ni aucun joueur trouvé', lang: 'EN',
-      finals: '{n} résultats finaux', progress: '{p} matchs joués sur {n}, {g} buts marqués',
-      nextNight: 'Prochaine soirée', fullStandings: 'Classement complet', fullSchedule: 'Calendrier complet', allLeaders: 'Tous les meneurs',
-      nextGames: 'Prochains matchs', game: 'match', games: 'matchs', rank: 'Rang', team: 'Équipe', player: 'Joueur', goalie: 'Gardien', teams: 'Équipes',
-      final: 'Final', cancelled: 'Annulé', summary: 'Sommaire officiel',
-      all: 'Tous', results: 'Résultats', upcoming: 'À venir', allTeams: 'Toutes les équipes', women: 'Femmes', men: 'Hommes', allPlayers: 'Tous les joueurs',
-      filterPlayers: 'Filtrer par nom', nPlayers: '{n} joueurs', nGoalies: '{n} gardiens', nGames: '{n} matchs',
-      standingsLede: 'Une victoire vaut 2 points et une nulle vaut 1 point. Cliquez sur une colonne pour trier.',
-      scheduleLede: 'Tous les matchs de la saison régulière, avec les pointages au fur et à mesure.',
-      playersLede: 'Les statistiques additionnent toutes les équipes pour lesquelles le joueur a joué cette saison.',
-      goaliesLede: 'Statistiques des gardiens pour la saison. Les meneurs doivent avoir joué au moins 2 matchs.',
-      leadersLede: 'Les 10 meilleurs de chaque catégorie. Les moyennes par match et les gardiens exigent au moins 2 matchs joués.',
-      skaters: 'Joueurs', record: 'Fiche', pts: 'Points', gf: 'Buts pour', ga: 'Buts contre', diff: 'Différentiel', gfpg: 'Buts par match',
-      leagueRank: 'Rang dans la ligue', last5: '5 derniers matchs', scheduleResults: 'Calendrier et résultats', officialTeam: 'Page officielle de l’équipe',
-      alsoPlayed: 'Remplaçant pour', rating: 'Cote', skaterStats: 'Statistiques de joueur', goalieStats: 'Statistiques de gardien', combined: 'Les statistiques additionnent toutes les équipes pour lesquelles cette personne a joué cette saison.',
+      fullStandings: 'Classement complet', allLeaders: 'Tous les meneurs',
+      game: 'match', games: 'matchs', rank: 'Rang', team: 'Équipe', player: 'Joueur', goalie: 'Gardien', teams: 'Équipes',
+      final: 'Final', cancelled: 'Annulé',
+      all: 'Tous', allTeams: 'Toutes les équipes', women: 'Femmes', men: 'Hommes',
+      filterPlayers: 'Filtrer par nom', nPlayers: '{n} joueurs', nGoalies: '{n} gardiens',
+      record: 'Fiche', pts: 'Points', gf: 'Buts pour', ga: 'Buts contre', diff: 'Différentiel', gfpg: 'Buts par match',
+      alsoPlayed: 'Remplaçant pour', skaterStats: 'Statistiques de joueur', goalieStats: 'Statistiques de gardien',
       notFound: 'Page introuvable', notFoundText: 'Cette page n’existe pas dans les données actuelles.', backHome: 'Retour à l’accueil',
-      noGames: 'Aucun match ne correspond à ces filtres.', noPlayers: 'Aucun joueur ne correspond à ces filtres.', noData: 'Aucune donnée pour le moment.',
-      footUpdated: 'Données mises à jour : {t}', footSource: 'Aperçu non officiel. Tous les chiffres viennent des données publiques de la ligue (NBHPA).',
-      chW: 'V', chL: 'D', chT: 'N', place: '{n}', wonOver: 'Victoire {a}-{b} contre {o}', lostTo: 'Défaite {a}-{b} contre {o}', tiedWith: 'Nulle {a}-{b} avec {o}',
-      streak: 'Séquence', min2: '2 MJ min.', ptsPerGame: 'Points par match', penMin: 'Minutes de pénalité', saves: '% d’arrêt', gaaFull: 'Moyenne de buts alloués',
+      noPlayers: 'Aucun joueur ne correspond à ces filtres.', noData: 'Aucune donnée pour le moment.',
+      footSource: 'Aperçu non officiel. Tous les chiffres viennent des données publiques de la ligue (NBHPA).',
+      chW: 'V', chL: 'D', chT: 'N', wonOver: 'Victoire {a}-{b} contre {o}', lostTo: 'Défaite {a}-{b} contre {o}', tiedWith: 'Nulle {a}-{b} avec {o}',
+      min2: '2 MJ min.', ptsPerGame: 'Points par match', penMin: 'Minutes de pénalité', saves: '% d’arrêt', gaaFull: 'Moyenne de buts alloués',
       wins: 'Victoires', shutouts: 'Blanchissages', points: 'Points', goals: 'Buts', assists: 'Aides',
-      boxScore: 'Feuille de match', total: 'Total', gameLog: 'Journal des matchs', date: 'Date', opp: 'Adversaire', result: 'Résultat', scoring: 'Pointage',
+      boxScore: 'Feuille de match', total: 'Total', gameLog: 'Journal des matchs', date: 'Date', opp: 'Adversaire', result: 'Résultat',
       penalties: 'Pénalités', noPens: 'Aucune pénalité', teamGoal: 'But d’équipe (marqueur non inscrit)', shots: 'Tirs', officialFeed: 'Flux officiel NBHPA en direct', doneGames: 'Matchs terminés ({n})', liveBox: 'Feuille de match en direct →', boxLoading: 'Chargement de {n} match(s) depuis la ligue…', noBox: 'La feuille de match n’est pas encore disponible.',
-      noGoalie: 'Aucun gardien inscrit', gameNight: 'Soirée de match', seasonTotal: 'Saison', timeline: 'Chronologie des buts',
+      noGoalie: 'Aucun gardien inscrit', seasonTotal: 'Saison', timeline: 'Chronologie des buts',
       logGap: 'Le journal compte {n} matchs. Les totaux de saison de la ligue en comptent {gp}.', dblLegend: 'Chiffre = pointage de l’équipe. Point cerclé = but qui vaut 2.', ambNote: 'Un but marqué par une femme compte pour 2. Certains buts n’ont pas de marqueur dans les données de la ligue, donc leur valeur est inconnue. Un pointage marqué + est un minimum.', unscored: '{n} buts sur {total} n’ont pas de marqueur dans les données de la ligue.',
-      officialPlayer: 'Page officielle du joueur', minor: 'mineure', court: 'Surface', vs: 'contre', at: 'à', ot: 'PROL', per: 'P{n}', saved: 'arrêts', noLog: 'Aucun match pour le moment.',
-      firstGame: 'Match', surface: 'Surface {n}', fullBox: 'Feuille de match complète', away: 'Visiteur', home: 'Domicile', hit: 'En feu', night: 'Soirée',
-      live: 'En direct', liveNow: 'EN DIRECT', tonight: '{n} matchs ce soir', liveLede: 'Les pointages, les tirs et les pénalités se mettent à jour tout seuls pendant un match. Pas besoin de recharger la page.',
-      noGameToday: 'Aucun match aujourd’hui. Prochaine soirée : {d}.', noGameLeft: 'Plus aucun match cette saison. Dernière soirée : {d}.', inBox: 'Au banc des pénalités', goalieOn: 'Gardien', notStarted: 'Pas commencé', pregame: 'Début à {t}',
-      recentGoals: 'Derniers buts', detailsSoon: 'Les détails des buts et des pénalités apparaissent ici dès que la ligue les publie.', liveFinalWait: 'Final. La ligue met encore la feuille de match à jour.',
-      liveFresh: 'En direct. Vérifié {a}.', liveChecking: 'Recherche de données en direct…', liveOffline: 'Données du {t}. Les mises à jour en direct ne sont pas disponibles pour le moment.', ago: 'il y a {n} s', agoMin: 'il y a {n} min', justNow: 'à l’instant',
+      minor: 'mineure', ot: 'PROL', per: 'P{n}', noLog: 'Aucun match pour le moment.',
+      surface: 'Surface {n}',
+      live: 'En direct', liveNow: 'EN DIRECT', liveLede: 'Les pointages, les tirs et les pénalités se mettent à jour tout seuls pendant un match. Pas besoin de recharger la page.',
+      noGameToday: 'Aucun match aujourd’hui. Prochaine soirée : {d}.', noGameLeft: 'Plus aucun match cette saison. Dernière soirée : {d}.', inBox: 'Au banc des pénalités', goalieOn: 'Gardien', pregame: 'Début à {t}',
+      recentGoals: 'Derniers buts', detailsSoon: 'Les détails des buts et des pénalités apparaissent ici dès que la ligue les publie.',
+      liveOffline: 'Données du {t}. Les mises à jour en direct ne sont pas disponibles pour le moment.', ago: 'il y a {n} s', agoMin: 'il y a {n} min', justNow: 'à l’instant',
       scopeMain: 'Équipe principale', scopeAll: 'Toutes les équipes', scopeLabel: 'Statistiques affichées',
-      scopeNoteMain: 'Chaque joueur compte seulement ce qu’il a fait pour son équipe principale (celle pour qui il a joué le plus de matchs). Les matchs de remplacement pour d’autres équipes sont exclus.',
-      scopeNoteAll: 'Chaque joueur compte tous ses matchs dans cette ligue, pour toutes les équipes, remplacements inclus. C’est ce que montre le site officiel.',
-      alsoShort: 'SUB:', more: 'Plus', subs: 'Remplaçants', subsNote: 'Joueurs d’autres équipes qui ont remplacé. Les chiffres comptent seulement les matchs avec cette équipe.', byTeam: 'Par équipe', mainTag: 'Équipe principale', teamCol: 'Équipe',
-      teamsLede: 'Les {n} équipes selon le classement. Ouvrez une équipe pour voir sa formation, ses remplaçants et son calendrier.',
-      shotsLive: 'Tirs au but', pickLabel: 'Ligue', searchPh: 'Chercher', assistsLabel: 'Passes :', themeLabel: 'Thème', themeTipOff: 'Désactiver le thème de la ligue (look par défaut)', themeTipOn: 'Activer le thème de la ligue', hubName: 'Accueil LDHML', allLeagues: 'Toutes les ligues', footHub: 'Toutes les ligues LDHML', clockLabel: 'Horloge', openGame: 'Ouvrir la page du match',
+      alsoShort: 'SUB:', subs: 'Remplaçants', subsNote: 'Joueurs d’autres équipes qui ont remplacé. Les chiffres comptent seulement les matchs avec cette équipe.', byTeam: 'Par équipe', mainTag: 'Équipe principale', teamCol: 'Équipe',
+      shotsLive: 'Tirs au but', assistsLabel: 'Passes :', hubName: 'Accueil LDHML', footHub: 'Toutes les ligues LDHML', clockLabel: 'Horloge', openGame: 'Ouvrir la page du match',
       ratingS: 'Cote de joueur', ratingG: 'Cote de gardien', alsoIn: 'Voir aussi :', sectionProfile: 'Profil {s}', allLeaguesOf: 'Toutes les ligues {s}', footSection: 'Toutes les ligues {s}', inLeague: '{p} : statistiques dans {l}', subTag: 'SUB',
-      playoffs: 'Séries', statsMenu: 'Statistiques', poTag: 'Séries', poLede: 'Les matchs des séries de la saison. Ils ne comptent pas dans le classement ni dans les statistiques de la saison : leurs chiffres sont ici, et à côté des chiffres de la saison sur chaque page d’équipe et de joueur.',
-      poRecords: 'Fiches des séries', poGames: 'Matchs des séries', poSkaters: 'Joueurs en séries', poGoalies: 'Gardiens en séries', poLeaders: 'Meneurs des séries',
+      playoffs: 'Séries', poTag: 'Séries',
+      poRecords: 'Fiches des séries', poSkaters: 'Joueurs en séries', poGoalies: 'Gardiens en séries', poLeaders: 'Meneurs des séries',
       poNoStats: 'Les statistiques des séries apparaissent ici après le premier match des séries.', poStatsNote: 'Les chiffres des séries viennent des feuilles de match : toutes les équipes, remplacements inclus.',
       seasonRank: 'Rang saison', seasonCol: 'Saison', poCol: 'Séries', totalCol: 'Total', seasonAndPo: 'Saison et séries', poLog: 'Journal des séries',
-      allPlayoffs: 'Toutes les séries', scheduleLedePo: 'Tous les matchs de la saison et des séries, avec les pointages au fur et à mesure.', poRecordShort: 'Séries', poNext: 'Prochains matchs des séries', poNextLine: 'Prochains matchs des séries : {d}, {n} (ci-dessus).', poResults: 'Résultats des séries'
+      allPlayoffs: 'Toutes les séries', poNext: 'Prochains matchs des séries', poResults: 'Résultats des séries',
+      stats: 'Stats', statsTitle: 'Statistiques', me: 'Moi', skTab: 'Patineurs', tonightT: 'Ce soir', lastNightT: 'Dernière soirée', nextNightT: 'Prochaine soirée',
+      yourNext: 'Ton prochain match', yourLive: 'Ton match', inDays: 'dans {n} jours', tomorrow: 'demain', tonightS: 'ce soir', preview: 'Aperçu', yourSeason: 'Ta saison', yourPage: 'Ta fiche', lastGame: 'Dernier match',
+      whoTitle: 'Qui es-tu ?', whoText: 'Choisis ton nom une fois. Le site montre ensuite ton prochain match et tes stats en premier. Sans compte : le choix reste sur cet appareil.', whoPh: 'Ton nom', thatsMe: 'C’est moi', welcome: 'Bienvenue', changeMe: 'Changer de joueur',
+      notHere: '{p} ne joue pas dans cette ligue cette saison.', noNext: 'Aucun match à venir pour {t}.', yourTeam: 'Ton équipe',
+      week: 'Sem. {n}', poWeek: 'Séries {n}', nGoals: '{n} buts', todayLink: 'Aujourd’hui', noTeamGame: 'Cette équipe ne joue pas ce soir-là.', prevNight: 'Soirée précédente', nextNightA: 'Soirée suivante', nGm: '{n} m.', allShort: 'Toutes',
+      icsTeam: 'Agenda : {t}', icsLeague: 'Agenda de la ligue', icsGame: 'Ajouter à mon agenda', ptsRule: 'V = 2 pts, N = 1 pt.',
+      nextShort: 'Prochain', tabGames: 'Matchs', tabRoster: 'Formation', regulars: 'Joueurs réguliers', duel: 'Duel', firstDuel: 'Premier duel de la saison', watch: 'À surveiller', period: 'Période {n}', overtime: 'Prolongation',
+      race: 'La course aux séries', raceCup: 'La course au championnat', leagueFull: 'Ligue de dek hockey mixte de Lanaudière', womanNote: 'Ses buts valent 2 au pointage de l’équipe.', tie: '(égalité)', seeAll: 'Tout', womenPts: 'Points · femmes', noAssist: 'Sans aide',
+      teamGoalS: 'Marqueur non inscrit', close: 'Fermer', mainNav: 'Menu principal', ribbonL: 'Résultats et prochains matchs', fullCal: 'Calendrier complet', switchL: 'Changer de ligue', langName: 'English', langAria: 'Switch to English', scopeShort: 'Équipe principale seulement : les matchs de remplacement pour d’autres équipes sont exclus.', scopeShortAll: 'Tous les matchs dans cette ligue, remplacements inclus.', womanGoal: 'Un but d’une femme vaut 2 au pointage de l’équipe, 1 dans ces stats.', plusSubs: 'Aussi remplaçant pour : {t}', regSeason: 'saison régulière', vsS: 'vs', liveAll: 'Suivre en direct'
     }
   };
   var COLS = {
@@ -133,6 +143,8 @@
   var fmtDay = function (s) { return parseD(s).toLocaleDateString(loc(), { weekday: 'long', month: 'long', day: 'numeric' }); };
   var fmtShort = function (s) { return parseD(s).toLocaleDateString(loc(), { weekday: 'short', month: 'short', day: 'numeric' }); };
   var fmtStamp = function (iso) { try { return new Date(iso).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto' }); } catch (e) { return iso; } };
+  /* Game time as people write it: 18h45 in French, 18:45 in English. */
+  var fTime = function (s) { return lang === 'fr' ? String(s || '').replace(':', 'h') : String(s || ''); };
   var f2 = function (n) { return Number(n).toFixed(2); };
   var pct = function (n) { return Number(n).toFixed(3).replace(/^0/, ''); };
   var mins = function (sec) { return Math.round(sec / 60); };
@@ -305,6 +317,35 @@
       o.teams.sort(function (a, b) { return (a === m ? -1 : b === m ? 1 : 0) || gpOf(o.id, b) - gpOf(o.id, a); });
     });
     buildPlayoffs();
+    buildNights();
+  }
+
+  /* ================= game nights =================
+   * The league plays one or two nights a week: the calendar, the ribbon and the home page are built on nights.
+   * NIGHTS: [{ date, games, po, tag: { po, n } }] in date order. The tag counts weeks (Monday to Sunday), the season and the
+   * playoffs apart: "Sem. 9", "Séries 1". */
+  var NIGHTS = [];
+  function buildNights() {
+    var by = {}, wk = { s: {}, p: {} }, cnt = { s: 0, p: 0 };
+    NIGHTS = [];
+    allGames.forEach(function (g) {
+      if (!by[g.date]) NIGHTS.push(by[g.date] = { date: g.date, games: [], po: false });
+      by[g.date].games.push(g);
+      if (g.po) by[g.date].po = true;
+    });
+    NIGHTS.forEach(function (n) {
+      var p = n.date.split('-').map(Number), w = Math.floor((Date.UTC(p[0], p[1] - 1, p[2]) / 864e5 + 3) / 7), k = n.po ? 'p' : 's';
+      if (!wk[k][w]) wk[k][w] = ++cnt[k];
+      n.tag = { po: n.po, n: wk[k][w] };
+    });
+  }
+  var nightTag = function (n) { return t(n.tag.po ? 'poWeek' : 'week', { n: n.tag.n }); };
+  /* cur: tonight, or the next night with a game to play (null when the season is over). last: the latest night before it with a score. after: the one that follows. */
+  function nightsNow() {
+    var td = todayStr(), on = NIGHTS.filter(function (n) { return n.games.some(function (g) { return !g.cancelled; }); });
+    var next = on.filter(function (n) { return n.date >= td; });
+    var past = on.filter(function (n) { return n.date < td && n.games.some(function (g) { return played(eff(g)); }); });
+    return { today: !!next[0] && next[0].date === td, last: past[past.length - 1] || null, prev: past[past.length - 2] || null, cur: next[0] || null, after: next[1] || null };
   }
 
   /* ================= the playoffs =================
@@ -427,9 +468,7 @@
   var liveList = function () { return allGames.filter(function (g) { return liveOf(g.id); }); };
 
   /* ================= small components ================= */
-  var ICON_EXT = '<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  var BALL = '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" style="fill:var(--mark-a)"/><path d="M6 11a15 15 0 0 1 10-7" fill="none" style="stroke:var(--mark-b)" stroke-width="2" stroke-linecap="round" opacity=".7"/><g fill="#0A1218"><circle cx="18" cy="8" r="2.1"/><circle cx="18" cy="28" r="2.1"/><circle cx="8" cy="18" r="2.1"/><circle cx="28" cy="18" r="2.1"/><circle cx="11" cy="11" r="2.1"/><circle cx="25" cy="11" r="2.1"/><circle cx="11" cy="25" r="2.1"/><circle cx="25" cy="25" r="2.1"/><circle cx="18" cy="18" r="2.1"/></g></svg>';
 
   /* LED dot-matrix numerals, like the scoreboard on the wall of the arena. Each glyph is a grid of 7 rows. */
   var GLYPH = {
@@ -477,16 +516,13 @@
   function crest(abb, size) {
     return LDLook.crest(TA[abb] || { abb: abb }, LG.slug, size);
   }
+  /* Team code chip in the team colour (shared/look.js). With href: a link to the team page. */
+  var tchip = function (abb, link) { var tm = TA[abb]; return LDLook.abbLink(tm || { abb: abb }, LG.slug, link && tm ? '#team-' + tm.id : ''); };
   function teamCell(id) {
     var tm = T[id]; if (!tm) return '';
-    return '<span class="tcell">' + crest(tm.abb, 'sm') + '<a class="tl strong" href="#team-' + tm.id + '">' + esc(tm.name) + '</a></span>';
+    return '<span class="tcell">' + tchip(tm.abb, true) + '<a class="tl strong" href="#team-' + tm.id + '">' + esc(tm.name) + '</a></span>';
   }
-  function abbLinks(list) {
-    return '<span class="abbs">' + list.map(function (a) {
-      var tm = TA[a];
-      return tm ? '<a href="#team-' + tm.id + '" style="--tc:' + colorOf(a) + '" title="' + esc(tm.name) + '">' + esc(a) + '</a>' : '<span>' + esc(a) + '</span>';
-    }).join('') + '</span>';
-  }
+  function abbLinks(list) { return '<span class="abbs">' + list.map(function (a) { return tchip(a, true); }).join('') + '</span>'; }
   function chip(r, title, href) {
     var letter = r === 'W' ? t('chW') : r === 'L' ? t('chL') : t('chT');
     return href ? '<a class="chip ' + r + '" href="' + href + '" title="' + esc(title) + '">' + letter + '</a>' : '<span class="chip ' + r + '" title="' + esc(title) + '">' + letter + '</span>';
@@ -503,7 +539,7 @@
   function plural(n, one, many) { return n + ' ' + (n === 1 ? t(one) : t(many)); }
 
   /* ================= sortable tables ================= */
-  var ui = { sort: {}, players: { q: '', team: '', sex: '' }, goalies: { team: '' }, sched: { mode: '', team: '' } };
+  var ui = { sort: {}, players: { q: '', team: '', sex: '' }, goalies: { team: '' }, sched: { team: '' }, team: { tab: 'games' }, game: { side: '' } };
 
   function dataTable(id, cols, rows, def, opts) {
     opts = opts || {};
@@ -524,13 +560,13 @@
         '<button type="button" data-sort="' + id + '|' + c.k + '|' + (c.dir || 'desc') + '" title="' + esc(c.title || '') + '">' + esc(c.label) + '</button></th>';
     }).join('');
     var body = sorted.map(function (r, i) {
-      return '<tr>' + cols.map(function (c) {
+      return '<tr' + (opts.rowCls && opts.rowCls(r) ? ' class="' + opts.rowCls(r) + '"' : '') + '>' + cols.map(function (c) {
         var cls = (c.num ? 'num ' : '') + (c.stick ? 'stick ' : '') + (c.key ? 'key' : '');
         var inner = c.html ? c.html(r, i) : esc(c.get(r));
         return '<td class="' + cls + '">' + inner + '</td>';
       }).join('') + '</tr>';
     }).join('');
-    return '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+    return '<div class="tbl-wrap" data-keepx="' + esc(id) + '"><table class="tbl"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }
   var numCol = function (k, label, get, extra) {
     var l = L(label);
@@ -538,14 +574,24 @@
     if (extra) Object.keys(extra).forEach(function (x) { c[x] = extra[x]; });
     return c;
   };
-  var idxCol = { k: 'idx', label: '#', num: true, nosort: true, get: function () { return ''; }, html: function (r, i) { return i + 1; } };
+  /* First column of a list (sticky on phones): rank in the list, team chip, name. "+1": also subbed for one other team. */
+  var whoCol = function (label, opts) {
+    return {
+      k: 'name', label: label, title: label, get: function (p) { return p.name; }, dir: 'asc', stick: true,
+      html: function (p, i) {
+        var subs = p.also && p.also.length ? p.also : (p.teams || []).slice(1);
+        return '<span class="who"><span class="ix num">' + (i + 1) + '</span>' + (opts.team ? '' : tchip(p.teams[0], true)) + '<a class="tl strong" href="#player-' + p.id + '">' + esc(p.name) + '</a>' +
+          (!opts.team && subs.length ? '<span class="plus" title="' + esc(t('plusSubs', { t: subs.join(', ') })) + '">+' + subs.length + '</span>' : '') + '</span>';
+      }
+    };
+  };
+  var meRow = function (p) { return isMe(p.id) ? 'me' : ''; };
 
   /* ---- column sets ---- */
   function standingsCols(compact) {
     var hasOtl = teams.some(function (x) { return x.otl > 0; });
     var cols = [
-      { k: 'pos', label: '#', num: true, get: function (x) { return x.pos; }, dir: 'asc', nosort: false, title: t('rank') },
-      { k: 'name', label: t('team'), title: t('team'), get: function (x) { return x.name; }, html: function (x) { return teamCell(x.id); }, dir: 'asc', stick: true },
+      { k: 'pos', label: t('team'), title: t('rank'), get: function (x) { return x.pos; }, dir: 'asc', stick: true, html: function (x) { return '<span class="who"><span class="ix num">' + x.pos + '</span>' + teamCell(x.id) + '</span>'; } },
       numCol('gp', 'gp', function (x) { return x.gp; }),
       numCol('w', 'w', function (x) { return x.w; }),
       numCol('l', 'l', function (x) { return x.l; }),
@@ -557,27 +603,21 @@
       cols.push(numCol('gf', 'gf', function (x) { return x.gf; }));
       cols.push(numCol('ga', 'ga', function (x) { return x.ga; }, { dir: 'asc' }));
     }
-    cols.push(numCol('diff', 'diff', function (x) { return x.diff; }, { html: function (x) { return (x.diff > 0 ? '+' : '') + x.diff; } }));
+    cols.push(numCol('diff', 'diff', function (x) { return x.diff; }, { html: function (x) { return '<span class="' + (x.diff > 0 ? 'pos' : x.diff < 0 ? 'neg' : '') + '">' + (x.diff > 0 ? '+' : '') + x.diff + '</span>'; } }));
     if (!compact) {
-      cols.push(numCol('ppg', 'ppg', function (x) { return x.ppg; }, { html: function (x) { return f2(x.ppg); } }));
       cols.push({ k: 'l5', label: L('l5')[0], title: L('l5')[1], nosort: true, get: function () { return ''; }, html: function (x) { return formHtml(x.id); } });
+      cols.push(numCol('ppg', 'ppg', function (x) { return x.ppg; }, { html: function (x) { return f2(x.ppg); } }));
       cols.push({ k: 'strk', label: L('strk')[0], title: L('strk')[1], num: true, nosort: true, get: function () { return ''; }, html: function (x) { return esc(streakOf(x.id)); } });
     }
     return cols;
   }
   var teamsHtml = function (p) { return abbLinks(p.teams) + (p.also && p.also.length ? '<span class="also" title="' + esc(t('alsoPlayed')) + '">' + t('alsoShort') + ' ' + abbLinks(p.also) + '</span>' : ''); };
+  /* Every team of the person, at the end of the row (the first column has the main team). */
+  var teamsCol = function () { return { k: 'team', label: t('teams'), title: t('teams'), get: function (p) { return p.teams.join(','); }, dir: 'asc', html: teamsHtml }; };
   function skaterCols(opts) {
     opts = opts || {};
     var has = function (k) { return skaters.some(function (p) { return p[k] > 0; }); };
-    var cols = [idxCol, {
-      k: 'name', label: t('player'), title: t('player'), get: function (p) { return p.name; }, dir: 'asc', stick: true,
-      html: function (p) {
-        var others = [];
-        return '<a class="tl strong" href="#player-' + p.id + '">' + esc(p.name) + '</a>' +
-          (others.length ? '<span class="alsoplayed">' + t('alsoPlayed') + ' ' + others.map(function (a) { var tm = TA[a]; return tm ? '<a href="#team-' + tm.id + '">' + esc(tm.name) + '</a>' : esc(a); }).join(', ') + '</span>' : '');
-      }
-    }];
-    if (!opts.team) cols.push({ k: 'team', label: t('team'), title: t('teams'), get: function (p) { return p.teams.join(','); }, dir: 'asc', html: teamsHtml });
+    var cols = [whoCol(t('player'), opts)];
     cols.push(numCol('gp', 'gp', function (p) { return p.gp; }));
     cols.push(numCol('g', 'g', function (p) { return p.g; }));
     cols.push(numCol('a', 'a', function (p) { return p.a; }));
@@ -588,15 +628,12 @@
     [['ppg', 'ppgl'], ['ppp', 'ppp'], ['shg', 'shg'], ['shp', 'shp'], ['otg', 'otg']].forEach(function (x) {
       if (has(x[0])) cols.push(numCol(x[0], x[1], function (p) { return p[x[0]]; }));
     });
+    if (!opts.team) cols.push(teamsCol());
     return cols;
   }
   function goalieCols(opts) {
     opts = opts || {};
-    var cols = [{
-      k: 'name', label: t('goalie'), title: t('goalie'), get: function (p) { return p.name; }, dir: 'asc', stick: true,
-      html: function (p) { return '<a class="tl strong" href="#player-' + p.id + '">' + esc(p.name) + '</a>'; }
-    }];
-    if (!opts.team) cols.push({ k: 'team', label: t('team'), title: t('teams'), get: function (p) { return p.teams.join(','); }, dir: 'asc', html: teamsHtml });
+    var cols = [whoCol(t('goalie'), opts)];
     cols.push(numCol('gp', 'gp', function (p) { return p.gp; }));
     cols.push(numCol('w', 'w', function (p) { return p.w; }));
     cols.push(numCol('l', 'l', function (p) { return p.l; }));
@@ -613,6 +650,7 @@
       cols.push(numCol('min', 'min', function (p) { return p.mp; }, { html: function (p) { return mins(p.mp); } }));
       if (goalies.some(function (p) { return p.pim > 0; })) cols.push(numCol('pim', 'pim', function (p) { return p.pim; }, { html: function (p) { return mins(p.pim); } }));
     }
+    if (!opts.team) cols.push(teamsCol());
     return cols;
   }
 

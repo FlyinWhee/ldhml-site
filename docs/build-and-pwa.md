@@ -2,7 +2,7 @@
 
 ## `build.mjs` step by step
 1. Read `leagues.json`, `shared/parsers.js`, `site/js/*.js` (sorted), `site/style.css`, `site/themes.mjs`.
-2. `leagueJs` = parsers + core + views + live. `hubJs` = parsers + hub.js. `leagueCss` = style + `themeCss()`. `hubCss` = style + hub.css + `cardCss()`.
+2. `leagueJs` = parsers + core + views + live. `hubJs` = parsers + hub.js. `leagueCss` = style + `themeCss()`. `hubCss` = style + hub.css + `cardCss()`. Both also get the league logos (`.lg-logo-<key>`) and the wordmark (`.wm`, `assets/logos/wordmark.webp`) as CSS classes, once per page.
 3. `fill(template, css, js, data)` replaces the 3 placeholders (it throws if one is missing).
 4. Data per league: reads `data/<slug>/{meta,teams,games,players,goalies,box}.json`, applies `niceName`, builds a summary per league. Reads `registry/people.json` and builds the people index (`site/people.mjs`). Per section: the league list for the picker (`registry`) and the section page data (leagues, people of the section). Per league: `ids` (NBHPA ids to our ids, other leagues and sections of each person).
 5. Logos: `assets/logos/<key>.webp` (page) and `<key>-icon.png` (tab icon) become data URIs.

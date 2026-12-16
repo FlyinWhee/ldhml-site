@@ -8,26 +8,24 @@ var $ = function (s, r) { return (r || document).querySelector(s); };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 var norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
 var API = 'https://admin.nbhpa.com';
-var THEME_ON = true;
-try { THEME_ON = localStorage.getItem('ldhml-theme') !== 'off'; } catch (e) { /* storage can be blocked */ }
-var themeOf = function (l) { return THEME_ON ? l.theme : 'default'; };
+/* The visitor's own player, chosen on a league page ("C'est moi"): { id, name, at: the league page, from the site root }. */
+var ME = null;
+try { ME = JSON.parse(localStorage.getItem('ldhml-me') || 'null'); if (!ME || !/^[A-Za-z0-9]+$/.test(ME.id || '') || !/^([a-z0-9-]+\/)*$/.test(ME.at || '')) ME = null; } catch (e) { ME = null; }
 var lang = 'fr';
 try { var sv = localStorage.getItem('ldhml-lang'); if (sv === 'fr' || sv === 'en') lang = sv; } catch (e) { /* storage can be blocked */ }
 
 var STR = {
   fr: {
-    title: 'LDHML', lead: 'Classements, calendriers, feuilles de match et statistiques des ligues de hockey balle, saison {s}.',
-    leagues: 'Ligues', teams: 'équipes', games: 'matchs', played: 'matchs joués', pts: 'PTS', lang: 'EN',
-    leader: 'En tête', scorer: 'Meilleur pointeur', open: 'Ouvrir la ligue', night: 'Prochaine soirée', nights: 'Prochaines soirées', tonight: 'Ce soir',
-    noNight: 'Aucun match à venir pour le moment.', po: 'Séries', gm: 'match', gms: 'matchs', all: 'Toutes les ligues', pickLabel: 'Ligue', themeLabel: 'Thème', themeTipOff: 'Désactiver les thèmes des ligues (look par défaut)', themeTipOn: 'Activer les thèmes des ligues',
-    footUpdated: 'Données du {t}', footSource: 'Aperçu non officiel. Tous les chiffres viennent des données publiques de la ligue NBHPA.',
-    of: 'sur', gp: 'MJ', noGames: 'Pas de match joué', pointsShort: 'pts', fresh: 'Classements à jour', goTonight: 'Voir en direct',
+    leagues: 'Ligues', teams: 'équipes', games: 'matchs', played: 'matchs joués', pts: 'PTS',
+    leader: 'En tête', scorer: 'Meilleur pointeur', nights: 'Prochaines soirées', tonight: 'Ce soir',
+    noNight: 'Aucun match à venir pour le moment.', po: 'Séries', gm: 'match', gms: 'matchs', mainNav: 'Menu principal', switchL: 'Changer de ligue', langName: 'English', langAria: 'Switch to English', meLine: 'Ta fiche', race: 'Toutes les ligues, une seule place', leagueFull: 'Ligue de dek hockey mixte de Lanaudière', noNext: 'saison terminée', wordHome: 'Accueil LDHML',
+    footSource: 'Aperçu non officiel. Tous les chiffres viennent des données publiques de la ligue NBHPA.',
+    of: 'sur', gp: 'MJ', noGames: 'Pas de match joué', pointsShort: 'pts',
     sections: 'Sections', nLeagues: '{n} ligues', nLeague: '{n} ligue', nTeams: '{n} équipes', nPeople: '{n} joueurs', openSection: 'Ouvrir la section {s}',
     allOf: 'Toutes les ligues {s}', hubName: 'Accueil LDHML', home: 'Ligues', players: 'Joueurs', people: 'joueurs',
-    playersLede: 'Toutes les personnes qui jouent dans les ligues {s} cette saison. Ouvrez un nom pour son profil.',
     filter: 'Filtrer par nom', nShown: '{n} joueurs', noPlayers: 'Aucun joueur ne correspond.', player: 'Joueur',
     rating: 'Cote', ratingS: 'Cote de joueur', ratingG: 'Cote de gardien', ratingSShort: 'Cote J', ratingGShort: 'Cote G', ratingNote: 'La cote vient de la NBHPA. Elle existe séparément pour joueur et pour gardien. Plus le chiffre est petit, plus la cote est forte (H8 est plus forte que H12). Un intervalle de cotes reste dans une seule échelle (H, W ou J).',
-    skater: 'Joueur', goalie: 'Gardien', team: 'Équipe', season: 'Saison {s}', otherSection: 'Joue aussi dans la section {s} :',
+    skater: 'Joueur', goalie: 'Gardien', otherSection: 'Joue aussi dans la section {s} :',
     profile: 'Profil {s}', notFound: 'Joueur introuvable', notFoundText: 'Cette personne ne joue pas dans les ligues {s} cette saison.', back: 'Retour aux joueurs',
     snapNote: 'Chiffres du {t}. Les pages des ligues ont les chiffres en direct.', ownRanks: 'Cotes de la section',
     allSex: 'Tous', women: 'Femmes', men: 'Hommes', allRoles: 'Tous les rôles', skaters: 'Joueurs', goalies: 'Gardiens', sortRank: 'Cliquez pour trier : la plus forte d’abord, puis la plus faible.', filters: 'Filtres', close: 'Fermer', sexLabel: 'Sexe', roleLabel: 'Rôle', showN: 'Voir {n} joueurs', rankFrom: 'De…', rankTo: 'À…', otherRanks: 'Autres', rankOrder: 'Plus le chiffre est petit, plus la cote est forte : H8 est plus forte que H12. W7+ est entre W6 et W7. H, W et J sont des échelles séparées.', noRank: 'Sans cote', allLeaguesF: 'Toutes les ligues', clearFilters: 'Effacer les filtres',
@@ -35,18 +33,16 @@ var STR = {
     cG: 'B', cA: 'A', cP: 'PTS', cPim: 'PUN', cW: 'V', cL: 'D', cT: 'N', cSv: '%ARR'
   },
   en: {
-    title: 'LDHML', lead: 'Standings, schedules, box scores and stats for the ball hockey leagues, {s} season.',
-    leagues: 'Leagues', teams: 'teams', games: 'games', played: 'games played', pts: 'PTS', lang: 'FR',
-    leader: 'Leading', scorer: 'Top scorer', open: 'Open the league', night: 'Next game night', nights: 'Next game nights', tonight: 'Tonight',
-    noNight: 'No upcoming games for now.', po: 'Playoffs', gm: 'game', gms: 'games', all: 'All leagues', pickLabel: 'League', themeLabel: 'Theme', themeTipOff: 'Switch off the league themes (default look)', themeTipOn: 'Switch the league themes on',
-    footUpdated: 'Data of {t}', footSource: 'Unofficial preview. All numbers come from the public NBHPA league data.',
-    of: 'of', gp: 'GP', noGames: 'No game played yet', pointsShort: 'pts', fresh: 'Standings are up to date', goTonight: 'Watch live',
+    leagues: 'Leagues', teams: 'teams', games: 'games', played: 'games played', pts: 'PTS',
+    leader: 'Leading', scorer: 'Top scorer', nights: 'Next game nights', tonight: 'Tonight',
+    noNight: 'No upcoming games for now.', po: 'Playoffs', gm: 'game', gms: 'games', mainNav: 'Main menu', switchL: 'Change league', langName: 'Français', langAria: 'Passer au français', meLine: 'Your page', race: 'Every league in one place', leagueFull: 'Lanaudière mixed dek hockey league', noNext: 'season over', wordHome: 'LDHML home',
+    footSource: 'Unofficial preview. All numbers come from the public NBHPA league data.',
+    of: 'of', gp: 'GP', noGames: 'No game played yet', pointsShort: 'pts',
     sections: 'Sections', nLeagues: '{n} leagues', nLeague: '{n} league', nTeams: '{n} teams', nPeople: '{n} players', openSection: 'Open the {s} section',
     allOf: 'All {s} leagues', hubName: 'LDHML home', home: 'Leagues', players: 'Players', people: 'players',
-    playersLede: 'Everybody who plays in the {s} leagues this season. Open a name for the profile.',
     filter: 'Filter by name', nShown: '{n} players', noPlayers: 'No player matches.', player: 'Player',
     rating: 'Rating', ratingS: 'Skater rating', ratingG: 'Goalie rating', ratingSShort: 'Rtg S', ratingGShort: 'Rtg G', ratingNote: 'The rating comes from NBHPA. A skater rating and a goalie rating are separate. A lower number is a stronger rating (H8 is stronger than H12). A rating range stays inside one scale (H, W or J).',
-    skater: 'Skater', goalie: 'Goalie', team: 'Team', season: '{s} season', otherSection: 'Also plays in the {s} section:',
+    skater: 'Skater', goalie: 'Goalie', otherSection: 'Also plays in the {s} section:',
     profile: '{s} profile', notFound: 'Player not found', notFoundText: 'This person does not play in the {s} leagues this season.', back: 'Back to the players',
     snapNote: 'Numbers of {t}. The league pages have the live numbers.', ownRanks: 'Section ratings',
     allSex: 'All', women: 'Women', men: 'Men', allRoles: 'All roles', skaters: 'Skaters', goalies: 'Goalies', sortRank: 'Click to sort: strongest first, then weakest first.', filters: 'Filters', close: 'Close', sexLabel: 'Sex', roleLabel: 'Role', showN: 'Show {n} players', rankFrom: 'From…', rankTo: 'To…', otherRanks: 'Other', rankOrder: 'A lower number is a stronger rating: H8 is stronger than H12. W7+ is between W6 and W7. H, W and J are separate scales.', noRank: 'No rating', allLeaguesF: 'All leagues', clearFilters: 'Clear filters',
@@ -75,16 +71,18 @@ var fmtShort = function (d) {
   return new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-CA', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 };
 
-var BALL = '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" style="fill:var(--mark-a)"/><path d="M6 11a15 15 0 0 1 10-7" fill="none" style="stroke:var(--mark-b)" stroke-width="2" stroke-linecap="round" opacity=".7"/><g fill="#0A1218"><circle cx="18" cy="8" r="2.1"/><circle cx="18" cy="28" r="2.1"/><circle cx="8" cy="18" r="2.1"/><circle cx="28" cy="18" r="2.1"/><circle cx="11" cy="11" r="2.1"/><circle cx="25" cy="11" r="2.1"/><circle cx="11" cy="25" r="2.1"/><circle cx="25" cy="25" r="2.1"/><circle cx="18" cy="18" r="2.1"/></g></svg>';
-var logoImg = function (key, w, h) { return key && H.logos && H.logos[key] ? '<img class="mk-logo" src="' + H.logos[key] + '" alt="" width="' + w + '" height="' + h + '">' : BALL; };
+var logoMark = function (key) { return key ? '<span class="mk lg-logo-' + esc(key) + '" aria-hidden="true"></span>' : '<span class="mk dot" aria-hidden="true"></span>'; };
+var title1 = function (txt) { return '<h1 class="ph"><span>' + esc(txt) + '</span></h1>'; };
+var secH = function (txt) { return '<div class="sec-h"><h2><span>' + esc(txt) + '</span></h2></div>'; };
+var fTime = function (x) { return lang === 'fr' ? String(x || '').replace(':', 'h') : String(x || ''); };
 
 /* Teams look and link the same as on the league pages (shared/look.js, docs/presentation.md).
  * Links are relative to a section page: a league is at "<league path>/". */
 var teamOf = function (l, abb) { return (l.teamList || []).filter(function (x) { return x.abb === abb; })[0] || { abb: abb }; };
 var teamHref = function (l, tm) { return tm.id ? l.path + '/#team-' + tm.id : ''; };
-var crestOf = function (l, abb) { return window.LDLook.crest(teamOf(l, abb), l.slug, 'sm'); };
+var chipOf = function (l, abb) { var tm = teamOf(l, abb); return window.LDLook.abbLink(tm, l.slug, teamHref(l, tm)); };
 var teamChips = function (l, abbs) { return '<span class="abbs">' + abbs.map(function (a) { var tm = teamOf(l, a); return window.LDLook.abbLink(tm, l.slug, teamHref(l, tm)); }).join('') + '</span>'; };
-var badgeOf = function (l, o) { return window.LDLook.leagueBadge({ slug: l.slug, short: l.short, name: l.name, logo: l.logo }, Object.assign({ theme: themeOf(l) }, o)); };
+var badgeOf = function (l, o) { return window.LDLook.leagueBadge({ slug: l.slug, short: l.short, name: l.name, logo: l.logo }, Object.assign({ theme: l.theme }, o)); };
 var teamName = function (l, tm) { var href = teamHref(l, tm); return href ? '<a class="tl strong" href="' + esc(href) + '">' + esc(tm.name || tm.abb) + '</a>' : esc(tm.name || tm.abb); };
 
 var live = {}; // slug -> fresher standings, once read from the API
@@ -108,15 +106,17 @@ function nextNights(list) {
   return rows;
 }
 
+var gmCount = function (n) { return n + ' ' + (n === 1 ? t('gm') : t('gms')); };
+/* One row per league: its next game night. A playoff night opens the playoff page of the league. */
+function leagueRow(l, href, r) {
+  return '<a class="lrow" data-t="' + esc(l.theme) + '" href="' + esc(href) + '">' + logoMark(l.logo) + '<span class="lrow-n"><b>' + esc(l.short) + (r && r.po ? ' <span class="potag">' + t('po') + '</span>' : '') + '</b><small>' +
+    (r ? (r.isToday ? '<em>' + t('tonight') + '</em>' : esc(fmtShort(r.date))) + ' · ' + esc(fTime(r.first)) + ' · ' + gmCount(r.n) : t('noNext')) + '</small></span><span class="go" aria-hidden="true">›</span></a>';
+}
 function nightHtml(list, prefix) {
   var rows = nextNights(list);
-  if (!rows.length) return '<p class="lede">' + t('noNight') + '</p>';
-  return '<section class="night" aria-labelledby="nt"><h2 id="nt" class="night-h">' + (rows[0].isToday ? t('tonight') : t('nights')) + '</h2><ul class="night-l">' +
-    rows.map(function (r) {
-      /* a playoff night says so, and opens the playoff page of the league */
-      return '<li>' + badgeOf(r.l, { href: prefix + r.l.path + '/#' + (r.isToday ? 'live' : r.po ? 'playoffs' : 'schedule'), title: r.l.name,
-        extra: (r.isToday ? t('tonight') : fmtShort(r.date)) + ' · ' + r.n + ' ' + (r.n === 1 ? t('gm') : t('gms')) + ' · ' + r.first + (r.po ? ' · ' + t('po') : '') }) + '</li>';
-    }).join('') + '</ul></section>';
+  return '<section class="sec">' + secH(rows.length && rows[0].isToday ? t('tonight') : t('nights')) + (rows.length ? '<div class="box">' + rows.map(function (r) {
+    return leagueRow(r.l, prefix + r.l.path + '/#' + (r.isToday ? 'live' : r.po ? 'playoffs' : 'schedule'), r);
+  }).join('') + '</div>' : '<p class="empty">' + t('noNight') + '</p>') + '</section>';
 }
 
 function cardHtml(l) {
@@ -124,12 +124,12 @@ function cardHtml(l) {
   var pct = l.total ? Math.min(100, Math.round(pl / l.total * 100)) : 0;
   var rows = top.slice(0, 3).map(function (r, i) {
     var tm = Object.assign({}, teamOf(l, r.abb), { id: r.id || teamOf(l, r.abb).id, name: window.LDParsers.niceName(r.name) });
-    return '<li><span class="rk">' + (i + 1) + '</span><span class="nm tcell">' + crestOf(l, r.abb) + teamName(l, tm) + '</span><span class="rec">' + r.w + '-' + r.l + '-' + r.t + '</span><b>' + r.pts + '</b></li>';
+    return '<li><span class="rk">' + (i + 1) + '</span><span class="nm">' + chipOf(l, r.abb) + teamName(l, tm) + '</span><span class="rec">' + r.w + '-' + r.l + '-' + r.t + '</span><b>' + r.pts + '</b></li>';
   }).join('');
   var sc = l.scorer;
   var scorer = sc && sc.id ? '<a class="tl strong" href="' + esc(l.path) + '/#player-' + esc(sc.id) + '">' + esc(sc.name) + '</a> ' + teamChips(l, [sc.abb]) : sc ? esc(sc.name) : '';
-  return '<article class="lcard" data-slug="' + esc(l.slug) + '" data-t="' + esc(themeOf(l)) + '"><div class="lcard-head">' + logoImg(l.logo, 60, 52) +
-    '<h2><a class="lcard-link" href="' + esc(l.path) + '/"><span>LDHML</span> <i>' + esc(l.short) + '</i></a></h2></div>' +
+  return '<article class="lcard box" data-slug="' + esc(l.slug) + '" data-t="' + esc(l.theme) + '"><div class="lcard-head">' + logoMark(l.logo) +
+    '<h3><a class="lcard-link" href="' + esc(l.path) + '/">' + esc(l.short) + '</a></h3><span class="go" aria-hidden="true">›</span></div>' +
     '<p class="lcard-meta">' + l.teams + ' ' + t('teams') + ' · ' + pl + ' ' + t('of') + ' ' + l.total + ' ' + t('games') + '</p>' +
     '<div class="bar" role="img" aria-label="' + pl + ' / ' + l.total + '"><i style="width:' + pct + '%"></i></div>' +
     (pl ? '<ol class="lcard-top" aria-label="' + t('leader') + '">' + rows + '</ol>' : '<p class="lcard-none">' + t('noGames') + '</p>') +
@@ -137,27 +137,23 @@ function cardHtml(l) {
     '</article>';
 }
 
-/* ================= entry page: one card per section ================= */
+/* ================= entry page: one block per section, with its leagues ================= */
+var statList = function (items) { return '<dl class="hstats">' + items.map(function (x) { return '<div><dt>' + x[1] + '</dt><dd>' + x[0] + '</dd></div>'; }).join('') + '</dl>'; };
 function sectionCard(s) {
-  var nx = nextNights(s.leagues)[0];
-  var teams = s.leagues.reduce(function (a, l) { return a + l.teams; }, 0);
-  return '<article class="lcard scard" data-section="' + esc(s.key) + '" data-t="' + esc(THEME_ON ? s.theme || 'default' : 'default') + '"><div class="lcard-head">' + logoImg(s.logo, 60, 52) +
-    '<h2><a class="lcard-link" href="' + esc(s.path) + '/" aria-label="' + esc(t('openSection', { s: nameOf(s) })) + '"><span>LDHML</span> <i>' + esc(nameOf(s)) + '</i></a></h2></div>' +
-    '<p class="lcard-meta">' + t(s.leagues.length === 1 ? 'nLeague' : 'nLeagues', { n: s.leagues.length }) + ' · ' + t('nTeams', { n: teams }) + ' · ' + t('nPeople', { n: s.people }) + '</p>' +
-    '<ul class="scard-l">' + s.leagues.map(function (l) {
-      return '<li>' + badgeOf(l, { href: s.path + '/' + l.path + '/', title: l.name }) + '</li>';
-    }).join('') + '</ul>' +
-    (nx ? '<p class="lcard-sc"><small>' + t('night') + '</small><span>' + esc(nx.isToday ? t('tonight') : fmtDay(nx.date)) + '</span></p>' : '') + '</article>';
+  var teams = s.leagues.reduce(function (a, l) { return a + l.teams; }, 0), next = {};
+  nextNights(s.leagues).forEach(function (r) { next[r.l.slug] = r; });
+  return '<article class="scard neon" data-section="' + esc(s.key) + '"><h2><a href="' + esc(s.path) + '/" aria-label="' + esc(t('openSection', { s: nameOf(s) })) + '">LDHML ' + esc(nameOf(s)) + ' <span class="go" aria-hidden="true">›</span></a></h2>' +
+    '<p class="note">' + t(s.leagues.length === 1 ? 'nLeague' : 'nLeagues', { n: s.leagues.length }) + ' · ' + t('nTeams', { n: teams }) + ' · ' + t('nPeople', { n: s.people }) + '</p>' +
+    '<div class="box">' + s.leagues.map(function (l) { return leagueRow(l, s.path + '/' + l.path + '/', next[l.slug]); }).join('') + '</div></article>';
 }
+/* The visitor's own page, one tap away (chosen on a league page). */
+var meStrip = function (up) { return ME && ME.at ? '<p class="mestrip"><a href="' + esc(up + ME.at) + '#me"><b>' + esc(ME.name) + '</b><span class="lnk">' + t('meLine') + ' →</span></a></p>' : ''; };
 function renderRoot() {
   var all = [];
   H.sections.forEach(function (s) { all = all.concat(s.leagues); });
   var totals = all.reduce(function (a, l) { a.teams += l.teams; a.played += playedOf(l); return a; }, { teams: 0, played: 0 });
-  $('#top').innerHTML = '';
-  $('#main').innerHTML = '<div class="arena hero"><div class="wrap hub-hero">' +
-    (H.logos && H.logos.hero ? '<img class="hero-logo" src="' + H.logos.hero + '" alt="" width="693" height="747">' : '') +
-    '<div><h1' + (H.logos && H.logos.hero ? ' class="sr"' : '') + '>LDHML</h1><p class="hub-season">' + esc(season()) + '</p><ul class="hub-stats"><li><b>' + all.length + '</b><span>' + t('leagues') + '</span></li><li><b>' + totals.teams + '</b><span>' + t('teams') + '</span></li><li><b>' + totals.played + '</b><span>' + t('played') + '</span></li></ul></div></div></div>' +
-    '<div class="wrap hub-body"><h2 class="hub-h">' + t('sections') + '</h2><div class="lcards scards">' + H.sections.map(sectionCard).join('') + '</div></div>';
+  $('#main').innerHTML = meStrip('') + '<p class="kick">' + esc(season()) + '</p>' + title1('LDHML') +
+    statList([[all.length, t('leagues')], [totals.teams, t('teams')], [totals.played, t('played')]]) + '<h2 class="sr">' + t('sections') + '</h2><div class="scards">' + H.sections.map(sectionCard).join('') + '</div>';
   document.title = 'LDHML | ' + season();
 }
 
@@ -184,17 +180,12 @@ function parseRoute() {
   if (h === 'players') return { name: 'players' };
   return { name: 'home' };
 }
-function sectionTop(route) {
-  var nav = [['home', t('home')], ['players', t('players')]];
-  return '<div class="wrap top-in sec-top"><a class="brand" href="#home">' + logoImg(S.logo, 52, 44) + '<span><b>LDHML <i>' + esc(nameOf(S)) + '</i></b><small>' + esc(season()) + '</small></span></a>' +
-    '<nav class="nav" aria-label="Main">' + nav.map(function (n) { return '<a href="#' + n[0] + '"' + (route === n[0] || (route === 'player' && n[0] === 'players') ? ' aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') +
-    '<a href="' + esc(H.up || '../') + '">' + t('hubName') + '</a></nav></div>';
-}
 function viewSectionHome() {
   var list = H.leagues;
   var totals = list.reduce(function (a, l) { a.teams += l.teams; a.played += playedOf(l); return a; }, { teams: 0, played: 0 });
-  return '<div class="arena sec-arena"><div class="wrap"><h1>LDHML ' + esc(nameOf(S)) + '</h1><ul class="hub-stats"><li><b>' + list.length + '</b><span>' + t('leagues') + '</span></li><li><b>' + totals.teams + '</b><span>' + t('teams') + '</span></li><li><b>' + H.people.length + '</b><span>' + t('people') + '</span></li><li><b>' + totals.played + '</b><span>' + t('played') + '</span></li></ul></div></div>' +
-    '<div class="wrap hub-body">' + nightHtml(list, '') + '<h2 class="hub-h">' + t('leagues') + '</h2><div class="lcards">' + list.map(cardHtml).join('') + '</div></div>';
+  return meStrip('../') + '<p class="kick">' + esc(season()) + '</p>' + title1(nameOf(S)) +
+    statList([[list.length, t('leagues')], [totals.teams, t('teams')], ['<a href="#players">' + H.people.length + '</a>', t('people')], [totals.played, t('played')]]) +
+    nightHtml(list, '') + '<section class="sec">' + secH(t('leagues')) + '<div class="lcards">' + list.map(cardHtml).join('') + '</div></section>';
 }
 /* Each league of the person, as a league badge: the league part opens the person's page in that league,
  * the team chips inside open the team pages (docs/presentation.md). */
@@ -300,10 +291,10 @@ function viewPlayers() {
     var chips = leagueChips(p);
     return '<tr><td class="stick"><a class="tl strong" href="#player-' + esc(p.id) + '">' + esc(p.name) + '</a><div class="pl-under">' + chips + '</div></td><td class="num">' + rankTxt(p.rank.s) + '</td><td class="num">' + rankTxt(p.rank.g) + '</td><td class="pl-lgcol">' + chips + '</td></tr>';
   }).join('');
-  return '<div class="wrap sec-body"><h1 class="ph">' + t('players') + '</h1><p class="lede">' + esc(t('playersLede', { s: nameOf(S) })) + '</p>' +
+  return '<p class="kick">' + esc(nameOf(S)) + '</p>' + title1(t('players')) +
     filterBar(list.length) + '<p class="count pl-count">' + t('nShown', { n: list.length }) + '</p>' +
     (list.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + sortTh('name', t('player'), '', 'stick') + sortTh('rs', t('ratingSShort'), t('ratingS') + '. ' + t('sortRank'), 'num') + sortTh('rg', t('ratingGShort'), t('ratingG') + '. ' + t('sortRank'), 'num') + sortTh('lg', t('leaguesTeams'), '', 'pl-lgcol') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="empty">' + t('noPlayers') + '</p>') +
-    '<p class="note">' + t('ratingNote') + '</p></div>';
+    '<p class="note">' + t('ratingNote') + '</p>';
 }
 function lineTable(head, cells) {
   return '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + head.map(function (h, i) { return '<th scope="col"' + (i ? ' class="num"' : '') + '>' + h + '</th>'; }).join('') + '</tr></thead><tbody><tr>' +
@@ -311,7 +302,7 @@ function lineTable(head, cells) {
 }
 function viewPlayer(r) {
   var p = PEOPLE[r.id];
-  if (!p) return '<div class="wrap sec-body"><h1 class="ph">' + t('notFound') + '</h1><p class="lede">' + esc(t('notFoundText', { s: nameOf(S) })) + '</p><p class="note"><a class="lnk" href="#players">' + t('back') + '</a></p></div>';
+  if (!p) return title1(t('notFound')) + '<p class="note">' + esc(t('notFoundText', { s: nameOf(S) })) + '</p><p class="note"><a class="lnk" href="#players">' + t('back') + '</a></p>';
   var bits = [];
   if (p.rank.s) bits.push('<span>' + t('ratingS') + ': <b>' + esc(p.rank.s) + '</b></span>');
   if (p.rank.g) bits.push('<span>' + t('ratingG') + ': <b>' + esc(p.rank.g) + '</b></span>');
@@ -327,26 +318,24 @@ function viewPlayer(r) {
     /* Same as the league page: the main team first, in a frame; then "SUB:" and the teams this person subbed for (m.teams is in that order). */
     var teamLi = function (a) {
       var tm = teamOf(l, a);
-      return '<li' + (a === m.main ? ' class="is-main" title="' + esc(t('mainTag')) + '"' : '') + '><span class="tcell">' + crestOf(l, a) + teamName(l, tm) + '</span>' +
+      return '<li' + (a === m.main ? ' class="is-main" title="' + esc(t('mainTag')) + '"' : '') + '><span class="tcell">' + chipOf(l, a) + teamName(l, tm) + '</span>' +
         (gpBy[a] != null ? '<small>' + gpBy[a] + ' ' + t('gp') + '</small>' : '') + '</li>';
     };
     var teams = '<ul class="pl-teams">' + (m.main ? teamLi(m.main) + '<li class="also" title="' + esc(t('subFor')) + '">' + t('subShort') + '</li>' + m.teams.slice(1).map(teamLi).join('') : m.teams.map(teamLi).join('')) + '</ul>';
     if (m.s) out += lineTable([t('skater'), t('gp'), t('cG'), t('cA'), t('cP'), t('cPim')], [teamChips(l, m.teams), m.s.gp, m.s.g, m.s.a, m.s.g + m.s.a, mins(m.s.pim)]);
     if (m.g) out += lineTable([t('goalie'), t('gp'), t('cW'), t('cL'), t('cT'), t('cSv')], [teamChips(l, m.teams), m.g.gp, m.g.w, m.g.l, m.g.t, m.g.sa ? pct3(m.g.sv / m.g.sa) : '-']);
-    return '<section class="sec pl-lg" data-t="' + esc(themeOf(l)) + '"><h2 class="pl-lg-h">' + personBadge(p, l, 'lg') + '</h2>' + teams + out + '</section>';
+    return '<section class="sec pl-lg" data-t="' + esc(l.theme) + '"><h2 class="pl-lg-h">' + personBadge(p, l, 'lg') + '</h2>' + teams + out + '</section>';
   }).join('');
   var other = (p.xs || []).map(function (k) {
     var s = H.sections[k];
     return s ? '<p class="note pxl">' + esc(t('otherSection', { s: nameOf(s) })) + ' <a class="lnk" href="' + esc((H.up || '../') + s.path) + '/#player-' + esc(p.id) + '">' + esc(t('profile', { s: nameOf(s) })) + '</a></p>' : '';
   }).join('');
   var stamp = (H.leagues || []).reduce(function (m, l) { return l.fetchedAt > m ? l.fetchedAt : m; }, '');
-  return '<div class="wrap sec-body"><p class="note"><a class="lnk" href="#players">' + t('players') + '</a></p><div class="hero pl-hero"><div><h1>' + esc(p.name) + '</h1><p class="meta">' + bits.join('') + '</p>' +
-    (own.length ? '<p class="meta"><span>' + t('ownRanks') + '</span>' + own.join('') + '</p>' : '') + '</div></div>' + other + cards +
-    '<p class="note">' + esc(t('snapNote', { t: fmtStamp(stamp) })) + '</p></div>';
+  return '<p class="kick"><a href="#players">' + t('players') + '</a></p>' + title1(p.name) + '<p class="meta">' + bits.join('') + '</p>' +
+    (own.length ? '<p class="meta"><span>' + t('ownRanks') + '</span>' + own.join('') + '</p>' : '') + other + cards + '<p class="note">' + esc(t('snapNote', { t: fmtStamp(stamp) })) + '</p>';
 }
 function renderSection(keepScroll) {
   var r = parseRoute();
-  $('#top').innerHTML = sectionTop(r.name);
   $('#main').innerHTML = r.name === 'player' ? viewPlayer(r) : r.name === 'players' ? viewPlayers() : viewSectionHome();
   /* The page does not scroll behind the open filter panel (phones; see .fp-open in hub.css). */
   document.documentElement.classList.toggle('fp-open', FPANEL && r.name === 'players');
@@ -355,33 +344,32 @@ function renderSection(keepScroll) {
   if (!keepScroll) window.scrollTo(0, 0);
 }
 
-/* ================= shared ================= */
+/* ================= shared: header, closing band, footer ================= */
+/* The league menu. Entry page: each section and its leagues. Section page: this section's leagues, the other sections, the entry page. */
+function menuGroups() {
+  var lk = function (l, pre) { return { href: pre + l.path + '/', label: l.short, logo: l.logo, theme: l.theme }; };
+  if (H.kind === 'section') {
+    return [{ name: nameOf(S), links: H.leagues.map(function (l) { return lk(l, ''); }) },
+      { name: '', links: Object.keys(H.sections).filter(function (k) { return k !== S.key; }).map(function (k) { return { href: (H.up || '../') + H.sections[k].path + '/', label: t('allOf', { s: nameOf(H.sections[k]) }) }; }).concat([{ href: H.up || '../', label: t('hubName') }]) }];
+  }
+  return H.sections.map(function (s) { return { name: nameOf(s), links: s.leagues.map(function (l) { return lk(l, s.path + '/'); }).concat([{ href: s.path + '/', label: t('allOf', { s: nameOf(s) }) }]) }; });
+}
 function render(keepScroll) {
+  var sec = H.kind === 'section', cur = sec ? parseRoute().name : '';
   document.documentElement.lang = lang;
   document.documentElement.setAttribute('data-league', 'default');
-  if (H.kind === 'section') renderSection(keepScroll); else renderRoot();
-  $('#foot').innerHTML = '<p>' + t('footSource') + '</p>' + (H.kind === 'section' ? '<p><a href="' + esc(H.up || '../') + '">' + t('hubName') + '</a></p>' : '');
-  renderPicker();
-}
-
-/* Picker. Entry page: each section and its leagues. Section page: this section's leagues and the entry page. */
-function renderPicker() {
-  var el = $('#picker'), opts;
-  if (H.kind === 'section') {
-    opts = '<option value="" selected>' + esc(t('allOf', { s: nameOf(S) })) + '</option>' + H.leagues.map(function (l) { return '<option value="' + esc(l.path) + '/">' + esc(l.name) + '</option>'; }).join('') +
-      '<option value="' + esc(H.up || '../') + '">' + t('hubName') + '</option>';
-  } else {
-    opts = '<option value="" selected>' + t('hubName') + '</option>' + H.sections.map(function (s) {
-      return '<optgroup label="' + esc(nameOf(s)) + '"><option value="' + esc(s.path) + '/">' + esc(t('allOf', { s: nameOf(s) })) + '</option>' +
-        s.leagues.map(function (l) { return '<option value="' + esc(s.path + '/' + l.path) + '/">' + esc(l.name) + '</option>'; }).join('') + '</optgroup>';
-    }).join('');
-  }
-  el.innerHTML = '<button type="button" class="lgbtn" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + (lang === 'fr' ? 'Switch to English' : 'Passer au français') + '">' + (lang === 'fr' ? 'English' : 'Français') + '</button>' + '<button type="button" class="thm" data-theme-toggle aria-pressed="' + THEME_ON + '" title="' + esc(THEME_ON ? t('themeTipOff') : t('themeTipOn')) + '"><i aria-hidden="true"></i>' + t('themeLabel') + '</button>' +
-    '<label><span class="sr">' + t('pickLabel') + '</span><select id="lgsel" aria-label="' + t('pickLabel') + '">' + opts + '</select></label>';
-  $('#lgsel').addEventListener('change', function (e) { if (e.target.value) location.href = e.target.value; });
+  var links = sec ? [['home', t('home')], ['players', t('players')]].map(function (n) {
+    return '<a href="#' + n[0] + '"' + (cur === n[0] || (cur === 'player' && n[0] === 'players') ? ' aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') : '', navOf = function (cls) { return sec ? '<nav class="' + cls + '" aria-label="' + t('mainNav') + '">' + links + '</nav>' : ''; };
+  $('#top').innerHTML = LDLook.headBar({ home: sec ? H.up || '../' : './', homeLabel: t('wordHome'), nav: navOf('nav hnav'),
+    switcher: LDLook.switcher({ label: sec ? nameOf(S) : t('leagues'), small: season(), title: t('switchL'), groups: menuGroups() }) });
+  if (sec) { renderSection(keepScroll); $('#main').insertAdjacentHTML('afterbegin', navOf('seg full hseg')); } else renderRoot();
+  $('#cband').innerHTML = LDLook.band(t('race'), t('leagueFull'));
+  $('#foot').innerHTML = '<p>' + t('footSource') + '</p><p>' + (sec ? '<a href="' + esc(H.up || '../') + '">' + t('hubName') + '</a> · ' : '') +
+    '<button type="button" class="lnk langb" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + t('langAria') + '">' + t('langName') + '</button></p>';
 }
 
 document.addEventListener('click', function (e) {
+  LDLook.closeSwitchers(e.target);
   /* Filter panel (phones): open, close */
   var fp = e.target.closest && e.target.closest('[data-fpanel],[data-fpanel-close]');
   if (fp) { setPanel(fp.hasAttribute('data-fpanel')); return; }
@@ -404,13 +392,6 @@ document.addEventListener('click', function (e) {
     render(true);
     var again = key && document.querySelector('[data-f="' + key + '"]');
     if (again) again.focus();
-    return;
-  }
-  var th = e.target.closest && e.target.closest('[data-theme-toggle]');
-  if (th) {
-    THEME_ON = !THEME_ON;
-    try { localStorage.setItem('ldhml-theme', THEME_ON ? 'on' : 'off'); } catch (err) { /* ignore */ }
-    render(true);
     return;
   }
   var b = e.target.closest && e.target.closest('[data-lang]');
@@ -441,7 +422,7 @@ function setPanel(open) {
   var to = open ? document.querySelector('#fpanel button, #fpanel select') : document.querySelector('[data-fpanel]');
   if (to) to.focus();
 }
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && FPANEL) setPanel(false); });
+document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; LDLook.closeSwitchers(null); if (FPANEL) setPanel(false); });
 window.addEventListener('hashchange', function () { FPANEL = false; render(false); });
 /* Team logos (crests): show a logo once it has loaded; remove it if it fails, the team colour and code stay (same as the league pages). */
 document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.remove(); }, true);

@@ -65,10 +65,11 @@ leagues.json + site/* + shared/parsers.js + assets/ ---- build.mjs ---> dist/ (s
 4. **A bad answer never replaces good data.** Check the shape of a response before you store it (both in the scraper and in the browser).
 5. **No `cphjoliette.com` links or wording** anywhere on the site. The site is not tied to one team.
 6. **No player photos.** Team logos are fine. (Photos are a permission risk.)
-7. **Every team name and player name is a link** (`#team-<id>`, `#player-<id>`). Use the helpers in `1-core.js`; do not write plain names. **Exception: an editing flow** (owner, 2026-11-20): in the tools' replacement builder and game lineup page, names are plain text (a link there only takes people out of the flow).
+7. **Every team name and player name is a link** (`#team-<id>`, `#player-<id>`). Use the helpers in `1-core.js`; do not write plain names. **Exception: a list of games** (redesign, 2026-12-15): the whole row is one link to the game page, and the team names are links there. **Exception: an editing flow** (owner, 2026-11-20): in the tools' replacement builder and game lineup page, names are plain text (a link there only takes people out of the flow).
    A team is shown with its badge and colour and its full name (or its code chip in a dense table), always from `shared/look.js` through the helpers.
    A summary page links to the page with the full data (for example a section profile links to the person's page in each league). See `docs/presentation.md`.
    A player link uses **our id** (`L0001`), never an NBHPA `player_id`. Box scores hold `player_id` values: map them with `U()` (or pass them to `pLink`, which does it).
+   **One dark look** (owner, 2026-12-15): no light theme. One accent colour per league, in one table (`site/themes.mjs`). Gold is only for the visitor's own player and team ("C'est moi").
 8. **French and English.** Every visible string goes through `STR` in `site/js/1-core.js` (fr and en). Never hard-code a user-facing string in a view.
 9. **Content links use class `lnk`, never `more`.** `.more` is the fixed mobile menu. Using it for a link breaks the mobile layout.
 10. **Open legal question:** NBHPA has not given permission for outside sites to use their public endpoints and logos. The owner will raise it with them. Do not add new data sources or heavier polling before that talk. Do not claim the site is "official".
@@ -103,7 +104,8 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 | Entry page, section pages, section player page | `site/hub/hub.js`, `site/hub/hub.css` |
 | Admin / captain tools (Worker, D1, sign-in) | `tools/` (see `docs/tools.md`, `tools/CLAUDE.md`) |
 | People, our ids, ranks per position | `registry/` (data), `scraper/registry.mjs`, `site/people.mjs`, `scraper/test-registry.mjs` |
-| A league look | `site/themes.mjs` |
+| The accent colour of a league | `site/themes.mjs` |
+| The look of the tools (admin, captains) | `tools/site-classic.css` (frozen copy of the old site look) |
 | How teams look on every page (colours, badges, chips) | `shared/look.js` (see `docs/presentation.md`) |
 | Add a league, a section or a new season | `leagues.json` (see `docs/operations.md`) |
 | The live site on ldhml.com (Worker, domains, deploy) | `live/` (see `live/CLAUDE.md`), `.github/workflows/refresh.yml` |
@@ -134,4 +136,4 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 | `docs/decisions.md` | You want to know why something is done this way, or what was tried and dropped |
 | `docs/tools.md` | You touch the admin or captain tools, sign-in, the database, or deploy them |
 | `docs/open-items.md` | You look for the next task |
-| `docs/redesign/README.md` | You work on the redesign (Dek Mixte branding, navigation, phone-first pages). Has a clickable prototype in `docs/redesign/prototype/` |
+| `docs/redesign/README.md` | You want the source of the December 2026 redesign (Dek Mixte branding, prototype). It is built: the current rules are in `frontend.md` and `presentation.md` |

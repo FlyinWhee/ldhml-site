@@ -33,7 +33,7 @@ async function open(rel, answer) {
   }
   assert.equal(d.documentElement.lang, 'fr', 'French by default');
   assert.ok(/Ligues/.test(d.getElementById('main').textContent));
-  assert.equal(d.querySelectorAll('#lgsel option').length, 1 + cfg.sections.length + cfg.leagues.length, 'picker lists the sections and every league');
+  assert.equal(d.querySelectorAll('.lgsw-m a').length, cfg.sections.length + cfg.leagues.length, 'the league menu lists the sections and every league');
   d.querySelector('[data-lang]').click(); await wait(20);
   assert.equal(d.documentElement.lang, 'en');
   assert.ok(/Leagues/.test(d.getElementById('main').textContent), 'English toggle works');
@@ -52,12 +52,12 @@ for (const s of cfg.sections) {
   assert.equal(d.querySelectorAll('.lcard').length, mine.length, `${s.key}: one card per league of the section`);
   for (const l of mine) assert.ok(d.querySelector(`.lcard a[href="${l.path || l.slug}/"]`), `${s.key}: card links to ${l.slug}`);
   assert.ok(H.leagues.every((l) => l.section === s.key), `${s.key}: no league of another section`);
-  nights += d.querySelectorAll('.night li').length;
+  nights += d.querySelectorAll('.lrow').length;
   // presentation (docs/presentation.md): teams have a badge and a link, people are links
   assert.ok(d.querySelectorAll('.lcard-top li').length > 0, `${s.key}: standings on the cards`);
-  assert.ok([...d.querySelectorAll('.lcard-top li')].every((li) => li.querySelector('.crest') && li.querySelector('a[href*="/#team-"]')), `${s.key}: card standings rows have a team badge and a team link`);
+  assert.ok([...d.querySelectorAll('.lcard-top li')].every((li) => li.querySelector('.tchip') && li.querySelector('a[href*="/#team-"]')), `${s.key}: card standings rows have a team badge and a team link`);
   assert.ok([...d.querySelectorAll('.lcard-sc')].every((x) => x.querySelector('a[href*="/#player-"]') && x.querySelector('.abbs a[href*="/#team-"]')), `${s.key}: the top scorer and the team are links`);
-  assert.equal(d.querySelectorAll('#lgsel option').length, mine.length + 2, `${s.key}: picker lists the section, its leagues and the entry page`);
+  assert.equal(d.querySelectorAll('.lgsw-m a').length, mine.length + cfg.sections.length, `${s.key}: the league menu lists its leagues, the other sections and the entry page`);
   assert.ok(d.querySelector('#foot a[href="../"]'), `${s.key}: footer links to the entry page`);
 
   // people: only what this section knows; everybody has an id of ours
@@ -154,7 +154,7 @@ for (const s of cfg.sections) {
       assert.ok(d.querySelector(`.pl-lg-h .lgb-l[href="${hl.path}/#player-${p.id}"]`), `${s.key}: ${p.name}: the league badge opens the person's page in ${slug}`);
       for (const abb of p.lg[slug].teams) {
         const tm = hl.teamList.find((x) => x.abb === abb);
-        if (tm) assert.ok(d.querySelector(`.pl-teams a[href="${hl.path}/#team-${tm.id}"]`) && d.querySelector(`.pl-teams .crest`), `${s.key}: ${p.name}: team ${abb} has a badge, its full name and a link`);
+        if (tm) assert.ok(d.querySelector(`.pl-teams a[href="${hl.path}/#team-${tm.id}"]`) && d.querySelector(`.pl-teams .tchip`), `${s.key}: ${p.name}: team ${abb} has a badge, its full name and a link`);
       }
     }
     for (const k of p.xs) assert.ok(d.querySelector(`.pxl a[href="../${cfg.sections.find((x) => x.key === k).path}/#player-${p.id}"]`), `${s.key}: ${p.name} links to the other section`);

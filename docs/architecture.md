@@ -14,7 +14,7 @@ data/<slug>/*.json      Cache: meta, teams, games, players, goalies, box. Commit
 registry/people.json    Our person ids (L0001) with the NBHPA id as foreign key. Source of truth, NOT a cache. Committed.
 site/template.html      Page shell of a league page (placeholders for CSS, JS, data).
 site/style.css          All CSS (shared by hub and league pages).
-site/themes.mjs         Per-league theme tokens. build.mjs turns them into CSS.
+site/themes.mjs         The accent colours of each league. build.mjs turns them into CSS.
 site/js/1-core.js       Data model, STR (fr/en), helpers, tables. Opens the shared IIFE.
 site/js/2-views.js      Routes, views, header, search, events.
 site/js/3-live.js       Live engine (polling NBHPA from the browser).
@@ -63,7 +63,7 @@ The template wraps the result in `(function(){ 'use strict'; ... })();`. So **a 
 ## Runtime model inside a league page
 
 - `D` = parsed `#league-data` JSON: `meta, teams, games, players, goalies, box, league, section, sections, registry, ids, base, root`.
-  `registry` = the leagues of this section (for the picker). `base` = `../` (section page), `root` = `../../` (entry page).
+  `registry` = the leagues of this section (for the league menu). `base` = `../` (section page), `root` = `../../` (entry page).
   `ids` = `{ pids: { player_id: our id }, nids: { nid: our id }, who: { our id: { lg: [other leagues of the section], xs: [other sections] } } }`.
 - People: `buildModel()` first maps every stats row to our id (by `nid`; a person not in the registry gets `n<nid>`) and adds up the rows
   of one person (NBHPA can give one person several `player_id`). `PID` maps `player_id` to our id; `U(id)` applies it. Box rows hold
@@ -73,7 +73,7 @@ The template wraps the result in `(function(){ 'use strict'; ... })();`. So **a 
   `skaters`, `goalies` (scoped list, see below), `people` (one entry per person, with `.skater` and `.goalie`).
 - The live engine mutates `D` (new standings, games, players, box scores) and sets `LIVE.modelDirty`; `flush()` calls `buildModel()` and re-renders.
 - State kept in the page: `ui` (sort, filters), `SCOPE`, `lang`, `LIVE`. Nothing else is global.
-- Storage (all optional, wrapped in try/catch): `ldhml-lang`, `ldhml-theme`, `ldhml-scope`.
+- Storage (all optional, wrapped in try/catch): `ldhml-lang`, `ldhml-scope`, `ldhml-me` (the visitor's own player).
 
 ### Scope: "main team" vs "all"
 

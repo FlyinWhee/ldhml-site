@@ -13,7 +13,7 @@ The site has two sections: the draft leagues and the team leagues ("Équipes", w
 | `/preview/<branch>/` | The same site, built from a branch other than `main` (see "Branch previews") |
 
 Each person has one id of ours (`L0001`), kept in `registry/people.json`. The NBHPA person id is the link to the league system.
-A picker in the bottom right corner of every page switches league. Pages work in French (default) and English.
+The league menu in the header of every page switches league. Pages work in French (default) and English.
 
 ## Branch previews
 
@@ -26,12 +26,9 @@ Push a branch (anything but `main`). About two minutes later its preview is at `
 3. `build.mjs` puts each snapshot inside `site/template.html`. Each league becomes one static file, `dist/<section>/<league>/index.html`. The section pages are `dist/<section>/index.html`, the entry page is `dist/index.html`.
 4. Any static host can serve `dist/`. No server and no database are needed.
 
-## Themes
+## Look
 
-`site/themes.mjs` holds one theme per league: CSS tokens (light and dark), the colour of the ball icon, the league name gradient and a small decoration for the top banner.
-The home page uses the default theme (the first block of `site/style.css`). To change a look, edit the tokens of one theme. Layout and components are shared.
-The "Theme" button next to the league picker switches the theme off for the default look. The choice is saved in the browser and applies to every page.
-Only Retro has team colours taken from its artwork. Other leagues get a stable colour made from the team code.
+The site has one dark look (`site/style.css`). `site/themes.mjs` holds the accent colours of each league. Layout and components are shared.
 
 ## Names
 

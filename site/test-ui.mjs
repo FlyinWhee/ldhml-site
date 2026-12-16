@@ -16,7 +16,15 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
 vc.on('error', (e) => errors.push(String(e)));
 
-const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, url: 'https://example.test/' + rel + '/' });
+// The clock of the test: noon of the next game night of the data (or the day after the last game), so the result does not depend on today.
+const D0 = JSON.parse(html.match(/<script id="league-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+const everyGame = [...D0.games, ...(D0.po?.games ?? [])];
+const isFinal = (g) => g.as != null && g.hs != null;
+const openDays = everyGame.filter((g) => !isFinal(g) && !g.cancelled).map((g) => g.date).sort();
+const doneDays = everyGame.filter(isFinal).map((g) => g.date).sort();
+const today = openDays[0] ?? new Date(Date.parse(doneDays.at(-1) + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+const now = Date.parse(today + 'T17:00:00Z');
+const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, url: 'https://example.test/' + rel + '/', beforeParse(win) { win.LDHML_NOW = () => now; } });
 const w = dom.window;
 w.scrollTo = () => {};
 const wait = (ms = 15) => new Promise((r) => setTimeout(r, ms));
@@ -34,9 +42,29 @@ for (const h of ['#home', '#standings', '#schedule', '#players', '#goalies', '#l
   assert.ok(main().length > 200, `${h} rendered too little`);
   hrefs().forEach((x) => seen.add(x));
 }
-// 1b. schedule day headings: weekday and date in two parts (two lines on desktop)
+// 1b. calendar: one night at a time. Every night of the season (and playoffs) is in the strip and lists all its games.
 await go('#schedule');
-assert.ok([...w.document.querySelectorAll('.dgrp .day')].every((h) => h.querySelector('.wd') && h.querySelector('.dm')), 'schedule headings have a weekday and a date part');
+const nights = [...new Set(everyGame.map((g) => g.date))].sort();
+assert.deepEqual([...w.document.querySelectorAll('.nt')].map((a) => a.getAttribute('href')), nights.map((n) => '#schedule-' + n), 'the strip has every game night');
+assert.equal(w.document.querySelector('.nt[aria-current]').getAttribute('href'), '#schedule-' + (openDays[0] ?? nights.at(-1)), 'the calendar opens on the next night');
+for (const n of nights) {
+  await go('#schedule-' + n);
+  assert.equal(w.document.querySelectorAll('#main .gr').length, everyGame.filter((g) => g.date === n).length, 'every game of ' + n);
+  hrefs().forEach((x) => seen.add(x));
+}
+await go('#schedule');
+w.document.querySelector(`[data-set="sched.team=${data.teams[0].id}"]`).click(); await wait();
+assert.ok([...w.document.querySelectorAll('#main .gr')].every((a) => a.textContent.includes(data.teams[0].abb)), 'team filter of the calendar');
+w.document.querySelector('[data-set="sched.team="]').click(); await wait();
+// 1c. ribbon: on every page; the last night with scores, then the next one
+for (const h of ['#home', '#standings']) { await go(h); assert.ok(w.document.querySelectorAll('#ribbon .rg').length >= 1, 'ribbon on ' + h); }
+const ribDays = [...w.document.querySelectorAll('#ribbon .rd')].map((a) => a.getAttribute('href').slice(10));
+assert.ok(ribDays.includes(doneDays.filter((x) => x < today).at(-1)), 'ribbon shows the last night');
+if (openDays.length) assert.equal(w.document.querySelector('#ribbon .rd.nx').getAttribute('href'), '#schedule-' + openDays[0], 'ribbon marks the next night');
+// 1d. "#teams" (old links) opens the standings, which are the team list
+await go('#teams');
+assert.equal(w.document.querySelectorAll('#main .tbl tbody tr').length, data.teams.length, 'the standings list every team');
+assert.ok([...w.document.querySelectorAll('#main .tbl tbody tr')].every((tr) => tr.querySelector('a.tchip[href^="#team-"]') && tr.querySelector('a.tl[href^="#team-"]')), 'a team row has its chip and its name, both links');
 // 2. every team and every person page renders
 for (const t of data.teams) { await go('#team-' + t.id); assert.ok(main().toLowerCase().includes(t.name.toLowerCase()), `team page ${t.name}`); hrefs().forEach((x) => seen.add(x)); }
 // People have our own ids (registry/people.json). One person can have several NBHPA player_id rows: they are one person.
@@ -90,30 +118,61 @@ if (data.po) {
     await go('#standings');
     const gpSum = data.teams.reduce((n, t) => n + t.gp, 0);
     assert.ok(gpSum <= data.games.filter((g) => g.as != null).length * 2, 'standings games are regular games only');
-    // the schedule lists the playoff games too, with their label
-    await go('#schedule'); w.document.querySelector('[data-set="sched.mode=all"]').click(); await wait();
-    assert.equal(w.document.querySelectorAll('#main .gm .potag').length, poGames.length, 'schedule: every playoff game labelled');
+    // the calendar says which nights are playoff nights
+    await go('#schedule');
+    assert.equal(w.document.querySelectorAll('.nt.po').length, new Set(poGames.map((g) => g.date)).size, 'calendar: every playoff night labelled');
+    await go('#schedule-' + poGames[0].date);
+    assert.ok(/Séries/.test(w.document.querySelector('.ntag').textContent) && w.document.querySelector('.night1 a[href="#playoffs"]'), 'a playoff night says so and links to the playoff page');
   }
 } else assert.ok(!w.document.querySelector('.nav a[href="#playoffs"]'), 'no playoffs link without playoffs');
-// 2d. desktop nav: Joueurs, Gardiens, Meneurs sit in one "Statistiques" menu (owner, 2026-11-25)
+// 2d. menus: five tabs on phones, the same in the header (with "Séries" during the playoffs); stats are one page with three segments
+assert.deepEqual([...w.document.querySelectorAll('#tabbar a')].map((a) => a.getAttribute('href')), ['#home', '#schedule', '#standings', '#leaders', '#me'], 'phone tabs');
+assert.deepEqual([...w.document.querySelectorAll('.nav a')].map((a) => a.getAttribute('href')).filter((h) => h !== '#playoffs'), ['#home', '#schedule', '#standings', '#leaders', '#me'], 'header links');
+for (const h of ['#leaders', '#players', '#goalies']) {
+  await go(h);
+  assert.equal(w.document.querySelector('#main .seg [aria-current]').getAttribute('href'), h, 'the segment of ' + h + ' is marked');
+  assert.equal(w.document.querySelector('#tabbar [aria-current]').getAttribute('href'), '#leaders', 'Stats is marked on ' + h);
+}
+// 2e. "C'est moi": the visitor picks a player; the home page, the tab and the rows of that person follow. Nothing is sent.
 {
-  const btn = w.document.querySelector('.nav [data-navg]'), sub = w.document.getElementById('navsub');
-  assert.ok(btn && sub && sub.hidden && !w.document.querySelector('.nav a[href="#players"]'), 'stats pages are in the Statistiques menu, closed');
-  assert.deepEqual([...sub.querySelectorAll('a')].map((a) => a.getAttribute('href')), ['#players', '#goalies', '#leaders']);
-  btn.click(); await wait();
-  assert.ok(!sub.hidden && btn.getAttribute('aria-expanded') === 'true', 'the button opens the menu');
-  w.document.body.click(); await wait();
-  assert.ok(sub.hidden, 'a click elsewhere closes it');
-  await go('#goalies');
-  assert.equal(btn.getAttribute('aria-current'), 'page', 'on a stats page the menu button is marked');
-  assert.ok(sub.hidden, 'a new page closes the menu');
+  await go('#me');
+  const inp = w.document.getElementById('who');
+  assert.ok(inp, 'no player yet: the picker');
+  const p = data.players[0], id = uidOf(p);
+  inp.value = p.name; inp.dispatchEvent(new w.Event('input', { bubbles: true })); await wait();
+  w.document.querySelector(`[data-me="${id}"]`).click(); await wait();
+  assert.equal(JSON.parse(w.localStorage.getItem('ldhml-me')).id, id, 'the choice is kept in this browser');
+  assert.ok(main().includes(w.document.querySelector('.mebtn').textContent) && w.document.querySelector('.mebtn[aria-pressed="true"]'), '"Moi" is now the page of that person');
+  assert.ok(w.document.querySelector('#tabbar .av'), 'the tab shows the initials');
+  await go('#home');
+  assert.ok(w.document.querySelector(`.mestrip a[href="#player-${id}"]`) && !w.document.getElementById('who'), 'the home page starts with the player');
+  await go('#players');
+  assert.ok(w.document.querySelector(`tr.me a[href="#player-${id}"]`), 'the row of the player is marked');
+  await go('#player-' + id);
+  w.document.querySelector('.mebtn').click(); await wait();
+  assert.equal(w.localStorage.getItem('ldhml-me'), null, 'the same button drops the choice');
+  await go('#home');
+  assert.ok(w.document.getElementById('who'), 'the home page asks again');
+}
+// 2f. calendar file: one event per game to play, in UTC
+if (openDays.length) {
+  let blob = null;
+  w.URL.createObjectURL = (b) => { blob = b; return 'blob:x'; }; w.URL.revokeObjectURL = () => {};
+  w.HTMLAnchorElement.prototype.click = () => {};
+  await go('#schedule');
+  w.document.querySelector('[data-ics="all"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait();
+  const txt = await new Promise((ok) => { const fr = new w.FileReader(); fr.onload = () => ok(fr.result); fr.readAsText(blob); });
+  assert.equal((txt.match(/BEGIN:VEVENT/g) || []).length, everyGame.filter((g) => !isFinal(g) && !g.cancelled).length, 'one event per game to play');
+  assert.ok(/DTSTART:\d{8}T\d{6}Z\r\n/.test(txt) && /UID:game-\d+@ldhml\.com/.test(txt), 'events have a UTC start and a stable id');
 }
 // 3. every internal link found on any page points to a page that exists
 const known = new Set(data.teams.map((t) => 'team-' + t.id));
 data.games.forEach((g) => known.add('game-' + g.id));
 poGames.forEach((g) => known.add('game-' + g.id));
 ids.forEach((i) => known.add('player-' + i));
-['home', 'standings', 'schedule', 'players', 'goalies', 'leaders', 'live', 'teams'].forEach((r) => known.add(r));
+// people seen only in the playoffs have a page too
+for (const i of new Set(Object.values(data.ids.nids))) if (!ids.has(i)) { await go('#player-' + i); assert.ok(!/introuvable/i.test(main()), 'playoff-only person ' + i); known.add('player-' + i); }
+['home', 'standings', 'schedule', 'players', 'goalies', 'leaders', 'live', 'me', ...nights.map((n) => 'schedule-' + n)].forEach((r) => known.add(r));
 if (data.po) known.add('playoffs');
 const broken = [...seen].filter((h) => !known.has(h.slice(1)));
 assert.deepEqual(broken, [], 'broken internal links: ' + broken.join(', '));
@@ -122,11 +181,11 @@ assert.deepEqual(broken, [], 'broken internal links: ' + broken.join(', '));
 assert.equal(w.document.documentElement.getAttribute('data-league'), data.league.theme, 'theme attribute follows the league');
 await go('#home');
 assert.ok(w.document.getElementById('top').textContent.includes(data.league.short), 'brand shows the league name');
-assert.ok(w.document.querySelectorAll('.sbc').length >= 1, 'scoreboard shows games');
-const picker = [...w.document.querySelectorAll('#lgsel option')];
-assert.equal(picker.length, data.registry.length + 1, 'picker lists the home page and every league');
-assert.equal(picker.find((o) => o.selected).value, lgc.path || slug, 'picker shows the current league');
-assert.ok(data.registry.every((l) => l.path && cfg.leagues.find((c) => c.slug === l.slug).section === lgc.section), 'picker lists only the leagues of this section');
+const menu = [...w.document.querySelectorAll('.lgsw-m a[data-t]')];
+assert.equal(menu.length, data.registry.length, 'the league menu lists every league of the section');
+assert.equal(menu.find((a) => a.getAttribute('aria-current')).getAttribute('href'), '../' + (lgc.path || slug) + '/', 'the menu marks the current league');
+assert.ok(w.document.querySelector('.lgsw-m a[href="../"]') && w.document.querySelector('.lgsw-m a[href="../../"]'), 'the menu links to the section and to the entry page');
+assert.ok(data.registry.every((l) => l.path && cfg.leagues.find((c) => c.slug === l.slug).section === lgc.section), 'the menu lists only the leagues of this section');
 assert.ok(w.document.querySelector('#foot a[href="../"]'), 'footer links to the section page');
 assert.ok(w.document.querySelector('#foot a[href="../../"]'), 'footer links to the LDHML entry page');
 // a person with several NBHPA player_id rows in this league is listed once
@@ -169,25 +228,14 @@ for (const k of data.ids.who[cross].xs) assert.ok(w.document.querySelector(`.pxl
 await go('#standings');
 const lead = [...data.teams].sort((x, y) => x.pos - y.pos)[0];
 assert.ok(w.document.querySelector('.tbl tbody tr').textContent.toLowerCase().includes(lead.name.toLowerCase()), 'standings start with the leader');
-await go('#teams');
-assert.equal(w.document.querySelectorAll('.tcard').length, data.teams.length, 'one card per team');
-assert.ok(w.document.querySelector('.lede').textContent.includes(String(data.teams.length)), 'teams page says how many teams');
 assert.ok(![...w.document.querySelectorAll('a')].some((a) => /cphjoliette/.test(a.href)), 'no link to the old site');
 
 // 4b. names: no all-capital team or player name is left (acronyms of 1 to 3 letters and words without vowels are allowed)
-const shown = [...w.document.querySelectorAll('.tbl tbody tr td:nth-child(2)')].map((x) => x.textContent);
-await go('#teams');
-const teamNames = [...w.document.querySelectorAll('.tcard-link')].map((x) => x.textContent);
+const teamNames = [...w.document.querySelectorAll('#main .tbl .tcell a.tl')].map((x) => x.textContent);
+assert.equal(teamNames.length, data.teams.length);
 for (const n of teamNames) assert.ok(!/^[A-ZÀ-Ý][A-ZÀ-Ý ]{3,}$/.test(n) || !/[AEIOUY]/.test(n.replace(/ /g, '')), 'team name still in capitals: ' + n);
-// 4c. theme switch
-await go('#home');
-assert.equal(w.document.documentElement.getAttribute('data-league'), data.league.theme);
-w.document.querySelector('[data-theme-toggle]').click(); await wait();
-assert.equal(w.document.documentElement.getAttribute('data-league'), 'default', 'theme can be switched off');
-assert.equal(w.document.querySelector('[data-theme-toggle]').getAttribute('aria-pressed'), 'false');
-w.document.querySelector('[data-theme-toggle]').click(); await wait();
-assert.equal(w.document.documentElement.getAttribute('data-league'), data.league.theme, 'theme can be switched on again');
-
+// 4c. one dark look: no theme switch (owner, December 2026)
+assert.ok(!w.document.querySelector('[data-theme-toggle]'), 'no theme switch');
 // 4d. goal tooltip on the timeline of a played game with goals
 const gp = data.games.find((g) => data.box.games[g.id] && data.box.games[g.id].goals.length);
 await go('#game-' + gp.id);
@@ -201,12 +249,6 @@ assert.ok(w.document.querySelector('.tip').hidden, 'tooltip hides');
 
 // 5. Retro-only checks (numbers from the supplied data)
 if (slug === 'retro') {
-await go('#home');
-assert.ok(w.document.getElementById('band').textContent.includes('TOP'), 'scoreboard shows teams');
-const finals = w.document.querySelectorAll('.sbc').length;
-const playedG = data.games.filter((g) => g.as != null && g.hs != null);
-const lastDay = playedG.map((g) => g.date).sort().pop();
-assert.equal(finals, data.games.filter((g) => g.date === lastDay).length, 'all games of the latest night are on the scoreboard');
 await go('#standings');
 const firstRow = w.document.querySelector('.tbl tbody tr').textContent;
 assert.ok(/Ghostbusters/.test(firstRow), 'Ghostbusters lead the standings');
@@ -224,23 +266,24 @@ const q = w.document.getElementById('pq'); q.value = 'lévesque'; q.dispatchEven
 assert.equal(w.document.querySelectorAll('.tbl tbody tr').length, 2, 'accent-insensitive name filter finds both Lévesques');
 w.document.querySelector('[data-set="players.sex=f"]').click(); await wait();
 assert.equal(w.document.querySelectorAll('.tbl tbody tr').length, 2, 'women filter keeps both');
+w.document.querySelector('[data-search]').click(); await wait();
+assert.ok(!w.document.getElementById('ov').hidden, 'the search panel opens');
 const gs = w.document.getElementById('gs'); gs.value = 'gagnon'; gs.dispatchEvent(new w.Event('input', { bubbles: true })); await wait();
 assert.ok(w.document.querySelector('.gs-item') && /Martin Gagnon/.test(w.document.querySelector('.gs-item').textContent), 'global search finds a player');
+w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait();
+assert.ok(w.document.getElementById('ov').hidden, 'Escape closes the search');
 assert.ok(/Classement/.test(w.document.getElementById('top').textContent), 'French is the default language');
 assert.equal(w.document.documentElement.lang, 'fr');
 w.document.querySelector('[data-lang]').click(); await wait();
 assert.ok(/Standings/.test(w.document.getElementById('top').textContent), 'language toggle switches nav to English');
 assert.equal(w.document.documentElement.lang, 'en');
-await go('#schedule');
-w.document.querySelector('[data-set="sched.mode=upcoming"]').click(); await wait();
-assert.equal(w.document.querySelectorAll('.gm').length, [...data.games, ...poGames].filter((g) => g.as == null && !g.cancelled).length, 'every upcoming game is listed (season and playoffs)');
 // player page shows the game log; totals match the season stats
 const jobin = data.players.find((p) => p.name === 'Michael Jobin');
 await go('#player-' + jobin.id);
 assert.ok(w.document.querySelectorAll('.tbl tbody tr').length === 2 || w.document.querySelectorAll('.tbl tbody tr').length >= 2, 'game log rows');
 const foot = [...w.document.querySelectorAll('.tbl tfoot td')].map((td) => td.textContent.trim());
 assert.ok(foot.includes(String(jobin.g)) && foot.includes(String(jobin.p)), 'game log totals equal season goals and points: ' + foot.join('|'));
-assert.ok(w.document.querySelector('.hero .jersey b').textContent.trim().length > 0, 'jersey number shown');
+assert.match(w.document.querySelector('.kick .no').textContent, /#\d/, 'jersey number shown');
 assert.ok(![...w.document.querySelectorAll('a')].some((a) => /cphjoliette/.test(a.href)), 'no link to the old site');
 // game page content
 await go('#game-2539180');
@@ -255,18 +298,20 @@ w.document.querySelector('[data-set="players.sex="]').click(); await wait();
 const pq2 = w.document.getElementById('pq'); pq2.value = ''; pq2.dispatchEvent(new w.Event('input', { bubbles: true })); await wait();
 const gsx = w.document.getElementById('gs'); gsx.value = ''; gsx.dispatchEvent(new w.Event('input', { bubbles: true })); await wait();
 const rowOf = (name) => [...w.document.querySelectorAll('.tbl tbody tr')].find((tr) => tr.textContent.includes(name));
-const cells = (tr) => [...tr.children].map((c) => c.textContent.trim());
+// cells by column title: the order of the columns can change
+const cells = (tr) => { const heads = [...tr.closest('table').querySelectorAll('thead th')].map((h) => h.textContent.trim()); return Object.fromEntries([...tr.children].map((c, i) => [heads[i], c.textContent.trim()])); };
+const GP = 'GP', G = 'G', TEAMS = 'Teams';   // the page is in English here
 assert.ok(w.document.querySelector('.scope [data-scope="main"][aria-pressed="true"]'), 'main team is the default scope');
 // a skater who played for several teams (the data decides who)
 const multi = Object.values(merged).filter((x) => x.teams.length > 1).sort((x, y) => y.gp - x.gp)[0];
 if (multi) {
   const mrow = rowOf(multi.name);
-  assert.ok(mrow && /rempl|sub/i.test(cells(mrow)[2]), 'main team shown first, other teams tagged');
-  assert.ok(Number(cells(mrow)[3]) <= multi.gp, 'main team games do not exceed league games');
+  assert.ok(mrow && /sub/i.test(cells(mrow)[TEAMS]), 'main team shown first, other teams tagged');
+  assert.ok(Number(cells(mrow)[GP]) <= multi.gp, 'main team games do not exceed league games');
   w.document.querySelector('[data-scope="all"]').click(); await wait();
   const mrow2 = rowOf(multi.name);
-  assert.equal(cells(mrow2)[3], String(multi.gp), multi.name + ': games in the league');
-  assert.equal(cells(mrow2)[4], String(multi.g), multi.name + ': goals in the league (matches the official site)');
+  assert.equal(cells(mrow2)[GP], String(multi.gp), multi.name + ': games in the league');
+  assert.equal(cells(mrow2)[G], String(multi.g), multi.name + ': goals in the league (matches the official site)');
 }
 // every team row of a person adds up to the league total
 if (multi) {
@@ -276,7 +321,7 @@ assert.ok(w.document.querySelector('.scope'), 'scope switch on the player page')
 }
 for (const p of Object.values(merged).filter((x) => x.teams.length > 1)) {
   await go('#player-' + p.id);
-  const f = [...w.document.querySelectorAll('.sec .tbl tfoot')][0];
+  const sec = [...w.document.querySelectorAll('.sec')].find((x) => x.querySelector('h2')?.textContent === 'By team'), f = sec && sec.querySelector('tfoot');
   const t = f ? [...f.querySelectorAll('td')].map((c) => c.textContent.trim()) : [];
   assert.equal(t[1], String(p.gp), p.name + ': games add up');
   assert.equal(t[2], String(p.g), p.name + ': goals add up');
@@ -284,7 +329,8 @@ for (const p of Object.values(merged).filter((x) => x.teams.length > 1)) {
 }
 // team page: substitutes appear in main-team scope only
 w.document.querySelector('[data-scope="main"]').click(); await wait();
-const mainOfRow = multi ? (((cells(rowOf(multi.name) || { children: [] })[2] || '').match(/^[A-Z0-9]+/) || [''])[0]) : '';
+await go('#players');
+const mainOfRow = multi && rowOf(multi.name) ? rowOf(multi.name).querySelector('.tchip').textContent : '';
 if (multi) {
   const subAbb = multi.teams.find((a) => a !== (mainOfRow));
   if (subAbb) {
@@ -297,7 +343,7 @@ const gm = data.goalies.filter((x) => x.teams.length > 1)[0];
 if (gm) {
   await go('#goalies');
   w.document.querySelector('[data-scope="all"]').click(); await wait();
-  assert.equal(cells(rowOf(gm.name))[2], String(gm.gp), 'goalie: games in the league');
+  assert.equal(cells(rowOf(gm.name))[GP], String(gm.gp), 'goalie: games in the league');
   w.document.querySelector('[data-scope="main"]').click(); await wait();
 }
 }

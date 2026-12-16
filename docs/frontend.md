@@ -6,14 +6,24 @@ No framework. Plain ES5-style JavaScript (`var`, `function`) in one shared scope
 Keep this style: do not add `import`, `class`, a bundler or a library. Files are concatenated by `build.mjs`.
 
 ## Files and roles
-- `1-core.js`: `D`, helpers (`esc`, `norm`, date formatters), `STR` (fr/en texts) and `COLS` (table column labels), `lang`/`t()`/`L()`, `buildModel()`, team colors, `LIVE` state and `eff/boxOf/liveOf/startMs/todayStr`, small components (`BALL`, `GLYPH`, link helpers `pLink(id, fallback, cls)` for people, `abbLinks` for team abbreviations, `crest(abb)` for team badges (built by `LDLook.crest` in `shared/look.js`; a logo that fails to load is removed)), sortable table engine (`ui`, `numCol`, `idxCol`).
-- `2-views.js`: view functions, header (`renderChrome`, `renderPicker`, `renderTabbar`, `fitNav`), `VIEWS` map, `parseRoute`, `render`, global search, tooltips, event delegation (bottom of file).
+- `1-core.js`: `D`, helpers (`esc`, `norm`, date formatters), `STR` (fr/en texts) and `COLS` (table column labels), `lang`/`t()`/`L()`, `buildModel()`, team colors, `LIVE` state and `eff/boxOf/liveOf/startMs/todayStr`, the game nights (`NIGHTS`, `nightsNow()`, `nightTag()`), the visitor's player (`ME`, `isMe`, `myTeam`), small components (`GLYPH`, link helpers `pLink(id, fallback, cls)` for people, `abbLinks` for team abbreviations, `crest(abb)` for team badges (built by `LDLook.crest` in `shared/look.js`; a logo that fails to load is removed)), sortable table engine (`ui`, `numCol`, `whoCol`).
+- `2-views.js`: view functions, page frame (`renderRibbon`, `renderChrome`, `markNav`), `VIEWS` map, `parseRoute`, `render`, search panel, calendar files (`icsText`), tooltips, event delegation (bottom of file).
 - `3-live.js`: see `live-engine.md`.
 
+## Page frame (redesign, December 2026)
+- **Ribbon** (`#ribbon`, `renderRibbon`): above the header on every league page. Last night, next night, the one after (season over: the two last nights). A day cell opens the night, a game cell opens the game. The visitor's game comes first, with a gold line. It uses the data already on the page: **no extra request**. It is written again only when its html changes.
+- **Header** (`LDLook.headBar`, `LDLook.switcher` in `shared/look.js`, the same on the hub pages): wordmark, league menu (`details.lgsw`), links (900 px and up), search button. It must fit a 360 px wide phone.
+- **Tabs** (`#tabbar`, under 900 px): Accueil, Calendrier, Classement, Stats, Moi (`TABS`). "Séries" has no tab: it is in the desktop links, and linked from the home page, the calendar and the standings.
+- **Closing band** (`#cband`) and **footer** (source, section and entry links, language). There are no floating buttons.
+
 ## Views (`VIEWS` in 2-views.js)
-`home, standings, schedule, players, goalies, leaders, live, teams, team, player, game`. A view returns an HTML string, or `{ band, html }` (`band` goes in `#band` above `main`, used by the league banner).
-`render(keepScroll)` writes `#band` and `#main`, sets `aria-current` on nav items, sets `document.title`, resets scroll unless `keepScroll`.
-Mobile: bottom tab bar (`TAB_MAIN = live, standings, teams, schedule, leaders`; `TAB_MORE = players, goalies` in the "More" sheet `#more`).
+`home, me, playoffs, standings, schedule, players, goalies, leaders, live, team, player, game`. A view returns an HTML string.
+- `#schedule` opens the next night; `#schedule-YYYY-MM-DD` a given night. `#players`, `#goalies`, `#leaders` are the three segments of one Stats page. `#teams` (old links) opens the standings, which are the team list. `#me` is the page of the visitor's player, or the picker.
+- `render(keepScroll)` writes `#main` and the ribbon, marks the menus, sets `document.title`, resets the scroll unless `keepScroll`. Lists that scroll sideways have `data-keepx="<id>"`: they keep their place on a redraw.
+- **"C'est moi"** (`ME`, `localStorage ldhml-me` = `{ id, name, at }`): the visitor picks a player once (`data-me`). The home page, the ribbon, the calendar and the tables then mark that person and the team in gold. It is our person id, so it works in every league. Nothing is sent.
+- **Game rows** (`gameRow`): the one list form of a game (home, calendar, playoffs, live). The whole row opens the game.
+- **Team page**: three panes (`ui.team.tab`), all in the page. Phones show one; 1100 px and up shows the three side by side. The box score works the same way (`ui.game.side`).
+- **Calendar files** (`data-ics="all | team-<id> | game-<id>"`): made in the browser from the games on the page. The event id is stable (`game-<id>@ldhml.com`).
 
 ## Rules for editing views
 - Escape everything with `esc()`. Data comes from a third party.
@@ -27,34 +37,32 @@ Mobile: bottom tab bar (`TAB_MAIN = live, standings, teams, schedule, leaders`; 
 
 ## Live UI pieces
 - `liveCard(g)` (live page): the whole top is an `<a>` to the game page (`.lv-head`). Footer link text is `liveBox` when live, else `openGame`; second link is the official feed (`feedLink`, external, `rel` safe).
-- `sbCard(g)` (home scoreboard cards, owner 2026-11-25): the WHOLE card opens the game page (`.sbc-hit`, one empty `<a>` stretched over the card); only the team names are links above it (`.sbc-team a`, z-index 2). No period scores: small cards, five in a row on a desktop (`.sb-grid`, `minmax(186px, 1fr)`). (The old `.sbc-head` class was used for two things, the top link and the period row, and the link style broke the period row.)
-- **Desktop nav** (owner, 2026-11-25): Joueurs, Gardiens and Meneurs sit in one "Statistiques" menu (`NAV_STATS`, button `[data-navg]`, panel `#navsub`), like "Plus" on phones. The panel is outside `.nav` (it hides its overflow so `fitNav` can measure it) and `setNavSub` places it under the button. A live redraw keeps it open; a new page, Escape, a click elsewhere or a page scroll closes it.
-- **The playoffs** (`#playoffs`, `viewPlayoffs`; model `PO` and `allGames` in `1-core.js`): see `docs/data-formats.md` (`playoffs.json`). The nav shows "Séries" after "En direct" only when the league has playoff games (`navList()`, `tabMain()`/`tabMore()`: on phones "Meneurs" moves to "Plus"). Every playoff game carries the label (`poTag(g)`, class `.potag`). The home page has a "Séries" section first (`poHomeHtml`), the schedule, live page and home cards use `allGames`; the team page has the playoff record and a playoff roster (`poFor`); the player page has "Saison et séries" (season, playoffs, total) and the playoff game log. Season standings, leaders and season stats never count a playoff game.
+- **The playoffs** (`#playoffs`, `viewPlayoffs`; model `PO` and `allGames` in `1-core.js`): see `docs/data-formats.md` (`playoffs.json`). The desktop links show "Séries" only when the league has playoff games. A playoff game carries the label (`poTag(g)`, `.potag`); a night of playoff games only says it once, in its header (`allPo`). Home, calendar, ribbon and live page use `allGames`. The team page has the playoff record and a playoff roster (`poFor`); the player page has "Saison et séries" and the playoff game log. Season standings, leaders and season stats never count a playoff game.
 - `viewLive()` splits games into `open` (live/upcoming tonight) and `done` (finished tonight) with `<details class="lv-done" id="lvdone">` below. Its `toggle` event writes `LIVE.doneOpen`.
 - `liveOnIce(g, lv)`: goalies and penalty box; returns `''` when there is nothing to show (no empty "penalty box" heading).
 - Live badge `.livebadge`, red border `.lv.is-live`, `.gboard:has(.livebadge)`, nav dot `.navdot`.
 - `#boxload` pill: "Loading N game(s)" while box scores are fetched.
 
 ## Styles (`site/style.css`)
-One file for hub and leagues. Tokens are CSS variables on `:root`. Theme blocks come from `site/themes.mjs` and are appended after the file by the build (`:root[data-league="<theme>"]`), in three blocks (light, dark by system setting, dark by toggle).
-The default theme is the first block of `style.css` (used by the hub and by "theme off").
-Dark mode: automatic by `prefers-color-scheme`; manual toggle is `data-theme` on `<html>`. Every color must come from a token.
-Appended sections at the end of the file hold the live UI rules; keep related rules together there.
+One file for hub and leagues, **dark only** (owner, December 2026). Tokens are CSS variables on `:root`. Every colour comes from a token.
+Brand: flat and sharp shapes. Brush bar behind titles (`.ph`, `.sec-h h2`: the bar is the background of the inner `<span>`, so each line has its own), slanted tags, one double neon frame (`.neon`) per screen, pink / white / cyan stripes. No glow, no texture, no gradient wash.
+**Gold (`--gold`) means "you"**: the visitor's player and team. Do not use it for anything else.
+Fonts: Saira italic (titles), Inter (text). Scores use the SVG digits of `led()`.
 
-### Themes (`site/themes.mjs`)
-Each theme: `mark` (ball icon colors), `brand` (gradient of the league name), optional `brandFont`, `light`/`dark` token overrides (without `--`), optional `decor` CSS (`{T}` = theme selector).
-`themeCss()` builds the three blocks per theme. `cardCss()` builds the hub card styles per theme.
+### Accents (`site/themes.mjs`)
+One small table: per league `acc`/`acct` (accent, and the same for text) and `acc2`/`acc2t`. The owner may go to one accent for every league later: give every line the same values. `themeCss()` colours a page (`:root[data-league]`), `cardCss()` a block (`[data-t]`).
+The tools do **not** use this file: they keep the old look, frozen in `tools/site-classic.css`.
 Team colors: `shared/look.js` (`LDLook`), the same on every page. Retro uses a fixed table (`COLORS` there, from the artwork); other leagues use a stable colour made from the code.
 
 ## Entry page and section pages (`site/hub/`)
-Separate, small: `hub.html` (shell), `hub.css`, `hub.js` (own `STR` fr/en, same storage keys `ldhml-lang`, `ldhml-theme` as league pages so the choice is shared).
-One app, two kinds (`H.kind`): `root` (cards per section, no API request) and `section` (cards per league, `#players` with filters (name, sex, role, rank range (`rFrom` = strongest bound, `rTo` = weakest; `LDRanks`), league; state in `ui`, buttons `data-f`, selects `data-fsel`, `data-fclear`; the rank filter uses the rank of the chosen role, or of every position the person played), with ONE set of controls: inline on desktop (`.fpanel`/`.fp-grp` are `display: contents`), a side panel on phones (600 px and under: `FPANEL`, `data-fpanel` / `data-fpanel-close`, Escape, `html.fp-open` stops the page scroll, footer "Show N players"), and sortable columns (`SORT`, `data-psort`: name, skater / goalie rating with the shared rank scale (strongest first; N/C weakest; no rating always last), number of leagues; kept when filters change or clear), `#player-<id>`; reads the standings of its leagues on load, in sequence, stops after failures). The section header reuses the league header classes (`.top-in.sec-top`, `.brand`, `.nav`); on phones its menu stays visible (`.sec-top .nav`) because there is no tab bar. `LDHML_NOW` (string, test only) fakes the date.
+Separate, small: `hub.html` (shell), `hub.css`, `hub.js` (own `STR` fr/en, same storage keys `ldhml-lang`, `ldhml-me` as league pages so the choice is shared).
+One app, two kinds (`H.kind`): `root` (cards per section, no API request) and `section` (cards per league, `#players` with filters (name, sex, role, rank range (`rFrom` = strongest bound, `rTo` = weakest; `LDRanks`), league; state in `ui`, buttons `data-f`, selects `data-fsel`, `data-fclear`; the rank filter uses the rank of the chosen role, or of every position the person played), with ONE set of controls: inline on desktop (`.fpanel`/`.fp-grp` are `display: contents`), a side panel on phones (600 px and under: `FPANEL`, `data-fpanel` / `data-fpanel-close`, Escape, `html.fp-open` stops the page scroll, footer "Show N players"), and sortable columns (`SORT`, `data-psort`: name, skater / goalie rating with the shared rank scale (strongest first; N/C weakest; no rating always last), number of leagues; kept when filters change or clear), `#player-<id>`; reads the standings of its leagues on load, in sequence, stops after failures). The header, the league menu and the closing band come from `LDLook`. The two pages of a section (leagues, players) are links in the header on a wide screen (`.hnav`) and a segment at the top of the page on a phone (`.hseg`). `LDHML_NOW` (string, test only) fakes the date.
 
 ## Sections in league pages
-The picker lists the section page and the leagues of this section only. The footer links to the section page (`D.base`) and the entry page (`D.root`). The player page ends its hero with `crossLinks(pp)`: the section profile, the other leagues of the section, the profile in the other section (`.pxl`). Ratings: `pp.rank.s` / `pp.rank.g`; both are shown with labels when both exist.
+The league menu lists the leagues of this section, the section pages and the entry page. The footer links to the section page (`D.base`) and the entry page (`D.root`). After the key numbers, the player page has `crossLinks(pp)`: the section profile, the other leagues of the section, the profile in the other section (`.pxl`). Ratings: `pp.rank.s` / `pp.rank.g`; both are shown with labels when both exist.
 
 ## Search
-Global search (`#gs`): index of teams and people (`buildSearch`, rebuilt when the model changes). Accent-insensitive (`norm`). Arrow keys and Enter work; Escape clears and closes it.
+Global search (`#gs` in the full-screen panel `#ov`, opened by `data-search`): index of teams and people (`buildSearch`, rebuilt when the model changes). Accent-insensitive (`norm`). Arrow keys and Enter work; Escape clears and closes it.
 
 ## Accessibility
-`#main` has `tabindex=-1`, `aria-current` on nav, focus styles through `--focus`, `aria-pressed` on toggles. Keep them when you change markup.
+`#main` has `tabindex=-1`, `aria-current` on nav, focus styles through `--acc2`, `aria-pressed` on toggles. Keep them when you change markup.

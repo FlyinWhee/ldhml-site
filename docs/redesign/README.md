@@ -3,6 +3,8 @@
 Read this file before you change any view for the redesign. It holds the owner's intent, the decisions, the brand rules
 and a spec for each page. A working prototype is in `prototype/`. It is a **reference**, not code to copy.
 
+**Built on 2026-12-15** for the whole site (see "The Dek Mixte redesign" in `docs/decisions.md`). What follows is the original handoff.
+
 Status: design approved for **phone**. The desktop layout is **not** approved yet (see "Open questions").
 Scope of the prototype: the `retro` league, with the cache of 2026-12-07.
 

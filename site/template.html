@@ -1,21 +1,21 @@
 <title>LDHML Retro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Teko:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Saira:ital,wght@1,800;1,900&display=swap">
 <style>
 /*__CSS__*/
 </style>
 
 <div id="app">
+  <nav class="ribbon" id="ribbon"></nav>
   <header class="top" id="top"></header>
-  <div id="band"></div>
   <main class="wrap" id="main" tabindex="-1"></main>
+  <section class="cband" id="cband"></section>
   <footer class="wrap foot" id="foot"></footer>
   <div class="boxload" id="boxload" hidden></div>
 </div>
-<div id="picker" class="lgpick"></div>
-<div id="more" class="more" hidden></div>
-<nav id="tabbar" class="tabbar" aria-label="Menu"></nav>
+<nav id="tabbar" class="tabbar"></nav>
+<div id="ov" class="ov" role="dialog" aria-modal="true" hidden></div>
 <noscript><p style="padding:16px">Ce site a besoin de JavaScript pour afficher les statistiques. This page needs JavaScript to show the league stats.</p></noscript>
 
 <script id="league-data" type="application/json">/*__DATA__*/</script>

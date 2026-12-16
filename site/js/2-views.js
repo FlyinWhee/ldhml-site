@@ -25,62 +25,69 @@
   var liveBadge = function (lv) { return '<span class="livebadge"><i></i>' + t('liveNow') + (lv ? '<em>' + esc(clockLabel(lv)) + '</em>' : '') + '</span>'; };
   var sum = function (rows, f) { return rows.reduce(function (s, r) { return s + f(r); }, 0); };
 
-  /* ================= game rows (schedule, team page) ================= */
-  function gameBlock(g, o) {
+  /* ================= game rows: the one list form of a game (home, calendar, playoffs) =================
+   * The whole row is one link to the game page (owner, December 2026 redesign), so the team names inside are plain text. */
+  var gameState = function (g) { return g.cancelled ? 'cxl' : g._live ? 'live' : played(g) ? 'final' : 'pre'; };
+  var recOf = function (id) { var x = T[id]; return x ? x.w + '-' + x.l + '-' + x.t : ''; };
+  var poChip = function (g) { return g.po ? '<b class="potag">' + t('poTag') + '</b>' : ''; };
+  function gameRow(g0, o) {
     o = o || {};
-    g = eff(g);
-    var pl = played(g);
+    var g = eff(g0), st = gameState(g), done = st === 'final', lv = st === 'live' ? liveOf(g.id) : null;
     var line = function (id, sc, other) {
-      var tm = T[id] || { abb: '?', name: '?', id: '' };
-      var cls = pl && !g._live ? (sc > other ? 'win' : sc < other ? 'lose' : '') : '';
-      return '<div class="gm-line ' + cls + '">' + crest(tm.abb, 'sm') + '<a class="tl strong" href="#team-' + tm.id + '">' + esc(tm.name) + '</a><span class="sc">' + (pl ? sc : '') + '</span></div>';
+      var tm = T[id] || { abb: '?', name: '?' };
+      return '<span class="gr-l' + (done && sc < other ? ' lose' : '') + '">' + tchip(tm.abb) + '<span class="n">' + esc(tm.name) + '</span>' +
+        (done || lv ? '<b class="sc num">' + sc + '</b>' : '<span class="rec num">' + recOf(id) + '</span>') + '</span>';
     };
-    var res = '';
-    if (o.teamId && pl) {
-      var mine = g.away === o.teamId ? [g.as, g.hs] : [g.hs, g.as];
-      res = g._live ? '' : (mine[0] > mine[1] ? 'W' : mine[0] < mine[1] ? 'L' : 'T');
-    }
-    var when = (o.showDate ? '<b>' + esc(fmtShort(g.date)) + '</b>' + esc(g.time) + ' ' : '<b>' + esc(g.time) + '</b>') + esc(venueName(g)) + poTag(g);
-    var end = (g.cancelled ? '<span class="cxl">' + t('cancelled') + '</span>' : (g._live ? liveBadge(liveOf(g.id)) : (pl ? '<span class="fin">' + t('final') + '</span>' : ''))) +
-      '<a class="boxlink" href="#game-' + esc(g.id) + '">' + t('boxScore') + '</a>';
-    return '<article class="gm ' + res + '"><div class="gm-when">' + when + '</div><div class="gm-teams">' + line(g.away, g.as, g.hs) + line(g.home, g.hs, g.as) + '</div><div class="gm-end">' + (res ? chip(res, '') : '') + end + '</div></article>';
+    var top = st === 'cxl' ? '<span class="cxl">' + t('cancelled') + '</span>' : done ? '<span class="fin">' + t('final') + '</span>' : lv ? liveBadge(lv) : '<b class="tm">' + esc(fTime(g.time)) + '</b>';
+    return '<a class="gr' + (mineG(g) ? ' me' : '') + (lv ? ' is-live' : '') + '" href="#game-' + esc(g.id) + '"><span class="gr-w">' + top +
+      '<small>' + (g.court ? esc(t('surface', { n: g.court })) : esc(venueName(g))) + '</small>' + (o.noPo ? '' : poChip(g)) + '</span>' +
+      '<span class="gr-t">' + line(g.away, g.as, g.hs) + line(g.home, g.hs, g.as) + '</span></a>';
   }
-  /* A playoff game carries the "Séries" label everywhere it is listed (it links to the playoff page). */
+  var gameRows = function (list, o) { return '<div class="box">' + list.map(function (g) { return gameRow(g, o); }).join('') + '</div>'; };
+
+  /* A playoff game carries the "Séries" label everywhere it is listed. With link: it opens the playoff page. */
   var poTag = function (g) { return g && g.po ? ' <a class="potag" href="#playoffs">' + t('poTag') + '</a>' : ''; };
-  function groupedGames(list) {
-    if (!list.length) return '<p class="empty">' + t('noGames') + '</p>';
-    var out = '', cur = null;
-    list.forEach(function (g) {
-      if (g.date !== cur) {
-        if (cur !== null) out += '</div></section>';
-        cur = g.date;
-        /* Two parts: on desktop the weekday and the date go on two lines (narrow date column), on phones one line. */
-        var dd = parseD(cur);
-        out += '<section class="dgrp"><h3 class="day"><span class="wd">' + esc(dd.toLocaleDateString(loc(), { weekday: 'long' })) + '</span> <span class="dm">' + esc(dd.toLocaleDateString(loc(), { month: 'long', day: 'numeric' })) + '</span></h3><div class="gms">';
-      }
-      out += gameBlock(g);
-    });
-    return out + '</div></section>';
+
+  /* ---- titles ---- */
+  var title1 = function (txt) { return '<h1 class="ph"><span>' + esc(txt) + '</span></h1>'; };
+  /* Section title with its link on the right. extra: html after the title. */
+  var secH = function (txt, href, label) { return '<div class="sec-h"><h2><span>' + esc(txt) + '</span></h2>' + (href ? '<a href="' + href + '">' + esc(label) + ' →</a>' : '') + '</div>'; };
+  /* Tiles: the key numbers in LED digits. items: [label, value, long label] */
+  function tiles(items) {
+    return '<dl class="tiles">' + items.map(function (x) { return '<div><dt title="' + esc(x[2] || x[0]) + '">' + esc(x[0]) + '</dt><dd>' + led(x[1], '', 26) + '</dd></div>'; }).join('') + '</dl>';
+  }
+  var kv = function (k, v, href) { return (href ? '<a class="kv" href="' + href + '">' : '<div class="kv">') + '<span>' + k + '</span><b>' + v + '</b>' + (href ? '</a>' : '</div>'); };
+  /* Rank of a person in a list, with the ties said: "20e (égalité)". */
+  function rankIn(list, val, id) {
+    var me = list.filter(function (p) { return p.id === id; })[0]; if (!me) return '';
+    var v = val(me);
+    return ord(1 + list.filter(function (p) { return val(p) > v; }).length) + (list.filter(function (p) { return val(p) === v; }).length > 1 ? ' ' + t('tie') : '');
   }
 
-  /* ================= scoreboard card (home) ================= */
-  /* The whole card opens the game page (one link stretched over the card, .sbc-hit); only the team names have their
-   * own link, above it (owner, 2026-11-25). No period scores: the cards stay small, five in a row on a desktop. */
-  function sbCard(g) {
-    g = eff(g);
-    var pl = played(g), lv = g._live ? liveOf(g.id) : null;
-    var row = function (id, sc, other) {
-      var tm = T[id] || { abb: '?', name: '?', id: '' };
-      var lose = pl && !lv && sc < other;
-      return '<div class="sbc-row' + (lose ? ' lose' : '') + '" style="--tc:' + colorOf(tm.abb) + '"><span class="tab"></span>' +
-        '<span class="sbc-team"><a href="#team-' + tm.id + '"><b>' + esc(tm.abb) + '</b><span>' + esc(tm.name) + '</span></a></span>' +
-        (pl ? led(sc, lose ? 'dim' : 'glow') : '<span></span>') + '</div>';
-    };
-    return '<article class="sbc' + (lv ? ' is-live' : '') + '"><a class="sbc-hit" href="#game-' + esc(g.id) + '" aria-label="' + esc((lv ? t('liveBox') : t('boxScore')) + ': ' + abbOfTeam(g.away) + ' - ' + abbOfTeam(g.home)) + '"></a>' +
-      '<div class="sbc-meta"><span>' + (lv ? liveBadge(lv) : pl ? t('final') : esc(g.time)) + '</span><span>' + (g.po ? '<b class="potag">' + t('poTag') + '</b> ' : '') + (g.court ? esc(t('surface', { n: g.court })) : '') + '</span></div>' +
-      row(g.away, g.as, g.hs) + row(g.home, g.hs, g.as) +
-      '<div class="sbc-foot"><span>' + esc(g.time) + ' · ' + esc(venueName(g)) + '</span><span class="sbc-go">' + (lv ? t('liveBox') : t('boxScore')) + '</span></div></article>';
+  /* ================= calendar files (.ics), made in the browser from the games on the page ================= */
+  function icsText(list) {
+    var z = function (ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); };
+    var x = function (s) { return String(s).replace(/([\\;,])/g, '\\$1'); };
+    var ev = list.map(function (g) {
+      var s = startMs(g);
+      return ['BEGIN:VEVENT', 'UID:game-' + g.id + '@ldhml.com', 'DTSTAMP:' + z(nowMs()), 'DTSTART:' + z(s), 'DTEND:' + z(s + 45 * 60000),
+        'SUMMARY:' + x((T[g.away] || {}).name + ' ' + t('vsS') + ' ' + (T[g.home] || {}).name + ' (' + LG.name + (g.po ? ', ' + t('poTag') : '') + ')'),
+        'LOCATION:' + x(venueLine(g)), 'END:VEVENT'].join('\r\n');
+    });
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LDHML//Stats//FR'].concat(ev, 'END:VCALENDAR', '').join('\r\n');
   }
+  var toPlay = function (teamId) { return allGames.filter(function (g) { return !g.cancelled && !played(eff(g)) && startMs(g) > nowMs() && (!teamId || g.away === teamId || g.home === teamId); }); };
+  /* what: "all", "team-<id>" or "game-<id>" */
+  function downloadIcs(what) {
+    var m = what.split('-'), list = m[0] === 'game' ? [gameById[m[1]]].filter(Boolean) : toPlay(m[0] === 'team' ? m[1] : '');
+    if (!list.length) return;
+    var url = URL.createObjectURL(new Blob([icsText(list)], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a');
+    a.href = url; a.download = 'ldhml-' + (m[0] === 'team' ? (T[m[1]] || {}).abb : m[0] === 'game' ? m[1] : LG.slug).toString().toLowerCase() + '.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  var ICON_CAL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  var ICON_CALADD = ICON_CAL.replace('M16 3v4"', 'M16 3v4M12 12.5v5M9.5 15h5"');
 
   /* ================= leaders ================= */
   var q2 = function (p) { return p.gp >= 2; };
@@ -89,10 +96,11 @@
     var skaters = sk || skatersNow(), goalies = gk || goaliesNow();
     var q2 = function (p) { return p.gp >= (min || 2); };
     return [
-      { id: 'pts', title: t('points'), list: skaters, val: function (p) { return p.p; }, fmt: function (v) { return v; }, dir: 'desc', min0: true },
+      { id: 'pts', col: 'p', title: t('points'), list: skaters, val: function (p) { return p.p; }, fmt: function (v) { return v; }, dir: 'desc', min0: true },
       { id: 'g', title: t('goals'), list: skaters, val: function (p) { return p.g; }, fmt: function (v) { return v; }, dir: 'desc', min0: true },
       { id: 'a', title: t('assists'), list: skaters, val: function (p) { return p.a; }, fmt: function (v) { return v; }, dir: 'desc', min0: true },
-      { id: 'ppg', title: t('ptsPerGame'), note: t('min2'), list: skaters.filter(q2), val: function (p) { return p.p / p.gp; }, fmt: f2, dir: 'desc', min0: true },
+      { id: 'ptsf', col: 'p', title: t('womenPts'), list: skaters.filter(function (p) { return p.sex === 'f'; }), val: function (p) { return p.p; }, fmt: function (v) { return v; }, dir: 'desc', min0: true },
+      { id: 'ppg', col: 'pgp', title: t('ptsPerGame'), note: t('min2'), list: skaters.filter(q2), val: function (p) { return p.p / p.gp; }, fmt: f2, dir: 'desc', min0: true },
       { id: 'pim', title: t('penMin'), list: skaters, val: function (p) { return mins(p.pim); }, fmt: function (v) { return v; }, dir: 'desc', min0: true },
       { id: 'svp', title: t('saves'), note: t('min2'), list: goalies.filter(q2), val: function (p) { return p.pct; }, fmt: pct, dir: 'desc', goalie: true },
       { id: 'gaa', title: t('gaaFull'), note: t('min2'), list: goalies.filter(q2), val: function (p) { return p.gaa; }, fmt: f2, dir: 'asc', goalie: true },
@@ -101,55 +109,107 @@
     ];
   }
   var skatersNow = function () { return skaters; }, goaliesNow = function () { return goalies; };
-  function leaderCard(def, n) {
+  /* Compact list: rank, name, main team, value. "Tout" opens the full table, sorted by the same number. */
+  function leaderCard(def, n, href) {
     var list = def.list.filter(function (p) { return !def.min0 || def.val(p) > 0; });
     var ranks = rankMap(list, def.val, def.dir);
     var sorted = list.slice().sort(function (a, b) {
       var d = def.dir === 'asc' ? def.val(a) - def.val(b) : def.val(b) - def.val(a);
       return d || (b.gp - a.gp) || a.name.localeCompare(b.name);
-    }).slice(0, n);
-    var title = '<h3>' + esc(def.title) + (def.note ? '<small>' + esc(def.note) + '</small>' : '') + '</h3>';
-    if (!sorted.length) return '<section class="lc"><div class="lc-top">' + title + '</div><p class="lc-empty">' + t('noData') + '</p></section>';
-    var first = sorted[0];
-    var top = '<div class="lc-top">' + title + '<div class="who1"><a href="#player-' + first.id + '">' + esc(first.name) + '</a>' + abbLinks(first.teams) + '</div>' + led(def.fmt(def.val(first)), 'glow') + '</div>';
-    var items = sorted.slice(1).map(function (p) {
-      return '<li><span class="rk">' + ranks[p.id] + '</span><span class="who"><a class="tl" href="#player-' + p.id + '">' + esc(p.name) + '</a>' + abbLinks(p.teams) + '</span><b class="val">' + def.fmt(def.val(p)) + '</b></li>';
-    }).join('');
-    return '<section class="lc">' + top + (items ? '<ol>' + items + '</ol>' : '') + '</section>';
+    });
+    var top = sorted.slice(0, n), mine = sorted.filter(function (p) { return isMe(p.id); })[0];
+    if (mine && top.indexOf(mine) < 0) top.push(mine);
+    var go = href ? '' : ' data-sortgo="' + (def.goalie ? 'goalies' : 'players') + '|' + (def.col || def.id) + '|' + def.dir + '"';
+    return '<section class="box lc"><div class="lc-h"><h3>' + esc(def.title) + (def.note ? '<small>' + esc(def.note) + '</small>' : '') + '</h3>' +
+      '<a href="' + (href || (def.goalie ? '#goalies' : '#players')) + '"' + go + ' aria-label="' + esc(t('seeAll') + ' : ' + def.title) + '">' + t('seeAll') + ' →</a></div>' +
+      (top.length ? '<ol>' + top.map(function (p) {
+        return '<li class="' + meRow(p) + '"><span class="rk num">' + ranks[p.id] + '</span><a class="tl nm" href="#player-' + p.id + '">' + esc(p.name) + '</a>' + abbLinks(p.teams.slice(0, 1)) + '<b class="val num">' + def.fmt(def.val(p)) + '</b></li>';
+      }).join('') + '</ol>' : '<p class="empty">' + t('noData') + '</p>') + '</section>';
   }
 
-  /* ================= views ================= */
+  /* ================= home =================
+   * The order follows the moment: tonight's games first on a game night; then the visitor's own player (next game, season);
+   * then the last night, the next night, the standings and the leaders. */
+  function tonightHtml(n) {
+    var list = n.cur.games, isLive = function (g) { return !!liveOf(g.id); };
+    var lv = list.filter(isLive), rest = list.filter(function (g) { return !isLive(g); });
+    return '<section class="sec tonight"><span class="tag c">' + t('tonightT') + '</span>' + (n.cur.po ? ' <span class="tag">' + nightTag(n.cur) + '</span>' : '') + title1(fmtDay(n.cur.date)) +
+      (lv.length ? '<div class="lvs">' + lv.map(liveCard).join('') + '</div><p class="note"><a class="lnk" href="#live">' + t('liveAll') + ' →</a></p>' : '') + (rest.length ? gameRows(rest, allPo(n.cur)) : '') + '</section>';
+  }
+  function whoHtml() {
+    return '<section class="sec"><div class="neon whoc"><p class="lab c">' + t('welcome') + '</p>' + '<h2 class="ph"><span>' + t('whoTitle') + '</span></h2>' +
+      (ME && !meHere() ? '<p class="note">' + esc(t('notHere', { p: ME.name })) + '</p>' : '') + '<p>' + t('whoText') + '</p>' +
+      '<input id="who" class="ctl" type="search" placeholder="' + esc(t('whoPh')) + '" aria-label="' + esc(t('whoPh')) + '" autocomplete="off"><div id="who-res"></div></div></section>';
+  }
+  function whoResults(v) {
+    var el = $('#who-res'), words = norm(v).split(/\s+/).filter(Boolean); if (!el) return;
+    var hits = words.length ? searchIndex.filter(function (x) { return x.type === 'player' && words.every(function (w) { return x.n.indexOf(w) >= 0; }); }).slice(0, 8) : [];
+    el.innerHTML = !words.length ? '' : hits.length ? '<div class="box">' + hits.map(function (x) {
+      return '<button type="button" class="whob" data-me="' + x.id + '">' + (x.abb ? tchip(x.abb) : '') + '<span class="nm">' + esc(x.label) + '</span><span class="go">' + t('thatsMe') + ' →</span></button>';
+    }).join('') + '</div>' : '<p class="note">' + t('noMatch') + '</p>';
+  }
+  function nextGameHtml(p, tm) {
+    var td = todayStr();
+    var g0 = allGames.filter(function (g) { return (g.away === tm.id || g.home === tm.id) && !g.cancelled && g.date >= td && (liveOf(g.id) || !played(eff(g))); })[0];
+    if (!g0) return '<p class="note nonext">' + esc(t('noNext', { t: tm.name })) + '</p>';
+    var g = eff(g0), lv = g._live ? liveOf(g.id) : null, days = Math.round((parseD(g.date) - parseD(td)) / 864e5);
+    var line = function (id, sc) {
+      var x = T[id] || { abb: '?', name: '?' };
+      return '<span class="ng-l">' + tchip(x.abb) + '<span class="n">' + esc(x.name) + '</span>' + (lv ? led(sc, '', 24) : '<small class="num">' + recOf(id) + ' · ' + ord(x.pos) + '</small>') + '</span>';
+    };
+    return '<article class="neon ng"><a class="ng-a" href="#game-' + esc(g.id) + '"><span class="lab c">' + (lv ? t('yourLive') + ' ' + liveBadge(lv) : t('yourNext') + ' · ' + (days === 0 ? t('tonightS') : days === 1 ? t('tomorrow') : t('inDays', { n: days }))) + '</span>' +
+      '<span class="ng-d"><b>' + esc(fTime(g.time)) + '</b> ' + esc(fmtShort(g.date)) + poChip(g) + '</span>' + line(g.away, g.as) + line(g.home, g.hs) +
+      '<span class="ng-f"><span>' + esc(venueLine(g)) + '</span><b>' + t(lv ? 'openGame' : 'preview') + ' ›</b></span></a>' +
+      (lv ? '' : '<button type="button" class="icobtn" data-ics="game-' + esc(g.id) + '" aria-label="' + t('icsGame') + '" title="' + t('icsGame') + '">' + ICON_CALADD + '</button>') + '</article>';
+  }
+  /* The four key numbers of a person in the scope shown. A person with more goalie games than skater games is a goalie first. */
+  var goalieFirst = function (p) { return p.goalie && (!p.skater || p.goalie.gp > p.skater.gp) ? true : !p.skater && !p.goalie && !!p.poG; };
+  var skTiles = function (s) { return tiles([[L('gp')[0], s.gp, L('gp')[1]], [L('g')[0], s.g, L('g')[1]], [L('a')[0], s.a, L('a')[1]], [L('pts')[0], s.p, L('pts')[1]]]); };
+  var gkTiles = function (s) { return tiles([[L('gp')[0], s.gp, L('gp')[1]], [L('w')[0], s.w, L('w')[1]], [L('svp')[0], s.sa ? pct(s.pct) : '-', L('svp')[1]], [L('gaa')[0], f2(s.gaa), L('gaa')[1]]]); };
+  var numsLine = function (s, g) { return g ? s.gp + ' ' + L('gp')[0] + ' · ' + s.w + ' ' + L('w')[0] + ' · ' + (s.sa ? pct(s.sv / s.sa) : '-') : s.gp + ' ' + L('gp')[0] + ' · ' + s.g + ' ' + L('g')[0] + ' · ' + s.a + ' ' + L('a')[0]; };
+  function skRanks(p) {
+    return kv(t('points'), rankIn(skaters, function (x) { return x.p; }, p.id), '#players') + kv(t('goals'), rankIn(skaters, function (x) { return x.g; }, p.id), '#players') + kv(t('assists'), rankIn(skaters, function (x) { return x.a; }, p.id), '#players');
+  }
+  function mySeasonHtml(p, tm) {
+    var gk = goalieFirst(p), s = gk ? p.goalie || p.poG : p.skater || p.poS; if (!s) return '';
+    var log = (gk ? (PO.logG[p.id] || []).concat(logG[p.id] || []) : (PO.logS[p.id] || []).concat(logS[p.id] || [])).slice().sort(byDateDesc), x = log[0];
+    var po = gk ? p.poG : p.poS, q = goalies.filter(function (y) { return y.gp >= 2; });
+    return '<article class="box myse"><div class="lc-h"><h3>' + t('yourSeason') + '</h3><a href="#player-' + p.id + '">' + t('yourPage') + ' →</a></div>' + (gk ? gkTiles(s) : skTiles(s)) +
+      (gk ? (rankIn(q, function (y) { return y.pct; }, p.id) ? kv(t('saves'), rankIn(q, function (y) { return y.pct; }, p.id), '#goalies') : '') : p.skater ? skRanks(p) : '') +
+      (po && s !== po ? kv(t('playoffs'), numsLine(po, gk), '#playoffs') : '') +
+      (tm ? '<div class="kv"><a class="tl" href="#team-' + tm.id + '">' + esc(tm.name) + ' · ' + ord(tm.pos) + ' · ' + recOf(tm.id) + '</a>' + formHtml(tm.id) + '</div>' : '') +
+      (x ? kv(t('lastGame') + ' · ' + esc(fmtShort(x.game.date)) + ' ' + t('vsS') + ' ' + esc(abbOfTeam(x.opp)), gk ? x.sv + '/' + x.sa : x.g + ' ' + L('g')[0] + ' · ' + x.a + ' ' + L('a')[0], '#game-' + x.game.id) : '') + '</article>';
+  }
+  function meHtml(n) {
+    var p = meHere(); if (!p) return whoHtml();
+    var tm = TA[myTeam()], no = jerseyOf(p.id);
+    return '<section class="sec mine"><div class="mestrip"><a href="#player-' + p.id + '">' + (tm ? tchip(tm.abb) : '') + '<b>' + esc(p.name) + '</b>' + (no ? '<small>#' + esc(no) + '</small>' : '') + '</a>' + (n.cur ? '<span class="kick">' + nightTag(n.cur) + '</span>' : '') + '</div>' +
+      '<div class="mineg">' + (tm ? nextGameHtml(p, tm) : '') + mySeasonHtml(p, tm) + '</div></section>';
+  }
+  var nightHref = function (n) { return '#schedule-' + n.date; };
+  /* A night of playoff games only says "Séries" once, in its header. */
+  var allPo = function (n) { return { noPo: n.games.every(function (g) { return g.po; }) }; };
+  function nightSec(n, title) {
+    return '<section class="sec">' + secH(title, nightHref(n), (n.po ? nightTag(n) + ' · ' + parseD(n.date).toLocaleDateString(loc(), { day: 'numeric', month: 'short' }) : fmtShort(n.date))) + gameRows(n.games, allPo(n)) + (n.po ? '<p class="note"><a class="lnk" href="#playoffs">' + t('allPlayoffs') + ' →</a></p>' : '') + '</section>';
+  }
+  function miniStandings(n) {
+    var rows = teams.slice(0, n), mt = TA[myTeam()];
+    if (mt && rows.indexOf(mt) < 0) rows.push(mt);
+    return '<div class="box lc"><ol>' + rows.map(function (x) {
+      return '<li class="' + (mt === x ? 'me' : '') + '"><span class="rk num">' + x.pos + '</span>' + tchip(x.abb, true) + '<a class="tl nm" href="#team-' + x.id + '">' + esc(x.name) + '</a><span class="rec num">' + recOf(x.id) + '</span><b class="val num">' + x.pts + '</b></li>';
+    }).join('') + '</ol></div>';
+  }
   function viewHome() {
-    /* The game nights of the season and of the playoffs (the playoffs are part of the season story). */
-    var games = allGames;
-    var pl = games.filter(played), up = games.filter(function (g) { return !played(g) && !g.cancelled; });
-    var lastDate = pl.length ? pl[pl.length - 1].date : null;
-    var nextDate = up.length ? up[0].date : null;
-    var today = todayStr(), hasToday = games.some(function (g) { return g.date === today; });
-    var heroDate = hasToday ? today : (lastDate || nextDate);
-    var heroGames = heroDate ? games.filter(function (g) { return g.date === heroDate; }) : [];
-    var nextLine = (lastDate && nextDate && nextDate !== heroDate) ? '<p class="nextup">' + t('nextNight') + ': <a href="#schedule">' + esc(fmtDay(nextDate)) + '</a>, ' + plural(games.filter(function (g) { return g.date === nextDate; }).length, 'game', 'games') + '</p>' : '';
-    var band = heroDate ? '<div class="arena"><div class="wrap"><div class="arena-head"><div><h1>' + esc(fmtDay(heroDate)) + '</h1>' + (hasToday ? '<p class="sub">' + t('tonight', { n: heroGames.length }) + '</p>' : '') +
-      '</div>' + nextLine + '</div><div class="sb-grid">' + heroGames.map(sbCard).join('') + '</div></div></div>' : '';
-
-    var nextGames = nextDate && nextDate !== heroDate ? games.filter(function (g) { return g.date === nextDate && !played(g); }) : [];
-    var nextHtml = nextGames.length ? '<section class="sec"><div class="sec-h"><h2>' + t('nextGames') + '</h2><a href="#schedule">' + t('fullSchedule') + '</a></div><h3 class="day">' + esc(fmtDay(nextDate)) + '</h3><div class="gms">' + nextGames.map(function (g) { return gameBlock(g); }).join('') + '</div></section>' : '';
-    var defs = leaderDefs();
-    var pick = function (id) { return defs.filter(function (d) { return d.id === id; })[0]; };
-    var html = '<div class="home-grid"><div>' + poHomeHtml(heroDate) +
-      '<section class="sec"><div class="sec-h"><h2>' + t('standings') + '</h2><a href="#standings">' + t('fullStandings') + '</a></div>' +
-      dataTable('home-standings', standingsCols(true), teams, { k: 'pos', dir: 'asc' }, { static: true }) + '</section>' + nextHtml +
-      '</div><div><section class="sec"><div class="sec-h"><h2>' + t('leaders') + '</h2><a href="#leaders">' + t('allLeaders') + '</a></div><div class="lg mini">' +
-      leaderCard(pick('pts'), 5) + leaderCard(pick('g'), 5) + leaderCard(pick('svp'), 5) + '</div></section></div></div>';
-    return { band: band, html: html };
+    var n = nightsNow(), later = n.today ? n.after : n.cur;
+    var defs = leaderDefs(), pick = function (id) { return defs.filter(function (d) { return d.id === id; })[0]; };
+    return '<div class="home"><div>' + (n.today ? tonightHtml(n) : '') + meHtml(n) +
+      (n.last ? nightSec(n.last, t('lastNightT')) : '') + (later ? nightSec(later, t('nextNightT')) : '') + '</div><div>' +
+      '<section class="sec">' + secH(t('standings'), '#standings', t('fullStandings')) + miniStandings(5) + '</section>' +
+      '<section class="sec">' + secH(t('leaders'), '#leaders', t('allLeaders')) + '<div class="lg one">' + leaderCard(pick('pts'), 5) + leaderCard(pick('g'), 5) + leaderCard(pick('svp'), 5) + '</div></section></div></div>';
   }
+  /* "Moi" without a chosen player (or one who does not play in this league). With one: the tab opens the player page. */
+  function viewMe() { return '<div class="narrow">' + whoHtml() + (ME && !meHere() ? '<p class="note"><button type="button" class="btn o" data-me="">' + t('changeMe') + '</button></p>' : '') + '</div>'; }
 
-  /* ---- the playoffs: a simple page, the same tables as the season ---- */
-  var poSeasonRank = function (id) { return T[id] ? T[id].pos : 99; };
-  var poRows = function () {
-    return Object.keys(PO.rec).map(function (k) { return PO.rec[k]; }).filter(function (r) { return T[r.id]; })
-      .sort(function (a, b) { return b.pts - a.pts || b.w - a.w || b.diff - a.diff || poSeasonRank(a.id) - poSeasonRank(b.id); });
-  };
   function poRecordCols(compact) {
     var cols = [
       { k: 'name', label: t('team'), title: t('team'), get: function (x) { return T[x.id].name; }, html: function (x) { return teamCell(x.id); }, dir: 'asc', stick: true },
@@ -162,179 +222,160 @@
     return cols;
   }
   /* Home: while the league has playoffs, they come first. */
-  /* heroDate: the night of the scoreboard cards above (its games are not listed twice). */
-  function poHomeHtml(heroDate) {
-    if (!PO.on) return '';
-    var next = PO.upcoming.length ? PO.upcoming[0].date : null;
-    var nextList = next ? PO.upcoming.filter(function (g) { return g.date === next; }) : [];
-    var nextHtml = !nextList.length ? '' : next === heroDate
-      ? '<p class="note">' + t('poNextLine', { d: esc(fmtDay(next)), n: plural(nextList.length, 'game', 'games') }) + '</p>'
-      : '<h3 class="day">' + esc(fmtDay(next)) + '</h3><div class="gms">' + nextList.map(function (g) { return gameBlock(g); }).join('') + '</div>';
-    return '<section class="sec po-sec"><div class="sec-h"><h2>' + t('playoffs') + '</h2><a href="#playoffs">' + t('allPlayoffs') + '</a></div>' +
-      (PO.played.length ? dataTable('home-po', poRecordCols(true), poRows(), { k: 'pts', dir: 'desc' }, { static: true }) : '') + nextHtml + '</section>';
-  }
+  var poSeasonRank = function (id) { return T[id] ? T[id].pos : 99; };
+  var poRows = function () {
+    return Object.keys(PO.rec).map(function (k) { return PO.rec[k]; }).filter(function (r) { return T[r.id]; })
+      .sort(function (a, b) { return b.pts - a.pts || b.w - a.w || b.diff - a.diff || poSeasonRank(a.id) - poSeasonRank(b.id); });
+  };
   function viewPlayoffs() {
     if (!D.po) return viewNotFound();
-    var head = '<h1 class="ph">' + t('playoffs') + '</h1><p class="lede">' + (PO.name ? '<b>' + esc(PO.name) + '.</b> ' : '') + t('poLede') + '</p>';
+    var head = '<p class="kick">' + esc(season()) + '</p>' + title1(t('playoffs'));
     if (!PO.on) return head + '<p class="empty">' + t('noData') + '</p>';
-    var rec = '<section class="sec"><div class="sec-h"><h2>' + t('poRecords') + '</h2></div>' + dataTable('po-records', poRecordCols(false), poRows(), { k: 'pts', dir: 'desc' }) + '</section>';
-    var up = PO.upcoming, res = PO.played.slice().reverse();
-    var gamesHtml = (up.length ? '<section class="sec"><div class="sec-h"><h2>' + t('poNext') + '</h2></div>' + groupedGames(up) + '</section>' : '') +
-      (res.length ? '<section class="sec"><div class="sec-h"><h2>' + t('poResults') + '</h2></div>' + groupedGames(res) + '</section>' : '');
-    if (!PO.skaters.length && !PO.goalies.length) return head + rec + gamesHtml + '<p class="note">' + t('poNoStats') + '</p>';
-    var defs = leaderDefs(PO.skaters, PO.goalies, 1);
-    var pick = function (id) { return defs.filter(function (d) { return d.id === id; })[0]; };
-    var leaders = '<section class="sec"><div class="sec-h"><h2>' + t('poLeaders') + '</h2></div><div class="lg mini">' + ['pts', 'g', 'svp'].map(function (k) { return leaderCard(pick(k), 5); }).join('') + '</div></section>';
-    var stats = '<section class="sec"><div class="sec-h"><h2>' + t('poSkaters') + '</h2></div><p class="note" style="margin:0 0 10px">' + t('poStatsNote') + '</p>' +
-      (PO.skaters.length ? dataTable('po-skaters', skaterCols(), PO.skaters, { k: 'p', dir: 'desc' }) : '<p class="empty">' + t('noData') + '</p>') + '</section>' +
-      (PO.goalies.length ? '<section class="sec"><div class="sec-h"><h2>' + t('poGoalies') + '</h2></div>' + dataTable('po-goalies', goalieCols({ compact: true }), PO.goalies, { k: 'gaa', dir: 'asc' }) + '</section>' : '');
-    return head + '<div class="two"><div>' + rec + leaders + '</div><div>' + gamesHtml + '</div></div>' + stats;
+    var td = todayStr(), nights = NIGHTS.filter(function (n) { return n.po; });
+    var up = nights.filter(function (n) { return n.date >= td; }), res = nights.filter(function (n) { return n.date < td; }).reverse();
+    var list = function (ns) { return ns.map(function (n) { return '<div class="ngt"><div class="ngt-h"><h3><a href="' + nightHref(n) + '">' + esc(fmtDay(n.date)) + '</a></h3><span class="tag">' + nightTag(n) + '</span></div>' + gameRows(n.games, allPo(n)) + '</div>'; }).join(''); };
+    var gamesHtml = (up.length ? '<section class="sec">' + secH(t('poNext')) + list(up) + '</section>' : '') + (res.length ? '<section class="sec">' + secH(t('poResults')) + list(res) + '</section>' : '');
+    if (!PO.played.length) return head + gamesHtml;
+    var rec = '<section class="sec">' + secH(t('poRecords')) + dataTable('po-records', poRecordCols(false), poRows(), { k: 'pts', dir: 'desc' }, { rowCls: teamRow }) + '</section>';
+    if (!PO.skaters.length && !PO.goalies.length) return head + '<div class="two"><div>' + gamesHtml + '</div><div>' + rec + '</div></div>';
+    var defs = leaderDefs(PO.skaters, PO.goalies, 1), pick = function (id) { return defs.filter(function (d) { return d.id === id; })[0]; };
+    var stats = (PO.skaters.length ? '<section class="sec">' + secH(t('poSkaters')) + dataTable('po-skaters', skaterCols(), PO.skaters, { k: 'p', dir: 'desc' }, { rowCls: meRow }) + '<p class="note">' + t('poStatsNote') + '</p></section>' : '') +
+      (PO.goalies.length ? '<section class="sec">' + secH(t('poGoalies')) + dataTable('po-goalies', goalieCols({ compact: true }), PO.goalies, { k: 'gaa', dir: 'asc' }, { rowCls: meRow }) + '</section>' : '');
+    return head + '<div class="two"><div>' + gamesHtml + '</div><div>' + rec +
+      '<section class="sec">' + secH(t('poLeaders')) + '<div class="lg one">' + ['pts', 'g', 'svp'].map(function (k) { return leaderCard(pick(k), 5, '#playoffs'); }).join('') + '</div></section></div></div>' + stats;
   }
+  var teamRow = function (x) { return x.abb && x.abb === myTeam() || T[x.id] && T[x.id].abb === myTeam() ? 'me' : ''; };
 
+  /* The standings are also the team list: a row opens the team page. */
   function viewStandings() {
-    return '<h1 class="ph">' + t('standings') + '</h1><p class="lede">' + t('standingsLede') + '</p><div class="sec">' +
-      dataTable('standings', standingsCols(false), teams, { k: 'pos', dir: 'asc' }) + '</div>';
+    var n = nightsNow(), lastS = NIGHTS.filter(function (x) { return !x.po && x.games.some(played); }).pop();
+    return '<p class="kick">' + esc(lastS ? season() + ' · ' + nightTag(lastS) : season()) + '</p>' + title1(t('standings')) +
+      dataTable('standings', standingsCols(false), teams, { k: 'pos', dir: 'asc' }, { rowCls: teamRow }) +
+      '<p class="note">' + t('ptsRule') + (PO.on ? ' <a class="lnk" href="#playoffs">' + t('allPlayoffs') + ' →</a>' : '') + '</p>';
   }
 
-  function viewSchedule() {
-    var f = ui.sched, games = allGames;
-    if (!f.mode) f.mode = games.some(function (g) { return !played(g) && !g.cancelled; }) ? 'upcoming' : 'results';
-    var list = games.filter(function (g) {
-      if (f.team && g.away !== f.team && g.home !== f.team) return false;
-      if (f.mode === 'results') return played(g);
-      if (f.mode === 'upcoming') return !played(g);
-      return true;
-    });
-    if (f.mode === 'results') {
-      // Newest day first, but the games of one day stay in time order.
-      var tkey = function (g) { var m = String(g.time || '').match(/(\d+):(\d+)/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '99:99'; };
-      list = list.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) {
-        return a.g.date < b.g.date ? 1 : a.g.date > b.g.date ? -1 : (tkey(a.g) < tkey(b.g) ? -1 : tkey(a.g) > tkey(b.g) ? 1 : a.i - b.i);
-      }).map(function (x) { return x.g; });
-    }
-    var modes = [['upcoming', t('upcoming')], ['results', t('results')], ['all', t('all')]];
-    var seg = '<div class="seg" role="group">' + modes.map(function (m) { return '<button type="button" data-set="sched.mode=' + m[0] + '" aria-pressed="' + (f.mode === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>';
-    var sel = '<select id="sched-team" class="ctl" data-bind="sched.team" aria-label="' + t('team') + '"><option value="">' + t('allTeams') + '</option>' +
-      teams.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (x) { return '<option value="' + x.id + '"' + (f.team === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>';
-    return '<h1 class="ph">' + t('schedule') + '</h1><p class="lede">' + t(PO.on ? 'scheduleLedePo' : 'scheduleLede') + '</p><div class="controls">' + seg + sel + '<span class="count">' + t('nGames', { n: list.length }) + '</span></div>' + groupedGames(list);
+  /* ================= calendar: one night at a time =================
+   * #schedule opens the next night (or the last one when the season is over); #schedule-YYYY-MM-DD a given night. */
+  function viewSchedule(r) {
+    var now = nightsNow(), f = ui.sched, td = todayStr(); if (!NIGHTS.length) return title1(t('schedule')) + '<p class="empty">' + t('noData') + '</p>';
+    var idx = -1, def = now.cur || NIGHTS[NIGHTS.length - 1];
+    NIGHTS.forEach(function (n, i) { if (n.date === (r && r.id)) idx = i; });
+    if (idx < 0) idx = NIGHTS.indexOf(def);
+    var cur = NIGHTS[idx], of = function (n) { return n.games.filter(function (g) { return !f.team || g.away === f.team || g.home === f.team; }); };
+    var strip = NIGHTS.map(function (n, i) {
+      var d = parseD(n.date), k = of(n).length;
+      return '<a href="' + nightHref(n) + '" class="nt' + (n.po ? ' po' : '') + (n === now.cur ? ' nx' : '') + (k ? '' : ' no') + '"' + (i === idx ? ' aria-current="date"' : '') + '><small>' + esc(nightTag(n)) + '</small><b>' +
+        esc(d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' })) + '</b><span>' + (k ? t('nGm', { n: k }) : '–') + '</span></a>';
+    }).join('');
+    var arrow = function (i, ch, label) { return NIGHTS[i] ? '<a class="icobtn" href="' + nightHref(NIGHTS[i]) + '" aria-label="' + t(label) + '">' + ch + '</a>' : '<span class="icobtn off" aria-hidden="true">' + ch + '</span>'; };
+    var mt = TA[myTeam()], order = (mt ? [mt] : []).concat(teams.filter(function (x) { return x !== mt; }).sort(function (a, b) { return a.name.localeCompare(b.name); }));
+    var chips = '<button type="button" data-set="sched.team=" aria-pressed="' + !f.team + '">' + t('allShort') + '</button>' + order.map(function (x) {
+      return '<button type="button" data-set="sched.team=' + x.id + '" aria-pressed="' + (f.team === x.id) + '">' + tchip(x.abb) + (x === mt ? '★ ' : '') + esc(x.name) + '</button>'; }).join('');
+    var gs = of(cur), goals = gs.reduce(function (s, g0) { var g = eff(g0); return s + (played(g) ? g.as + g.hs : 0); }, 0);
+    return title1(t('schedule')) + '<div class="ntbar">' + arrow(idx - 1, '‹', 'prevNight') + '<nav class="nts" data-keepx="nights" aria-label="' + t('schedule') + '">' + strip + '</nav>' + arrow(idx + 1, '›', 'nextNightA') + '</div>' +
+      '<div class="chips" data-keepx="sched-teams" role="group" aria-label="' + t('team') + '">' + chips + '</div>' +
+      '<section class="sec night1"><div class="ntag"><span class="tag' + (cur.po ? '' : ' c') + '">' + nightTag(cur) + '</span>' + (cur.date === td ? '<span class="lab c">' + t('tonightT') + '</span>' : cur === now.cur ? '<span class="lab c">' + t('nextNightT') + '</span>' : '') +
+      (cur !== def ? '<a class="lnk" href="#schedule">' + (now.cur ? t(now.today ? 'todayLink' : 'nextNightT') : t('lastNightT')) + '</a>' : '') + '</div><h2 class="nday">' + esc(fmtDay(cur.date)) + '</h2>' +
+      '<p class="note">' + plural(gs.length, 'game', 'games') + (goals ? ' · ' + t('nGoals', { n: goals }) : '') + (cur.po ? ' · <a class="lnk" href="#playoffs">' + t('playoffs') + ' →</a>' : '') + '</p>' +
+      (gs.length ? gameRows(gs, allPo(cur)) : '<p class="empty">' + t('noTeamGame') + '</p>') +
+      (toPlay(f.team).length ? '<button type="button" class="btn o" data-ics="' + (f.team ? 'team-' + f.team : 'all') + '">' + ICON_CALADD + ' ' + esc(f.team ? t('icsTeam', { t: T[f.team].name }) : t('icsLeague')) + '</button>' : '') + '</section>';
   }
 
+  /* ================= stats: one page, three segments (leaders, skaters, goalies) ================= */
   function teamSelect(path, value, id) {
     return '<select id="' + id + '" class="ctl" data-bind="' + path + '" aria-label="' + t('team') + '"><option value="">' + t('allTeams') + '</option>' +
       teams.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (x) { return '<option value="' + x.abb + '"' + (value === x.abb ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>';
   }
-
+  function statsHead(cur) {
+    return title1(t('statsTitle')) + '<nav class="seg full" aria-label="' + t('statsTitle') + '">' + [['leaders', t('leaders')], ['players', t('skTab')], ['goalies', t('goalies')]].map(function (x) {
+      return '<a href="#' + x[0] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>';
+  }
   function viewPlayers() {
     var f = ui.players, q = norm(f.q.trim());
     var list = skaters.filter(function (p) {
       return (!f.team || p.teams.indexOf(f.team) >= 0) && (!f.sex || p.sex === f.sex) && (!q || norm(p.name).indexOf(q) >= 0);
     });
-    var sx = [['', t('allPlayers')], ['f', t('women')], ['m', t('men')]];
+    var sx = [['', t('all')], ['f', t('women')], ['m', t('men')]];
     var seg = '<div class="seg" role="group">' + sx.map(function (m) { return '<button type="button" data-set="players.sex=' + m[0] + '" aria-pressed="' + (f.sex === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>';
     var input = '<input id="pq" class="ctl" type="search" data-bind="players.q" placeholder="' + t('filterPlayers') + '" value="' + esc(f.q) + '" aria-label="' + t('filterPlayers') + '" autocomplete="off">';
-    return '<h1 class="ph">' + t('players') + '</h1><p class="lede">' + t('playersLede') + '</p>' + scopeBar() + '<div class="controls">' + input + teamSelect('players.team', f.team, 'pteam') + seg + '<span class="count">' + t('nPlayers', { n: list.length }) + '</span></div>' +
-      (list.length ? dataTable('players', skaterCols(), list, { k: 'p', dir: 'desc' }) : '<p class="empty">' + t('noPlayers') + '</p>');
+    return statsHead('players') + '<div class="controls">' + input + teamSelect('players.team', f.team, 'pteam') + seg + scopeBar() + '<span class="count">' + t('nPlayers', { n: list.length }) + '</span></div>' +
+      (list.length ? dataTable('players', skaterCols(), list, { k: 'p', dir: 'desc' }, { rowCls: meRow }) : '<p class="empty">' + t('noPlayers') + '</p>') + scopeNote(dblGoals() ? t('womanGoal') : '');
   }
-
   function viewGoalies() {
     var f = ui.goalies;
     var list = goalies.filter(function (p) { return !f.team || p.teams.indexOf(f.team) >= 0; });
-    return '<h1 class="ph">' + t('goalies') + '</h1><p class="lede">' + t('goaliesLede') + '</p>' + scopeBar() + '<div class="controls">' + teamSelect('goalies.team', f.team, 'gteam') + '<span class="count">' + t('nGoalies', { n: list.length }) + '</span></div>' +
-      (list.length ? dataTable('goalies', goalieCols(), list, { k: 'gaa', dir: 'asc' }) : '<p class="empty">' + t('noPlayers') + '</p>');
+    return statsHead('goalies') + '<div class="controls">' + teamSelect('goalies.team', f.team, 'gteam') + scopeBar() + '<span class="count">' + t('nGoalies', { n: list.length }) + '</span></div>' +
+      (list.length ? dataTable('goalies', goalieCols(), list, { k: 'gaa', dir: 'asc' }, { rowCls: meRow }) : '<p class="empty">' + t('noPlayers') + '</p>') + scopeNote();
   }
-
   function viewLeaders() {
-    var defs = leaderDefs();
-    var cards = function (goalie) { return defs.filter(function (d) { return !!d.goalie === goalie; }).map(function (d) { return leaderCard(d, 10); }).join(''); };
-    return '<h1 class="ph">' + t('leaders') + '</h1><p class="lede">' + t('leadersLede') + '</p>' + scopeBar() +
-      '<section class="sec"><div class="sec-h"><h2>' + t('skaters') + '</h2></div><div class="lg">' + cards(false) + '</div></section>' +
-      '<section class="sec"><div class="sec-h"><h2>' + t('goalies') + '</h2></div><div class="lg">' + cards(true) + '</div></section>';
+    return statsHead('leaders') + (hasMulti ? '<div class="controls">' + scopeBar() + '</div>' : '') + '<div class="lg">' + leaderDefs().map(function (d) { return leaderCard(d, 5); }).join('') + '</div>' + scopeNote();
   }
+  /* Does this league have goals worth 2 (a goal by a woman in a mixed league)? */
+  var dblGoals = function () { return Object.keys(BOX.games).some(function (k) { return BOX.games[k].goals.some(function (x) { return x[6] > 1; }); }); };
 
-  /* Scope switch: main team (default) or every team of this league. Shown only when somebody played for more than one team. */
+  /* Scope switch: main team (default) or every team of this league. Shown only when somebody played for more than one team.
+   * Its explanation is one short line under the numbers (scopeNote). */
   function scopeBar() {
     if (!hasMulti) return '';
-    var o = [['main', t('scopeMain')], ['all', t('scopeAll')]];
-    return '<div class="scope"><span class="scope-l">' + t('scopeLabel') + '</span><div class="seg" role="group" aria-label="' + esc(t('scopeLabel')) + '">' +
-      o.map(function (m) { return '<button type="button" data-scope="' + m[0] + '" aria-pressed="' + (SCOPE === m[0]) + '">' + m[1] + '</button>'; }).join('') +
-      '</div><p class="note scope-n">' + t(SCOPE === 'main' ? 'scopeNoteMain' : 'scopeNoteAll') + '</p></div>';
+    return '<div class="scope seg" role="group" aria-label="' + esc(t('scopeLabel')) + '">' + [['main', t('scopeMain')], ['all', t('scopeAll')]].map(function (m) {
+      return '<button type="button" data-scope="' + m[0] + '" aria-pressed="' + (SCOPE === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>';
   }
+  var scopeNote = function (more) { var s = [hasMulti ? t(SCOPE === 'main' ? 'scopeShort' : 'scopeShortAll') : '', more || ''].filter(Boolean).join(' '); return s ? '<p class="note">' + s + '</p>' : ''; };
 
-  /* readout: a row of LED numbers inside a scoreboard panel */
-  function readout(items) {
-    return '<dl class="readout">' + items.map(function (x) {
-      return '<div><dt title="' + esc(x[2] || x[0]) + '">' + esc(x[0]) + '</dt><dd>' + (x[3] ? '<span class="txt">' + esc(x[1]) + '</span>' : led(x[1], 'glow')) + '</dd></div>';
-    }).join('') + '</dl>';
+  /* ================= team page =================
+   * Phones: three segments, one shown at a time. Wide screens: the three side by side (style.css, .tabs3). */
+  function teamGamesHtml(tm) {
+    return '<div class="box">' + allGames.filter(function (g) { return g.away === tm.id || g.home === tm.id; }).map(function (g0) {
+      var g = eff(g0), st = gameState(g), away = g.away === tm.id, o = T[away ? g.home : g.away] || { abb: '?', name: '?' }, f = away ? g.as : g.hs, c = away ? g.hs : g.as;
+      var end = st === 'final' ? chip(f > c ? 'W' : f < c ? 'L' : 'T', '') + '<b class="sc num">' + f + '-' + c + '</b>' : st === 'live' ? liveBadge() + '<b class="sc num">' + f + '-' + c + '</b>' : st === 'cxl' ? '<span class="cxl">' + t('cancelled') + '</span>' : '<span class="tmx">' + esc(fTime(g.time)) + '</span>';
+      return '<a class="tg" href="#game-' + esc(g.id) + '"><span class="d">' + esc(fmtShort(g.date)) + poChip(g) + '</span>' + tchip(o.abb) + '<span class="n">' + esc(o.name) + '</span>' + end + '</a>';
+    }).join('') + '</div>';
   }
-
-  /* Teams: one card per team, in standings order. */
-  function viewTeams() {
-    /* Alphabetical: the standings page already shows the teams by rank. */
-    var byName = teams.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), lang === 'en' ? 'en' : 'fr', { sensitivity: 'base', numeric: true }); });
-    var cards = byName.map(function (tm) {
-      var top = skaters.filter(function (p) { return p.teams[0] === tm.abb && p.p > 0; }).sort(function (a, b) { return b.p - a.p || b.g - a.g; })[0];
-      return '<div class="tcard" style="--tc:' + colorOf(tm.abb) + '"><span class="tab"></span>' +
-        '<span class="tcard-top">' + crest(tm.abb, 'lg') + '<span class="tcard-name"><a class="tcard-link" href="#team-' + tm.id + '"><b>' + esc(tm.name) + '</b></a><small>' + ord(tm.pos) + ' · ' + tm.w + '-' + tm.l + '-' + tm.t + ' · ' + tm.pts + ' ' + L('pts')[0] + '</small></span></span>' +
-        '<span class="tcard-stats"><span><small>' + L('gf')[0] + '</small><b>' + tm.gf + '</b></span><span><small>' + L('ga')[0] + '</small><b>' + tm.ga + '</b></span><span><small>' + L('diff')[0] + '</small><b>' + signed(tm.diff) + '</b></span><span class="tcard-form">' + formHtml(tm.id) + '</span></span>' +
-        (top ? '<span class="tcard-top1"><small>' + t('points') + '</small>' + esc(top.name) + ' <b>' + top.p + '</b></span>' : '') + '</div>';
-    }).join('');
-    return '<h1 class="ph">' + t('teams') + '</h1><p class="lede">' + t('teamsLede', { n: teams.length }) + '</p><div class="tcards">' + cards + '</div>';
-  }
-
   function viewTeam(r) {
     var tm = T[r.id]; if (!tm) return viewNotFound();
     var inTeam = function (p) { return SCOPE === 'main' ? p.teams[0] === tm.abb : p.teams.indexOf(tm.abb) >= 0; };
-    var roster = skaters.filter(inTeam);
-    var gk = goalies.filter(inTeam);
+    var roster = skaters.filter(inTeam), gk = goalies.filter(inTeam);
     /* Substitutes: in "main team" mode, people of other teams who played games for this team. */
     var subS = [], subG = [];
     if (SCOPE === 'main') {
       rosterS.forEach(function (p) { if (p.teams.indexOf(tm.abb) >= 0 && mainTeam(p) !== tm.abb && (splitS[p.id] || {})[tm.abb]) subS.push(skaterFor(p, tm.abb)); });
       rosterG.forEach(function (p) { if (p.teams.indexOf(tm.abb) >= 0 && mainTeam(p) !== tm.abb && (splitG[p.id] || {})[tm.abb]) subG.push(goalieFor(p, tm.abb)); });
     }
-    var mine = allGames.filter(function (g) { return g.away === tm.id || g.home === tm.id; });
-    var po = PO.on ? PO.rec[tm.id] : null;
-    var items = [
-      [t('rank'), ord(tm.pos), t('rank'), true],
-      [t('record'), tm.w + '-' + tm.l + '-' + tm.t, t('record'), true],
-      [L('pts')[0], tm.pts, L('pts')[1]],
-      [L('gf')[0], tm.gf, L('gf')[1]],
-      [L('ga')[0], tm.ga, L('ga')[1]],
-      [L('diff')[0], signed(tm.diff), L('diff')[1]],
-      [t('gfpg'), tm.gp ? f2(tm.gf / tm.gp) : '0.00', t('gfpg')]
-    ];
-    if (po) items.push([t('poRecordShort'), po.w + '-' + po.l + '-' + po.t, t('poRecords'), true]);
-    var head = '<div class="hero" style="--tc:' + colorOf(tm.abb) + '">' + crest(tm.abb, 'lg') + '<div><h1>' + esc(tm.name) + '</h1>' +
-      '<p class="meta"><span>' + t('last5') + ' ' + formHtml(tm.id) + '</span></p></div>' + readout(items) + '</div>';
-    var rosterHtml = '<section class="sec"><div class="sec-h"><h2>' + t('skaters') + '</h2></div>' +
-      (roster.length ? dataTable('team-skaters', skaterCols({ team: tm.abb }), roster, { k: 'p', dir: 'desc' }) : '<p class="empty">' + t('noData') + '</p>') + '</section>' +
-      (gk.length ? '<section class="sec"><div class="sec-h"><h2>' + t('goalies') + '</h2></div>' + dataTable('team-goalies', goalieCols({ team: tm.abb, compact: true }), gk, { k: 'gaa', dir: 'asc' }) + '</section>' : '') +
-      ((subS.length || subG.length) ? '<section class="sec"><div class="sec-h"><h2>' + t('subs') + '</h2></div><p class="note" style="margin:0 0 10px">' + t('subsNote') + '</p>' +
-        (subS.length ? dataTable('team-subs', skaterCols({ team: tm.abb }), subS, { k: 'p', dir: 'desc' }) : '') +
-        (subG.length ? '<div class="box-sub">' + dataTable('team-subs-g', goalieCols({ team: tm.abb, compact: true }), subG, { k: 'gaa', dir: 'asc' }) + '</div>' : '') + '</section>' : '');
-    var sched = '<section class="sec"><div class="sec-h"><h2>' + t('scheduleResults') + '</h2></div><div class="gms">' +
-      mine.map(function (g) { return gameBlock(g, { showDate: true, teamId: tm.id }); }).join('') + '</div></section>';
+    var po = PO.on ? PO.rec[tm.id] : null, o = { team: tm.abb }, oc = { team: tm.abb, compact: true }, me = { rowCls: meRow };
+    var nx = allGames.filter(function (g) { return (g.away === tm.id || g.home === tm.id) && !g.cancelled && !played(eff(g)) && g.date >= todayStr(); })[0];
+    var head = '<header class="phead">' + crest(tm.abb, 'lg') + '<div>' + title1(tm.name) +
+      '<p class="sub num"><a class="tl" href="#standings">' + ord(tm.pos) + '</a> · ' + recOf(tm.id) + ' · ' + tm.pts + ' pts · ' + L('diff')[0] + ' ' + signed(tm.diff) + '</p></div></header>' +
+      '<div class="pbar">' + formHtml(tm.id) + (tm.abb === myTeam() ? '<span class="mine-t">★ ' + t('yourTeam') + '</span>' : '') + (po && po.gp ? '<a class="lnk" href="#playoffs">' + t('playoffs') + ' ' + po.w + '-' + po.l + '-' + po.t + '</a>' : '') +
+      (nx ? '<a class="lnk nx" href="#game-' + nx.id + '">' + t('nextShort') + ' : ' + esc(fmtShort(nx.date) + ' ' + fTime(nx.time)) + ' →</a>' : '') + '</div>' +
+      '<p class="note num">' + L('gf')[1] + ' ' + tm.gf + ' · ' + L('ga')[1] + ' ' + tm.ga + ' · ' + t('gfpg') + ' ' + (tm.gp ? f2(tm.gf / tm.gp) : '0.00') + '</p>';
+    var tab = ui.team.tab, tabs = [['games', t('tabGames')], ['roster', t('tabRoster')], ['leaders', t('leaders')]];
+    var seg = '<div class="seg full tabsel" role="group">' + tabs.map(function (x) { return '<button type="button" data-set="team.tab=' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var pane = function (k, title, html) { return '<div class="pane p-' + k + (tab === k ? ' on' : '') + '">' + '<div class="pane-h">' + secH(title) + '</div>' + html + '</div>'; };
+    var sub = function (txt) { return '<h3 class="lab tt">' + esc(txt) + '</h3>'; };
+    var rosterHtml = (hasMulti ? '<div class="controls">' + scopeBar() + '</div>' : '') + sub(SCOPE === 'main' ? t('regulars') : t('skTab')) +
+      (roster.length ? dataTable('team-skaters', skaterCols(o), roster, { k: 'p', dir: 'desc' }, me) : '<p class="empty">' + t('noData') + '</p>') +
+      (gk.length ? sub(t('goalies')) + dataTable('team-goalies', goalieCols(oc), gk, { k: 'gaa', dir: 'asc' }, me) : '') +
+      (subS.length || subG.length ? sub(t('subs')) + (subS.length ? dataTable('team-subs', skaterCols(o), subS, { k: 'p', dir: 'desc' }, me) : '') + (subG.length ? '<div class="box-sub">' + dataTable('team-subs-g', goalieCols(oc), subG, { k: 'gaa', dir: 'asc' }, me) + '</div>' : '') + '<p class="note">' + t('subsNote') + '</p>' : '');
     /* the playoffs of this team: every player who played for it there (box scores), next to the season roster */
-    var poHtml = '';
-    if (po) {
+    if (po && po.gp) {
       var poIn = function (p) { return p.teams.indexOf(tm.abb) >= 0; };
       var poSk = PO.skaters.filter(poIn).map(function (p) { return poFor(p, tm.abb, 's'); }), poGk = PO.goalies.filter(poIn).map(function (p) { return poFor(p, tm.abb, 'g'); });
-      poHtml = '<section class="sec po-sec"><div class="sec-h"><h2>' + t('playoffs') + ' · ' + po.w + '-' + po.l + '-' + po.t + '</h2><a href="#playoffs">' + t('allPlayoffs') + '</a></div>' +
-        (poSk.length ? dataTable('team-po-skaters', skaterCols({ team: tm.abb }), poSk, { k: 'p', dir: 'desc' }) : '<p class="note">' + t('poNoStats') + '</p>') +
-        (poGk.length ? '<div class="box-sub">' + dataTable('team-po-goalies', goalieCols({ team: tm.abb, compact: true }), poGk, { k: 'gaa', dir: 'asc' }) + '</div>' : '') + '</section>';
+      rosterHtml += sub(t('playoffs') + ' · ' + po.w + '-' + po.l + '-' + po.t) + (poSk.length ? dataTable('team-po-skaters', skaterCols(o), poSk, { k: 'p', dir: 'desc' }, me) : '<p class="note">' + t('poNoStats') + '</p>') +
+        (poGk.length ? '<div class="box-sub">' + dataTable('team-po-goalies', goalieCols(oc), poGk, { k: 'gaa', dir: 'asc' }, me) + '</div>' : '');
     }
-    return head + scopeBar() + '<div class="two"><div>' + poHtml + rosterHtml + '</div><div>' + sched + '</div></div>';
+    var defs = leaderDefs(roster, gk, 1), lead = '<div class="lg one">' + ['pts', 'g', 'a', 'svp'].map(function (k) { return leaderCard(defs.filter(function (d) { return d.id === k; })[0], 3); }).join('') + '</div>';
+    return head + seg + '<div class="tabs3">' + pane('games', t('tabGames'), teamGamesHtml(tm)) + pane('roster', t('tabRoster'), rosterHtml) + pane('leaders', t('leaders'), lead) + '</div>';
   }
 
   /* ---- player page: hero, form strip and game log ---- */
   var teamLogCol = function () {
-    return { label: t('teamCol'), title: t('teamCol'), html: function (x) { var tm = T[x.team]; return tm ? '<span class="tcell">' + crest(tm.abb, 'sm') + '<a class="tl" href="#team-' + tm.id + '">' + esc(tm.abb) + '</a></span>' : ''; } };
+    return { label: t('teamCol'), title: t('teamCol'), html: function (x) { var tm = T[x.team]; return tm ? tchip(tm.abb, true) : ''; } };
   };
   function skaterLogTable(log, showTeam, footLabel) {
     var footL = footLabel || t('seasonTotal');
     var cols = [
       { label: t('date'), title: t('date'), html: function (x) { return '<a class="tl strong" href="#game-' + x.game.id + '">' + esc(fmtShort(x.game.date)) + '</a>'; }, foot: function () { return esc(footL); } },
-      { label: t('opp'), title: t('opp'), html: function (x) { var o = T[x.opp]; return o ? '<span class="tcell">' + crest(o.abb, 'sm') + '<a class="tl" href="#team-' + o.id + '">' + esc(o.name) + '</a></span>' : ''; } },
+      { label: t('opp'), title: t('opp'), html: function (x) { var o = T[x.opp]; return o ? '<span class="tcell">' + tchip(o.abb, true) + '<a class="tl wide" href="#team-' + o.id + '">' + esc(o.name) + '</a></span>' : ''; } },
       { label: t('result'), title: t('result'), html: function (x) { return chip(x.r, '') + ' <a class="tl" href="#game-' + x.game.id + '">' + x.gf + '-' + x.ga + '</a>'; } },
       { label: '#', title: t('player'), num: true, html: function (x) { return esc(x.no); } },
       { label: L('g')[0], title: L('g')[1], num: true, key: true, html: function (x) { return x.g; }, foot: function (rows) { return sum(rows, function (x) { return x.g; }); } },
@@ -349,7 +390,7 @@
     var footL = footLabel || t('seasonTotal');
     var cols = [
       { label: t('date'), title: t('date'), html: function (x) { return '<a class="tl strong" href="#game-' + x.game.id + '">' + esc(fmtShort(x.game.date)) + '</a>'; }, foot: function () { return esc(footL); } },
-      { label: t('opp'), title: t('opp'), html: function (x) { var o = T[x.opp]; return o ? '<span class="tcell">' + crest(o.abb, 'sm') + '<a class="tl" href="#team-' + o.id + '">' + esc(o.name) + '</a></span>' : ''; } },
+      { label: t('opp'), title: t('opp'), html: function (x) { var o = T[x.opp]; return o ? '<span class="tcell">' + tchip(o.abb, true) + '<a class="tl wide" href="#team-' + o.id + '">' + esc(o.name) + '</a></span>' : ''; } },
       { label: t('result'), title: t('result'), html: function (x) { return chip(x.r, '') + ' <a class="tl" href="#game-' + x.game.id + '">' + x.gf + '-' + x.ga + '</a>'; } },
       { label: L('sa')[0], title: L('sa')[1], num: true, html: function (x) { return x.sa; }, foot: function (rows) { return sum(rows, function (x) { return x.sa; }); } },
       { label: L('sv')[0], title: L('sv')[1], num: true, html: function (x) { return x.sv; }, foot: function (rows) { return sum(rows, function (x) { return x.sv; }); } },
@@ -369,7 +410,7 @@
 
   /* Numbers of one person, team by team. The two rows always add up to the "all teams" totals. */
   function byTeamHtml(pp) {
-    var teamCell2 = function (a) { var tm = TA[a]; return tm ? '<span class="tcell">' + crest(a, 'sm') + '<a class="tl strong" href="#team-' + tm.id + '">' + esc(tm.name) + '</a>' + (pp.main && a !== pp.main ? '<em class="subtag" title="' + esc(t('alsoPlayed')) + '">' + t('subTag') + '</em>' : '') + '</span>' : esc(a); };
+    var teamCell2 = function (a) { var tm = TA[a]; return tm ? '<span class="tcell">' + tchip(a, true) + '<a class="tl strong" href="#team-' + tm.id + '">' + esc(tm.name) + '</a>' + (pp.main && a !== pp.main ? '<em class="subtag" title="' + esc(t('alsoPlayed')) + '">' + t('subTag') + '</em>' : '') + '</span>' : esc(a); };
     var teamsOf = function (map) { return pp.teams.filter(function (a) { return map && map[a]; }); };
     var out = '';
     var ss = teamsOf(splitS[pp.id]);
@@ -392,7 +433,7 @@
         { label: L('svp')[0], title: L('svp')[1], num: true, key: true, html: function (r) { return r.s.sa ? pct(r.s.sv / r.s.sa) : '-'; }, foot: function (rs) { var a = sum(rs, function (r) { return r.s.sa; }); return a ? pct(sum(rs, function (r) { return r.s.sv; }) / a) : '-'; } }
       ], grows, t('all'));
     }
-    return out ? '<section class="sec"><div class="sec-h"><h2>' + t('byTeam') + '</h2></div>' + out + '</section>' : '';
+    return out ? '<section class="sec">' + secH(t('byTeam')) + out + '</section>' : '';
   }
 
   /* The same person elsewhere: the section profile, the other leagues of this section, the other sections.
@@ -407,7 +448,7 @@
       var l = reg.filter(function (r) { return r.slug === x.slug; })[0]; if (!l) return '';
       var home = base + l.path + '/';
       return LDLook.leagueBadge({ slug: l.slug, short: l.short, name: l.name, logo: l.logo }, {
-        href: home + '#player-' + pp.id, title: t('inLeague', { p: pp.name, l: l.name }), theme: THEME_ON ? l.theme : 'default',
+        href: home + '#player-' + pp.id, title: t('inLeague', { p: pp.name, l: l.name }), theme: l.theme,
         teams: x.teams.map(function (abb) { var tm = (l.teams || []).filter(function (y) { return y.abb === abb; })[0] || { abb: abb }; return { abb: abb, name: tm.name, href: tm.id ? home + '#team-' + tm.id : '' }; })
       });
     }).join('');
@@ -438,60 +479,42 @@
       out += (out ? '<div class="box-sub"></div>' : '') + simpleTable([lbl, m('gp', function (s) { return s.gp; }), m('w', function (s) { return s.w; }), m('l', function (s) { return s.l; }),
         m('sa', function (s) { return s.sa; }), m('sv', function (s) { return s.sv; }), m('svp', function (s) { return s.sa ? pct(s.sv / s.sa) : '-'; }, true), m('gaa', function (s) { return s.gp ? f2(s.ga / s.gp) : '-'; }), m('so', function (s) { return s.so; })], grows);
     }
-    return '<section class="sec po-sec"><div class="sec-h"><h2>' + t('seasonAndPo') + '</h2></div>' + out + '</section>';
+    return '<section class="sec">' + secH(t('seasonAndPo')) + out + '</section>';
   }
 
+  /* "C'est moi": pick this person, or drop the choice. */
+  var meBtn = function (id) { return '<button type="button" class="btn ' + (isMe(id) ? 'o' : 'p') + ' mebtn" data-me="' + (isMe(id) ? '' : id) + '" aria-pressed="' + isMe(id) + '">' + (isMe(id) ? '★ ' : '') + t('thatsMe') + '</button>'; };
   function viewPlayer(r) {
     var pp = people[r.id]; if (!pp) return viewNotFound();
-    var sk = pp.skater, gl = pp.goalie;
-    var abb0 = pp.main || pp.teams[0];
-    var no = jerseyOf(pp.id);
+    var sk = pp.skater, gl = pp.goalie, no = jerseyOf(pp.id), rk = pp.rank, gf = goalieFirst(pp);
     /* The main team first, in a frame; then "SUB:" and the teams this person subbed for. pp.teams is already in that order. */
-    var multiT = pp.main && pp.teams.length > 1;
-    var tlink = function (a) { var tm = TA[a]; return tm ? '<a href="#team-' + tm.id + '"' + (multiT && a === pp.main ? ' class="is-main" title="' + esc(t('mainTag')) + '"' : '') + '>' + crest(a, 'sm') + esc(tm.name) + '</a>' : ''; };
+    var multi = pp.teams.length > 1, multiT = pp.main && multi;
+    var tlink = function (a) { var tm = TA[a]; return tm ? '<a href="#team-' + tm.id + '"' + (multiT && a === pp.main ? ' class="is-main" title="' + esc(t('mainTag')) + '"' : '') + '>' + tchip(a) + '<span>' + esc(tm.name) + '</span></a>' : ''; };
     var teamLinks = '<div class="pteams">' + (multiT ? tlink(pp.main) + '<span class="also" title="' + esc(t('alsoPlayed')) + '">' + t('alsoShort') + '</span>' + pp.teams.slice(1).map(tlink).join('') : pp.teams.map(tlink).join('')) + '</div>';
-    var metaBits = [], rk = pp.rank;
-    if (rk.s && rk.g) metaBits.push('<span>' + t('ratingS') + ': ' + esc(rk.s) + '</span>', '<span>' + t('ratingG') + ': ' + esc(rk.g) + '</span>');
-    else if (rk.s || rk.g) metaBits.push('<span>' + t('rating') + ': ' + esc(rk.s || rk.g) + '</span>');
-    if (sk) {
-      var rp = rankMap(skaters, function (p) { return p.p; }, 'desc'), rg = rankMap(skaters, function (p) { return p.g; }, 'desc'), ra = rankMap(skaters, function (p) { return p.a; }, 'desc');
-      metaBits.push('<span>' + L('pts')[1] + ': ' + ord(rp[sk.id]) + '</span>', '<span>' + L('g')[1] + ': ' + ord(rg[sk.id]) + '</span>', '<span>' + L('a')[1] + ': ' + ord(ra[sk.id]) + '</span>');
-    }
-    var ro = '';
-    if (sk) {
-      ro += (gl ? '<p class="ro-title">' + t('skaterStats') + '</p>' : '') + readout([
-        [L('gp')[0], sk.gp, L('gp')[1]], [L('g')[0], sk.g, L('g')[1]], [L('a')[0], sk.a, L('a')[1]], [L('pts')[0], sk.p, L('pts')[1]],
-        [L('pgp')[0], sk.gp ? f2(sk.p / sk.gp) : '0.00', L('pgp')[1]], [L('pim')[0], mins(sk.pim), L('pim')[1]]
-      ]);
-    }
-    if (gl) {
-      ro += (sk ? '<p class="ro-title">' + t('goalieStats') + '</p>' : '') + readout([
-        [L('gp')[0], gl.gp, L('gp')[1]], [L('w')[0], gl.w, L('w')[1]], [L('l')[0], gl.l, L('l')[1]], [L('svp')[0], pct(gl.pct), L('svp')[1]], [L('gaa')[0], f2(gl.gaa), L('gaa')[1]], [L('so')[0], gl.so, L('so')[1]]
-      ]);
-    }
-    /* seen only in the playoffs: the playoff numbers in the hero */
-    if (!sk && !gl && pp.poS) ro += '<p class="ro-title">' + t('poCol') + '</p>' + readout([[L('gp')[0], pp.poS.gp, L('gp')[1]], [L('g')[0], pp.poS.g, L('g')[1]], [L('a')[0], pp.poS.a, L('a')[1]], [L('pts')[0], pp.poS.p, L('pts')[1]]]);
-    if (!sk && !gl && pp.poG) ro += '<p class="ro-title">' + t('poCol') + '</p>' + readout([[L('gp')[0], pp.poG.gp, L('gp')[1]], [L('w')[0], pp.poG.w, L('w')[1]], [L('svp')[0], pct(pp.poG.pct), L('svp')[1]], [L('gaa')[0], f2(pp.poG.gaa), L('gaa')[1]]]);
-    var head = '<div class="hero" style="--tc:' + colorOf(abb0) + '">' + jersey(abb0, no, 'jersey-xl') + '<div><h1>' + esc(pp.name) + '</h1>' + teamLinks + '<p class="meta">' + metaBits.join('') + '</p></div>' + ro + '</div>' + crossLinks(pp);
-
-    var body = seasonPoHtml(pp);
-    var poLs = PO.on ? PO.logS[pp.id] || [] : [], poLg = PO.on ? PO.logG[pp.id] || [] : [];
-    if (poLs.length) body += '<section class="sec po-sec"><div class="sec-h"><h2>' + t('poLog') + '</h2></div>' + skaterLogTable(poLs, true, t('poCol')) + '</section>';
-    if (poLg.length) body += '<section class="sec po-sec"><div class="sec-h"><h2>' + t('poLog') + (poLs.length ? ' · ' + t('goalie') : '') + '</h2></div>' + goalieLogTable(poLg, true, t('poCol')) + '</section>';
-    var multi = pp.teams.length > 1;
+    var pos = [sk || pp.poS ? t('player') : '', gl || pp.poG ? t('goalie') : '']; if (gf) pos.reverse();
+    var head = '<header class="phead pl"><div><p class="kick">' + pos.filter(Boolean).join(' / ') + (no ? ' · <span class="no">#' + esc(no) + '</span>' : '') + '</p>' + title1(pp.name) + '</div></header><div class="pbar">' + teamLinks + meBtn(pp.id) + '</div>';
+    var block = function (title, tl, rows) { return '<div class="pnum">' + (title ? '<h3 class="lab tt">' + title + '</h3>' : '') + tl + (rows ? '<div class="box kvs">' + rows + '</div>' : '') + '</div>'; };
+    var bs = sk ? block(gl ? t('skaterStats') : '', skTiles(sk), skRanks(sk) + kv(t('ptsPerGame'), sk.gp ? f2(sk.p / sk.gp) : '0.00') + kv(L('pim')[1], mins(sk.pim)) + (rk.s ? kv(t('ratingS'), esc(rk.s)) : '')) : '';
+    var q = goalies.filter(function (y) { return y.gp >= 2; });
+    var bg = gl ? block(sk ? t('goalieStats') : '', gkTiles(gl), (rankIn(q, function (y) { return y.pct; }, gl.id) ? kv(t('saves'), rankIn(q, function (y) { return y.pct; }, gl.id), '#goalies') : '') +
+      kv(t('record'), gl.w + '-' + gl.l + '-' + gl.t) + kv(L('so')[1], gl.so) + (rk.g ? kv(t('ratingG'), esc(rk.g)) : '')) : '';
+    /* seen only in the playoffs: the playoff numbers */
+    if (!sk && !gl) { if (pp.poS) bs = block(t('poCol'), skTiles(pp.poS)); if (pp.poG) bg = block(t('poCol'), gkTiles(pp.poG)); }
+    var nums = '<div class="pnums">' + (gf ? bg + bs : bs + bg) + '</div>' + (pp.sex === 'f' && (sk || pp.poS) && dblGoals() ? '<p class="note">' + t('womanNote') + '</p>' : '');
+    var body = '', poLs = PO.logS && PO.logS[pp.id] || [], poLg = PO.logG && PO.logG[pp.id] || [];
     var inScope = function (x) { return !multi || SCOPE === 'all' || abbOfTeam(x.team) === pp.main; };
-    var ls = (logS[pp.id] || []).filter(inScope), lg = (logG[pp.id] || []).filter(inScope);
-    var showTeam = multi && SCOPE === 'all';
+    var ls = (logS[pp.id] || []).filter(inScope), lg = (logG[pp.id] || []).filter(inScope), showTeam = multi && SCOPE === 'all';
+    body += seasonPoHtml(pp);
+    if (poLs.length) body += '<section class="sec">' + secH(t('poLog')) + skaterLogTable(poLs, true, t('poCol')) + '</section>';
+    if (poLg.length) body += '<section class="sec">' + secH(t('poLog') + (poLs.length ? ' · ' + t('goalie') : '')) + goalieLogTable(poLg, true, t('poCol')) + '</section>';
     if (multi) body += byTeamHtml(pp);
     if (ls.length) {
-      body += '<section class="sec"><div class="sec-h"><h2>' + t('gameLog') + '</h2></div>' + skaterLogTable(ls, showTeam) + sparkHtml(ls) + '</section>';
+      body += '<section class="sec">' + secH(t('gameLog')) + skaterLogTable(ls, showTeam) + sparkHtml(ls) + '</section>';
       if (sk && ls.length !== sk.gp) body += '<p class="note">' + t('logGap', { n: ls.length, gp: sk.gp }) + '</p>';
     }
-    if (lg.length) {
-      body += '<section class="sec"><div class="sec-h"><h2>' + t('gameLog') + (ls.length ? ' · ' + t('goalie') : '') + '</h2></div>' + goalieLogTable(lg, showTeam) + '</section>';
-    }
+    if (lg.length) body += '<section class="sec">' + secH(t('gameLog') + (ls.length ? ' · ' + t('goalie') : '')) + goalieLogTable(lg, showTeam) + '</section>';
     if (!ls.length && !lg.length && !poLs.length && !poLg.length) body += '<section class="sec"><p class="empty">' + t('noLog') + '</p></section>';
-    return head + (multi ? scopeBar() : '') + body;
+    return head + (multi && hasMulti ? '<div class="controls">' + scopeBar() + '</div>' : '') + nums + crossLinks(pp) + body;
   }
 
   /* ---- game page ---- */
@@ -531,28 +554,28 @@
       svg += (go[3] && people[U(go[3])]) ? '<a href="#player-' + U(go[3]) + '" aria-label="' + esc(go[1] + ' ' + go[2] + ' ' + who) + '">' + wrap + '</a>' : wrap;
     });
     svg += '</svg>';
-    var lg = function (id) { var tm = T[id]; return '<span class="tcell">' + crest(tm.abb, 'sm') + esc(tm.name) + '</span>'; };
+    var lg = function (id) { var tm = T[id]; return '<span class="tcell">' + tchip(tm.abb, true) + esc(tm.name) + '</span>'; };
     return '<div class="timeline">' + svg + '<div class="legend">' + lg(g.away) + (b.goals.some(function (x) { return x[6] > 1; }) ? '<span>' + t('dblLegend') + '</span>' : '') + lg(g.home) + '</div>' + (b.amb ? '<p class="note">' + t('ambNote') + '</p>' : '') + '</div>';
   }
+  var perName = function (i) { return i < 3 ? t('period', { n: i + 1 }) : t('overtime'); };
   function goalsHtml(g, b) {
     var out = '', cur = 0;
     b.goals.forEach(function (go) {
-      if (go[0] !== cur) { cur = go[0]; out += '<h3>' + perLabel(cur - 1) + '</h3>'; }
-      var ast = go[4].length ? '<span class="assist">' + t('assists') + ' : ' + go[4].map(function (id) { return pLink(id, '', ''); }).join(', ') + '</span>' : '';
-      var scorer = go[3] ? pLink(go[3], '', 'scorer') : '<span class="scorer team-only">' + t('teamGoal') + '</span>';
-      out += '<div class="gl" style="--tc:' + colorOf(go[2]) + '"><time>' + esc(go[1]) + '</time><span class="tab"></span><div>' + scorer + ' ' + abbLinks([go[2]]) + ast + '</div></div>';
+      if (go[0] !== cur) { cur = go[0]; out += '<h3>' + perName(cur - 1) + '</h3>'; }
+      var ast = '<span class="assist">' + (go[4].length ? go[4].map(function (id) { return pLink(id, '', ''); }).join(', ') : t('noAssist')) + '</span>';
+      out += '<div class="gl"><time>' + esc(go[1]) + '</time>' + tchip(go[2], true) + '<div>' + (go[3] ? pLink(go[3], '', 'scorer') : '<span class="team-only">' + t('teamGoalS') + '</span>') + (go[6] > 1 ? ' <span class="tag x2">×' + go[6] + '</span>' : '') + ast + '</div></div>';
     });
-    return '<div class="goals">' + out + '</div>';
+    return '<div class="box goals">' + out + '</div>';
   }
   function pensHtml(b) {
     if (!b.pens.length) return '<p class="empty">' + t('noPens') + '</p>';
     var out = '', cur = 0;
     b.pens.forEach(function (p) {
-      if (p[0] !== cur) { cur = p[0]; out += '<h3>' + perLabel(cur - 1) + '</h3>'; }
-      var who = p[3] ? pLink(p[3], '', 'strong') : '<span class="team-only">' + t('teamGoal').replace(/ \(.*\)/, '') + '</span>';
-      out += '<div class="pen"><time>' + esc(p[1]) + '</time><span>' + who + ' <span class="abbs" style="display:inline-flex">' + abbLinks([p[2]]) + '</span></span><span>' + esc(p[4] === 'mineure' ? t('minor') : p[4]) + '</span></div>';
+      if (p[0] !== cur) { cur = p[0]; out += '<h3>' + perName(cur - 1) + '</h3>'; }
+      var who = p[3] ? pLink(p[3], '', 'strong') : '<span class="team-only">' + t('teamCol') + '</span>';
+      out += '<div class="pen"><time>' + esc(p[1]) + '</time><span>' + who + ' ' + tchip(p[2], true) + '</span><span>' + esc(p[4] === 'mineure' ? t('minor') : p[4]) + '</span></div>';
     });
-    return '<div class="goals">' + out + '</div>';
+    return '<div class="box goals">' + out + '</div>';
   }
   function boxTeamHtml(g, b, teamId) {
     var i = boxIndex(b, teamId), bt = b.t[i], tm = T[teamId];
@@ -572,45 +595,52 @@
       { label: L('ga')[0], title: L('ga')[1], num: true, html: function (r) { return r[6]; } },
       { label: L('svp')[0], title: L('svp')[1], num: true, key: true, html: function (r) { return r[4] ? pct(r[5] / r[4]) : '-'; } }
     ];
-    return '<section><div class="box-h" style="--tc:' + colorOf(tm.abb) + '">' + crest(tm.abb, 'sm') + '<a href="#team-' + tm.id + '">' + esc(tm.name) + '</a></div>' +
+    return '<section><div class="box-h" style="--tc:' + colorOf(tm.abb) + '">' + tchip(tm.abb, true) + '<a href="#team-' + tm.id + '">' + esc(tm.name) + '</a></div>' +
       simpleTable(cols, sk, t('total')) +
       (bt.gk.length ? '<div class="box-sub">' + simpleTable(gcols, bt.gk) + '</div>' : '<p class="note box-sub">' + t('noGoalie') + '</p>') + '</section>';
   }
 
+  /* ---- game page: a preview before the game, the box score during and after it ---- */
+  function previewHtml(g) {
+    var a = T[g.away], h = T[g.home]; if (!a || !h) return '';
+    var met = allGames.filter(function (x) { return x.id !== g.id && played(eff(x)) && !liveOf(x.id) && ((x.away === a.id && x.home === h.id) || (x.away === h.id && x.home === a.id)); });
+    var top = function (tm) { return skaters.filter(function (p) { return p.teams[0] === tm.abb; }).sort(function (x, y) { return y.p - x.p || y.g - x.g; }).slice(0, 3); };
+    return '<section class="sec">' + secH(t('preview')) + '<div class="box kvs">' + [a, h].map(function (tm) {
+      return '<div class="kv"><span>' + teamCell(tm.id) + '</span><span class="num"><b>' + ord(tm.pos) + '</b> · ' + recOf(tm.id) + ' ' + formHtml(tm.id) + '</span></div>'; }).join('') +
+      (met.length ? met.map(function (x) { return kv(t('duel') + ' · ' + esc(fmtShort(x.date)) + (x.po ? ' ' + poChip(x) : ''), esc(abbOfTeam(x.away)) + ' ' + x.as + '-' + x.hs + ' ' + esc(abbOfTeam(x.home)), '#game-' + x.id); }).join('') : '<div class="kv"><span>' + t('firstDuel') + '</span></div>') + '</div></section>' +
+      '<section class="sec">' + secH(t('watch')) + '<div class="two2">' + [a, h].map(function (tm) {
+        return '<div class="box lc"><div class="lc-h"><h3>' + esc(tm.name) + '</h3><a href="#team-' + tm.id + '">' + t('tabRoster') + ' →</a></div><ol>' + top(tm).map(function (p) {
+          return '<li class="' + meRow(p) + '"><a class="tl nm" href="#player-' + p.id + '">' + esc(p.name) + '</a><span class="rec num">' + p.g + ' ' + L('g')[0] + ' · ' + p.a + ' ' + L('a')[0] + '</span><b class="val num">' + p.p + '</b></li>'; }).join('') + '</ol></div>'; }).join('') + '</div></section>';
+  }
   function viewGame(r) {
     var g = gameById[r.id]; if (!g) return viewNotFound();
     g = eff(g);
-    var pl = played(g), b = boxOf(g.id), lv = g._live ? liveOf(g.id) : null;
-    var hasBox = !!(pl && b);
-    var np = hasBox ? periodCount(b) : 0, cls = np ? '' : ' nop';
-    var head = np ? '<div class="gb-head' + cls + '" style="--np:' + np + '"><span></span><span></span>' +
-      Array.apply(null, Array(np)).map(function (_, i) { return '<span>' + perLabel(i) + '</span>'; }).join('') + '<span></span></div>' : '';
-    var row = function (id, sc, other, role) {
-      var tm = T[id] || { abb: '?', name: '?', id: '' };
-      var win = pl && !lv && sc > other, idx = hasBox ? boxIndex(b, id) : -1;
-      var pers = np ? Array.apply(null, Array(np)).map(function (_, i) { return '<span class="gb-per">' + (idx >= 0 && b.pg[idx][i] != null ? b.pg[idx][i] : '') + '</span>'; }).join('') : '';
-      return '<div class="gb-row' + (win ? ' win' : '') + cls + '" style="--tc:' + colorOf(tm.abb) + ';--np:' + np + '"><span class="tab"></span>' +
-        '<div class="gb-team">' + crest(tm.abb, 'lg') + '<div class="nm"><a href="#team-' + tm.id + '">' + esc(tm.name) + '</a><span>' + role + '</span></div></div>' + pers +
-        (pl ? led(sc, win ? 'glow' : 'dim') : '<span></span>') + '</div>';
+    var pl = played(g), b = boxOf(g.id), lv = g._live ? liveOf(g.id) : null, hasBox = !!(pl && b);
+    var night = NIGHTS.filter(function (n) { return n.date === g.date; })[0];
+    var row = function (id, sc, other) {
+      var tm = T[id] || { abb: '?', name: '?', id: '' }, lose = pl && !lv && sc < other;
+      return '<div class="gb-row' + (lose ? ' lose' : '') + '">' + tchip(tm.abb, true) + '<div class="nm"><a href="#team-' + tm.id + '">' + esc(tm.name) + '</a><small class="num">' + recOf(id) + (tm.pos ? ' · ' + ord(tm.pos) : '') + '</small></div>' + (pl ? led(sc, lose ? 'dim' : '', 44) : '') + '</div>';
     };
-    var status = g.cancelled ? t('cancelled') : (lv ? liveBadge(lv) : pl ? t('final') : t('upcoming'));
-    var shots = lv ? '<div class="gb-shots"><span>' + t('shotsLive') + '</span><span>' + esc(abbOfTeam(g.away)) + '<b>' + lv.sv + '</b></span><span>' + esc(abbOfTeam(g.home)) + '<b>' + lv.sh + '</b></span></div>' : hasBox && b.sh.length === 2 ? '<div class="gb-shots"><span>' + t('shots') + '</span>' +
-      b.t.map(function (bt, i) { return '<span>' + esc(abbOfTeam(bt.id)) + '<b>' + b.sh[i] + '</b></span>'; }).join('') + '</div>' : '';
-    var board = '<section class="gboard"><div class="gboard-meta"><span><b>' + esc(fmtDay(g.date)) + '</b> · ' + esc(g.time) + poTag(g) + '</span><span>' + esc(venueLine(g)) + ' · ' + status + '</span></div>' +
-      head + row(g.away, g.as, g.hs, t('away')) + row(g.home, g.hs, g.as, t('home')) + shots + '</section>';
-
-    var out = '<p class="note" style="margin:0 0 14px"><a class="lnk" href="#schedule">' + t('schedule') + '</a>' + (g.po ? ' · <a class="lnk" href="#playoffs">' + t('playoffs') + '</a>' : '') + feedLink(g) + '</p>' + board + (lv ? liveOnIce(g, lv) : '');
-    if (!hasBox) {
-      out += '<p class="note">' + (lv ? t('detailsSoon') : pl ? t('noBox') : '') + '</p>';
-      return out;
-    }
+    var status = g.cancelled ? '<span class="tag s">' + t('cancelled') + '</span>' : lv ? liveBadge(lv) : '<span class="tag' + (pl ? ' s' : '') + '">' + (pl ? t('final') : esc(fTime(g.time))) + '</span>';
+    var shots = lv ? '<div class="gb-shots"><span>' + t('shotsLive') + '</span><span>' + esc(abbOfTeam(g.away)) + ' <b>' + lv.sv + '</b></span><span>' + esc(abbOfTeam(g.home)) + ' <b>' + lv.sh + '</b></span></div>' : '';
+    var out = '<div class="gp"><p class="kick">' + (night ? '<a href="' + nightHref(night) + '">' + nightTag(night) + '</a>' : '') + (g.po ? '' : ' · ' + t('regSeason')) + '</p>' +
+      '<section class="neon gboard"><div class="gb-top">' + status + poTag(g) + '<span>' + esc(fmtShort(g.date) + ' · ' + fTime(g.time)) + ' · ' + esc(venueLine(g)) + '</span></div>' + row(g.away, g.as, g.hs) + row(g.home, g.hs, g.as) + shots + '</section>' +
+      (lv ? liveOnIce(g, lv) : '');
+    var tools = (!pl && !g.cancelled && startMs(g) > nowMs() ? '<button type="button" class="btn o" data-ics="game-' + esc(g.id) + '">' + ICON_CALADD + ' ' + t('icsGame') + '</button>' : '') + feedLink(g);
+    if (tools) out += '<p class="gtools">' + tools + '</p>';
+    if (!hasBox) return out + (lv || pl ? '<p class="note">' + (lv ? t('detailsSoon') : t('noBox')) + '</p>' : '') + (pl || g.cancelled ? '' : previewHtml(g)) + '</div>';
+    /* periods, in their own table: never inside the team names */
+    var np = periodCount(b), per = [];
+    for (var i = 0; i < np; i++) per.push(i);
+    out += '<div class="tbl-wrap pers"><table class="tbl"><thead><tr><th scope="col">' + t('team') + '</th>' + per.map(function (i) { return '<th scope="col" class="num">' + perLabel(i) + '</th>'; }).join('') + '<th scope="col" class="num" title="' + t('total') + '">T</th>' + (b.sh.length === 2 && !lv ? '<th scope="col" class="num">' + t('shots') + '</th>' : '') + '</tr></thead><tbody>' +
+      [[g.away, g.as], [g.home, g.hs]].map(function (x) { var k = boxIndex(b, x[0]); return '<tr><td>' + teamCell(x[0]) + '</td>' + per.map(function (i) { return '<td class="num">' + (k >= 0 && b.pg[k][i] != null ? b.pg[k][i] : '') + '</td>'; }).join('') + '<td class="num key">' + x[1] + '</td>' + (b.sh.length === 2 && !lv ? '<td class="num">' + b.sh[k] + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>';
     var unscored = b.goals.filter(function (x) { return !x[3]; }).length;
-    out += '<section class="sec"><div class="sec-h"><h2>' + t('timeline') + '</h2></div>' + timelineHtml(g, b) + '</section>' +
-      '<div class="two"><div><section class="sec" style="margin-top:0"><div class="sec-h"><h2>' + t('scoring') + '</h2></div>' + goalsHtml(g, b) +
-      (unscored ? '<p class="note">' + t('unscored', { n: unscored, total: b.goals.length }) + '</p>' : '') + '</section></div>' +
-      '<div><section class="sec" style="margin-top:0"><div class="sec-h"><h2>' + t('penalties') + '</h2></div>' + pensHtml(b) + '</section>' +
-      '<section class="sec"><div class="sec-h"><h2>' + t('boxScore') + '</h2></div>' +
-      '<div class="boxes">' + boxTeamHtml(g, b, g.away) + boxTeamHtml(g, b, g.home) + '</div></section></div></div>';
+    var side = ui.game.side === g.home ? g.home : g.away;
+    out += '</div><section class="sec">' + secH(t('timeline')) + timelineHtml(g, b) + '</section>' +
+      '<div class="two"><div><section class="sec">' + secH(t('goals')) + goalsHtml(g, b) + (unscored ? '<p class="note">' + t('unscored', { n: unscored, total: b.goals.length }) + '</p>' : '') + '</section></div>' +
+      '<div><section class="sec">' + secH(t('penalties')) + pensHtml(b) + '</section></div></div>' +
+      '<section class="sec">' + secH(t('boxScore')) + '<div class="seg full boxsel" role="group">' + [g.away, g.home].map(function (id) { return '<button type="button" data-set="game.side=' + id + '" aria-pressed="' + (id === side) + '">' + esc((T[id] || {}).name) + '</button>'; }).join('') + '</div>' +
+      '<div class="boxes">' + [g.away, g.home].map(function (id) { return '<div class="' + (id === side ? 'on' : '') + '">' + boxTeamHtml(g, b, id) + '</div>'; }).join('') + '</div></section>';
     return out;
   }
 
@@ -619,7 +649,7 @@
     var side = function (id, pens, goalie) {
       var tm = T[id] || { abb: '?', name: '?' };
       var jerseys = pens.length ? pens.map(function (p) { return '<span class="pbx">' + jersey(tm.abb, p.no, 'sm') + '<b>' + esc(p.left) + '</b></span>'; }).join('') : '<span class="pbx-none">-</span>';
-      return '<div class="oi" style="--tc:' + colorOf(tm.abb) + '"><div class="oi-h">' + crest(tm.abb, 'sm') + '<a href="#team-' + tm.id + '">' + esc(tm.name) + '</a></div>' +
+      return '<div class="oi" style="--tc:' + colorOf(tm.abb) + '"><div class="oi-h">' + tchip(tm.abb, true) + '<a href="#team-' + tm.id + '">' + esc(tm.name) + '</a></div>' +
         '<div class="oi-r"><span>' + t('goalieOn') + '</span><b>' + (goalie ? esc(goalie) : '-') + '</b></div>' +
         (pens.length ? '<div class="oi-r"><span>' + t('inBox') + '</span><div class="pbxs">' + jerseys + '</div></div>' : '') + '</div>';
     };
@@ -634,7 +664,7 @@
         (x[3] ? pLink(x[3], '', 'strong') : '<span>' + t('teamGoal') + '</span>') +
         (x[4].length ? '<small>' + x[4].map(function (id) { return pLink(id, '', ''); }).join(', ') + '</small>' : '') + '</li>';
     }).join('');
-    return '<div class="rg"><h4>' + t('recentGoals') + '</h4><ul>' + items + '</ul></div>';
+    return '<div class="rgoals"><h4>' + t('recentGoals') + '</h4><ul>' + items + '</ul></div>';
   }
   /* Link to the official NBHPA live page of a game. Only for games on today's date (the page is empty otherwise). */
   function feedLink(g) {
@@ -644,15 +674,15 @@
   function liveCard(g0) {
     var g = eff(g0), lv = g._live ? liveOf(g.id) : null, x = LIVE.games[g.id];
     var pl = played(g), over = pl && !lv;
-    var state = (lv ? liveBadge(lv) : over ? '<span class="fin">' + t('final') + '</span>' : g.cancelled ? '<span class="cxl">' + t('cancelled') + '</span>' : '<span class="pre">' + t('pregame', { t: esc(g.time) }) + '</span>') + (g.po ? ' <b class="potag">' + t('poTag') + '</b>' : '');
+    var state = (lv ? liveBadge(lv) : over ? '<span class="fin">' + t('final') + '</span>' : g.cancelled ? '<span class="cxl">' + t('cancelled') + '</span>' : '<span class="pre">' + t('pregame', { t: esc(fTime(g.time)) }) + '</span>') + (g.po ? ' <b class="potag">' + t('poTag') + '</b>' : '');
     var row = function (id, sc, other, shots) {
       var tm = T[id] || { abb: '?', name: '?', id: '' };
       var lose = over && sc < other;
-      return '<div class="lv-row' + (lose ? ' lose' : '') + '" style="--tc:' + colorOf(tm.abb) + '"><span class="tab"></span><a class="sbc-team" href="#team-' + tm.id + '"><b>' + esc(tm.abb) + '</b><span>' + esc(tm.name) + (shots != null ? ' · ' + shots + ' ' + t('shots').toLowerCase() : '') + '</span></a><span></span>' +
+      return '<div class="lv-row' + (lose ? ' lose' : '') + '" style="--tc:' + colorOf(tm.abb) + '"><a class="lv-team" href="#team-' + tm.id + '"><b>' + esc(tm.abb) + '</b><span>' + esc(tm.name) + (shots != null ? ' · ' + shots + ' ' + t('shots').toLowerCase() : '') + '</span></a><span></span>' +
         (pl ? led(sc, lose ? 'dim' : 'glow') : '<span></span>') + '</div>';
     };
     var clock = lv ? '<div class="lv-clock"><small>' + t('clockLabel') + '</small>' + led(lv.clock, 'glow', 26) + '<span>' + esc(clockLabel(lv).split(' ')[0]) + '</span></div>' : '';
-    return '<article class="lv' + (lv ? ' is-live' : '') + '"><a class="lv-head" href="#game-' + esc(g.id) + '" aria-label="' + esc(lv ? t('liveBox') : t('openGame')) + '"><div class="lv-top"><span>' + state + '</span><span class="lv-venue">' + esc(g.time) + ' · ' + esc(venueLine(g)) + '</span></div>' + clock + '</a>' +
+    return '<article class="lv' + (lv ? ' is-live' : '') + '"><a class="lv-head" href="#game-' + esc(g.id) + '" aria-label="' + esc(lv ? t('liveBox') : t('openGame')) + '"><div class="lv-top"><span>' + state + '</span><span class="lv-venue">' + esc(fTime(g.time)) + ' · ' + esc(venueLine(g)) + '</span></div>' + clock + '</a>' +
       row(g.away, g.as, g.hs, lv ? lv.sv : null) + row(g.home, g.hs, g.as, lv ? lv.sh : null) +
       (lv ? liveOnIce(g, lv) : '') + recentGoalsHtml(g) +
       '<div class="lv-foot"><a class="lnk lv-open" href="#game-' + esc(g.id) + '">' + (lv ? t('liveBox') : t('openGame')) + '</a>' + feedLink(g) + '</div></article>';
@@ -660,13 +690,13 @@
   function viewLive() {
     var today = todayStr(), games = allGames;
     var list = games.filter(function (g) { return g.date === today; });
-    var intro = '<h1 class="ph">' + t('live') + '</h1><p class="lede">' + t('liveLede') + '</p>';
+    var intro = title1(t('live')) + '<p class="note">' + t('liveLede') + '</p>';
     if (!list.length) {
       var nx = games.filter(function (g) { return !played(g) && !g.cancelled; })[0];
       /* no game left (the season is over): say so, and show the last game night with its results */
       var night = nx ? nx.date : games.filter(function (g) { return played(eff(g)); }).map(function (g) { return g.date; }).sort().pop();
       return intro + '<p class="empty">' + (nx ? t('noGameToday', { d: esc(fmtDay(nx.date)) }) : t('noGameLeft', { d: night ? esc(fmtDay(night)) : '-' })) + '</p>' +
-        (night ? '<div class="sec"><div class="gms">' + games.filter(function (g) { return g.date === night; }).map(function (g) { return gameBlock(g); }).join('') + '</div></div>' : '');
+        (night ? '<div class="sec">' + gameRows(games.filter(function (g) { return g.date === night; })) + '</div>' : '');
     }
     /* Finished games step aside once something is still to play or on the ice. They stay one tap away. */
     var isDone = function (g) { var e = eff(g); return played(e) && !e._live; };
@@ -677,158 +707,144 @@
   }
 
   function viewNotFound() {
-    return '<h1 class="ph">' + t('notFound') + '</h1><p class="lede">' + t('notFoundText') + '</p><p class="note"><a class="lnk" href="#home">' + t('backHome') + '</a></p>';
+    return title1(t('notFound')) + '<p class="note">' + t('notFoundText') + '</p><p class="note"><a class="lnk" href="#home">' + t('backHome') + '</a></p>';
   }
 
-  /* ================= chrome ================= */
-  /* League picker: a native select fixed in the bottom right corner. The first option is the section page; then the leagues of this section. */
-  function renderPicker() {
-    var el = $('#picker');
-    if (!el) return;
-    var reg = D.registry || [];
-    el.innerHTML = '<button type="button" class="lgbtn" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + (lang === 'fr' ? 'Switch to English' : 'Passer au français') + '">' + (lang === 'fr' ? 'English' : 'Français') + '</button>' + '<button type="button" class="thm" data-theme-toggle aria-pressed="' + THEME_ON + '" title="' + esc(THEME_ON ? t('themeTipOff') : t('themeTipOn')) + '"><i aria-hidden="true"></i>' + t('themeLabel') + '</button>' +
-      '<label><span class="sr">' + t('pickLabel') + '</span><select id="lgsel" aria-label="' + t('pickLabel') + '">' +
-      '<option value="">' + esc(D.section ? t('allLeaguesOf', { s: secName(D.section) }) : t('allLeagues')) + '</option>' +
-      reg.map(function (l) { return '<option value="' + esc(l.path || l.slug) + '"' + (l.slug === LG.slug ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select></label>';
-    $('#lgsel').addEventListener('change', function (e) { location.href = (D.base || './') + e.target.value + (e.target.value ? '/' : ''); });
+  /* ================= chrome: ribbon, header, tab bar, search, footer ================= */
+  /* Score ribbon (every page): the last night, the next night and the one after, NHL style. A game cell opens the game. */
+  function renderRibbon() {
+    var el = $('#ribbon'); if (!el) return;
+    var n = nightsNow(), nights = n.cur ? [n.last, n.cur, n.after] : [n.prev, n.last];
+    var html = nights.filter(Boolean).map(function (x) {
+      var d = parseD(x.date), dd = function (o) { return esc(d.toLocaleDateString(loc(), o).replace('.', '')); };
+      var gs = x.games.filter(mineG).concat(x.games.filter(function (g) { return !mineG(g); }));
+      return '<a class="rd' + (x === n.cur ? ' nx' : '') + '" href="' + nightHref(x) + '" aria-label="' + esc(fmtDay(x.date)) + '"><span>' + dd({ weekday: 'short' }) + '</span><b>' + d.getDate() + '</b><span>' + dd({ month: 'short' }) + '</span></a>' + gs.map(function (g0) {
+        var g = eff(g0), st = gameState(g), score = st === 'final' || st === 'live';
+        var line = function (id, sc, other) { var abb = abbOfTeam(id); return '<span class="t' + (st === 'final' && sc < other ? ' lo' : '') + '"><i style="--tc:' + colorOf(abb) + '"></i><span>' + esc(abb) + '</span>' + (score ? '<b>' + sc + '</b>' : '<em>' + recOf(id) + '</em>') + '</span>'; };
+        return '<a class="rg' + (mineG(g) ? ' me' : '') + (st === 'live' ? ' live' : '') + '" href="#game-' + esc(g.id) + '"><span class="st"><span>' + (st === 'live' ? '<u></u>' + esc(clockLabel(liveOf(g.id))) : st === 'final' ? t('final') : st === 'cxl' ? t('cancelled') : esc(fTime(g.time))) + '</span>' + (g.court ? '<i>S' + esc(g.court) + '</i>' : '') + '</span>' + line(g.away, g.as, g.hs) + line(g.home, g.hs, g.as) + '</a>';
+      }).join('');
+    }).join('');
+    var out = '<div class="rib-sc">' + html + '</div><a class="rib-cal" href="#schedule" aria-label="' + t('fullCal') + '" title="' + t('fullCal') + '">' + ICON_CAL + '</a>';
+    if (el._html === out) return;
+    var sc = $('.rib-sc', el), x0 = sc ? sc.scrollLeft : -1;
+    el._html = out; el.innerHTML = out; el.setAttribute('aria-label', t('ribbonL'));
+    sc = $('.rib-sc', el);
+    if (x0 >= 0) sc.scrollLeft = x0;
+    else { var nx = $('.rd.nx', el); if (nx && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, nx.offsetLeft - 96); }
   }
-  /* While a league has playoffs, "Séries" comes right after "En direct" (a bit more presence); on phones it takes a main tab and "Meneurs" moves to "Plus". */
-  var NAV0 = [['live', 'live'], ['standings', 'standings'], ['teams', 'teams'], ['schedule', 'schedule'], ['players', 'players'], ['goalies', 'goalies'], ['leaders', 'leaders']];
-  var navList = function () { return PO.on ? [NAV0[0], ['playoffs', 'playoffs']].concat(NAV0.slice(1)) : NAV0; };
-  /* Desktop: the stats pages sit in one "Statistiques" menu (owner, 2026-11-25: the bar got long), like "Plus" on phones.
-   * The panel (#navsub) is outside .nav (.nav hides its overflow to measure itself, fitNav) and opens under its button. */
-  var NAV_STATS = ['players', 'goalies', 'leaders'];
-  function setNavSub(open) {
-    var p = $('#navsub'), b = document.querySelector('[data-navg]');
-    if (!p || !b) return;
-    if (open) {
-      var r = b.getBoundingClientRect();
-      p.style.left = Math.max(8, Math.min(window.innerWidth - 220, r.left)) + 'px'; p.style.top = r.bottom + 'px';
-    }
-    p.hidden = !open;
-    b.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
+  /* The main menu. Phones: the five tabs at the bottom. Wide screens: the same in the header, with "Séries" while the league has playoffs. */
+  var TABS = ['home', 'schedule', 'standings', 'leaders', 'me'];
+  var tabName = function (k) { return t(k === 'leaders' ? 'stats' : k); };
   var TAB_ICONS = {
-    live: '<path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M8.1 15.9a5.5 5.5 0 0 1 0-7.8M15.9 8.1a5.5 5.5 0 0 1 0 7.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
-    standings: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    teams: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+    home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
     schedule: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-    players: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>',
-    goalies: '<path d="M5 20V8a7 7 0 0 1 14 0v12M5 13h14M9 8v5M15 8v5"/>',
-    leaders: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
-    playoffs: '<path d="M3 4h5v5H3zM3 15h5v5H3zM8 6.5h3v11H8M11 12h4M15 9.5h6v5h-6z"/>',
-    more: '<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>'
+    standings: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    leaders: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+    me: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>'
   };
-  var TAB_MAIN = ['live', 'standings', 'teams', 'schedule', 'leaders'], TAB_MORE = ['players', 'goalies'];
-  var tabMain = function () { return PO.on ? ['live', 'playoffs', 'standings', 'teams', 'schedule'] : TAB_MAIN; };
-  var tabMore = function () { return PO.on ? ['leaders', 'players', 'goalies'] : TAB_MORE; };
-  function tabIcon(k) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TAB_ICONS[k] + '</svg>'; }
-  function renderTabbar() {
-    var bar = $('#tabbar'), more = $('#more');
-    if (!bar) return;
-    bar.innerHTML = tabMain().map(function (k) {
-      return '<a href="#' + k + '" data-nav="' + k + '">' + tabIcon(k) + '<span>' + t(k) + '</span>' + (k === 'live' && liveList().length ? '<i class="navdot" aria-hidden="true"></i>' : '') + '</a>';
-    }).join('') + '<button type="button" data-more aria-expanded="false" aria-controls="more">' + tabIcon('more') + '<span>' + t('more') + '</span></button>';
-    more.innerHTML = tabMore().map(function (k) { return '<a href="#' + k + '" data-nav="' + k + '">' + tabIcon(k) + '<span>' + t(k) + '</span></a>'; }).join('');
-    more.hidden = true;
+  function tabIcon(k) {
+    if (k === 'me' && ME) return '<span class="av">' + esc(ME.name.split(/[\s-]+/).filter(Boolean).map(function (w) { return w.charAt(0); }).filter(function (c, i, l) { return i === 0 || i === l.length - 1; }).join('').toUpperCase()) + '</span>';
+    return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TAB_ICONS[k] + '</svg>';
   }
-  function setMore(open) {
-    var more = $('#more'), btn = document.querySelector('[data-more]');
-    if (!more || !btn) return;
-    more.hidden = !open;
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-
+  var liveDot = function (k) { return k === 'home' && liveList().length ? '<i class="navdot" aria-hidden="true"></i>' : ''; };
   function renderChrome() {
-    var subOpen = !!($('#navsub') && !$('#navsub').hidden);   // a live rebuild keeps the stats menu open
-    $('#top').innerHTML = '<div class="wrap top-in"><a class="brand" href="#home">' + (LG.logo ? '<img class="mk-logo" src="' + LG.logo + '" alt="" width="52" height="44">' : BALL) + '<span><b>LDHML <i>' + esc(LG.short) + '</i></b><small>' + esc(season()) + '</small></span></a>' +
-      '<nav class="nav" aria-label="Main">' + navList().filter(function (n) { return NAV_STATS.indexOf(n[0]) < 0; }).map(function (n) { return '<a href="#' + n[0] + '" data-nav="' + n[0] + '">' + t(n[1]) + (n[0] === 'live' && liveList().length ? '<i class="navdot" aria-hidden="true"></i>' : '') + '</a>'; }).join('') +
-      '<button type="button" class="navg" data-navg aria-expanded="false" aria-controls="navsub">' + t('statsMenu') + '<i aria-hidden="true"></i></button></nav>' +
-      '<div class="navsub" id="navsub" hidden>' + NAV_STATS.map(function (k) { return '<a href="#' + k + '" data-nav="' + k + '">' + t(k) + '</a>'; }).join('') + '</div>' +
-      '<div class="tools"><div class="gs" role="search">' + ICON_SEARCH + '<input id="gs" type="search" placeholder="' + t('searchPh') + '" aria-label="' + t('search') + '" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gs-res"><div class="gs-res" id="gs-res" role="listbox" hidden></div></div>' +
-      '</div></div>';
-    renderTabbar();
+    var nav = PO.on ? ['home', 'schedule', 'playoffs', 'standings', 'leaders', 'me'] : TABS, reg = D.registry || [], secs = D.sections || {};
+    var groups = [{ name: D.section ? secName(D.section) : '', links: reg.map(function (l) { return { href: (D.base || '../') + (l.path || l.slug) + '/', label: l.short, logo: l.logo, theme: l.theme, on: l.slug === LG.slug }; })
+      .concat(D.section ? [{ href: D.base || '../', label: t('allLeaguesOf', { s: secName(D.section) }) }] : []) },
+      { name: '', links: Object.keys(secs).filter(function (k) { return !D.section || k !== D.section.key; }).map(function (k) { return { href: (D.root || '../../') + secs[k].path + '/', label: t('allLeaguesOf', { s: secName(secs[k]) }) }; }).concat([{ href: D.root || '../../', label: t('hubName') }]) }];
+    $('#top').innerHTML = LDLook.headBar({ home: '#home', homeLabel: t('home'), switcher: LDLook.switcher({ label: LG.short, small: season(), logo: (reg.filter(function (l) { return l.slug === LG.slug; })[0] || {}).logo, title: t('switchL'), groups: groups }),
+      nav: '<nav class="nav" aria-label="' + t('mainNav') + '">' + nav.map(function (k) { return '<a href="#' + k + '" data-nav="' + k + '">' + (k === 'me' ? tabIcon(k) : '') + '<span>' + tabName(k) + '</span>' + liveDot(k) + '</a>'; }).join('') + '</nav>',
+      end: '<button type="button" class="icobtn" data-search aria-label="' + t('search') + '">' + ICON_SEARCH + '</button>' });
+    $('#tabbar').innerHTML = TABS.map(function (k) { return '<a href="#' + k + '" data-tab="' + k + '">' + tabIcon(k) + '<span>' + tabName(k) + '</span>' + liveDot(k) + '</a>'; }).join('');
+    $('#tabbar').setAttribute('aria-label', t('mainNav'));
+    if (!$('#gs') || $('#ov').getAttribute('data-l') !== lang) {
+      $('#ov').setAttribute('data-l', lang); $('#ov').setAttribute('aria-label', t('search'));
+      $('#ov').innerHTML = '<div class="gs"><div class="gs-bar"><input id="gs" class="ctl" type="search" placeholder="' + t('search') + '" aria-label="' + t('search') + '" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gs-res"><button type="button" class="icobtn" data-search-close aria-label="' + t('close') + '">✕</button></div><div class="gs-res" id="gs-res" role="listbox" hidden></div></div>';
+    }
+    $('#cband').innerHTML = LDLook.band(t(PO.on ? 'raceCup' : 'race'), t('leagueFull'));
     $('#foot').innerHTML = '<p id="fresh" class="fresh" hidden></p><p>' + t('footSource') + '</p><p>' +
-      (D.section ? '<a href="' + esc(D.base || '../') + '">' + esc(t('footSection', { s: secName(D.section) })) + '</a> · <a href="' + esc(D.root || '../../') + '">' + t('footHub') + '</a>' : '<a href="' + (D.base || './') + '">' + t('footHub') + '</a>') + '</p>';
+      (D.section ? '<a href="' + esc(D.base || '../') + '">' + esc(t('footSection', { s: secName(D.section) })) + '</a> · <a href="' + esc(D.root || '../../') + '">' + t('footHub') + '</a>' : '<a href="' + (D.base || './') + '">' + t('footHub') + '</a>') +
+      ' · <button type="button" class="lnk langb" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + t('langAria') + '">' + t('langName') + '</button></p>';
     document.documentElement.lang = lang;
-    document.documentElement.setAttribute('data-league', THEME_ON ? LG.theme : 'default');
-    renderPicker();
-    updateFresh();
-    fitNav();
-    if (subOpen) setNavSub(true);
+    document.documentElement.setAttribute('data-league', LG.theme);
+    updateFresh(); markNav();
+  }
+  function markNav() {
+    var r = parseRoute();
+    var key = r.me ? 'me' : { team: 'standings', player: 'leaders', players: 'leaders', goalies: 'leaders', live: 'home' }[r.name] || (r.name === 'game' ? (PO.on && (gameById[r.id] || {}).po ? 'playoffs' : 'schedule') : r.name);
+    var mark = function (attr, k) { Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (a) { if (a.getAttribute(attr) === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
+    mark('data-nav', key); mark('data-tab', key === 'playoffs' ? 'schedule' : key);
   }
 
-  /* Desktop: keep the menu on one row. Add .two (second row) only when the links do not fit. */
-  function fitNav() {
-    var top = document.querySelector('.top'), nav = document.querySelector('.nav'); if (!top || !nav) return;
-    top.classList.remove('two');
-    if (window.innerWidth >= 900 && nav.scrollWidth > nav.clientWidth + 1) top.classList.add('two');
-  }
-  window.addEventListener('resize', fitNav);
-  window.addEventListener('resize', function () { setNavSub(false); });
-  window.addEventListener('scroll', function () { setNavSub(false); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);
-  var VIEWS = { home: viewHome, playoffs: viewPlayoffs, standings: viewStandings, schedule: viewSchedule, players: viewPlayers, goalies: viewGoalies, leaders: viewLeaders, live: viewLive, teams: viewTeams, team: viewTeam, player: viewPlayer, game: viewGame };
+  var VIEWS = { home: viewHome, me: viewMe, playoffs: viewPlayoffs, standings: viewStandings, schedule: viewSchedule, players: viewPlayers, goalies: viewGoalies, leaders: viewLeaders, live: viewLive, team: viewTeam, player: viewPlayer, game: viewGame };
   function parseRoute() {
     var h = String(location.hash || '').replace(/^#/, '');
     var m = h.match(/^(team|player|game)-([A-Za-z0-9]+)$/);
     /* An old player link with an NBHPA player_id still opens the person (U maps it to our id). */
-    if (m) return { name: m[1], id: m[1] === 'player' ? U(m[2]) : m[2] };
-    if (['standings', 'schedule', 'players', 'goalies', 'leaders', 'live', 'teams', 'playoffs'].indexOf(h) >= 0) return { name: h };
+    if (m) return { name: m[1], id: m[1] === 'player' ? U(m[2]) : m[2], me: m[1] === 'player' && isMe(U(m[2])) };
+    if ((m = h.match(/^schedule-(\d{4}-\d{2}-\d{2})$/))) return { name: 'schedule', id: m[1] };
+    if (h === 'me') return meHere() ? { name: 'player', id: ME.id, me: true } : { name: 'me', me: true };
+    if (h === 'teams') return { name: 'standings' };   // the standings are the team list (old links)
+    if (h !== 'team' && h !== 'player' && h !== 'game' && VIEWS.hasOwnProperty(h)) return { name: h };
     return { name: 'home' };
   }
+  /* Calendar: the chosen night in the middle of the strip. Again once the fonts are there (they change the widths). */
+  function centerNight() {
+    var on = $('.nt[aria-current]'), el = on && on.parentNode;
+    if (el) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);
+  }
+  /* keepScroll: the same page drawn again (live data, a filter, a sort). The lists that scroll sideways ([data-keepx]) stay where they are. */
   function render(keepScroll) {
-    var r = parseRoute();
-    var out = VIEWS[r.name](r);
-    var band = '';
-    if (out && typeof out === 'object') { band = out.band; out = out.html; }
-    $('#band').innerHTML = band;
-    $('#main').innerHTML = out;
-    var navKey = r.name === 'team' ? 'teams' : r.name === 'player' ? 'players' : r.name === 'game' ? (gameById[r.id] && gameById[r.id].po ? 'playoffs' : 'schedule') : r.name;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (a) {
-      if (a.getAttribute('data-nav') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    var r = parseRoute(), keep = {};
+    if (keepScroll) Array.prototype.forEach.call(document.querySelectorAll('[data-keepx]'), function (el) { keep[el.getAttribute('data-keepx')] = el.scrollLeft; });
+    $('#main').innerHTML = VIEWS[r.name](r);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-keepx]'), function (el) {
+      var x = keep[el.getAttribute('data-keepx')];
+      if (x != null) el.scrollLeft = x;
     });
-    var mb = document.querySelector('[data-more]');
-    if (mb) { if (tabMore().indexOf(navKey) >= 0) mb.setAttribute('aria-current', 'page'); else mb.removeAttribute('aria-current'); }
-    var ng = document.querySelector('[data-navg]');
-    if (ng) { if (NAV_STATS.indexOf(navKey) >= 0) ng.setAttribute('aria-current', 'page'); else ng.removeAttribute('aria-current'); }
-    setMore(false);
-    /* a live redraw (keepScroll) leaves the stats menu as it is; a new page closes it */
-    if (!keepScroll) setNavSub(false);
+    if (!keepScroll) centerNight();
+    renderRibbon(); markNav();
     var title = LG.name;
     if (r.name === 'team' && T[r.id]) title = T[r.id].name + ' | ' + LG.name;
     if (r.name === 'player' && people[r.id]) title = people[r.id].name + ' | ' + LG.name;
     if (r.name === 'playoffs') title = t('playoffs') + ' | ' + LG.name;
-    if (r.name === 'game' && gameById[r.id]) { var gg = gameById[r.id]; title = abbOfTeam(gg.away) + (played(gg) ? ' ' + gg.as + '-' + gg.hs + ' ' : ' @ ') + abbOfTeam(gg.home) + ' | ' + LG.name; }
+    if (r.name === 'game' && gameById[r.id]) { var gg = gameById[r.id]; title = abbOfTeam(gg.away) + (played(gg) ? ' ' + gg.as + '-' + gg.hs + ' ' : ' ' + t('vsS') + ' ') + abbOfTeam(gg.home) + ' | ' + LG.name; }
     document.title = title;
     if (!keepScroll) window.scrollTo(0, 0);
   }
 
-  /* ================= global search ================= */
+  /* ================= global search (full-screen panel) ================= */
   var searchIndex;
   function buildSearch() {
-    searchIndex = teams.map(function (x) { return { type: 'team', id: x.id, label: x.name, sub: x.abb, abb: x.abb, n: norm(x.name + ' ' + x.abb) }; })
-    .concat(Object.keys(people).map(function (k) { var p = people[k]; return { type: 'player', id: p.id, label: p.name, sub: p.teams.join(', '), abb: p.teams[0], n: norm(p.name) }; }));
+    searchIndex = teams.map(function (x) { return { type: 'team', id: x.id, label: x.name, abb: x.abb, subs: [], n: norm(x.name + ' ' + x.abb) }; })
+    .concat(Object.keys(people).map(function (k) { var p = people[k]; return { type: 'player', id: p.id, label: p.name, abb: p.main || p.teams[0], subs: p.teams.slice(1), n: norm(p.name) }; }));
   }
   buildSearch();
   var activeIdx = -1;
-  function closeSearch() {
+  function openSearch() { $('#ov').hidden = false; document.documentElement.classList.add('ov-open'); var i = $('#gs'); i.value = ''; runSearch(''); i.focus(); }
+  function clearSearch() {
     var box = $('#gs-res'); if (box) { box.hidden = true; box.innerHTML = ''; }
-    var inp = $('#gs'); if (inp) inp.setAttribute('aria-expanded', 'false');
+    var inp = $('#gs'); if (inp) { inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
     activeIdx = -1;
+  }
+  function closeSearch() {
+    clearSearch();
+    if ($('#ov').hidden) return;
+    $('#ov').hidden = true; document.documentElement.classList.remove('ov-open');
+    var b = $('[data-search]'); if (b) b.focus({ preventScroll: true });
   }
   function runSearch(value) {
     var box = $('#gs-res'), inp = $('#gs');
     var words = norm(value).split(/\s+/).filter(Boolean);
-    if (!words.length) { closeSearch(); return; }
+    if (!words.length) { clearSearch(); return; }
     var hits = searchIndex.filter(function (x) { return words.every(function (w) { return x.n.indexOf(w) >= 0; }); });
     hits.sort(function (a, b) {
       var sa = a.n.indexOf(words[0]) === 0 ? 0 : 1, sb = b.n.indexOf(words[0]) === 0 ? 0 : 1;
       return (a.type === b.type ? 0 : a.type === 'team' ? -1 : 1) || (sa - sb) || a.label.localeCompare(b.label);
     });
-    hits = hits.slice(0, 8);
+    hits = hits.slice(0, 30);
     box.innerHTML = hits.length ? hits.map(function (x, i) {
-      return '<a class="gs-item" role="option" id="gs-o' + i + '" aria-selected="false" href="#' + x.type + '-' + x.id + '">' + crest(x.abb, 'sm') + '<span>' + esc(x.label) + '</span><span class="sub">' + esc(x.sub) + '</span></a>';
+      return '<a class="gs-item" role="option" id="gs-o' + i + '" aria-selected="false" href="#' + x.type + '-' + x.id + '">' + (x.abb ? tchip(x.abb) : '') + '<span class="nm">' + esc(x.label) + '</span><span class="sub">' + esc(x.type === 'team' ? t('team') : x.subs.length ? t('alsoShort') + ' ' + x.subs.join(', ') : '') + '</span></a>';
     }).join('') : '<p class="gs-none">' + t('noMatch') + '</p>';
     box.hidden = false; inp.setAttribute('aria-expanded', 'true'); activeIdx = -1;
   }
@@ -836,6 +852,7 @@
     var items = document.querySelectorAll('.gs-item'); if (!items.length) return;
     activeIdx = (activeIdx + d + items.length) % items.length;
     Array.prototype.forEach.call(items, function (el, i) { el.setAttribute('aria-selected', String(i === activeIdx)); });
+    items[activeIdx].scrollIntoView({ block: 'nearest' });
     $('#gs').setAttribute('aria-activedescendant', items[activeIdx].id);
   }
 
@@ -869,40 +886,37 @@
   function setPath(p, v) { var a = p.split('.'); ui[a[0]][a[1]] = v; }
   document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'lvdone') LIVE.doneOpen = e.target.open; }, true);
   document.addEventListener('click', function (e) {
-    var mt = e.target.closest ? e.target.closest('[data-more]') : null;
-    if (mt) { setMore(mt.getAttribute('aria-expanded') !== 'true'); return; }
-    var ngb = e.target.closest ? e.target.closest('[data-navg]') : null;
-    if (ngb) { setNavSub(ngb.getAttribute('aria-expanded') !== 'true'); return; }
-    if (!e.target.closest || !e.target.closest('#navsub')) setNavSub(false);
-    if (!e.target.closest || !e.target.closest('#more')) setMore(false);
-    var el = e.target.closest ? e.target.closest('[data-set],[data-sort],[data-lang],[data-scope],[data-theme-toggle]') : null;
-    if (el) {
-      if (el.hasAttribute('data-theme-toggle')) {
-        THEME_ON = !THEME_ON;
-        try { localStorage.setItem('ldhml-theme', THEME_ON ? 'on' : 'off'); } catch (err) { /* ignore */ }
-        document.documentElement.setAttribute('data-league', THEME_ON ? LG.theme : 'default');
-        renderPicker();
-      } else if (el.hasAttribute('data-set')) { var kv = el.getAttribute('data-set').split('='); setPath(kv[0], kv[1]); render(true); }
-      else if (el.hasAttribute('data-scope')) {
-        SCOPE = el.getAttribute('data-scope');
-        try { localStorage.setItem('ldhml-scope', SCOPE); } catch (err) { /* ignore */ }
-        buildModel(); buildSearch(); render(true);
-      } else if (el.hasAttribute('data-sort')) {
-        var p = el.getAttribute('data-sort').split('|'), cur = ui.sort[p[0]];
-        ui.sort[p[0]] = (cur && cur.k === p[1]) ? { k: p[1], dir: cur.dir === 'asc' ? 'desc' : 'asc' } : { k: p[1], dir: p[2] };
-        render(true);
-      } else if (el.hasAttribute('data-lang')) {
-        lang = el.getAttribute('data-lang');
-        try { localStorage.setItem('ldhml-lang', lang); } catch (err) { /* ignore */ }
-        renderChrome(); fitNav(); render(true);
-      }
-      return;
+    if (!e.target.closest) return;
+    LDLook.closeSwitchers(e.target);
+    var el = e.target.closest('[data-set],[data-sort],[data-sortgo],[data-lang],[data-scope],[data-me],[data-ics],[data-search],[data-search-close]');
+    if (!el) { if (e.target.closest('.gs-item')) closeSearch(); return; }
+    var at = function (k) { return el.getAttribute('data-' + k); }, has = function (k) { return el.hasAttribute('data-' + k); };
+    if (has('search')) openSearch();
+    else if (has('search-close')) closeSearch();
+    else if (has('ics')) downloadIcs(at('ics'));
+    else if (has('me')) { setMe(at('me')); renderChrome(); render(false); }
+    else if (has('set')) { var kv = at('set').split('='); setPath(kv[0], kv[1]); render(true); refocus('set', at('set')); }
+    else if (has('scope')) {
+      SCOPE = at('scope');
+      try { localStorage.setItem('ldhml-scope', SCOPE); } catch (err) { /* ignore */ }
+      buildModel(); buildSearch(); render(true); refocus('scope', SCOPE);
+    } else if (has('sortgo')) { var s = at('sortgo').split('|'); ui.sort[s[0]] = { k: s[1], dir: s[2] }; }   // the link then opens the table
+    else if (has('sort')) {
+      var p = at('sort').split('|'), cur = ui.sort[p[0]];
+      ui.sort[p[0]] = (cur && cur.k === p[1]) ? { k: p[1], dir: cur.dir === 'asc' ? 'desc' : 'asc' } : { k: p[1], dir: p[2] };
+      render(true); refocus('sort', at('sort'));
+    } else if (has('lang')) {
+      lang = at('lang');
+      try { localStorage.setItem('ldhml-lang', lang); } catch (err) { /* ignore */ }
+      renderChrome(); render(true);
     }
-    if (!e.target.closest || !e.target.closest('.gs')) closeSearch();
   });
+  /* The page was drawn again: keep the keyboard focus on the same control. */
+  function refocus(k, v) { var n = document.querySelector('[data-' + k + '="' + v + '"]'); if (n) n.focus({ preventScroll: true }); }
   document.addEventListener('input', function (e) {
     var el = e.target;
     if (el.id === 'gs') { runSearch(el.value); return; }
+    if (el.id === 'who') { whoResults(el.value); return; }
     if (el.getAttribute && el.getAttribute('data-bind')) {
       setPath(el.getAttribute('data-bind'), el.value);
       var id = el.id, pos = el.selectionStart;
@@ -919,17 +933,15 @@
     if (e.target && e.target.id === 'gs') {
       if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
-      else if (e.key === 'Enter') { var items = document.querySelectorAll('.gs-item'); var pick = items[activeIdx >= 0 ? activeIdx : 0]; if (pick) { e.preventDefault(); location.hash = pick.getAttribute('href'); } }
-      else if (e.key === 'Escape') { e.target.value = ''; closeSearch(); }
+      else if (e.key === 'Enter') { var items = document.querySelectorAll('.gs-item'); var pick = items[activeIdx >= 0 ? activeIdx : 0]; if (pick) { e.preventDefault(); location.hash = pick.getAttribute('href'); closeSearch(); } }
     }
-    if (e.key === 'Escape') { setMore(false); setNavSub(false); }
+    if (e.key === 'Escape') { closeSearch(); LDLook.closeSwitchers(null); }
   });
   document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.remove(); }, true);
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
-  window.addEventListener('hashchange', function () {
-    var inp = $('#gs'); if (inp) inp.value = '';
-    closeSearch(); render(false);
-  });
+  window.addEventListener('hashchange', function () { closeSearch(); render(false); });
 
   renderChrome();
   render(true);
+  centerNight();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerNight);

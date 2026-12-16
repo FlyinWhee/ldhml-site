@@ -45,7 +45,7 @@ const page = (fragment, { title, theme, description, icon, pwa }) => {
   const { body } = splitTitle(fragment);
   const pwaHead = pwa ? `
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0A1218">
+<meta name="theme-color" content="#0A0B14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${pwa.shortName}">
@@ -58,7 +58,7 @@ const page = (fragment, { title, theme, description, icon, pwa }) => {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${description}">${icon ? `\n<link rel="icon" href="${icon}">` : ''}${pwaHead}
-<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>html{color-scheme:dark;background:#0A0B14}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
 ${body}${pwaScript}
@@ -72,7 +72,7 @@ ${body}${pwaScript}
 const manifestOf = ({ name, shortName, icon, description }) => JSON.stringify({
   id: './', name, short_name: shortName, description, lang: 'fr', dir: 'ltr',
   start_url: './', scope: './', display: 'standalone', orientation: 'any',
-  background_color: '#0A1218', theme_color: '#0A1218',
+  background_color: '#0A0B14', theme_color: '#0A0B14',
   icons: [
     { src: `${icon.up}icons/${icon.key}-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: `${icon.up}icons/${icon.key}-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -129,10 +129,11 @@ for (const k of logoKeys) {
 // League logos for the league badges: defined ONCE per page in CSS (.lg-logo-<key>), a badge only names the class.
 // (An inline data URI in every badge made the player list several MB per render.)
 const logoCss = Object.entries(icons).map(([k, v]) => `.lg-logo-${k} { background-image: url("${v}"); }`).join('\n');
-leagueCss += '\n' + logoCss;
-hubCss += '\n' + logoCss;
+// The wordmark of the header (class "wm"), once per page too.
+const wordmarkCss = `.wm { background-image: url("data:image/webp;base64,${(await readFile(path.join(root, 'assets/logos/wordmark.webp'))).toString('base64')}"); }`;
+leagueCss += '\n' + logoCss + '\n' + wordmarkCss;
+hubCss += '\n' + logoCss + '\n' + wordmarkCss;
 const hubIcon = 'data:image/png;base64,' + (await readFile(path.join(root, 'assets/logos/hub-icon.png'))).toString('base64');
-logos.hero = 'data:image/webp;base64,' + (await readFile(path.join(root, 'assets/logos/dek-hero.webp'))).toString('base64');
 // ---- sections: the first level of the site (draft leagues, team leagues). Each league belongs to one. ----
 const pathOf = (lg) => lg.path || lg.slug;
 const sections = cfg.sections.map((s) => ({ ...s, leagues: leagues.filter(({ lg }) => lg.section === s.key) }));
@@ -299,7 +300,8 @@ const copyDir = async (from, to) => {
 await copyDir(path.join(root, 'tools/public'), toolsOut);
 await mkdir(path.join(toolsOut, 'assets'), { recursive: true });
 await mkdir(path.join(toolsOut, 'data'), { recursive: true });
-await writeFile(path.join(toolsOut, 'assets/site.css'), hubCss);                 // same tokens, badges and league logos as the site
+// The tools keep the look from before the December 2026 redesign (a frozen copy), with the same league logos as the site.
+await writeFile(path.join(toolsOut, 'assets/site.css'), (await read('tools/site-classic.css')) + '\n' + logoCss);
 await writeFile(path.join(toolsOut, 'assets/look.js'), await read('shared/look.js'));
 await writeFile(path.join(toolsOut, 'assets/ranks.js'), await read('shared/ranks.js'));
 await writeFile(path.join(toolsOut, 'assets/parsers.js'), await read('shared/parsers.js'));   // the stats site refresh in the admin (Données du site public)

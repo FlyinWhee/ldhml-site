@@ -19,10 +19,10 @@ Each item is a trap that already cost time. Check this list before a change.
 12. `.lose` hover specificity: there are explicit fixes in `style.css`; a new row style may need one.
 13. Header: one row at 900 px and wider; `fitNav()` adds class `two` (second row) when the nav does not fit. Test at 900-1100 px after any nav label change (French labels are longer).
 14. A variable named `LANG` does not exist; the language variable is `lang`. (Bug: ReferenceError in `viewTeams`.)
-15. Teams page sorts by name with `localeCompare(..., {sensitivity:'base', numeric:true})`, not by standings.
+15. There is no Teams page since December 2026: the standings are the team list (`#teams` opens them).
 16. Penalty row ("Au banc des pénalités") must be hidden when nobody is in the box (`liveOnIce`).
 17. A full-screen "live frame" on the game page was tried and rejected by the owner. Only the scoreboard border (`.gboard:has(.livebadge)`) stays.
-18. The whole top of a live card is one link (`.lv-head`). A home scoreboard card is one link as a whole (`.sbc-hit`, owner 2026-11-25: "clicking anywhere should bring you to the box score, except the team names"). Keep it so.
+18. The whole top of a live card is one link (`.lv-head`), and a game row (`gameRow`) is one link as a whole. Never put a link inside a game row: nested links break the HTML.
 19. Finished games on the live page go in a collapsed `<details class="lv-done" id="lvdone">` **below** the live section. The open state is kept in `LIVE.doneOpen`.
 
 ## Build and deploy
@@ -68,3 +68,9 @@ NBHPA's own league site knows which games are playoffs (`app.php` action `league
 
 ## The demo environment inherits "routes" (2026-11-20)
 In tools/wrangler.jsonc, "routes" is inherited by env.demo. With the real custom domains at the top level, a demo deploy moved admin.ldhml.com and capitaine.ldhml.com to the demo Worker and turned its workers.dev address off (error 1042). env.demo now has "routes": [] and "workers_dev": true. Never remove them. After a config change, run the demo deploy with --dry-run first and read the warnings.
+
+## Redesign traps (2026-12-15)
+- **The tools do not follow `site/style.css`.** They load `tools/site-classic.css` (frozen). A change to a shared component in `shared/look.js` must still look right there: the classes `.tchip`, `.crest`, `.lgb` exist in both files.
+- **Widths change when the fonts arrive.** The calendar strip is centred again on `document.fonts.ready` (`centerNight`).
+- **A view must not read "regular season" when it means "latest night".** During the playoffs the latest night is in `allGames` / `NIGHTS`, not in `D.games`. Two tests had this bug.
+- **The test clock:** `site/test-ui.mjs` sets `LDHML_NOW` to the next game night of the data, so it passes at any date.

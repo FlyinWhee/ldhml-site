@@ -114,3 +114,16 @@ The owner: "playoff is part of the season story, and it needs to sit alongside i
 ## Payments: the league price is not per season; an inscription carries its own terms (2026-11-21)
 Rule 2 asks a `season_id` on every feature table. `league_prices` has none on purpose (owner: "a league setting… we can just toggle it when we need it, and look at the state of the setting when applying changes"). What must not move is on the inscription: its amount and its number of seasons are copied when it is made or changed, so a later price change never rewrites what someone owes. `inscriptions` keep a `season_id` (their first season). A multi-season plan is one inscription with one amount (partial payments against it), not one row per season: splitting partial payments across seasons was the headache the owner wanted to avoid.
 
+
+## The Dek Mixte redesign (2026-12-15)
+From the wireframe in `docs/redesign/`. The owner decided:
+- **The whole site gets the new layout**: the six leagues, the section pages and the entry page.
+- **Dark only**, as in the wireframe. The light look, the dark toggle and the "Thème" button are gone.
+- **One accent colour per league for now.** "We might go for just one for all, but not yet": the accents are one small table (`site/themes.mjs`).
+Choices made during the work (the owner can change them):
+- Game lists: the whole row is one link to the game. The team names in it are not links (an exception to rule 7).
+- The Teams page (alphabetical cards) is merged into the standings. `#teams` still works.
+- Joueurs, Gardiens, Meneurs are one "Stats" page with three segments. This replaces the "Statistiques" menu of 2026-11-25.
+- "Séries" is a desktop link, not a phone tab (five tabs is the limit). The home page, the calendar and the standings link to it.
+- "C'est moi" keeps the player in the browser only. No account, nothing is sent.
+- The tools (admin, captains) keep their look: `tools/site-classic.css` is a frozen copy of the old CSS.
