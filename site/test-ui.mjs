@@ -125,6 +125,32 @@ if (data.po) {
     assert.ok(/Séries/.test(w.document.querySelector('.ntag').textContent) && w.document.querySelector('.night1 a[href="#playoffs"]'), 'a playoff night says so and links to the playoff page');
   }
 } else assert.ok(!w.document.querySelector('.nav a[href="#playoffs"]'), 'no playoffs link without playoffs');
+// 2c-2. season or playoffs: one switch at the top of the team, player and Stats pages; the two are never on the page together
+if (poGames.some((g) => g.as != null)) {
+  const press = async (v) => { w.document.querySelector(`[data-set="comp.v=${v}"]`).click(); await wait(); };
+  const poG = poGames.find((g) => g.as != null && data.po.box.games[g.id]);
+  await go('#team-' + poG.away);
+  const mine = (list) => list.filter((g) => g.away === poG.away || g.home === poG.away).length;
+  assert.equal(w.document.querySelectorAll('.tg').length, mine(data.games), 'team page, season: the season games only');
+  assert.ok(!w.document.querySelector('.p-roster [data-scope]'), 'team page: no substitute-games switch (every number is for this team)');
+  const reg = w.document.querySelector('[data-set="team.group=reg"]'), sub = w.document.querySelector('[data-set="team.group=sub"]');
+  if (reg && sub) {
+    const names = () => [...w.document.querySelectorAll('.p-roster tbody a.tl')].map((a) => a.getAttribute('href'));
+    const a = names(); sub.click(); await wait(); const b = names();
+    assert.ok(a.length && b.length && !a.some((x) => b.includes(x)), 'regulars and substitutes are two separate lists');
+    w.document.querySelector('[data-set="team.group=reg"]').click(); await wait();
+  }
+  await press('po');
+  assert.equal(w.document.querySelectorAll('.tg').length, mine(poGames), 'team page, playoffs: the playoff games only');
+  const one = data.po.box.games[poG.id].t.flatMap((x) => x.sk).map((x) => data.ids.pids[x[0]]).find((u) => ids.has(u));   // somebody with season numbers too
+  await go('#player-' + one); hrefs().forEach((x) => seen.add(x));
+  const logDates = () => [...w.document.querySelectorAll('.pmain .tbl tbody a[href^="#game-"]')].map((a) => a.getAttribute('href').slice(6));
+  assert.ok(logDates().length && logDates().every((id) => poGames.some((g) => g.id === id)), 'player page follows the choice: playoff games only');
+  for (const h of ['#players', '#goalies', '#leaders']) { await go(h); assert.ok(main().length > 100 && w.document.querySelector('[data-set="comp.v=po"][aria-pressed="true"]'), h + ' shows the playoffs'); }
+  await press('season');
+  await go('#player-' + one);
+  assert.ok(logDates().every((id) => !poGames.some((g) => g.id === id)), 'back to the season');
+}
 // 2d. menus: five tabs on phones, the same in the header (with "Séries" during the playoffs); stats are one page with three segments
 assert.deepEqual([...w.document.querySelectorAll('#tabbar a')].map((a) => a.getAttribute('href')), ['#home', '#live', '#schedule', ...(poGames.length ? ['#playoffs'] : []), '#standings', '#leaders', '#me'], 'phone tabs, with Séries during the playoffs');
 assert.deepEqual([...w.document.querySelectorAll('.nav a')].map((a) => a.getAttribute('href')).filter((h) => h !== '#playoffs'), ['#home', '#live', '#schedule', '#standings', '#leaders', '#me'], 'header links');
@@ -316,7 +342,7 @@ const rowOf = (name) => [...w.document.querySelectorAll('.tbl tbody tr')].find((
 // cells by column title: the order of the columns can change
 const cells = (tr) => { const heads = [...tr.closest('table').querySelectorAll('thead th')].map((h) => h.textContent.trim()); return Object.fromEntries([...tr.children].map((c, i) => [heads[i], c.textContent.trim()])); };
 const GP = 'GP', G = 'G', TEAMS = 'Teams';   // the page is in English here
-assert.ok(w.document.querySelector('.scope [data-scope="main"][aria-pressed="true"]'), 'main team is the default scope');
+assert.ok(w.document.querySelector('.sw[data-scope="all"][aria-checked="false"]'), 'main team is the default scope');
 // a skater who played for several teams (the data decides who)
 const multi = Object.values(merged).filter((x) => x.teams.length > 1).sort((x, y) => y.gp - x.gp)[0];
 if (multi) {
@@ -332,7 +358,7 @@ if (multi) {
 if (multi) {
 await go('#player-' + multi.id);
 const tfoot = [...w.document.querySelectorAll('.tbl tfoot td')].map((c) => c.textContent.trim());
-assert.ok(w.document.querySelector('.scope'), 'scope switch on the player page');
+assert.ok(w.document.querySelector('.sw[data-scope]'), 'scope switch on the player page');
 }
 for (const p of Object.values(merged).filter((x) => x.teams.length > 1)) {
   await go('#player-' + p.id);

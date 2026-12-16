@@ -64,12 +64,12 @@
       noGameToday: 'No game today. Next game night: {d}.', noGameLeft: 'No game left this season. Last game night: {d}.', inBox: 'In the penalty box', goalieOn: 'Goalie', pregame: 'Starts at {t}',
       recentGoals: 'Latest goals', detailsSoon: 'Goal and penalty details appear here when the league publishes them.',
       liveOffline: 'Showing data from {t}. Live updates are not available right now.', ago: '{n} s ago', agoMin: '{n} min ago', justNow: 'just now',
-      scopeMain: 'Main team', scopeAll: 'All teams', scopeLabel: 'Stats shown',
+      subsOn: 'Include games as a substitute', compL: 'Numbers shown', reg: 'Regulars', poAllStats: 'All playoff stats', bySeasonGame: 'Points in each game', allTeamsNote: 'Every game, with every team.',
       alsoShort: 'SUB:', subs: 'Substitutes', subsNote: 'Players of other teams who filled in. Numbers are for games with this team only.', byTeam: 'By team', mainTag: 'Main team', teamCol: 'Team',
       shotsLive: 'Shots on goal', assistsLabel: 'Assists:', hubName: 'LDHML home', footHub: 'All LDHML leagues', clockLabel: 'Clock', openGame: 'Open the game page',
       ratingS: 'Player rating', ratingG: 'Goalie rating', alsoIn: 'See also:', sectionProfile: '{s} profile', allLeaguesOf: 'All {s} leagues', footSection: 'All {s} leagues', inLeague: '{p}: stats in {l}', subTag: 'SUB',
       playoffs: 'Playoffs', poTag: 'Playoffs',
-      poRecords: 'Playoff records', poSkaters: 'Playoff players', poGoalies: 'Playoff goalies', poLeaders: 'Playoff leaders',
+      poRecords: 'Playoff records', poLeaders: 'Playoff leaders',
       poNoStats: 'The playoff stats appear here after the first playoff game.', poStatsNote: 'Playoff numbers come from the box scores: every team, substitute games included.',
       seasonRank: 'Season rank', seasonCol: 'Season', poCol: 'Playoffs', totalCol: 'Total', seasonAndPo: 'Season and playoffs', poLog: 'Playoff game log',
       allPlayoffs: 'All playoffs', poNext: 'Next playoff games', poResults: 'Playoff results',
@@ -79,8 +79,8 @@
       notHere: '{p} does not play in this league this season.', noNext: 'No upcoming game for {t}.', yourTeam: 'Your team',
       week: 'Week {n}', poWeek: 'Playoffs {n}', nGoals: '{n} goals', todayLink: 'Today', noTeamGame: 'This team has no game that night.', prevNight: 'Previous game night', nextNightA: 'Following game night', nGm: '{n} gm', allShort: 'All',
       icsTeam: 'Calendar: {t}', icsLeague: 'League calendar', icsGame: 'Add to my calendar', ptsRule: 'W = 2 pts, T = 1 pt.',
-      nextShort: 'Next', tabGames: 'Games', tabRoster: 'Roster', regulars: 'Regular players', duel: 'Meeting', firstDuel: 'First meeting of the season', watch: 'Players to watch', period: 'Period {n}', overtime: 'Overtime',
-      race: 'The race to the playoffs', raceCup: 'The race to the championship', leagueFull: 'Lanaudière mixed dek hockey league', womanNote: 'Her goals count for 2 on the team score.', tie: '(tied)', seeAll: 'All', womenPts: 'Points · women', noAssist: 'Unassisted',
+      nextShort: 'Next', tabGames: 'Games', tabRoster: 'Roster', duel: 'Meeting', firstDuel: 'First meeting of the season', watch: 'Players to watch', period: 'Period {n}', overtime: 'Overtime',
+      tagline: 'Your league, your sport, your crew', leagueFull: 'Lanaudière mixed dek hockey league', womanNote: 'Her goals count for 2 on the team score.', tie: '(tied)', seeAll: 'All', womenPts: 'Points · women', noAssist: 'Unassisted',
       teamGoalS: 'Scorer not recorded', close: 'Close', mainNav: 'Main menu', ribbonL: 'Scores and next games', fullCal: 'Full schedule', switchL: 'Change league', langName: 'Français', langAria: 'Passer au français', scopeShort: 'Main team only: substitute games for other teams are left out.', scopeShortAll: 'Every game in this league, substitute games included.', womanGoal: 'A goal by a woman counts for 2 on the team score, 1 in these stats.', plusSubs: 'Also subbed for: {t}', regSeason: 'regular season', vsS: 'vs', liveAll: 'Follow live'
     },
     fr: {
@@ -108,12 +108,12 @@
       noGameToday: 'Aucun match aujourd’hui. Prochaine soirée : {d}.', noGameLeft: 'Plus aucun match cette saison. Dernière soirée : {d}.', inBox: 'Au banc des pénalités', goalieOn: 'Gardien', pregame: 'Début à {t}',
       recentGoals: 'Derniers buts', detailsSoon: 'Les détails des buts et des pénalités apparaissent ici dès que la ligue les publie.',
       liveOffline: 'Données du {t}. Les mises à jour en direct ne sont pas disponibles pour le moment.', ago: 'il y a {n} s', agoMin: 'il y a {n} min', justNow: 'à l’instant',
-      scopeMain: 'Équipe principale', scopeAll: 'Toutes les équipes', scopeLabel: 'Statistiques affichées',
+      subsOn: 'Inclure les matchs comme remplaçant', compL: 'Chiffres affichés', reg: 'Réguliers', poAllStats: 'Toutes les stats des séries', bySeasonGame: 'Points à chaque match', allTeamsNote: 'Tous les matchs, avec toutes les équipes.',
       alsoShort: 'SUB:', subs: 'Remplaçants', subsNote: 'Joueurs d’autres équipes qui ont remplacé. Les chiffres comptent seulement les matchs avec cette équipe.', byTeam: 'Par équipe', mainTag: 'Équipe principale', teamCol: 'Équipe',
       shotsLive: 'Tirs au but', assistsLabel: 'Passes :', hubName: 'Accueil LDHML', footHub: 'Toutes les ligues LDHML', clockLabel: 'Horloge', openGame: 'Ouvrir la page du match',
       ratingS: 'Cote de joueur', ratingG: 'Cote de gardien', alsoIn: 'Voir aussi :', sectionProfile: 'Profil {s}', allLeaguesOf: 'Toutes les ligues {s}', footSection: 'Toutes les ligues {s}', inLeague: '{p} : statistiques dans {l}', subTag: 'SUB',
       playoffs: 'Séries', poTag: 'Séries',
-      poRecords: 'Fiches des séries', poSkaters: 'Joueurs en séries', poGoalies: 'Gardiens en séries', poLeaders: 'Meneurs des séries',
+      poRecords: 'Fiches des séries', poLeaders: 'Meneurs des séries',
       poNoStats: 'Les statistiques des séries apparaissent ici après le premier match des séries.', poStatsNote: 'Les chiffres des séries viennent des feuilles de match : toutes les équipes, remplacements inclus.',
       seasonRank: 'Rang saison', seasonCol: 'Saison', poCol: 'Séries', totalCol: 'Total', seasonAndPo: 'Saison et séries', poLog: 'Journal des séries',
       allPlayoffs: 'Toutes les séries', poNext: 'Prochains matchs des séries', poResults: 'Résultats des séries',
@@ -123,8 +123,8 @@
       notHere: '{p} ne joue pas dans cette ligue cette saison.', noNext: 'Aucun match à venir pour {t}.', yourTeam: 'Ton équipe',
       week: 'Sem. {n}', poWeek: 'Séries {n}', nGoals: '{n} buts', todayLink: 'Aujourd’hui', noTeamGame: 'Cette équipe ne joue pas ce soir-là.', prevNight: 'Soirée précédente', nextNightA: 'Soirée suivante', nGm: '{n} m.', allShort: 'Toutes',
       icsTeam: 'Agenda : {t}', icsLeague: 'Agenda de la ligue', icsGame: 'Ajouter à mon agenda', ptsRule: 'V = 2 pts, N = 1 pt.',
-      nextShort: 'Prochain', tabGames: 'Matchs', tabRoster: 'Formation', regulars: 'Joueurs réguliers', duel: 'Duel', firstDuel: 'Premier duel de la saison', watch: 'À surveiller', period: 'Période {n}', overtime: 'Prolongation',
-      race: 'La course aux séries', raceCup: 'La course au championnat', leagueFull: 'Ligue de dek hockey mixte de Lanaudière', womanNote: 'Ses buts valent 2 au pointage de l’équipe.', tie: '(égalité)', seeAll: 'Tout', womenPts: 'Points · femmes', noAssist: 'Sans aide',
+      nextShort: 'Prochain', tabGames: 'Matchs', tabRoster: 'Formation', duel: 'Duel', firstDuel: 'Premier duel de la saison', watch: 'À surveiller', period: 'Période {n}', overtime: 'Prolongation',
+      tagline: 'Ta ligue, ton sport, ta gang', leagueFull: 'Ligue de dek hockey mixte de Lanaudière', womanNote: 'Ses buts valent 2 au pointage de l’équipe.', tie: '(égalité)', seeAll: 'Tout', womenPts: 'Points · femmes', noAssist: 'Sans aide',
       teamGoalS: 'Marqueur non inscrit', close: 'Fermer', mainNav: 'Menu principal', ribbonL: 'Résultats et prochains matchs', fullCal: 'Calendrier complet', switchL: 'Changer de ligue', langName: 'English', langAria: 'Switch to English', scopeShort: 'Équipe principale seulement : les matchs de remplacement pour d’autres équipes sont exclus.', scopeShortAll: 'Tous les matchs dans cette ligue, remplacements inclus.', womanGoal: 'Un but d’une femme vaut 2 au pointage de l’équipe, 1 dans ces stats.', plusSubs: 'Aussi remplaçant pour : {t}', regSeason: 'saison régulière', vsS: 'vs', liveAll: 'Suivre en direct'
     }
   };
@@ -541,7 +541,8 @@
   function plural(n, one, many) { return n + ' ' + (n === 1 ? t(one) : t(many)); }
 
   /* ================= sortable tables ================= */
-  var ui = { sort: {}, players: { q: '', team: '', sex: '' }, goalies: { team: '' }, sched: { team: '' }, team: { tab: 'games' }, game: { side: '' } };
+  /* comp.v: the numbers shown, 'season' or 'po' (the playoffs). One choice for the team, player and Stats pages (compBar). */
+  var ui = { comp: { v: 'season' }, sort: {}, players: { q: '', team: '', sex: '' }, goalies: { team: '' }, sched: { team: '' }, team: { tab: 'games', group: 'reg' }, game: { side: '' } };
 
   function dataTable(id, cols, rows, def, opts) {
     opts = opts || {};
@@ -618,7 +619,7 @@
   var teamsCol = function () { return { k: 'team', label: t('teams'), title: t('teams'), get: function (p) { return p.teams.join(','); }, dir: 'asc', html: teamsHtml }; };
   function skaterCols(opts) {
     opts = opts || {};
-    var has = function (k) { return skaters.some(function (p) { return p[k] > 0; }); };
+    var has = function (k) { return (opts.rows || skaters).some(function (p) { return p[k] > 0; }); };
     var cols = [whoCol(t('player'), opts)];
     cols.push(numCol('gp', 'gp', function (p) { return p.gp; }));
     cols.push(numCol('g', 'g', function (p) { return p.g; }));

@@ -176,7 +176,7 @@
   }
   function boxNeeds(r) {
     var pl = allGames.filter(played), id = r.id, set;
-    if (r.name === 'playoffs') set = pl.filter(function (g) { return g.po; });
+    if (r.name === 'playoffs' || (poMode() && ['team', 'player', 'players', 'goalies', 'leaders'].indexOf(r.name) >= 0)) set = pl.filter(function (g) { return g.po; });
     else if (SCOPE === 'main' || r.name === 'standings') set = pl.filter(function (g) { return !g.po; });
     else if (r.name === 'game') set = pl.filter(function (g) { return g.id === id; });
     else if (r.name === 'team') set = pl.filter(function (g) { return g.away === id || g.home === id; });

@@ -38,7 +38,7 @@ main.wrap { padding-block: 16px 8px; min-height: 60vh; }
 .tl { color: inherit; text-decoration: none; }
 .tl:hover { color: var(--acct); text-decoration: underline; }
 .strong { font-weight: 600; }
-.note + .empty, .note + .seg, .note + .box { margin-top: 14px; }
+.note + .empty, .note + .seg, .note + .box, .note + .tbl-wrap { margin-top: 14px; }
 .note { margin-top: 10px; color: var(--mut); font-size: 13px; }
 .empty { padding: 18px 14px; color: var(--mut); font-size: 14px; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; }
 .box { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
@@ -356,6 +356,18 @@ a.kv:hover { background: var(--card); }
 .seg a:hover, .seg button:hover { color: var(--white); }
 .seg [aria-current], .seg [aria-pressed="true"] { background: var(--acc); color: var(--on-acc); }
 .seg [aria-current]:hover, .seg [aria-pressed="true"]:hover { color: var(--on-acc); }
+.seg small { font: 600 12px/1 var(--f-text); opacity: .85; }
+.comps { margin: 14px 0; gap: 10px 18px; }
+.comp { border-color: var(--line2); }
+.comp button { padding-inline: 18px; }
+/* the substitute switch */
+.sw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink2); font: 600 13px/1.25 var(--f-text); text-align: left; }
+.sw i { position: relative; flex: none; width: 38px; height: 22px; border: 1px solid var(--line2); border-radius: 11px; background: var(--bg2); }
+.sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--mut); transition: left .15s; }
+.sw[aria-checked="true"] { color: var(--white); }
+.sw[aria-checked="true"] i { background: var(--acc); border-color: var(--acc); }
+.sw[aria-checked="true"] i::after { left: 19px; background: var(--on-acc); }
+.sw:hover { color: var(--white); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
 .controls .ctl { flex: 1 1 150px; }
 .count { margin-left: auto; color: var(--mut); font-size: 13px; }
@@ -413,11 +425,18 @@ a.kv:hover { background: var(--card); }
 .pnums { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .pnum .box { margin-top: 10px; }
 .pnum .tt { margin-top: 0; }
-.spark-wrap { display: grid; gap: 4px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2); overflow-x: auto; }
-.spark-wrap small { color: var(--mut); font-size: 12px; }
-.spark { display: flex; align-items: flex-end; gap: 4px; min-height: 64px; }
-.spark a { flex: 1 1 0; min-width: 22px; max-width: 44px; display: grid; gap: 4px; justify-items: center; color: var(--mut); font: 700 11px/1 var(--f-text); text-decoration: none; }
-.spark i { display: block; width: 100%; height: calc(4px + var(--p) * 11px); max-height: 92px; border-radius: 2px 2px 0 0; background: var(--tc); }
+.pcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 16px; }
+.pcols > div { min-width: 0; }
+.pside > .sec { margin-bottom: 0; }
+.pside .sec-h h2 { font-size: 18px; }
+.pmain > .sec:last-child { margin-bottom: 0; }
+.spark-wrap { margin-bottom: 12px; padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2); overflow-x: auto; }
+.spark-wrap .lab { margin-bottom: 10px; }
+.spark { display: flex; align-items: flex-end; gap: 6px; }
+.spark small { font: 700 10px/1 var(--f-text); color: var(--mut); }
+.spark b { color: var(--white); font-size: 13px; }
+.spark a { flex: 1 1 0; min-width: 24px; max-width: 90px; display: grid; gap: 4px; justify-items: center; color: var(--mut); font: 700 11px/1 var(--f-text); text-decoration: none; }
+.spark i { display: block; width: 100%; height: calc(4px + var(--p) * var(--sh, 70px)); border-radius: 2px 2px 0 0; background: var(--tc); }
 .spark a:hover { color: var(--white); }
 
 /* ---------- game page ---------- */
@@ -591,6 +610,12 @@ a.kv:hover { background: var(--card); }
   .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
   .two > div + div > .sec:first-child { margin-top: 0; }
   .two > div > .sec { margin-top: 0; }
+  .pcols { grid-template-columns: minmax(0, 350px) minmax(0, 1fr); gap: 30px; align-items: start; }
+  .pcols .pnums { grid-template-columns: minmax(0, 1fr); }
+  .pcols .pside .sec-h h2 { font-size: 20px; }
+  .pside .tbl th, .pside .tbl td { padding-inline: 5px; }
+  .pside .tbl :is(th, td):first-child { padding-left: 14px; }
+  .spark { --sh: 120px; }
   .crest-lg { width: 92px; height: 92px; }
   .seg.full { width: max-content; }
   .seg.full > * { flex: 1 0 auto; padding-inline: 22px; }
@@ -612,7 +637,7 @@ a.kv:hover { background: var(--card); }
 @media (max-width: 340px) { .tabbar a { font-size: 9px; padding: 0 1px; min-width: 36px; letter-spacing: -.02em; } }
 @media (min-width: 1100px) {
   .p-leaders .abbs { display: none; }
-  .tabs3 { margin-top: 24px; display: grid; gap: 24px; grid-template-columns: minmax(0, 330px) minmax(0, 1fr) minmax(0, 270px); align-items: start; }
+  .tabs3 { margin-top: 24px; display: grid; gap: 22px; grid-template-columns: minmax(0, 345px) minmax(0, 1fr) minmax(0, 250px); align-items: start; }
   .pane { display: block; }
   .pane-h { display: block; }
   .tabsel { display: none !important; }
