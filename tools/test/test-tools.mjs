@@ -888,6 +888,8 @@ const dom = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, src)
 });
 const w = dom.window, d = w.document;
 const wait = (ms = 30) => new Promise((ok) => setTimeout(ok, ms));
+// wait until the page shows a selector (a busy machine renders later than a fixed wait); gives up after `ms`
+const waitSel = async (doc, sel, ms = 3000) => { for (let t = 0; t < ms && !doc.querySelector(sel); t += 25) await wait(25); };
 const submit = async (sel) => { d.querySelector(sel).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(80); };
 await wait(100);
 assert.ok(d.querySelector('#f-email'), 'page starts at the sign-in');
@@ -938,7 +940,7 @@ assert.ok(d.querySelector('.ta-ctx-lg[aria-current="page"][href="' + hL(lg, 'tea
 assert.ok(!d.querySelector('.nav a[href="#captains"]'), 'no separate Captains tab');
 const ateams = await DB.prepare('SELECT COUNT(*) AS n FROM teams WHERE season_id = ? AND league = ?').bind(seasonId, lg.slug).first('n');
 assert.equal(d.querySelectorAll('.ta-team').length, ateams, 'one card per team of the league');
-w.location.hash = '#/config'; await wait(200);
+w.location.hash = '#/config'; await wait(200); await waitSel(d, '#ta-capsum a[href="#/config/captains"]');
 assert.ok(d.querySelector('#ta-capsum a[href="#/config/captains"]') && !d.querySelector('#ta-accounts'), 'Configuration: a captains summary, not the whole list');
 w.scrollTo(0, 700);   // the person scrolled down Configuration
 w.location.hash = '#/config/captains'; await wait(200);

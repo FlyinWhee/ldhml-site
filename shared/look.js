@@ -32,9 +32,53 @@
       TMN: ['#2FA84F', '#FFFFFF'],  // TMNT: green
       TRA: ['#EA4A2B', '#FFFFFF'],  // Transformers: Autobot red-orange
       TOP: ['#66748A', '#FFFFFF']   // Top Gun: steel silver
+    },
+    /* The other leagues, from their NBHPA team logos (owner, 2026-12-17: the code-made colours were too close and not the teams'). */
+    vintage: {
+      BAS: ['#5C4A1E', '#F0C24E'],  // Golden Bumper: black and gold (dark gold, so the dot shows on the dark page)
+      BOO: ['#E2A21F', '#1A1204'],  // fist and bottle: yellow
+      GLA: ['#8E2420', '#FFFFFF'],  // gladiator helmet: dark red
+      GRO: ['#1E7FC2', '#FFFFFF'],  // Groupe BEI: blue
+      MAN: ['#A9AEB8', '#14161C'],  // Manic Démolition: steel grey
+      MEL: ['#B39A5E', '#14110A']   // Melkior: khaki gold
+    },
+    draft: {
+      DDG: ['#2A9D8F', '#FFFFFF'],  // Team Godard: teal
+      DDM: ['#8C7B5A', '#FFFFFF'],  // Team Mailloux: taupe gold
+      DEP: ['#2B5FC9', '#FFFFFF'],  // Team É. Paré: blue
+      DGP: ['#D2232A', '#FFFFFF'],  // Team G. Paré: red
+      DML: ['#1E8A4C', '#FFFFFF'],  // Team Langelier: green
+      DOL: ['#5A5F6B', '#FFFFFF'],  // Team Laforge: charcoal
+      DRA: ['#E8731C', '#1A0E04'],  // Team Gervais: orange
+      DSL: ['#E9C21E', '#1A1604']   // Team Labbé: yellow
+    },
+    '3v3-a': {
+      DB: ['#E0A82E', '#1A1204'],   // EDB: gold
+      EL: ['#2F6FD0', '#FFFFFF'],   // El Punichons: blue
+      EMZ: ['#C9CCD6', '#14161C'],  // Installation EMZ: white and black
+      REN: ['#1E8C8C', '#FFFFFF'],  // Renard Bleu: teal
+      VIC: ['#C8203C', '#FFFFFF']   // Vicdouaire: crimson
+    },
+    '3v3-b': {
+      BAR: ['#E8B923', '#1A1604'],  // Barbares: yellow
+      DEU: ['#3F8F3A', '#FFFFFF'],  // Deux-Temps: green
+      IRO: ['#D2702A', '#1A0E04'],  // horseshoe and boot: copper
+      JET: ['#2A4FA8', '#FFFFFF'],  // Old Jets: navy blue
+      SPA: ['#8A6A2A', '#FFFFFF'],  // Spartiates: black and gold (bronze, so the dot shows on the dark page)
+      WOO: ['#7A4E2A', '#FFFFFF']   // Wookies: brown
+    },
+    '4v4-b': {
+      BOO: ['#E2A21F', '#1A1204'],  // fist and bottle: yellow
+      CAP: ['#1F3B73', '#FFFFFF'],  // Capitals: navy
+      CHI: ['#C62B2B', '#FFFFFF'],  // Chiefs: red
+      CHU: ['#6B7A2E', '#FFFFFF'],  // spartan: olive
+      DRI: ['#1F9A4B', '#FFFFFF'],  // La Drink Team: green
+      PUN: ['#E2621B', '#1A0E04'],  // Punishers: orange
+      PUR: ['#6A3FA0', '#FFFFFF'],  // Purple Troopers: purple
+      ZZP: ['#2F6FD0', '#FFFFFF']   // blue star: blue
     }
   };
-  /* Leagues without artwork colours: a stable colour made from the team code. */
+  /* A team not in the table (a new team, a new league): a stable colour made from the team code. Add the team above. */
   var hashColor = function (abb) {
     var h = 0, i;
     for (i = 0; i < abb.length; i++) h = (h * 31 + abb.charCodeAt(i)) % 360;
