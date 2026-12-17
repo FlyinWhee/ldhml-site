@@ -1,6 +1,7 @@
 // Demo mode (DEMO=1): the tools online read only, to walk the admins through them before the domain (no email sign-in
 // yet). Every write is refused (403 demo_readonly) except signing in and out, the replacement checks (they write
-// nothing) and the stats site refresh (src/publish.js: it writes the GitHub repo, the demo is the only tool online). Sign-in: the DEMO_KEY secret opens a demo admin account, or a captain picked from a list.
+// nothing). Never the stats site refresh (2026-12-17): it writes the public site, and the demo key is not a secret. It runs from
+// admin.ldhml.com only. Sign-in: the DEMO_KEY secret opens a demo admin account, or a captain picked from a list.
 // Run it on its own Worker and its own demo database only (wrangler.jsonc, env "demo"; docs/tools.md).
 import { json, fail, readJson, now } from './http.js';
 import { newSession, sameSecret } from './auth.js';
@@ -10,9 +11,8 @@ export const isDemo = (env) => env.DEMO === '1';
 export const DEMO_ADMIN = 'demo@demo.invalid';
 const OPEN = new Set(['/api/admin/demo-login', '/api/captain/demo-login', '/api/captain/demo-accounts', '/api/admin/logout', '/api/captain/logout',
   '/api/admin/replacements/check', '/api/captain/replacements/check',
-  '/api/admin/refresh/publish',
   // game-night lineups (2026-11-20): to try the lineup page; they write the demo's own database only (test data)
-  '/api/captain/replacements/lineup', '/api/admin/replacements/lineup', '/api/captain/replacements/jersey', '/api/admin/replacements/jersey']);   // the stats site refresh writes GitHub, not the demo database (owner, 2026-10-30)
+  '/api/captain/replacements/lineup', '/api/admin/replacements/lineup', '/api/captain/replacements/jersey', '/api/admin/replacements/jersey']);
 /** True when the demo must refuse this request (a write). */
 // payments (2026-11-21): to try them; the demo's own database only
 const OPEN_RE = /^\/api\/admin\/(payments(\/\d+\/delete)?|inscriptions\/\d+|league-prices)$/;

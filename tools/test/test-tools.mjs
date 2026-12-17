@@ -757,7 +757,7 @@ assert.equal((await call('/api/nothing')).status, 404);
     assert.equal((await sim('/api/public/season', { ...env, DEMO_TODAY: '2026-10-20' })).simulated, null, 'the real tools: never a simulated date');
     assert.equal((await dcall('/api/public/season')).data.simulated, null, 'the demo without DEMO_TODAY: the real date');
   }
-  assert.notEqual((await dcall('/api/admin/refresh/publish', { method: 'POST', body: {} })).data.error, 'demo_readonly', 'the stats site refresh works in the demo (it writes GitHub, not the demo database)');
+  assert.equal((await dcall('/api/admin/refresh/publish', { method: 'POST', body: {} })).data.error, 'demo_readonly', 'the demo never publishes the stats site (its key is not a secret; 2026-12-17)');
   assert.equal((await dcall('/api/admin/login/start', { method: 'POST', body: { email: 'boss@example.test' } })).data.error, 'demo_readonly', 'no email sign-in in the demo');
   assert.equal((await dcall('/api/admin/demo-login', { method: 'POST', body: { key: 'wrong-key-0123456' } })).status, 401, 'the demo key is required');
   r = await dcall('/api/admin/demo-login', { method: 'POST', body: { key: denv.DEMO_KEY } });
@@ -1072,6 +1072,13 @@ assert.equal(w.scrollY, 0, 'a link to a page seen before is a new visit: the top
   assert.ok(lj && JSON.parse(lj.content).playoffs.seasonId === 4410, 'leagues.json gets the new playoff season');
   assert.deepEqual(lj.content.split(/\r?\n/).filter((l) => !/"playoffs"/.test(l)), before.split(/\r?\n/).filter((l) => !/"playoffs"/.test(l)), 'only the playoff line changes');
   assert.ok(await DB.prepare("SELECT 1 FROM audit WHERE action = 'data.publish' AND detail LIKE '%4410%'").first(), 'the log says so');
+  // no playoff no. on the season: the playoffs of leagues.json stay (an empty field never takes them off the site)
+  await DB.prepare('UPDATE seasons SET nbhpa_playoff_season_id = NULL WHERE id = ?').bind(seasonId).run();
+  r = await call('/api/admin/refresh/base', { cookie: jar.c });
+  assert.ok(r.status === 200 && !('playoffs' in r.data), 'no playoff no.: the refresh keeps the playoff season of leagues.json');
+  await DB.prepare("UPDATE audit SET at = at - 600 WHERE action = 'data.publish'").run();
+  r = await call('/api/admin/refresh/publish', { method: 'POST', cookie: jar.c, body: { steps: 2, base: SHA0, files } });
+  assert.ok(r.status === 200 && !gh.trees[2].tree.some((x) => x.path === 'leagues.json'), 'no playoff no.: leagues.json is not touched');
   await DB.prepare('UPDATE seasons SET nbhpa_playoff_season_id = 4409 WHERE id = ?').bind(seasonId).run();
   await DB.prepare("UPDATE audit SET at = at - 600 WHERE action = 'data.publish'").run();
   gh.trees.length = 1; gh.refs.length = 1;

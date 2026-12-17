@@ -75,10 +75,12 @@ function checkRegistry(old, reg) {
 
 /* The playoffs (owner, 2026-11-25): the admin sets the NBHPA playoff season on the tools season (Configuration). The
  * refresh reads it with the season, and the publish writes it into leagues.json ("playoffs"), in the same commit, when
- * leagues.json shows that same season. One line of leagues.json changes; the rest of the file stays as it is. */
+ * leagues.json shows that same season. One line of leagues.json changes; the rest of the file stays as it is.
+ * A season with no playoff no. keeps the playoffs of leagues.json (2026-12-17): an empty field never takes the playoffs off
+ * the site (a refresh from a database without the no. would have). To change them, enter another no. */
 async function wantedPlayoffs(env, cfg) {
   const s = await liveSeason(env.DB);
-  if (!s || !cfg || s.nbhpa_season_id !== cfg.seasonId) return { same: false };
+  if (!s || !cfg || s.nbhpa_season_id !== cfg.seasonId || !playoffsOf(s)) return { same: false };
   return { same: true, playoffs: playoffsOf(s) };
 }
 export function withPlayoffs(text, po) {

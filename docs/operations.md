@@ -18,7 +18,7 @@ If the refresh stops, nothing breaks. The page compares its cache with the live 
 
 ## From the admin (Données du site public)
 The tools admin (`#/config/refresh`, super admins) runs the same refresh with no computer setup. The admin's browser reads NBHPA (same requests, 1.5 s apart, one at a time, paused while the tab is hidden, a 429 stops the run) with `shared/refresh.js`, shows a log of every step, then sends the checked files to the Worker. The Worker (`tools/src/publish.js`) checks them again and makes one commit on `main` ("Refresh data cache (<leagues>)") through the GitHub API; the push starts "Refresh and publish". The log follows the build until the site is up to date.
-- Setup: a fine-grained GitHub token (repository `ldhml-site` only; Contents: read and write; Actions: read), stored as the Worker secret `GITHUB_TOKEN` (`npx wrangler secret put GITHUB_TOKEN -c tools/wrangler.jsonc --env demo` for the demo). It expires: renew it before the date.
+- Setup: a fine-grained GitHub token (repository `ldhml-site` only; Contents: read and write; Actions: read), stored as the Worker secret `GITHUB_TOKEN` on the real tools only (`npx wrangler secret put GITHUB_TOKEN -c tools/wrangler.jsonc`, then paste the token). Never on the demo: its key is not a secret, so it must not publish the public site (2026-12-17). It expires: renew it before the date.
 - A league that fails the checks keeps its data; the others are published. If `main` changed during the reading, the publish is refused ("relancez"). At most one publish every 2 minutes.
 
 ## Windows (`scripts/refresh.bat`)
