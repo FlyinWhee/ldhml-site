@@ -1,5 +1,5 @@
 {
-  "next": 287,
+  "next": 288,
   "people": [
     {"id":"L0001","nid":"181226","name":"Alain Galipeault","sex":"m","pids":["588373"],"since":"Automne 2026"},
     {"id":"L0002","nid":"111261","name":"Alex Landry","sex":"f","pids":["295690"],"since":"Automne 2026"},
@@ -282,10 +282,11 @@
     {"id":"L0279","nid":"180629","name":"Josée Mathieu","sex":"f","pids":["534874"],"since":"Automne 2026"},
     {"id":"L0280","nid":"45834","name":"Marc St-amand","sex":"m","pids":["273196"],"since":"Automne 2026"},
     {"id":"L0281","nid":"46135","name":"Marie Pier Lessard","sex":"f","pids":["316543"],"since":"Automne 2026"},
-    {"id":"L0282","nid":"117443","name":"Mylène Bellehumeur","sex":"f","pids":["317823"],"since":"Automne 2026"},
-    {"id":"L0283","nid":"87597","name":"Nancy Muise","sex":"f","pids":["296784"],"since":"Automne 2026"},
-    {"id":"L0284","nid":"117170","name":"Serge St-Pierre","sex":"m","pids":["301539"],"since":"Automne 2026"},
-    {"id":"L0285","nid":"95020","name":"Sonia St-Amour","sex":"f","pids":["267855"],"since":"Automne 2026"},
-    {"id":"L0286","nid":"97874","name":"Tommy Lapointe","sex":"m","pids":["317728"],"since":"Automne 2026"}
+    {"id":"L0282","nid":"140613","name":"Martin Dumais","sex":"m","pids":["473076"],"since":"Automne 2026"},
+    {"id":"L0283","nid":"117443","name":"Mylène Bellehumeur","sex":"f","pids":["317823"],"since":"Automne 2026"},
+    {"id":"L0284","nid":"87597","name":"Nancy Muise","sex":"f","pids":["296784"],"since":"Automne 2026"},
+    {"id":"L0285","nid":"117170","name":"Serge St-Pierre","sex":"m","pids":["301539"],"since":"Automne 2026"},
+    {"id":"L0286","nid":"95020","name":"Sonia St-Amour","sex":"f","pids":["267855"],"since":"Automne 2026"},
+    {"id":"L0287","nid":"97874","name":"Tommy Lapointe","sex":"m","pids":["317728"],"since":"Automne 2026"}
   ]
 }

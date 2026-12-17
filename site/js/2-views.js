@@ -144,13 +144,14 @@
   }
   var nightLive = function (n) { return !!n && n.games.some(function (g) { return !!liveOf(g.id); }); };
   /* The two nights of the home page. Tonight first, with the last night until tonight's games are over, then with the next one.
-   * Another day: the last night and the next night, the closest to today first (the results when it is a tie). */
+   * Another day: the last night and the next night, the closest to today first (the results when it is a tie). After the season: the last two nights. */
   function homeNights() {
     var n = nightsNow(), td = todayStr(), far = function (x) { return Math.abs(parseD(x.date) - parseD(td)); };
     if (n.today) {
       var over = n.cur.games.every(function (g) { return g.cancelled || (!liveOf(g.id) && played(eff(g))); });
       return [n.cur, (over && n.after) || n.last || n.after].filter(Boolean);
     }
+    if (!n.cur) return [n.last, n.prev].filter(Boolean);   // the season is over: its last two nights (the champion card sits above)
     return [n.last, n.cur].filter(Boolean).sort(function (a, b) { return far(a) - far(b) || (a.date < b.date ? -1 : 1); });
   }
   function whoHtml() {
