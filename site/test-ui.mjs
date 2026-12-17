@@ -11,8 +11,10 @@ const cfg = JSON.parse(await readFile(path.join(root, 'leagues.json'), 'utf8'));
 const lgc = cfg.leagues.find((l) => l.slug === slug);
 const rel = cfg.sections.find((s) => s.key === lgc.section).path + '/' + (lgc.path || lgc.slug);
 // Retro: a champion picked in the tools (leagues.json "champions"), to test the card; the other leagues have none.
-const champId = slug === 'retro' ? JSON.parse(await readFile(path.join(root, 'data', slug, 'teams.json'), 'utf8')).at(-1).id : null;
-const html = (await readFile(path.join(root, 'dist', rel, 'index.html'), 'utf8')).replace('"champion":null', JSON.stringify({ champion: champId }).slice(1, -1));
+// A league that already has a champion in leagues.json keeps it.
+const html0 = await readFile(path.join(root, 'dist', rel, 'index.html'), 'utf8'), had = (html0.match(/"champion":"([^"]+)"/) || [])[1];
+const champId = had || (slug === 'retro' ? JSON.parse(await readFile(path.join(root, 'data', slug, 'teams.json'), 'utf8')).at(-1).id : null);
+const html = html0.replace('"champion":null', JSON.stringify({ champion: champId }).slice(1, -1));
 const errors = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));

@@ -56,7 +56,7 @@ for (const s of cfg.sections) {
   // presentation (docs/presentation.md): teams have a badge and a link, people are links
   assert.ok(d.querySelectorAll('.lcard-top li').length > 0, `${s.key}: standings on the cards`);
   assert.ok([...d.querySelectorAll('.lcard-top li')].every((li) => li.querySelector('.tchip') && li.querySelector('a[href*="/#team-"]')), `${s.key}: card standings rows have a team badge and a team link`);
-  assert.ok([...d.querySelectorAll('.lcard-sc')].every((x) => x.querySelector('a[href*="/#player-"]') && x.querySelector('.abbs a[href*="/#team-"]')), `${s.key}: the top scorer and the team are links`);
+  assert.ok([...d.querySelectorAll('.lcard-sc:not(.lcard-ch)')].every((x) => x.querySelector('a[href*="/#player-"]') && x.querySelector('.abbs a[href*="/#team-"]')), `${s.key}: the top scorer and the team are links`);
   assert.equal(d.querySelectorAll('.lgsw-m a').length, mine.length + cfg.sections.length, `${s.key}: the league menu lists its leagues, the other sections and the entry page`);
   assert.ok(d.querySelector('#top a[href="../"]') && !d.querySelector('#foot a'), `${s.key}: the header links to the entry page, the footer has the language only`);
 
@@ -193,7 +193,7 @@ assert.ok(nights >= 1, 'next game nights listed');
 // the champion of a league (owner, 2026-12-17; picked in the tools): a line on its league card, the team a link to its page
 {
   const s = cfg.sections[0], lg = cfg.leagues.find((l) => l.section === s.key), tm = JSON.parse(await readFile(path.join(root, 'data', lg.slug, 'teams.json'), 'utf8'))[0];
-  const { d, errors } = await open(s.path, null, (h) => h.replace('"champion":null', JSON.stringify({ champion: { id: tm.id, abb: tm.abb, name: tm.name } }).slice(1, -1)));
+  const { d, errors } = await open(s.path, null, (h) => h.replace(/"champion":\{[^}]*\}/g, '"champion":null').replace('"champion":null', JSON.stringify({ champion: { id: tm.id, abb: tm.abb, name: tm.name } }).slice(1, -1)));
   const ch = d.querySelector('.lcard[data-slug="' + lg.slug + '"] .lcard-ch');
   assert.ok(ch && ch.querySelector('a[href$="#team-' + tm.id + '"]') && !errors.length, 'champion line on the league card, with a link to the team');
   assert.equal(d.querySelectorAll('.lcard-ch').length, 1, 'only the league with a champion');

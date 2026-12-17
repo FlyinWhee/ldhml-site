@@ -205,7 +205,8 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     // and the champions picked in the tools (src/champions.js), when they changed (a pick saved without the token reaches the site here)
     const champs = await championsFor(env, cfg.seasonId);
     const playoffsChanged = want.same && JSON.stringify(cfg.playoffs || null) !== JSON.stringify(want.playoffs || null);
-    const champsChanged = !!champs && JSON.stringify(cfg.champions || {}) !== JSON.stringify(champs);
+    // a refresh never takes champions off the site: with no pick in the tools it keeps the line (removing one is done in Configuration)
+    const champsChanged = !!champs && Object.keys(champs).length > 0 && JSON.stringify(cfg.champions || {}) !== JSON.stringify(champs);
     if (playoffsChanged || champsChanged) {
       const r0 = await fetch(rawUrl(env, b.base) + 'leagues.json', { headers: { 'User-Agent': 'ldhml-tools' } });
       let text = r0.ok ? await r0.text() : null;
