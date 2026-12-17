@@ -135,4 +135,5 @@ Choices made during the work (the owner can change them):
 - **Team and player pages also offer season + playoffs added ("Total"), and start there during the playoffs** (owner, 2026-12-15). Not the Stats pages: the season standings, leaders and tables still never count a playoff game.
 - **No disclaimer footer and no points chart** (owner, 2026-12-15: "pointless"; the league menu already has the links).
 - **"Équipe principale / Toutes les équipes" is gone** (owner: its purpose is not clear). Team page: "Réguliers / Remplaçants". Stats and player pages: "Inclure les matchs comme remplaçant", on or off.
+- **Champions are picked in the tools** (owner, 2026-12-17: NBHPA has no way to give them). They reach the site through `leagues.json` (a commit from the Worker), like the playoff season: the site makes no request to the tools, and works with a minimal tools setup (one season row).
 - The tools (admin, captains) keep their look: `tools/site-classic.css` is a frozen copy of the old CSS.

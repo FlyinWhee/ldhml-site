@@ -17,7 +17,7 @@ try { var sv = localStorage.getItem('ldhml-lang'); if (sv === 'fr' || sv === 'en
 var STR = {
   fr: {
     leagues: 'Ligues', teams: 'équipes', games: 'matchs', played: 'matchs joués', pts: 'PTS',
-    leader: 'En tête', scorer: 'Meilleur pointeur', nights: 'Prochaines soirées', tonight: 'Ce soir',
+    leader: 'En tête', scorer: 'Meilleur pointeur', champions: 'Champions', nights: 'Prochaines soirées', tonight: 'Ce soir',
     noNight: 'Aucun match à venir pour le moment.', po: 'Séries', gm: 'match', gms: 'matchs', mainNav: 'Menu principal', switchL: 'Changer de ligue', langName: 'English', langAria: 'Switch to English', meLine: 'Ta fiche', tagline: 'Ta ligue, ton sport, ta gang', leagueFull: 'Ligue de dek hockey mixte de Lanaudière', noNext: 'saison terminée', wordHome: 'Accueil LDHML',
     of: 'sur', gp: 'MJ', noGames: 'Pas de match joué', pointsShort: 'pts',
     sections: 'Sections', nLeagues: '{n} ligues', nLeague: '{n} ligue', nTeams: '{n} équipes', nPeople: '{n} joueurs', openSection: 'Ouvrir la section {s}',
@@ -33,7 +33,7 @@ var STR = {
   },
   en: {
     leagues: 'Leagues', teams: 'teams', games: 'games', played: 'games played', pts: 'PTS',
-    leader: 'Leading', scorer: 'Top scorer', nights: 'Next game nights', tonight: 'Tonight',
+    leader: 'Leading', scorer: 'Top scorer', champions: 'Champions', nights: 'Next game nights', tonight: 'Tonight',
     noNight: 'No upcoming games for now.', po: 'Playoffs', gm: 'game', gms: 'games', mainNav: 'Main menu', switchL: 'Change league', langName: 'Français', langAria: 'Passer au français', meLine: 'Your page', tagline: 'Your league, your sport, your crew', leagueFull: 'Lanaudière mixed dek hockey league', noNext: 'season over', wordHome: 'LDHML home',
     of: 'of', gp: 'GP', noGames: 'No game played yet', pointsShort: 'pts',
     sections: 'Sections', nLeagues: '{n} leagues', nLeague: '{n} league', nTeams: '{n} teams', nPeople: '{n} players', openSection: 'Open the {s} section',
@@ -131,6 +131,8 @@ function cardHtml(l) {
     '<p class="lcard-meta">' + l.teams + ' ' + t('teams') + ' · ' + pl + ' ' + t('of') + ' ' + l.total + ' ' + t('games') + '</p>' +
     '<div class="bar" role="img" aria-label="' + pl + ' / ' + l.total + '"><i style="width:' + pct + '%"></i></div>' +
     (pl ? '<ol class="lcard-top" aria-label="' + t('leader') + '">' + rows + '</ol>' : '<p class="lcard-none">' + t('noGames') + '</p>') +
+    /* the champion (owner, 2026-12-17; picked in the tools) */
+    (l.champion ? '<p class="lcard-sc lcard-ch"><small>' + t('champions') + '</small><span>' + chipOf(l, l.champion.abb) + teamName(l, Object.assign({}, teamOf(l, l.champion.abb), l.champion)) + '</span></p>' : '') +
     (l.scorer && pl ? '<p class="lcard-sc"><small>' + t('scorer') + '</small><span>' + scorer + '</span><b>' + l.scorer.p + ' ' + t('pointsShort') + '</b></p>' : '') +
     '</article>';
 }

@@ -29,6 +29,9 @@
       confirmDeleteCap: 'Supprimer définitivement {n} ? Le compte, ses accès (toutes les saisons) et ses données personnelles dans le journal seront effacés. Impossible d’annuler.',
       confirmDeleteSeason: 'Supprimer la saison {n} ? Impossible d’annuler.', e_season_in_use: 'Des capitaines ont encore un accès actif dans cette saison. Retirez ces accès d’abord.',
       e_email: 'Adresse courriel invalide.', e_code: 'Code invalide ou expiré.', e_session: 'Votre session a expiré. Reconnectez-vous.',
+      chH: 'Champions', chHint: 'Le gagnant des séries de chaque ligue, pour {n}. NBHPA ne le donne pas : choisissez-le ici. Le site public le montre environ 2 minutes après (une carte sur la page de la ligue et de l’équipe).', chNone: '— Pas encore —',
+      chNoSeason: 'Créez d’abord la saison du site public ({n}, no NBHPA {no}) dans « Saisons » ci-dessus. Aucun joueur, équipe ou capitaine n’est requis.', chPending: 'pas encore sur le site', chNoToken: 'Le site public ne peut pas être mis à jour d’ici : la clé GitHub manque (GITHUB_TOKEN). Le choix est gardé et partira avec le prochain rafraîchissement.',
+      chPublished: 'Champion enregistré. Le site public sera à jour dans environ 2 minutes.', chSavedOnly: 'Champion enregistré. Il partira sur le site au prochain rafraîchissement des données.', e_champ_season: 'Créez d’abord la saison {name} (no NBHPA {no}).', e_snapshot: 'Les données du site ne sont pas disponibles. Réessayez.',
       e_season: 'Saison invalide : un nom est requis, et les no NBHPA (saison, séries) doivent être des nombres différents.', e_season_exists: 'Cette saison existe déjà.',
       e_captain: 'Capitaine invalide : un nom et un courriel sont requis.', e_captain_exists: 'Un capitaine a déjà ce courriel.', e_access: 'Accès invalide.',
       e_no_season_data: 'Pas de données d’équipes pour cette saison.', e_team: 'Équipe introuvable.', e_access_exists: 'Ce capitaine a déjà cet accès.',
@@ -74,6 +77,9 @@
       confirmDeleteCap: 'Delete {n} for good? The account, its access (every season) and its personal data in the log will be erased. This cannot be undone.',
       confirmDeleteSeason: 'Delete the {n} season? This cannot be undone.', e_season_in_use: 'Captains still have active access in this season. Remove that access first.',
       e_email: 'Invalid email address.', e_code: 'Invalid or expired code.', e_session: 'Your session expired. Sign in again.',
+      chH: 'Champions', chHint: 'The playoff winner of each league, for {n}. NBHPA does not give it: pick it here. The public site shows it about 2 minutes later (a card on the league and team pages).', chNone: '— Not yet —',
+      chNoSeason: 'First create the season of the public site ({n}, NBHPA no. {no}) in “Seasons” above. No player, team or captain is needed.', chPending: 'not on the site yet', chNoToken: 'The public site cannot be updated from here: the GitHub key is missing (GITHUB_TOKEN). The pick is kept and goes out with the next refresh.',
+      chPublished: 'Champion saved. The public site will be up to date in about 2 minutes.', chSavedOnly: 'Champion saved. It goes to the site with the next data refresh.', e_champ_season: 'First create the season {name} (NBHPA no. {no}).', e_snapshot: 'The site data is not available. Try again.',
       e_season: 'Invalid season: a name is required, and the NBHPA nos. (season, playoffs) must be different numbers.', e_season_exists: 'This season already exists.',
       e_captain: 'Invalid captain: a name and an email are required.', e_captain_exists: 'A captain already has this email.', e_access: 'Invalid access.',
       e_no_season_data: 'No team data for this season.', e_team: 'Team not found.', e_access_exists: 'This captain already has this access.',
@@ -837,7 +843,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var seasons = '<section class="sec"><div class="sec-h ta-sec-h"><h2>' + t('seasons') + '</h2><button type="button" class="ta-btn ta-btn-sm" data-act="season-new">+ ' + t('newSeason') + '</button></div><p class="note">' + t('seasonHint') + '</p>' +
       (S.seasons.length ? '<div class="tbl-wrap"><table class="tbl ta-tbl"><thead><tr><th>' + t('name') + '</th><th class="num">' + t('nbhpaShort') + '</th><th>' + t('status') + '</th><th></th></tr></thead><tbody>' + seasonRows + '</tbody></table></div>' : '<p class="empty">' + t('noSeasons') + '</p>') + '</section>';
     var head = '<h1 class="ph">' + t('tabSetup') + '</h1><p class="lede">' + t('configLede') + '</p>';
-    if (!s || !S.data) return head + seasons + captainsSummary() + refreshSummary();
+    if (!s || !S.data) return head + seasons + championsPanel() + captainsSummary() + refreshSummary();
     /* the leagues of the season: on or off (a league off is hidden from the daily work); its rules and teams are in its settings */
     var lgs = '<section class="sec"><div class="sec-h ta-sec-h"><h2>' + t('leaguesOfSeason') + '</h2></div><p class="note">' + t('leaguesHint2') + '</p>' + (S.data.sections || []).map(function (sec) {
       return '<h3 class="ta-sec-sub">' + esc(nameOf(sec)) + '</h3><ul class="ta-lgrows">' + S.data.leagues.filter(function (l) { return l.section === sec.key; }).map(function (l) {
@@ -847,7 +853,23 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
           '<label class="ta-switch ta-ar"><input type="checkbox" data-league-on="' + esc(l.slug) + '"' + (off ? '' : ' checked') + '> ' + t('leagueOnShort') + '</label></li>';
       }).join('') + '</ul>';
     }).join('') + '</section>';
-    return head + '<div class="ta-cfg-top">' + seasons + lgs + '</div>' + captainsSummary() + adminsPanel() + refreshSummary();
+    return head + '<div class="ta-cfg-top">' + seasons + lgs + '</div>' + championsPanel() + captainsSummary() + adminsPanel() + refreshSummary();
+  }
+  /* Champions (owner, 2026-12-17): the playoff winner of each league, for the season of the public site. NBHPA does not give it.
+   * A pick is saved, then written into leagues.json by the Worker (src/champions.js). Only a tools season with the NBHPA no. is needed. */
+  function championsPanel() {
+    var c = S.champs; if (!c || !S.data) return '';
+    var head = '<section class="sec" id="ta-champs"><div class="sec-h ta-sec-h"><h2>' + t('chH') + '</h2></div>';
+    if (!c.season) return head + '<p class="note">' + esc(t('chNoSeason', { n: c.seasonName, no: c.seasonId })) + '</p></section>';
+    var rows = (S.data.sections || []).map(function (sec) {
+      return '<h3 class="ta-sec-sub">' + esc(nameOf(sec)) + '</h3><ul class="ta-lgrows">' + S.data.leagues.filter(function (l) { return l.section === sec.key; }).map(function (l) {
+        var cur = c.champions[l.slug], pub = c.published ? c.published[l.slug] || '' : null, pending = pub != null && pub !== (cur ? String(cur.team_id) : '');
+        var opts = l.teams.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (tm) { return '<option value="' + esc(tm.id) + '"' + (cur && String(cur.team_id) === String(tm.id) ? ' selected' : '') + '>' + esc(tm.name + ' (' + tm.abb + ')') + '</option>'; }).join('');
+        return '<li class="ta-lgrow"><span>' + leagueOnly(l, false) + '</span><select class="ctl" data-champ="' + esc(l.slug) + '" aria-label="' + esc(t('chH') + ' ' + l.short) + '"><option value="">' + esc(t('chNone')) + '</option>' + opts + '</select>' +
+          (pending ? '<span class="note">' + esc(t('chPending')) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }).join('');
+    return head + '<p class="note">' + esc(t('chHint', { n: c.season.name })) + (c.configured ? '' : ' ' + esc(t('chNoToken'))) + '</p>' + rows + '</section>';
   }
   /* The admins (super admins only; a super admin is set in the SUPER_ADMINS secret and cannot be disabled or deleted here). */
   function adminsPanel() {
@@ -1414,6 +1436,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       if (S.seasonId && (S.tab === 'home' || S.tab === 'overview')) more.push(api('/dashboard?season=' + S.seasonId).then(function (r) { S.dash = r.ok ? r.data : null; }));
       if (S.seasonId && (['subs', 'home', 'overview', 'valider'].indexOf(S.tab) >= 0 || (S.tab === 'teams' && S.teamId))) more.push(api('/replacements?season=' + S.seasonId).then(function (r) { S.subs = r.data.replacements || []; }));
       if (S.tab === 'refresh' && S.me && S.me.super && !(S.rf && S.rf.running)) more.push(loadRefreshBase());
+      if (S.tab === 'config') more.push(api('/champions').then(function (r) { S.champs = r.ok ? r.data : null; }));
       if (S.tab === 'config' && S.me && S.me.super) more.push(api('/admins').then(function (r) { S.admins = r.ok ? r.data.admins : []; }));
       if (S.tab === 'req' && S.reqId) more.push(api('/replacements?id=' + S.reqId).then(function (r) { S.req = r.ok ? (r.data.replacements || [])[0] || null : null; S.reqMissing = !S.req; }));
       if (S.tab === 'person' && S.personId) more.push(api('/people/' + S.personId).then(function (r) { S.person = r.ok ? r.data : null; S.personMissing = !r.ok; }));
@@ -1550,6 +1573,9 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   document.addEventListener('change', function (e) {
     if (e.target.hasAttribute && e.target.hasAttribute('data-cqlg')) { S.cqLg = e.target.value; render(); return; }
     if (e.target.id === 'ta-season') { S.seasonId = Number(e.target.value); S.msg = null; refresh(); }
+    if (e.target.hasAttribute && e.target.hasAttribute('data-champ')) {
+      api('/champions', 'POST', { league: e.target.getAttribute('data-champ'), team_id: e.target.value }).then(function (r) { done(r, r.ok ? t(r.data.commit ? 'chPublished' : 'chSavedOnly') : null); });
+    }
     if (e.target.hasAttribute && e.target.hasAttribute('data-league-on')) {
       api('/season-leagues', 'POST', { season_id: S.seasonId, league: e.target.getAttribute('data-league-on'), enabled: e.target.checked }).then(function (r) { done(r); });
     }

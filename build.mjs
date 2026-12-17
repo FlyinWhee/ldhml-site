@@ -116,6 +116,9 @@ for (const lg of cfg.leagues) {
     const po = JSON.parse(await read(`data/${lg.slug}/playoffs.json`));
     if (cfg.playoffs && po?.meta?.seasonId === cfg.playoffs.seasonId) data.po = po;
   } catch { /* no playoffs for this league */ }
+  // The champion (owner, 2026-12-17): picked in the tools (Configuration > Champions), written into leagues.json. A team id of the season.
+  const ch = cfg.champions?.[lg.slug];
+  data.champion = ch && data.teams.some((t) => String(t.id) === String(ch)) ? String(ch) : null;
   leagues.push({ lg, data });
 }
 if (!leagues.length) throw new Error('No league data found in data/<slug>/');
@@ -162,6 +165,7 @@ const summary = leagues.map(({ lg, data }) => {
     // the playoff games too (po: true): the playoffs are part of the season story
     upcoming: [...data.games, ...(data.po?.games ?? []).map((g) => ({ ...g, po: true }))].filter((g) => !(g.as != null && g.hs != null) && !g.cancelled)
       .map((g) => ({ date: g.date, time: g.time, away: teamName[g.away]?.abb, home: teamName[g.home]?.abb, ...(g.po ? { po: true } : {}) })),
+    champion: data.champion ? (({ id, abb, name }) => ({ id, abb, name: nice(name) }))(data.teams.find((t) => String(t.id) === data.champion)) : null,
     playoffs: data.po?.games?.length ? { games: data.po.games.length, played: data.po.games.filter((g) => g.as != null && g.hs != null).length } : null,
     fetchedAt: data.meta.fetchedAt
   };

@@ -44,6 +44,7 @@
 .lcard-sc small { width: 100%; color: var(--mut); font-size: 12px; }
 .lcard-sc span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .lcard-sc b { margin-left: auto; white-space: nowrap; }
+.lcard-ch small { color: var(--acct, var(--mut)); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .meta { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--mut); font-size: 14px; }
 .meta b { color: var(--white); }
 .pl-lg .tbl-wrap + .tbl-wrap { margin-top: 10px; }

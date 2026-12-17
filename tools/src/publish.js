@@ -94,6 +94,54 @@ export function withPlayoffs(text, po) {
   try { const c = JSON.parse(out); return JSON.stringify(c.playoffs || null) === JSON.stringify(po || null) ? out : null; } catch { return null; }
 }
 
+/* Champions (owner, 2026-12-17; src/champions.js). The tools season of an NBHPA season (the active one first). */
+export const seasonOfNb = (env, nb) => env.DB.prepare("SELECT id, name, status FROM seasons WHERE nbhpa_season_id = ? ORDER BY status = 'active' DESC, id DESC LIMIT 1").bind(Number(nb) || 0).first();
+/** { slug: team id } of that season, or null when the tools have no such season (leagues.json then keeps its line). */
+export async function championsFor(env, nb) {
+  const s = await seasonOfNb(env, nb);
+  if (!s) return null;
+  const { results } = await env.DB.prepare('SELECT league, team_id FROM champions WHERE season_id = ? ORDER BY league').bind(s.id).all();
+  return Object.fromEntries(results.map((r) => [r.league, String(r.team_id)]));
+}
+/** leagues.json with its "champions" line for map (no line when map is empty). One line changes. null when it cannot. */
+export function withChampions(text, map) {
+  const eol = /\r\n/.test(text) ? '\r\n' : '\n', want = map || {};
+  let out = text.replace(/^[ \t]*"champions"[ \t]*:.*\r?\n/m, '');
+  if (Object.keys(want).length) {
+    if (!/^[ \t]*"seasonName"[ \t]*:.*\r?\n/m.test(out)) return null;
+    out = out.replace(/^([ \t]*"seasonName"[ \t]*:.*\r?\n)/m, (x) => x + '  "champions": ' + JSON.stringify(want) + ',' + eol);
+  }
+  try { return JSON.stringify(JSON.parse(out).champions || {}) === JSON.stringify(want) ? out : null; } catch { return null; }
+}
+/** leagues.json at the head of the branch (with the token: the exact commit; raw files by branch name can be minutes old). */
+export async function siteConfig(env) {
+  let at = branchOf(env);
+  if (env.GITHUB_TOKEN) { const ref = await gh(env, 'GET', '/git/ref/heads/' + at); if (ref.ok && ref.data && ref.data.object) at = ref.data.object.sha; }
+  return rawJson(env, at, 'leagues.json').catch(() => null);
+}
+/** One commit that changes leagues.json only: edit(text, cfg) gives the new text (null: refused). { commit, url } | { same } | { error }. */
+export async function writeLeagues(env, edit, message) {
+  const ref = await gh(env, 'GET', '/git/ref/heads/' + branchOf(env));
+  if (!ref.ok || !ref.data || !ref.data.object) return { error: 'github' };
+  const sha = ref.data.object.sha;
+  const r0 = await fetch(rawUrl(env, sha) + 'leagues.json', { headers: { 'User-Agent': 'ldhml-tools' } });
+  if (!r0.ok) return { error: 'github_leagues' };
+  const text = await r0.text();
+  let cfg; try { cfg = JSON.parse(text); } catch { return { error: 'github_leagues' }; }
+  const out = edit(text, cfg);
+  if (out == null) return { error: 'other_season' };
+  if (out === text) return { same: true, commit: null };
+  const base = await gh(env, 'GET', '/git/commits/' + sha);
+  if (!base.ok) return { error: 'github' };
+  const t = await gh(env, 'POST', '/git/trees', { base_tree: base.data.tree.sha, tree: [{ path: 'leagues.json', mode: '100644', type: 'blob', content: out }] });
+  if (!t.ok) return { error: 'github' };
+  const c = await gh(env, 'POST', '/git/commits', { message, tree: t.data.sha, parents: [sha] });
+  if (!c.ok) return { error: 'github' };
+  const r = await gh(env, 'PATCH', '/git/refs/heads/' + branchOf(env), { sha: c.data.sha, force: false });
+  if (!r.ok) return { error: r.status === 422 ? 'moved' : 'github' };
+  return { commit: c.data.sha, url: 'https://github.com/' + repoOf(env) + '/commit/' + c.data.sha };
+}
+
 export async function publishApi({ req, env, url, path, m, admin, audit }) {
   if (!path.startsWith('/refresh/')) return null;
   if (!isSuper(env, admin)) return fail(403, 'super_only');
@@ -154,13 +202,17 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     for (const s of leagues) if ([...byLeague[s]].filter((n) => n !== 'playoffs').length !== NEEDED) return fail(400, 'incomplete', { league: s });
     // leagues.json: the playoff season of the tools season, when it changed
     const want = await wantedPlayoffs(env, cfg);
-    let playoffsChanged = false;
-    if (want.same && JSON.stringify(cfg.playoffs || null) !== JSON.stringify(want.playoffs || null)) {
+    // and the champions picked in the tools (src/champions.js), when they changed (a pick saved without the token reaches the site here)
+    const champs = await championsFor(env, cfg.seasonId);
+    const playoffsChanged = want.same && JSON.stringify(cfg.playoffs || null) !== JSON.stringify(want.playoffs || null);
+    const champsChanged = !!champs && JSON.stringify(cfg.champions || {}) !== JSON.stringify(champs);
+    if (playoffsChanged || champsChanged) {
       const r0 = await fetch(rawUrl(env, b.base) + 'leagues.json', { headers: { 'User-Agent': 'ldhml-tools' } });
-      const text = r0.ok ? await withPlayoffs(await r0.text(), want.playoffs) : null;
+      let text = r0.ok ? await r0.text() : null;
+      if (text && playoffsChanged) text = withPlayoffs(text, want.playoffs);
+      if (text && champsChanged) text = withChampions(text, champs);
       if (!text) return fail(502, 'github_leagues');
       tree.push({ path: 'leagues.json', mode: '100644', type: 'blob', content: text });
-      playoffsChanged = true;
     }
 
     // one commit on top of the commit the browser started from; main moved meanwhile = refused (run again)
@@ -168,7 +220,7 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     if (!base.ok) return fail(502, 'github', { step: 'base', status: base.status });
     const t = await gh(env, 'POST', '/git/trees', { base_tree: base.data.tree.sha, tree });
     if (!t.ok) return fail(502, 'github', { step: 'tree', status: t.status });
-    const msg = 'Refresh data cache (' + leagues.join(', ') + ')' + (playoffsChanged ? '; playoff season ' + (want.playoffs ? want.playoffs.seasonId : 'removed') + ' in leagues.json' : '') +
+    const msg = 'Refresh data cache (' + leagues.join(', ') + ')' + (playoffsChanged ? '; playoff season ' + (want.playoffs ? want.playoffs.seasonId : 'removed') + ' in leagues.json' : '') + (champsChanged ? '; champions in leagues.json' : '') +
       '\n\nFrom the LDHML tools (admin, Données du site public): the steps of npm run fetch:force, run in the browser.';
     const c = await gh(env, 'POST', '/git/commits', { message: msg, tree: t.data.sha, parents: [b.base] });
     if (!c.ok) return fail(502, 'github', { step: 'commit', status: c.status });

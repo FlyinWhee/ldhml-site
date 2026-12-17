@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(await readFile(path.join(root, 'leagues.json'), 'utf8'));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function open(rel, answer) {
-  const html = await readFile(path.join(root, 'dist', rel, 'index.html'), 'utf8');
+async function open(rel, answer, edit) {
+  const html0 = await readFile(path.join(root, 'dist', rel, 'index.html'), 'utf8'), html = edit ? edit(html0) : html0;
   const errors = [], calls = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
@@ -190,6 +190,14 @@ assert.ok(nights >= 1, 'next game nights listed');
   w.close();
 }
 // a person who plays in both sections keeps one id of ours in both
+// the champion of a league (owner, 2026-12-17; picked in the tools): a line on its league card, the team a link to its page
+{
+  const s = cfg.sections[0], lg = cfg.leagues.find((l) => l.section === s.key), tm = JSON.parse(await readFile(path.join(root, 'data', lg.slug, 'teams.json'), 'utf8'))[0];
+  const { d, errors } = await open(s.path, null, (h) => h.replace('"champion":null', JSON.stringify({ champion: { id: tm.id, abb: tm.abb, name: tm.name } }).slice(1, -1)));
+  const ch = d.querySelector('.lcard[data-slug="' + lg.slug + '"] .lcard-ch');
+  assert.ok(ch && ch.querySelector('a[href$="#team-' + tm.id + '"]') && !errors.length, 'champion line on the league card, with a link to the team');
+  assert.equal(d.querySelectorAll('.lcard-ch').length, 1, 'only the league with a champion');
+}
 const both = Object.entries(seenIn).filter(([, v]) => v.length > 1);
 assert.ok(both.length > 0, 'some people play in both sections (same id in both)');
 assert.ok(cfg.leagues.every((l) => cfg.sections.some((s) => s.key === l.section)), 'every league has a section');

@@ -10,6 +10,7 @@ import { gamesApi, nbhpaPlan } from './games.js';
 import { adminsApi, ensureSuperAdmin, isSuper } from './admins.js';
 import { isDemo, demoAdminLogin } from './demo.js';
 import { publishApi } from './publish.js';
+import { championsApi } from './champions.js';
 import { paymentApi, deleteFor } from './payments.js';
 import { today as todayIs } from './clock.js';
 
@@ -69,6 +70,9 @@ export async function adminApi(req, env, url) {
   // ---- the stats site data refresh (super admins; the browser reads NBHPA, this commits to GitHub): src/publish.js ----
   const pub = await publishApi({ req, env, url, path, m, admin, audit: (action, target, detail) => audit(env, admin, action, target, detail) });
   if (pub) return pub;
+  // ---- champions (owner, 2026-12-17): picked here, written into leagues.json for the stats site: src/champions.js ----
+  const champ = await championsApi({ req, env, url, path, m, admin, seasonData, audit: (action, target, detail) => audit(env, admin, action, target, detail) });
+  if (champ) return champ;
 
   // ---- seasons ----
   // An NBHPA season no.: null when empty, false when not a positive whole number. The playoffs have their own NBHPA

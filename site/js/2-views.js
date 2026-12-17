@@ -210,8 +210,18 @@
   var nightHref = function (n) { return '#schedule-' + n.date; };
   /* A night of playoff games only says "Séries" once, in its header. */
   var allPo = function (n) { return { noPo: n.games.every(function (g) { return g.po; }) }; };
+  /* The champion of the season (owner, 2026-12-17): picked in the tools, NBHPA does not give it (D.champion, from leagues.json).
+   * One card, the whole card opens the team page: home and playoffs pages. A chip on the team page. */
+  var TROPHY = '<svg class="troph" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5v1A3.5 3.5 0 0 0 8 10.5M16 6h3.5v1a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/></svg>';
+  var champTeam = function () { return D.champion && T[D.champion] || null; };
+  function championCard() {
+    var tm = champTeam(); if (!tm) return '';
+    var po = PO.on && PO.rec[tm.id];
+    return '<a class="champ" href="#team-' + esc(tm.id) + '">' + crest(tm.abb, 'lg') + '<span class="champ-t"><span class="kick">' + TROPHY + esc(t('champOf', { s: season() })) + '</span><b class="champ-n">' + esc(tm.name) + '</b>' +
+      '<span class="sub num">' + (po ? t('poCol') + ' ' + po.w + '-' + po.l + '-' + po.t + ' · ' : '') + t('seasonCol') + ' ' + recOf(tm.id) + ' · ' + ord(tm.pos) + '</span></span></a>';
+  }
   function viewHome() {
-    return '<div class="home">' + meHtml() + homeNights().map(function (n, i) { return nightSec(n, !i); }).join('') + '</div>';
+    return '<div class="home">' + championCard() + meHtml() + homeNights().map(function (n, i) { return nightSec(n, !i); }).join('') + '</div>';
   }
   /* "Moi" without a chosen player (or one who does not play in this league). With one: the tab opens the player page. */
   function viewMe() { return '<div class="narrow">' + whoHtml() + (ME && !meHere() ? '<p class="note"><button type="button" class="btn o" data-me="">' + t('unlinkMe') + '</button></p>' : '') + '</div>'; }
@@ -235,7 +245,7 @@
   };
   function viewPlayoffs() {
     if (!D.po) return viewNotFound();
-    var head = '<p class="kick">' + esc(season()) + '</p>' + title1(t('playoffs'));
+    var head = '<p class="kick">' + esc(season()) + '</p>' + title1(t('playoffs')) + championCard();
     if (!PO.on) return head + '<p class="empty">' + t('noData') + '</p>';
     var td = todayStr(), nights = NIGHTS.filter(function (n) { return n.po; });
     var up = nights.filter(function (n) { return n.date >= td; }), res = nights.filter(function (n) { return n.date < td; }).reverse();
@@ -374,7 +384,7 @@
     var nx = allGames.filter(function (g) { return (g.away === tm.id || g.home === tm.id) && !g.cancelled && !played(eff(g)) && g.date >= todayStr(); })[0];
     var head = '<header class="phead">' + crest(tm.abb, 'lg') + '<div>' + title1(tm.name) +
       '<p class="sub num"><a class="tl" href="#standings">' + ord(tm.pos) + '</a> · ' + recOf(tm.id) + ' · ' + tm.pts + ' pts · ' + L('diff')[0] + ' ' + signed(tm.diff) + '</p></div></header>' +
-      '<div class="pbar">' + formHtml(tm.id) + (tm.abb === myTeam() ? '<span class="mine-t">★ ' + t('yourTeam') + '</span>' : '') +
+      '<div class="pbar">' + formHtml(tm.id) + (champTeam() === tm ? '<span class="champ-chip">' + TROPHY + esc(t('champOf', { s: season() })) + '</span>' : '') + (tm.abb === myTeam() ? '<span class="mine-t">★ ' + t('yourTeam') + '</span>' : '') +
       (nx ? '<a class="lnk nx" href="#game-' + nx.id + '">' + t('nextShort') + ' : ' + esc(fmtShort(nx.date) + ' ' + fTime(nx.time)) + ' →</a>' : '') + '</div>' +
       (po ? '<div class="controls comps">' + compBar({ all: rec(both), season: rec(tm), po: rec(po) }) + '</div>' : '') +
       '<p class="note num">' + L('gf')[1] + ' ' + st.gf + ' · ' + L('ga')[1] + ' ' + st.ga + ' · ' + t('gfpg') + ' ' + (st.gp ? f2(st.gf / st.gp) : '0.00') + (mode !== 'season' ? ' · <a class="lnk" href="#playoffs">' + t('allPlayoffs') + ' →</a>' : '') + '</p>';

@@ -1088,6 +1088,31 @@ assert.equal(w.scrollY, 0, 'a link to a page seen before is a new visit: the top
   for (let i = 0; i < 100 && !d.querySelector('[data-rf-go]'); i++) await wait(30);
   assert.ok(/Retro : refusé, les données en place restent/.test(logText()) && /rien à publier/.test(logText()), 'bad NBHPA answer: refused, nothing published\n' + logText());
   assert.equal(gh.trees.length, 1, 'nothing published after a bad answer');
+  // champions (owner, 2026-12-17): picked in Configuration, written into leagues.json by one commit (no NBHPA, no refresh)
+  {
+    const lg0 = season.leagues[0], t0 = lg0.teams[0];
+    gh.trees.length = 0; gh.refs.length = 0;
+    w.location.hash = '#/audit'; await wait(150); w.location.hash = '#/config'; await wait(300);
+    const sel = d.querySelector('[data-champ="' + lg0.slug + '"]');
+    assert.ok(sel && sel.options.length === lg0.teams.length + 1, 'Configuration: a champion list per league, with its teams');
+    sel.value = String(t0.id); sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+    for (let i = 0; i < 100 && !gh.refs.length; i++) await wait(20);
+    const lj = gh.trees[0] && gh.trees[0].tree;
+    assert.ok(lj && lj.length === 1 && lj[0].path === 'leagues.json' && JSON.parse(lj[0].content).champions[lg0.slug] === String(t0.id), 'a pick: one commit, leagues.json only, with the champion');
+    const before = await readFile(path.join(root, 'leagues.json'), 'utf8');
+    assert.deepEqual(lj[0].content.split(/\r?\n/).filter((l) => !/"champions"/.test(l)), before.split(/\r?\n/).filter((l) => !/"champions"/.test(l)), 'only the champions line changes');
+    assert.ok(await DB.prepare("SELECT 1 FROM audit WHERE action = 'champion.set' AND detail LIKE ?").bind('%' + t0.id + '%').first(), 'a pick is in the log');
+    r = await call('/api/admin/champions', { cookie: jar.c });
+    assert.ok(r.status === 200 && r.data.champions[lg0.slug].team_id === String(t0.id) && r.data.season, 'the pick is kept');
+    assert.equal((await call('/api/admin/champions', { method: 'POST', cookie: jar.c, body: { league: lg0.slug, team_id: 'nope' } })).status, 400, 'a team of another league: refused');
+    r = await call('/api/admin/champions', { method: 'POST', cookie: jar.c, body: { league: lg0.slug, team_id: '' } });
+    assert.ok(r.status === 200 && r.data.reason === 'same' && gh.trees.length === 1, 'no champion, and leagues.json has none: no commit');
+    const { withChampions } = await import('../src/publish.js');
+    const withOne = withChampions(before, { [lg0.slug]: String(t0.id) });
+    assert.ok(withOne && withChampions(withOne, {}) === before, 'no champion any more: the line goes, the rest stays');
+    assert.ok(!(await DB.prepare('SELECT 1 FROM champions').first()), 'no champion any more: the row goes');
+    gh.trees.length = 1; gh.refs.length = 1;
+  }
   // a captain or a plain admin cannot; no token: "not set up"
   const supers = env.SUPER_ADMINS; env.SUPER_ADMINS = 'root@example.test';
   r = await call('/api/admin/refresh/base', { cookie: jar.c }); env.SUPER_ADMINS = supers;

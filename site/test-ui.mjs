@@ -10,7 +10,9 @@ const slug = process.argv[2] || 'retro';
 const cfg = JSON.parse(await readFile(path.join(root, 'leagues.json'), 'utf8'));
 const lgc = cfg.leagues.find((l) => l.slug === slug);
 const rel = cfg.sections.find((s) => s.key === lgc.section).path + '/' + (lgc.path || lgc.slug);
-const html = await readFile(path.join(root, 'dist', rel, 'index.html'), 'utf8');
+// Retro: a champion picked in the tools (leagues.json "champions"), to test the card; the other leagues have none.
+const champId = slug === 'retro' ? JSON.parse(await readFile(path.join(root, 'data', slug, 'teams.json'), 'utf8')).at(-1).id : null;
+const html = (await readFile(path.join(root, 'dist', rel, 'index.html'), 'utf8')).replace('"champion":null', JSON.stringify({ champion: champId }).slice(1, -1));
 const errors = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
@@ -66,6 +68,14 @@ assert.equal(ribDays.length, nightsAll.size, 'ribbon holds every night');
 assert.equal(w.document.querySelectorAll('#ribbon button[data-rib]').length, 2, 'ribbon has an arrow at each end');
 { const sc = w.document.querySelector('#ribbon .rib-sc'); let by = 0; sc.scrollBy = (o) => { by = o.left; }; Object.defineProperty(sc, 'clientWidth', { value: 1000 });
   w.document.querySelector('[data-rib="1"]').click(); assert.ok(by > 0, 'right arrow moves the ribbon'); w.document.querySelector('[data-rib="-1"]').click(); assert.ok(by < 0, 'left arrow moves it back'); }
+// 1e. the champion: a card on the home and playoffs pages that opens the team page, a chip on that team page; nothing without one
+await go('#home');
+if (champId) {
+  assert.ok(w.document.querySelector('#main a.champ[href="#team-' + champId + '"]'), 'champion card on the home page');
+  if (D0.po) { await go('#playoffs'); assert.ok(w.document.querySelector('#main a.champ'), 'champion card on the playoffs page'); }
+  await go('#team-' + champId); assert.ok(w.document.querySelector('#main .champ-chip'), 'champion chip on its team page');
+  await go('#team-' + D0.teams[0].id); assert.ok(D0.teams[0].id === champId || !w.document.querySelector('#main .champ-chip'), 'no chip on another team');
+} else assert.ok(!w.document.querySelector('#main .champ'), 'no champion: no card');
 // 1d. "#teams" (old links) opens the standings, which are the team list
 await go('#teams');
 assert.equal(w.document.querySelectorAll('#main .tbl tbody tr').length, data.teams.length, 'the standings list every team');
