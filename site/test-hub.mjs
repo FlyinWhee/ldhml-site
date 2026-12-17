@@ -8,14 +8,14 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(await readFile(path.join(root, 'leagues.json'), 'utf8'));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function open(rel, answer, edit) {
+async function open(rel, answer, edit, now) {
   const html0 = await readFile(path.join(root, 'dist', rel, 'index.html'), 'utf8'), html = edit ? edit(html0) : html0;
   const errors = [], calls = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
   const dom = new JSDOM(html, {
     runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, url: 'https://example.test/' + (rel ? rel + '/' : ''),
-    beforeParse(win) { win.LDHML_NOW = '2026-10-09T10:00:00'; win.scrollTo = () => {}; win.fetch = async (u) => { calls.push(String(u)); return answer ? answer(String(u)) : { ok: false, status: 403 }; }; }
+    beforeParse(win) { win.LDHML_NOW = now || '2026-10-09T10:00:00'; win.scrollTo = () => {}; win.fetch = async (u) => { calls.push(String(u)); return answer ? answer(String(u)) : { ok: false, status: 403 }; }; }
   });
   await wait(300);
   const d = dom.window.document;
@@ -197,6 +197,11 @@ assert.ok(nights >= 1, 'next game nights listed');
   const ch = d.querySelector('.lcard[data-slug="' + lg.slug + '"] .lcard-ch');
   assert.ok(ch && ch.querySelector('a[href$="#team-' + tm.id + '"]') && !errors.length, 'champion line on the league card, with a link to the team');
   assert.equal(d.querySelectorAll('.lcard-ch').length, 1, 'only the league with a champion');
+  // the entry page, once that league has no game left: the champion takes the place of "season over" (plain text: the row is one link)
+  const e = await open('', null, (h) => h.replace(/"champion":\{[^}]*\}/g, '"champion":null').replace('"champion":null', JSON.stringify({ champion: { id: tm.id, abb: tm.abb, name: tm.name } }).slice(1, -1)), '2027-06-01T10:00:00');
+  const rows = [...e.d.querySelectorAll('.lrow')], row = rows.find((r) => r.getAttribute('href').includes(lg.slug));
+  assert.ok(row && row.querySelector('.lrow-ch') && row.textContent.includes(tm.name) && !row.querySelector('.lrow-ch a') && !e.errors.length, 'entry page: the champion on the league row, no link inside the row link');
+  assert.equal(e.d.querySelectorAll('.lrow-ch').length, 1, 'entry page: only the league with a champion');
 }
 const both = Object.entries(seenIn).filter(([, v]) => v.length > 1);
 assert.ok(both.length > 0, 'some people play in both sections (same id in both)');

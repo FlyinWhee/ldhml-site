@@ -319,6 +319,12 @@ a.kv:hover { background: var(--card); }
 .ng .icobtn { position: absolute; right: 14px; top: 14px; }
 .nonext { margin: 0; }
 .myse .tiles { padding: 12px 14px; }
+.myse-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 12px 14px; }
+.myse-c { display: grid; gap: 7px; padding: 9px 10px 10px; border: 1px solid var(--line2); border-radius: 6px; background: var(--card); min-width: 0; }
+.mini { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px; }
+.mini > div { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.mini dt { font: 700 10px/1.2 var(--f-text); letter-spacing: .08em; color: var(--mut); }
+.mini .led { max-width: 100%; }
 .whoc { display: grid; gap: 10px; padding: 20px 18px; }
 .whoc .ph { justify-self: start; margin: 0 0 4px 6px; font-size: 26px; }
 .whoc .note { margin: 0; }

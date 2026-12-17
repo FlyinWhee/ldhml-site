@@ -105,10 +105,18 @@ function nextNights(list) {
 }
 
 var gmCount = function (n) { return n + ' ' + (n === 1 ? t('gm') : t('gms')); };
+/* The season is over and the league has its champion (picked in the tools): the champion takes the place of "season over".
+ * Plain text: the whole row is one link to the league, whose home page has the champion card. */
+var TROPHY = '<svg class="troph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5v1A3.5 3.5 0 0 0 8 10.5M16 6h3.5v1a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/></svg>';
+function champLine(l) {
+  if (!l.champion) return '';
+  var tm = Object.assign({}, teamOf(l, l.champion.abb), l.champion);
+  return '<span class="lrow-ch">' + TROPHY + esc(t('champions')) + ' · ' + window.LDLook.abbLink(tm, l.slug, null) + ' <b>' + esc(tm.name || tm.abb) + '</b></span>';
+}
 /* One row per league: its next game night. A playoff night opens the playoff page of the league. */
 function leagueRow(l, href, r) {
   return '<a class="lrow" data-t="' + esc(l.theme) + '" href="' + esc(href) + '">' + logoMark(l.logo) + '<span class="lrow-n"><b>' + esc(l.short) + (r && r.po ? ' <span class="potag">' + t('po') + '</span>' : '') + '</b><small>' +
-    (r ? (r.isToday ? '<em>' + t('tonight') + '</em>' : esc(fmtShort(r.date))) + ' · ' + esc(fTime(r.first)) + ' · ' + gmCount(r.n) : t('noNext')) + '</small></span><span class="go" aria-hidden="true">›</span></a>';
+    (r ? (r.isToday ? '<em>' + t('tonight') + '</em>' : esc(fmtShort(r.date))) + ' · ' + esc(fTime(r.first)) + ' · ' + gmCount(r.n) : champLine(l) || t('noNext')) + '</small></span><span class="go" aria-hidden="true">›</span></a>';
 }
 function nightHtml(list, prefix) {
   var rows = nextNights(list);

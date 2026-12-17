@@ -172,8 +172,17 @@ if (poGames.some((g) => g.as != null)) {
   assert.ok(logDates().length && logDates().every((id) => poGames.some((g) => g.id === id)), 'player page follows the choice: playoff games only');
   // the total of a person = season + playoffs (tiles: games, goals, assists, points)
   const tiles = () => [...w.document.querySelectorAll('.pside .tiles .led')].map((x) => Number(x.getAttribute('aria-label')));
+  const pkind = [...w.document.querySelectorAll('.pside .tiles dt')].slice(0, 4).map((x) => x.textContent).join();
   const tp = tiles(); await press('season'); const ts = tiles(); await press('all'); const ta = tiles();
   if (ta.length === 4 && ts.length === 4 && tp.length === 4) assert.deepEqual(ta, ts.map((x, i) => x + tp[i]), 'player page: total = season + playoffs');
+  // "Ta saison" (home, "C'est moi"): the season and the playoffs, both, each with its label
+  const meClick = async (v) => { const b = w.document.createElement('button'); b.setAttribute('data-me', v); w.document.getElementById('main').append(b); b.click(); await wait(); };
+  await meClick(one); await go('#home');
+  const grp = [...w.document.querySelectorAll('.myse .myse-c')], led = (g) => [...g.querySelectorAll('.led')].map((x) => Number(x.getAttribute('aria-label')));
+  assert.equal(grp.length, 2, '"Ta saison": two groups, the season and the playoffs');
+  const kind = (g) => [...g.querySelectorAll('dt')].map((x) => x.textContent).join();
+  if (ts.length === 4 && tp.length === 4 && kind(grp[0]) === pkind) assert.deepEqual([led(grp[0]), led(grp[1])], [ts, tp], '"Ta saison": the season numbers, then the playoff numbers');
+  await meClick('');
   await go('#players'); assert.ok(!w.document.querySelector('[data-set="comp.v=all"]') && w.document.querySelector('[data-set="comp.v=season"][aria-pressed="true"]'), 'Stats: no total, the season instead');
   await press('po');
   for (const h of ['#players', '#goalies', '#leaders']) { await go(h); assert.ok(main().length > 100 && w.document.querySelector('[data-set="comp.v=po"][aria-pressed="true"]'), h + ' shows the playoffs'); }

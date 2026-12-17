@@ -194,9 +194,14 @@
   }
   /* The season in short: the key numbers, the team, the last game. The ranks and the rest are on the "Moi" page. */
   function mySeasonHtml(p, tm) {
-    var gk = goalieFirst(p), s = gk ? p.goalie || p.poG : p.skater || p.poS; if (!s) return '';
+    var gk = goalieFirst(p), s = gk ? p.goalie : p.skater, ps = poPart(p.id, gk ? 'g' : 's'), tl = gk ? gkTiles : skTiles; if (!s && !ps) return '';
+    /* Season and playoffs (owner, 2026-12-17): two wide cells side by side, four small numbers each, on every screen. */
+    var four = function (x) { return gk ? [[L('gp')[0], x.gp, L('gp')[1]], [L('w')[0], x.w, L('w')[1]], [L('svp')[0], x.sa ? pct(x.pct) : '-', L('svp')[1]], [L('gaa')[0], f2(x.gaa), L('gaa')[1]]]
+      : [[L('gp')[0], x.gp, L('gp')[1]], [L('g')[0], x.g, L('g')[1]], [L('a')[0], x.a, L('a')[1]], [L('pts')[0], x.p, L('pts')[1]]]; };
+    var cell = function (lab, x) { return '<div class="myse-c"><span class="lab">' + esc(lab) + '</span><dl class="mini">' + four(x).map(function (k) { return '<div><dt title="' + esc(k[2]) + '">' + esc(k[0]) + '</dt><dd>' + led(k[1], '', 20) + '</dd></div>'; }).join('') + '</dl></div>'; };
+    var nums = s && ps ? '<div class="myse-b">' + cell(t('seasonCol'), s) + cell(t('poCol'), ps) + '</div>' : s ? tl(s) : '<div class="myse-b">' + cell(t('poCol'), ps) + '</div>';
     var x = (gk ? (PO.logG[p.id] || []).concat(logG[p.id] || []) : (PO.logS[p.id] || []).concat(logS[p.id] || [])).slice().sort(byDateDesc)[0];
-    return '<article class="box myse"><div class="lc-h"><h3>' + t('yourSeason') + '</h3><a href="#me">' + t('yourPage') + ' →</a></div>' + (gk ? gkTiles(s) : skTiles(s)) +
+    return '<article class="box myse"><div class="lc-h"><h3>' + t('yourSeason') + '</h3><a href="#me">' + t('yourPage') + ' →</a></div>' + nums +
       (tm ? '<div class="kv"><a class="tl" href="#team-' + tm.id + '">' + esc(tm.name) + ' · ' + ord(tm.pos) + ' · ' + recOf(tm.id) + '</a>' + formHtml(tm.id) + '</div>' : '') +
       (x ? kv(t('lastGame') + ' · ' + esc(fmtShort(x.game.date)) + ' ' + t('vsS') + ' ' + esc(abbOfTeam(x.opp)), gk ? x.sv + '/' + x.sa : x.g + ' ' + L('g')[0] + ' · ' + x.a + ' ' + L('a')[0], '#game-' + x.game.id) : '') + '</article>';
   }

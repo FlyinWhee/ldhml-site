@@ -16,6 +16,10 @@
 .lrow-n .potag { margin-left: 8px; font-size: 10px; vertical-align: 2px; }
 .lrow-n small { color: var(--mut); font-size: 13px; }
 .lrow-n em { font-style: normal; font-weight: 700; color: var(--acct); }
+.lrow-ch { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--acct); font-weight: 700; }
+.lrow-ch .troph { flex: none; }
+.lrow-ch .tchip { flex: none; }
+.lrow-n .lrow-ch b { font: 600 13px/1.2 var(--f-text); text-transform: none; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scards, .lcards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); align-items: start; }
 .scards { margin-top: 18px; }
 .lcards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
