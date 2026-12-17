@@ -58,7 +58,7 @@ Fonts: Saira italic (titles), Inter (text). Scores use the SVG digits of `led()`
 
 ### Accents (`site/themes.mjs`)
 One small table: per league `acc`/`acct` (accent, and the same for text) and `acc2`/`acc2t`. The owner may go to one accent for every league later: give every line the same values. `themeCss()` colours a page (`:root[data-league]`), `cardCss()` a block (`[data-t]`).
-The tools do **not** use this file: they keep the old look, frozen in `tools/site-classic.css`.
+The tools do **not** use this file: they keep the old layout in `tools/site-classic.css`, with the same colours and fonts (Dek Mixte, dark only). A new colour or font here goes there by hand.
 Team colors: `shared/look.js` (`LDLook`), the same on every page. Retro uses a fixed table (`COLORS` there, from the artwork); other leagues use a stable colour made from the code.
 
 ## Entry page and section pages (`site/hub/`)

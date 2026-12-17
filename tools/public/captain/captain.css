@@ -15,14 +15,14 @@
 /* ---------- the dashboard ---------- */
 .cp-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 10px 0 14px; }
 .cp-team { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.cp-team .tcell { font: 600 34px/1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; }
+.cp-team .tcell { font: italic 900 21px/1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; }
 .cp-team .tcell .crest { width: 48px; height: 48px; }
 .cp-ask { margin: 0; }
 .cp-ask .ta-btn { min-height: 52px; font-size: 22px; padding: 0 26px; }
 .cp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
 .cp-kpi { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); min-width: 0; }
-.cp-kl { font: 500 13px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.cp-kv { font: 600 34px/1 var(--f-display); text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.cp-kl { font: 700 10px/1 var(--f-text); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cp-kv { font: italic 900 21px/1 var(--f-display); text-transform: uppercase; font-variant-numeric: tabular-nums; }
 .cp-kv small { font-size: 20px; color: var(--muted); }
 .cp-ks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--muted); }
 .cp-k-next { border-top: 3px solid var(--ball); }
@@ -32,7 +32,7 @@
 .cp-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .cp-col { display: grid; gap: 16px; min-width: 0; }
 .cp-panel { border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
-.cp-ph { font: 600 22px/1 var(--f-display); text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+.cp-ph { font: italic 900 15px/1 var(--f-display); text-transform: uppercase; letter-spacing: .04em; margin: 0; }
 .cp-panel .bd-reqs { margin: 0; }
 .cp-panel .ta-add { margin: 4px 0 0; }
 .cp-roster .ta-roster { width: 100%; }

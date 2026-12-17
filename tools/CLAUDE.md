@@ -69,4 +69,4 @@ node tools/scripts/seed-local.mjs --demo   also FAKE salaries (from stats; goali
 ```
 `tools/.dev.vars` (git-ignored): `CODE_PEPPER=<any 16+ characters>`, `DEV=1` and `SUPER_ADMINS=you@example.com` (comma-separated; the super admins manage the other admins in Configuration).
 
-**Look:** `assets/site.css` is built from `tools/site-classic.css`, the site CSS from before the December 2026 redesign (frozen). Changes to `site/style.css` do not reach the tools. Change the tools look in `site-classic.css`.
+**Look:** `assets/site.css` is built from `tools/site-classic.css`: the layout of the site CSS from before the December 2026 redesign, with the redesign colours and fonts (owner, 2026-12-17: Dek Mixte tokens in `:root`, dark only, Saira italic 900 titles, Inter text, slanted stripe under the top bar). Changes to `site/style.css` do not reach the tools. Change the tools look in `site-classic.css`; keep the colours in step with `site/style.css`.
