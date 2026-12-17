@@ -1,5 +1,5 @@
 {
-  "next": 269,
+  "next": 288,
   "people": [
     {"id":"L0001","nid":"181226","name":"Alain Galipeault","sex":"m","pids":["588373"],"since":"Automne 2026"},
     {"id":"L0002","nid":"111261","name":"Alex Landry","sex":"f","pids":["295690"],"since":"Automne 2026"},
@@ -171,7 +171,7 @@
     {"id":"L0168","nid":"99093","name":"Mychel Langelier","sex":"m","pids":["245475"],"since":"Automne 2026"},
     {"id":"L0169","nid":"99210","name":"Mylène Morin","sex":"f","pids":["245717"],"since":"Automne 2026"},
     {"id":"L0170","nid":"186713","name":"Nadia Ouellet","sex":"f","pids":["555829"],"since":"Automne 2026"},
-    {"id":"L0171","nid":"43401","name":"Nancy Bellerose","sex":"f","pids":["296745"],"since":"Automne 2026"},
+    {"id":"L0171","nid":"43401","name":"Nancy Bellerose","sex":"f","pids":["244558","296745"],"since":"Automne 2026"},
     {"id":"L0172","nid":"128785","name":"Nathan Chretien","sex":"m","pids":["338723"],"since":"Automne 2026"},
     {"id":"L0173","nid":"73870","name":"Neil Brian Gacula","sex":"m","pids":["267659"],"since":"Automne 2026"},
     {"id":"L0174","nid":"159165","name":"Nicolas Brosseau","sex":"m","pids":["466397"],"since":"Automne 2026"},
@@ -268,6 +268,25 @@
     {"id":"L0265","nid":"203042","name":"Jérémie Picard","sex":"m","pids":["603595"],"since":"Automne 2026"},
     {"id":"L0266","nid":"117093","name":"Kevin Parent","sex":"m","pids":["304289"],"since":"Automne 2026"},
     {"id":"L0267","nid":"198402","name":"Louis-charles Gravel","sex":"m","pids":["587963"],"since":"Automne 2026"},
-    {"id":"L0268","nid":"111147","name":"Vincent Marcil bissonnette","sex":"m","pids":["301294"],"since":"Automne 2026"}
+    {"id":"L0268","nid":"111147","name":"Vincent Marcil bissonnette","sex":"m","pids":["301294"],"since":"Automne 2026"},
+    {"id":"L0269","nid":"124434","name":"Anthony Marotta","sex":"m","pids":["598658"],"since":"Automne 2026"},
+    {"id":"L0270","nid":"69736","name":"Cédric Domingue","sex":"m","pids":["245198"],"since":"Automne 2026"},
+    {"id":"L0271","nid":"133668","name":"David Payette","sex":"m","pids":["362663"],"since":"Automne 2026"},
+    {"id":"L0272","nid":"43637","name":"Elizabeth Desrochers","sex":"f","pids":["244565"],"since":"Automne 2026"},
+    {"id":"L0273","nid":"167950","name":"Émile Hénault","sex":"m","pids":["496961"],"since":"Automne 2026"},
+    {"id":"L0274","nid":"50668","name":"Eugène Francoeur-Morin","sex":"m","pids":["148339"],"since":"Automne 2026"},
+    {"id":"L0275","nid":"50161","name":"Gabriel Deslauriers","sex":"m","pids":["342290"],"since":"Automne 2026"},
+    {"id":"L0276","nid":"117721","name":"Gabriel Desrochers","sex":"m","pids":["305785"],"since":"Automne 2026"},
+    {"id":"L0277","nid":"137636","name":"Jean maxime Lefrancois","sex":"m","pids":["365730"],"since":"Automne 2026"},
+    {"id":"L0278","nid":"218907","name":"Jean-François Damphousse","sex":"m","pids":["644885"],"since":"Automne 2026"},
+    {"id":"L0279","nid":"180629","name":"Josée Mathieu","sex":"f","pids":["534874"],"since":"Automne 2026"},
+    {"id":"L0280","nid":"45834","name":"Marc St-amand","sex":"m","pids":["273196"],"since":"Automne 2026"},
+    {"id":"L0281","nid":"46135","name":"Marie Pier Lessard","sex":"f","pids":["316543"],"since":"Automne 2026"},
+    {"id":"L0282","nid":"140613","name":"Martin Dumais","sex":"m","pids":["473076"],"since":"Automne 2026"},
+    {"id":"L0283","nid":"117443","name":"Mylène Bellehumeur","sex":"f","pids":["317823"],"since":"Automne 2026"},
+    {"id":"L0284","nid":"87597","name":"Nancy Muise","sex":"f","pids":["296784"],"since":"Automne 2026"},
+    {"id":"L0285","nid":"117170","name":"Serge St-Pierre","sex":"m","pids":["301539"],"since":"Automne 2026"},
+    {"id":"L0286","nid":"95020","name":"Sonia St-Amour","sex":"f","pids":["267855"],"since":"Automne 2026"},
+    {"id":"L0287","nid":"97874","name":"Tommy Lapointe","sex":"m","pids":["317728"],"since":"Automne 2026"}
   ]
 }
