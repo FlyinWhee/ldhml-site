@@ -9,7 +9,6 @@ Status as of 2026-10-15.
 
 ## Redesign (December 2026)
 - **Admin refresh and the playoffs:** fixed and deployed (2026-12-15; cause in `docs/gotchas.md`, "An admin tab keeps old scripts"). Deployed from `main` plus this fix only; the fix is committed on `redesign`, so **do not deploy the tools from `main` before the merge**. Still to see: a real refresh from the admin that saves the playoffs.
-- **PREVIEW ONLY: Top Gun is the Retro champion in `leagues.json` on `redesign`** (owner, 2026-12-17: to see the card). Remove that line before `redesign` goes to `main` again; the real champions come from the admin (Configuration > Champions).
 - **The public site refresh runs only from admin.ldhml.com (2026-12-17).** The demo published the 17 December refresh with its old steps (no playoffs; only the dates changed). The demo can no longer publish (code on `redesign`; its `GITHUB_TOKEN` secret must be deleted). The real tools need their own `GITHUB_TOKEN` (the owner sets it; see `operations.md`).
 - **The live admin is basically empty (owner, 2026-12-15): to tackle soon.** No live season yet (`/api/public/season` answers `season: null`). The refresh then uses the playoff no. of `leagues.json`.
 - **One accent for every league?** The owner may decide later (`site/themes.mjs`).
