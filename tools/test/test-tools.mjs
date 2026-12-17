@@ -1106,10 +1106,12 @@ assert.equal(w.scrollY, 0, 'a link to a page seen before is a new visit: the top
     assert.ok(r.status === 200 && r.data.champions[lg0.slug].team_id === String(t0.id) && r.data.season, 'the pick is kept');
     assert.equal((await call('/api/admin/champions', { method: 'POST', cookie: jar.c, body: { league: lg0.slug, team_id: 'nope' } })).status, 400, 'a team of another league: refused');
     r = await call('/api/admin/champions', { method: 'POST', cookie: jar.c, body: { league: lg0.slug, team_id: '' } });
-    assert.ok(r.status === 200 && r.data.reason === 'same' && gh.trees.length === 1, 'no champion, and leagues.json has none: no commit');
+    const hadLine = /"champions"/.test(before);   // leagues.json of this checkout may already name champions
+    if (hadLine) assert.ok(r.status === 200 && r.data.commit && !('champions' in JSON.parse(gh.trees[1].tree[0].content)), 'no champion any more: the line goes');
+    else assert.ok(r.status === 200 && r.data.reason === 'same' && gh.trees.length === 1, 'no champion, and leagues.json has none: no commit');
     const { withChampions } = await import('../src/publish.js');
-    const withOne = withChampions(before, { [lg0.slug]: String(t0.id) });
-    assert.ok(withOne && withChampions(withOne, {}) === before, 'no champion any more: the line goes, the rest stays');
+    const bare = withChampions(before, {}), withOne = withChampions(bare, { [lg0.slug]: String(t0.id) });
+    assert.ok(bare && !/"champions"/.test(bare) && withOne && withChampions(withOne, {}) === bare, 'no champion any more: the line goes, the rest stays');
     assert.ok(!(await DB.prepare('SELECT 1 FROM champions').first()), 'no champion any more: the row goes');
     gh.trees.length = 1; gh.refs.length = 1;
   }
