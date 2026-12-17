@@ -253,11 +253,12 @@ assert.equal(w.document.documentElement.getAttribute('data-league'), data.league
 await go('#home');
 assert.ok(w.document.getElementById('top').textContent.includes(data.league.short), 'brand shows the league name');
 const menu = [...w.document.querySelectorAll('.lgsw-m a[data-t]')];
-assert.equal(menu.length, data.registry.length, 'the league menu lists every league of the section');
-assert.equal(menu.find((a) => a.getAttribute('aria-current')).getAttribute('href'), '../' + (lgc.path || slug) + '/', 'the menu marks the current league');
-assert.ok(w.document.querySelector('.lgsw-m a[href="../"]') && w.document.querySelector('.lgsw-m a[href="../../"]'), 'the menu links to the section and to the entry page');
+assert.equal(menu.length, cfg.leagues.length, 'the league menu lists every league of every section');
+assert.equal(menu.find((a) => a.getAttribute('aria-current')).getAttribute('href'), '../../' + rel + '/', 'the menu marks the current league');
+assert.equal(w.document.querySelectorAll('.lgsw-m a').length, cfg.leagues.length, 'the menu lists every league, and nothing else');
+assert.ok(w.document.querySelector('.lgsw-m a[aria-current="page"]'), 'the menu marks this league');
 assert.ok(data.registry.every((l) => l.path && cfg.leagues.find((c) => c.slug === l.slug).section === lgc.section), 'the menu lists only the leagues of this section');
-assert.ok(!w.document.querySelector('#foot a') && w.document.querySelector('#foot [data-lang]'), 'the footer has the language only');
+assert.ok(w.document.querySelector('#foot a[href="../../"]') && w.document.querySelector('#foot [data-lang]'), 'the footer has LDHML.com (the entry page) and the language');
 // a person with several NBHPA player_id rows in this league is listed once
 await go('#players');
 w.document.querySelector('[data-scope="all"]') && w.document.querySelector('[data-scope="all"]').click(); await wait();

@@ -346,13 +346,10 @@ function renderSection(keepScroll) {
 
 /* ================= shared: header, closing band, footer ================= */
 /* The league menu. Entry page: each section and its leagues. Section page: this section's leagues, the other sections, the entry page. */
+/* The league menu: every league of every section, nothing else (owner, 2026-12-17). */
 function menuGroups() {
-  var lk = function (l, pre) { return { href: pre + l.path + '/', label: l.short, logo: l.logo, theme: l.theme }; };
-  if (H.kind === 'section') {
-    return [{ name: nameOf(S), links: H.leagues.map(function (l) { return lk(l, ''); }) },
-      { name: '', links: Object.keys(H.sections).filter(function (k) { return k !== S.key; }).map(function (k) { return { href: (H.up || '../') + H.sections[k].path + '/', label: t('allOf', { s: nameOf(H.sections[k]) }) }; }).concat([{ href: H.up || '../', label: t('hubName') }]) }];
-  }
-  return H.sections.map(function (s) { return { name: nameOf(s), links: s.leagues.map(function (l) { return lk(l, s.path + '/'); }).concat([{ href: s.path + '/', label: t('allOf', { s: nameOf(s) }) }]) }; });
+  var up = H.kind === 'section' ? H.up || '../' : '';
+  return (H.menu || []).map(function (s) { return { name: nameOf(s), links: s.leagues.map(function (l) { return { href: up + s.path + '/' + l.path + '/', label: l.short, logo: l.logo, theme: l.theme }; }) }; });
 }
 function render(keepScroll) {
   var sec = H.kind === 'section', cur = sec ? parseRoute().name : '';
@@ -364,7 +361,7 @@ function render(keepScroll) {
     switcher: LDLook.switcher({ label: sec ? nameOf(S) : t('leagues'), small: season(), title: t('switchL'), groups: menuGroups() }) });
   if (sec) { renderSection(keepScroll); $('#main').insertAdjacentHTML('afterbegin', navOf('seg full hseg')); } else renderRoot();
   $('#cband').innerHTML = LDLook.band(t('tagline'), t('leagueFull'));
-  $('#foot').innerHTML = '<p><button type="button" class="lnk langb" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + t('langAria') + '">' + t('langName') + '</button></p>';
+  $('#foot').innerHTML = '<p class="foot-l">' + (sec ? '<a class="lnk" href="' + esc(H.up || '../') + '">LDHML.com</a>' : '') + '<button type="button" class="lnk langb" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + t('langAria') + '">' + t('langName') + '</button></p>';
 }
 
 document.addEventListener('click', function (e) {

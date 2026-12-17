@@ -815,10 +815,9 @@
   }
   var liveDot = function (k) { return k === 'live' && liveList().length ? '<i class="navdot" aria-hidden="true"></i>' : ''; };
   function renderChrome() {
-    var nav = menuKeys(), reg = D.registry || [], secs = D.sections || {};
-    var groups = [{ name: D.section ? secName(D.section) : '', links: reg.map(function (l) { return { href: (D.base || '../') + (l.path || l.slug) + '/', label: l.short, logo: l.logo, theme: l.theme, on: l.slug === LG.slug }; })
-      .concat(D.section ? [{ href: D.base || '../', label: t('allLeaguesOf', { s: secName(D.section) }) }] : []) },
-      { name: '', links: Object.keys(secs).filter(function (k) { return !D.section || k !== D.section.key; }).map(function (k) { return { href: (D.root || '../../') + secs[k].path + '/', label: t('allLeaguesOf', { s: secName(secs[k]) }) }; }).concat([{ href: D.root || '../../', label: t('hubName') }]) }];
+    /* the league menu: every league of every section, nothing else (owner, 2026-12-17) */
+    var nav = menuKeys(), reg = D.registry || [];
+    var groups = (D.menu || []).map(function (s) { return { name: secName(s), links: s.leagues.map(function (l) { return { href: (D.root || '../../') + s.path + '/' + l.path + '/', label: l.short, logo: l.logo, theme: l.theme, on: l.slug === LG.slug }; }) }; });
     $('#top').innerHTML = LDLook.headBar({ home: '#home', homeLabel: t('home'), switcher: LDLook.switcher({ label: LG.short, small: season(), logo: (reg.filter(function (l) { return l.slug === LG.slug; })[0] || {}).logo, title: t('switchL'), groups: groups }),
       nav: '<nav class="nav" aria-label="' + t('mainNav') + '">' + nav.map(function (k) { return '<a href="#' + k + '" data-nav="' + k + '">' + (k === 'me' ? tabIcon(k) : '') + '<span>' + tabName(k) + '</span>' + liveDot(k) + '</a>'; }).join('') + '</nav>',
       end: '<button type="button" class="icobtn" data-search aria-label="' + t('search') + '">' + ICON_SEARCH + '</button>' });
@@ -830,7 +829,8 @@
     }
     $('#cband').innerHTML = LDLook.band(t('tagline'), t('leagueFull'));
     /* Only the language, and one line when live data is not available (updateFresh). The league menu has the other links. */
-    $('#foot').innerHTML = '<p id="fresh" class="fresh" hidden></p><p><button type="button" class="lnk langb" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + t('langAria') + '">' + t('langName') + '</button></p>';
+    /* LDHML.com: back to the entry page (owner, 2026-12-17) */
+    $('#foot').innerHTML = '<p id="fresh" class="fresh" hidden></p><p class="foot-l"><a class="lnk" href="' + esc(D.root || '../../') + '">LDHML.com</a><button type="button" class="lnk langb" data-lang="' + (lang === 'fr' ? 'en' : 'fr') + '" aria-label="' + t('langAria') + '">' + t('langName') + '</button></p>';
     document.documentElement.lang = lang;
     document.documentElement.setAttribute('data-league', LG.theme);
     updateFresh(); markNav();

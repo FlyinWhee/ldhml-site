@@ -170,7 +170,9 @@ const summary = leagues.map(({ lg, data }) => {
     fetchedAt: data.meta.fetchedAt
   };
 });
-const common = { leagueId: cfg.leagueId, seasonId: cfg.seasonId, season: cfg.seasonName, logos };
+// The league menu of every page (owner, 2026-12-17: "just show all leagues, grouped by category"). Paths from the entry page.
+const menu = sections.map((s) => ({ key: s.key, path: s.path, name: s.name, leagues: s.leagues.map(({ lg }) => ({ slug: lg.slug, path: pathOf(lg), short: lg.short, logo: lg.logo, theme: lg.theme })) }));
+const common = { leagueId: cfg.leagueId, seasonId: cfg.seasonId, season: cfg.seasonName, logos, menu };
 const sectionOf = (s) => ({ key: s.key, path: s.path, name: s.name, logo: s.logo, theme: s.theme });
 const peopleIn = (key) => Object.values(people).filter((p) => p.in[key]).length;
 // Entry page: one card per section.
@@ -246,7 +248,7 @@ for (const out of outDirs) {
       const po = data.po ? { meta: { ...data.po.meta, name: cfg.playoffs.seasonName }, games: data.po.games, box: data.po.box, teamMap: data.po.teamMap,
         nb: (data.po.teams ?? []).map((t) => ({ id: t.nbhpaId, abb: inv[t.abb] || t.abb })) } : null;
       const D = { ...data, po, league: { slug: lg.slug, path: pathOf(lg), theme: lg.theme, short: lg.short, name: lg.name, logo: lg.logo ? logos[lg.logo] : null },
-        section: { key: s.key, path: s.path, name: s.name }, sections: sectionLinks, registry, ids: leagueIds(lg, data), base: '../', root: '../../' };
+        section: { key: s.key, path: s.path, name: s.name }, sections: sectionLinks, menu, registry, ids: leagueIds(lg, data), base: '../', root: '../../' };
       const frag = fill(leagueTpl, leagueCss, leagueJs, safe(D));
       const html = page(frag, { title: `${lg.name} | ${cfg.seasonName}`, theme: lg.theme, icon: lg.logo ? icons[lg.logo] : null, description: `Classement, calendrier, feuilles de match et statistiques de ${lg.name}, hockey balle.`, pwa: isArtifact ? null : { up: '../../', icon: lg.logo || 'hub', shortName: `LDHML - ${lg.short}` } });
       const ldir = path.join(sdir, pathOf(lg));

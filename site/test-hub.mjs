@@ -33,7 +33,7 @@ async function open(rel, answer, edit) {
   }
   assert.equal(d.documentElement.lang, 'fr', 'French by default');
   assert.ok(/Ligues/.test(d.getElementById('main').textContent));
-  assert.equal(d.querySelectorAll('.lgsw-m a').length, cfg.sections.length + cfg.leagues.length, 'the league menu lists the sections and every league');
+  assert.equal(d.querySelectorAll('.lgsw-m a').length, cfg.leagues.length, 'the league menu lists every league, and nothing else');
   d.querySelector('[data-lang]').click(); await wait(20);
   assert.equal(d.documentElement.lang, 'en');
   assert.ok(/Leagues/.test(d.getElementById('main').textContent), 'English toggle works');
@@ -57,8 +57,8 @@ for (const s of cfg.sections) {
   assert.ok(d.querySelectorAll('.lcard-top li').length > 0, `${s.key}: standings on the cards`);
   assert.ok([...d.querySelectorAll('.lcard-top li')].every((li) => li.querySelector('.tchip') && li.querySelector('a[href*="/#team-"]')), `${s.key}: card standings rows have a team badge and a team link`);
   assert.ok([...d.querySelectorAll('.lcard-sc:not(.lcard-ch)')].every((x) => x.querySelector('a[href*="/#player-"]') && x.querySelector('.abbs a[href*="/#team-"]')), `${s.key}: the top scorer and the team are links`);
-  assert.equal(d.querySelectorAll('.lgsw-m a').length, mine.length + cfg.sections.length, `${s.key}: the league menu lists its leagues, the other sections and the entry page`);
-  assert.ok(d.querySelector('#top a[href="../"]') && !d.querySelector('#foot a'), `${s.key}: the header links to the entry page, the footer has the language only`);
+  assert.ok(mine.length && d.querySelectorAll('.lgsw-m a').length === cfg.leagues.length && [...d.querySelectorAll('.lgsw-m a')].every((a) => a.getAttribute('href').startsWith('../')), `${s.key}: the league menu lists every league, and nothing else`);
+  assert.ok(d.querySelector('#top a[href="../"]') && d.querySelector('#foot a[href="../"]'), `${s.key}: the header and the footer (LDHML.com) link to the entry page`);
 
   // people: only what this section knows; everybody has an id of ours
   assert.ok(H.people.length > 0, `${s.key}: people`);

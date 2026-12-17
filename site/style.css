@@ -558,7 +558,13 @@ a.kv:hover { background: var(--card); }
 .cband p { position: relative; margin-top: 14px; color: var(--mut); font-size: 13px; }
 .cband .st span { width: 130px; }
 .cband .st span:first-child { left: -86px; bottom: 0; }
+/* the left group is the right one turned half a turn: its visible ends are staggered too (owner, 2026-12-17) */
+.cband .st span:first-child { flex-direction: column-reverse; }
+.cband .st span:first-child i { margin-left: 0; }
+.cband .st span:first-child i:nth-child(1) { margin-right: 20%; }
+.cband .st span:first-child i:nth-child(2) { margin-right: 45%; }
 .cband .st span:last-child { right: -86px; top: 0; }
+.foot-l { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
 .foot { padding-block: 0 26px; text-align: center; color: var(--mut); font-size: 13px; }
 .foot p + p { margin-top: 8px; }
 
