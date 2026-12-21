@@ -14,12 +14,15 @@
 .lrow-n { flex: 1; min-width: 0; display: grid; }
 .lrow-n b { font: italic 800 18px/1.15 var(--f-disp); text-transform: uppercase; color: var(--white); }
 .lrow-n .potag { margin-left: 8px; font-size: 10px; vertical-align: 2px; }
-.lrow-n small { color: var(--mut); font-size: 13px; }
+.lrow-n small { min-width: 0; overflow: hidden; color: var(--mut); font-size: 13px; }
 .lrow-n em { font-style: normal; font-weight: 700; color: var(--acct); }
-.lrow-ch { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--acct); font-weight: 700; }
+.lrow-ch { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--acct); font-weight: 700; }
+.lrow-chl { flex: none; white-space: nowrap; }
+/* narrow phones: the trophy says it; the word stays for screen readers and the team name gets the room */
+@media (max-width: 380px) { .lrow-chl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 .lrow-ch .troph { flex: none; }
 .lrow-ch .tchip { flex: none; }
-.lrow-n .lrow-ch b { font: 600 13px/1.2 var(--f-text); text-transform: none; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow-n .lrow-ch b { flex: 0 1 auto; min-width: 0; font: 600 13px/1.2 var(--f-text); text-transform: none; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scards, .lcards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); align-items: start; }
 .scards { margin-top: 18px; }
 .lcards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }

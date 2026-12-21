@@ -111,7 +111,8 @@ var TROPHY = '<svg class="troph" width="14" height="14" viewBox="0 0 24 24" fill
 function champLine(l) {
   if (!l.champion) return '';
   var tm = Object.assign({}, teamOf(l, l.champion.abb), l.champion);
-  return '<span class="lrow-ch">' + TROPHY + esc(t('champions')) + ' · ' + window.LDLook.abbLink(tm, l.slug, null) + ' <b>' + esc(tm.name || tm.abb) + '</b></span>';
+  /* narrow screens (owner, 2026-12-21): the label never wraps; only the team name shortens */
+  return '<span class="lrow-ch">' + TROPHY + '<span class="lrow-chl">' + esc(t('champions')) + '</span>' + window.LDLook.abbLink(tm, l.slug, null) + '<b>' + esc(tm.name || tm.abb) + '</b></span>';
 }
 /* One row per league: its next game night. A playoff night opens the playoff page of the league. */
 function leagueRow(l, href, r) {
