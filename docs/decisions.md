@@ -147,6 +147,9 @@ Details: `docs/draft.md`.
 - **Trades are their own record, not edits of the picks,** so that the history is right and a trade can be undone.
 - **Never stuck during the draft** (owner): every pick, player, team and trade can be corrected at any time, in one or two taps. The list of situations is in `docs/draft.md`.
 - **Captains and protected players are the same thing in the data:** on a team without a pick, with a reason (`hold`). So the protected players of the next seasons need a page for the captains, not a new model.
+- **The captain is the owner of the team** (owner, 2026-12-25): flagged on every draft page. The players added after them are protected players.
+- **The big screen shows what each team costs so far** (owner, 2026-12-25), also when the salary of each player is hidden.
+- **Captains announce, league admins enter** (owner, 2026-12-25): on the draft night the captains say their choices and trades out loud, NHL style, and an admin captures them; then they go on the screen. The captains' page stays read only. Captains who send their own moves: not built. If it comes one day (a draft that is not live), it is behind a switch, off by default, and an admin still confirms each move.
 - **Rules warn, admins decide** (owner, 2026-12-25): "it shouldn't block". The cap and the men and women per team are league settings per season; the person who enters the pick or the trade sees the warning and can still confirm.
 - **No clock by default** (owner, 2026-12-25: "I don't know if we want to have a clock"). It stays one switch away.
 - **The draft order is a pattern, then free:** three usual patterns and a direction per round make the whole order, with a preview; every pick can then be changed by hand. No order rule is fixed in the code of the draft itself: it only reads the list of picks.

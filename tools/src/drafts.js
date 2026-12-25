@@ -29,7 +29,8 @@ function lineOf(p, slug, pos) {
   return all.find((x) => x.league === slug) || all.sort((a, b) => b.gp - a.gp)[0] || null;
 }
 
-/** Everything a draft page needs. salary: false leaves every salary and the cap out of the answer. */
+/** Everything a draft page needs. salary: false leaves the salary of each player and the cap out of the answer. What a team costs
+ * so far (teams[].pay) is always there: the big screen shows it (owner, 2026-12-25). */
 async function stateOf(env, url, data, d, { salary = true } = {}) {
   const DB = env.DB, lg = data.leagues.find((l) => l.slug === d.league) || { slug: d.league, name: d.league, short: d.league, theme: 'default', section: 'draft' };
   const season = await DB.prepare('SELECT id, name, status FROM seasons WHERE id = ?').bind(d.season_id).first();
@@ -48,6 +49,10 @@ async function stateOf(env, url, data, d, { salary = true } = {}) {
     if (salary) o.salary = (r.pos === 'g' ? r.salary_g : r.salary_s) ?? null;
     return o;
   });
+  for (const t of teams) {
+    const pays = rows.filter((r) => r.team_id === t.id).map((r) => (r.pos === 'g' ? r.salary_g : r.salary_s) ?? null), known = pays.filter((v) => v !== null);
+    t.pay = { total: Math.round(known.reduce((a, v) => a + v, 0) * 100) / 100, missing: pays.length - known.length };
+  }
   // a pick keeps its name even when the player left the league after the draft
   const known = new Set(players.map((p) => p.id)), gone = picks.filter((k) => k.person_id && !known.has(k.person_id)).map((k) => k.person_id);
   for (const id of gone) { const p = await DB.prepare('SELECT id, name, sex FROM people WHERE id = ?').bind(id).first(); if (p) players.push({ ...p, pos: 's', team_id: null, left: true, last: null }); }

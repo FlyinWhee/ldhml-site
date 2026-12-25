@@ -207,7 +207,9 @@ const ro = await one('SELECT id FROM rosters WHERE person_id = ? AND season_id =
 const pub = (k, x = '') => call('/api/public/draft?k=' + k + x, undefined, '');
 assert.equal((await pub('x')).status, 404); assert.equal((await pub('A'.repeat(24))).status, 404);
 const scr = (await pub(keys.screen)).data, cap = (await pub(keys.captain)).data;
-assert.deepEqual([scr.view, cap.view], ['screen', 'captain']); assert.ok(scr.cap === null && scr.players.length && scr.players.every((p) => !('salary' in p)), 'no salary on the public page unless chosen'); assert.ok(cap.players.some((p) => p.salary === 7));
+assert.deepEqual([scr.view, cap.view], ['screen', 'captain']); assert.ok(scr.cap === null && scr.players.length && scr.players.every((p) => !('salary' in p)), 'no salary of a player on the public page unless chosen'); assert.ok(cap.players.some((p) => p.salary === 7));
+for (const tm of scr.teams) { const on = cap.players.filter((p) => p.team_id === tm.id); assert.deepEqual(tm.pay, { total: on.reduce((a, p) => a + (p.salary || 0), 0), missing: on.filter((p) => p.salary == null).length }, 'what a team costs is always there'); }
+assert.ok(scr.teams.some((x) => x.pay.total > 0));
 for (const x of [scr, cap]) assert.ok(!/birth|email|"nid"|picked_by|_key/.test(JSON.stringify(x)), 'no birth date, e-mail, NBHPA no., admin or key on the public pages');
 assert.deepEqual(Object.keys((await pub(keys.screen, '&rev=' + scr.draft.rev)).data).sort(), ['now', 'same']);
 await D('options', { pick_seconds: 60, show_salary: true }); assert.ok((await pub(keys.screen)).data.players.some((p) => p.salary === 7));
@@ -231,7 +233,8 @@ const open = async (file, hash, cookie) => {
   return { w: dom.window, d: dom.window.document, errors, $: (q) => dom.window.document.querySelector(q), txt: (q) => (dom.window.document.querySelector(q) || {}).textContent || '' };
 };
 { // the big screen, then the captains' view with its filters
-  const p = await open('draft/index.html', '#' + k2.screen, ''); await wait(() => p.$('.dn-hero'), 'the screen'); assert.match(p.txt('.dn-top'), /Repêchage/); assert.match(p.txt('.dn-hero'), /Au tour de/); assert.deepEqual(p.errors, []); p.w.close();
+  const p = await open('draft/index.html', '#' + k2.screen, ''); await wait(() => p.$('.dn-hero'), 'the screen'); assert.match(p.txt('.dn-top'), /Repêchage/); assert.match(p.txt('.dn-hero'), /Au tour de/);
+  p.w.innerWidth = 400; p.w.dispatchEvent(new p.w.Event('resize')); const pays = scr.teams.map((x) => p.txt('.dn-counts').includes(x.name) && x.pay.total); assert.ok(pays.every((x) => x !== false)); assert.equal(p.d.querySelectorAll('.dn-counts .dn-tpay').length, scr.teams.length); assert.match(p.txt('.dn-counts'), /\dM/, 'the players and the payroll of every team'); assert.deepEqual(p.errors, []); p.w.close();
   const c = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => c.$('.dn-tbl'), 'the captains view'); assert.match(c.txt('.dn-tbl'), /Paul Butoir/);
   c.$('[data-a="grp"][data-v="f"]').click(); assert.ok(!/Paul Butoir/.test(c.txt('[data-pool]'))); c.$('[data-f="taken"]').click(); assert.match(c.txt('[data-pool]'), /Alice Exemple/);
   c.$('[data-a="tab"][data-v="teams"]').click(); assert.match(c.txt('.dn-teams'), /Masse salariale.*Reste.*Choix à venir/); assert.equal(c.d.querySelectorAll('.dn-teams tbody tr').length, 3); assert.match(c.txt('.dn-teams tbody'), /\/4/); c.$('[data-a="tab"][data-v="pool"]').click();
@@ -267,7 +270,7 @@ await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'O
   q.$('[data-dr="player-new"]').click(); q.$('[data-dr="player-save"]').click(); assert.match(q.txt('.ta-modal .ta-err'), /nom/); set('[data-dr-p="name"]', 'Tardif Inventé'); set('[data-dr-p="sex"]', 'm'); set('[data-dr-p="pos"]', 's'); set('[data-dr-p="sal"]', '5,5'); q.$('[data-dr="player-save"]').click();
   await wait(() => /Tardif Inventé/.test(q.txt('.dr-pool')), 'the late player in the pool'); const late = (await api()).players.find((x) => x.name === 'Tardif Inventé'); assert.deepEqual([late.sex, late.pos, late.salary], ['m', 's', 5.5]);
   q.$('[data-dr="player-new"]').click(); set('[data-dr-p="name"]', 'Tardiff Inventé'); q.$('[data-dr="player-save"]').click(); await wait(() => q.$('[data-dr-p="who"]'), 'the question about a known name'); q.$('[data-dr="player-save"]').click(); await wait(() => !q.$('.ta-modal'), 'the known person'); assert.equal((await one('SELECT COUNT(*) AS n FROM people')).n, people0 + 1);
-  q.$('.dr-pool [data-id="' + late.id + '"]').click(); q.$('.ta-modal [data-dr="player"]').click(); q.$('.ta-modal [data-dr="place-new"]').click(); set('[data-dr-pl-team]', CAS); assert.equal(q.$('[data-dr-pl-hold]').value, 'other'); set('[data-dr-pl-hold]', 'captain'); q.$('[data-dr="place"]').click(); await wait(() => !q.$('.ta-modal'), 'the captain'); assert.match(q.txt('.dr-tm .dr-tag'), /C/);
+  q.$('.dr-pool [data-id="' + late.id + '"]').click(); q.$('.ta-modal [data-dr="player"]').click(); q.$('.ta-modal [data-dr="place-new"]').click(); set('[data-dr-pl-team]', CAS); assert.equal(q.$('[data-dr-pl-hold]').value, 'other'); set('[data-dr-pl-hold]', 'captain'); q.$('[data-dr="place"]').click(); await wait(() => !q.$('.ta-modal'), 'the captain'); assert.match(q.txt('.dr-tm .dr-tag'), /Capitaine/);
   q.$('.dr-who[data-id="' + late.id + '"]').click(); q.$('[data-dr="place-off"]').click(); await wait(() => !q.$('.ta-modal'), 'off the team'); assert.equal((await api()).players.find((x) => x.id === late.id).team_id, null);
   if (!(await api()).trades.length) assert.fail('a trade is needed here'); q.$('[data-dr="announce"]').click(); await wait(() => /annoncé/.test(q.txt('.ta-msg')), 'announced again');
   q.$('[data-dr="reset-ask"]').click(); assert.match(q.txt('.ta-modal'), /seront annulés/); q.$('[data-dr="close"]').click();
@@ -308,7 +311,11 @@ const one0 = one;
   r = await A('/drafts/' + did + '/players-clear', {}); assert.deepEqual([r.status, r.data.state.players.length, r.data.state.picks.length], [200, 0, 12]); assert.equal((await query('SELECT COUNT(*) AS n FROM rosters WHERE season_id = ?', sid)).n, 0);
   assert.ok((await query('SELECT COUNT(*) AS n FROM people')).n > 5, 'the people stay'); assert.equal((await query('SELECT COUNT(*) AS n FROM league_players WHERE season_id = ?', old)).n, 2, 'the old season stays');
   r = await A('/drafts/' + did + '/players-copy', { from_season: old }); assert.equal(r.data.added, 2); assert.deepEqual(r.data.state.players.map((x) => [x.id, x.pos, x.salary, x.team_id]).sort((a, b) => a[0] - b[0]), [[luc, 's', 6, null], [paul, 'g', 4, null]], 'last season, with the salaries, in the pool');
-  await A('/drafts/' + did + '/place', { person_id: luc, team_id: LYN, hold: 'captain' });
+  // the captain owns the team: flagged; the next button of that team adds a protected player
+  const q = await open('admin/index.html', '#/draft/retro/draft', jar), b = (id) => q.$('.dr-caps [data-dr="place-new"][data-team="' + id + '"]'), put = async (who) => { q.$('[data-dr-pl]').value = String(who); q.$('.ta-modal [data-dr="place"]').click(); await wait(() => !q.$('.ta-modal'), 'placed'); };
+  await wait(() => q.$('.dr-caps'), 'the captains'); assert.match(b(LYN).textContent, /Capitaine/); b(LYN).click(); assert.match(q.txt('#dr-dt'), /Capitaine de l’équipe Lynx/); await put(luc); assert.match(q.txt('.dr-chip-cap .dr-tag-captain'), /Capitaine/);
+  assert.match(b(LYN).textContent, /Joueur protégé/); assert.match(b(CAS).textContent, /Capitaine/); b(LYN).click(); assert.equal(q.$('[data-dr-pl-hold]').value, 'protected'); await put(paul); assert.match(q.txt('.dr-tag-protected'), /Protégé/);
+  const on = (await A('/drafts?season=' + sid + '&league=retro')).data.state.players; assert.deepEqual([luc, paul].map((x) => on.find((y) => y.id === x).hold), ['captain', 'protected']); assert.deepEqual(q.errors, []); q.w.close(); await A('/drafts/' + did + '/place', { person_id: paul, team_id: null });
 }
 // two trades in a row: both are announced, one after the other
 {

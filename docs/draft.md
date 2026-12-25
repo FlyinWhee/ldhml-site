@@ -10,9 +10,9 @@ League page of a draft league → **Repêchage**. The page is a list of steps; e
 2. **Teams.** Copy the teams of a past season, or add them on the Équipes page.
 3. **Team rules.** The salary cap, and the number of men and women per team, the goalie not counted (Réglages of the league; they come with the copied teams). Empty = no check.
 4. **Players.** Import the sign-ups (below). Do it again each time people sign up. The **pool** is everybody signed up in the league with no team. Or "Reprendre les joueurs de": the players of a past season of the tools, with their salaries.
-5. **Captains.** Each captain is on their own team from the start: not in the pool, and their salary counts. From the import (EQUIPE and CAPITAINE columns), or "+ Capitaine".
+5. **Captains and protected players.** The captain is the owner of the team (owner, 2026-12-25): always flagged "Capitaine", first in the list. From the import (EQUIPE and CAPITAINE columns), or "+ Capitaine". Once a team has its captain, the button is "+ Joueur protégé". Both are on the team from the start: not in the pool, and their salary counts.
 6. **Order.** The teams of round 1 (arrows, or at random), the number of rounds, the direction of the rounds. A preview shows every pick before it is saved. Directions: always top to bottom (the default), round 2 bottom to top and the others top to bottom, every other round bottom to top, or round by round (tap a round of the preview). After "Créer l'ordre", tap any pick to change its team, swap it with another pick, insert or remove one; a saved round can be reversed. Or import the whole order from a file (the page gives a template).
-7. **Options.** A clock per pick (**off by default**; it can be switched on or off during the draft: "Horloge…"), salaries on the public page (off by default).
+7. **Options.** A clock per pick (**off by default**; it can be switched on or off during the draft: "Horloge…"), the salary of each player on the public page (off by default; the payroll of each team always shows).
 8. **Links.** One for the public page, one for the captains' view.
 9. **Start.** Choose a player, confirm. The public page shows the pick. "Prochain choix" shows the next team.
 
@@ -58,7 +58,7 @@ Not covered in one step: a trade between three teams (make two trades).
 - **The rules of a team** (owner, 2026-12-25): the cap, and the men and women per team (`season_leagues.team_m`, `team_f`). A pick, a trade, a correction or a player placed by hand that breaks one opens a warning in its dialog, for each team it touches, and the button reads "Confirmer quand même". Three checks: over the cap, one man or woman too many, not enough picks left for the missing ones. A goalie counts as neither. A player with no known sex is not counted. Code: `LDDraftCore.after`.
 - **Players and goalies, nothing else** (owner, 2026-12-25): no forward, no defence, anywhere. A file that says "Attaque" or "Défense" gives a player.
 - **One history** (owner, 2026-12-25): picks, passed turns and trades in one list, newest first, on every page (`LDDraftCore.events`). Trades made one after the other are announced one after the other (7 seconds each while another waits).
-- **On a team without a pick:** `league_players.hold` says why: `captain` or `protected` (shown C and P), NULL = by hand. Out of the pool, in the payroll.
+- **On a team without a pick:** `league_players.hold` says why: `captain` or `protected` (shown "Capitaine" and "Protégé", or C and P where there is little room), NULL = by hand. Out of the pool, in the payroll.
 - **A trade is announced** on every draft page for 12 seconds (`drafts.announce_trade`, `announce_at`), then stays in the trades list.
 - **A trade** (`draft_trades`) moves drafted players and picks not used yet, between two teams, in one step. Undo works while everything it moved is still in place (else `draft_trade_moved`). `draft_picks.orig_team` keeps the first owner of a pick. A pick keeps the team that drafted the player.
 - A player taken off a team on the Équipes page during the draft goes back to the pool, and the pick opens again.
@@ -68,7 +68,7 @@ Not covered in one step: a trade between three teams (make two trades).
 
 ## Public page and captains' view: `/draft/#<key>`
 - Read only, by **private link** (two random keys per draft). Anyone with the link can open it. "Nouveaux liens" stops the old ones. No link on the public site, no sign-in.
-- **Public page:** the team on the clock, the pick, the next turns, the last events (picks and trades together), a panel that turns (best available, goalies, teams), then the final board. Names, sex, position, last season's numbers. Salaries only when the option is on.
+- **Public page:** the team on the clock, the pick, the next turns, the last events (picks and trades together), a panel that turns (best available, goalies, teams: players and payroll so far), then the final board. Names, sex, position, last season's numbers. The payroll of each team always shows (`teams[].pay`, owner, 2026-12-25); the salary of each player and the cap only when the option is on. Known effect: the payroll goes up by the salary of the player just picked, so somebody who follows can work it out.
 - **Captains' view:** every player with salary, NBHPA rank and last season's numbers; filters (men, women, goalies, salary range, search), every team at a glance (payroll, room under the cap, men and women against the rule, picks to come) with its roster, the history, trades, and "Mon équipe" (cap left, next turn). Useful before the draft too.
 - Never sent to either page: birth dates, emails, NBHPA numbers, admin names, the other key. A test checks it.
 - **Polling of our own server** (never NBHPA): live 3 s on a big screen, 5 s on a phone or in the captains' view; 15 s before and after; nothing while the page is hidden. `&rev=` answers "same" when nothing changed.
@@ -116,4 +116,5 @@ This season is a reset: nobody is protected, each captain is on their own team.
 ## Not done
 - Player ratings ("cotes") are not stored; the salary is.
 - No page where the captains flag their protected players (next seasons).
+- Captains cannot send a pick or a trade: they announce, an admin enters it (owner, 2026-12-25; see `decisions.md`).
 - No sign-up form of our own: Google Forms, then import.

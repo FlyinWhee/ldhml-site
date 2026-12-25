@@ -18,8 +18,8 @@
   var byName = function (a, b) { return a.name.localeCompare(b.name, 'fr'); };
   var bySalary = function (a, b) { return (b.salary == null ? -1 : b.salary) - (a.salary == null ? -1 : a.salary) || byName(a, b); };
   var roster = function (s, id) {
-    var o = { m: 0, f: 1, g: 2 };
-    return s.players.filter(function (p) { return p.team_id === id; }).sort(function (a, b) { return (b.hold === 'captain') - (a.hold === 'captain') || o[group(a)] - o[group(b)] || bySalary(a, b); });
+    var o = { m: 0, f: 1, g: 2 }, h = function (p) { return p.hold === 'captain' ? 0 : p.hold === 'protected' ? 1 : 2; };   // the captain (the owner of the team) first, then the protected players
+    return s.players.filter(function (p) { return p.team_id === id; }).sort(function (a, b) { return h(a) - h(b) || o[group(a)] - o[group(b)] || bySalary(a, b); });
   };
   /* What a team's players cost, and how many have no salary yet. */
   var payroll = function (list) { var t = 0, no = 0; list.forEach(function (p) { if (p.salary == null) no++; else t += p.salary; }); return { total: Math.round(t * 100) / 100, missing: no }; };

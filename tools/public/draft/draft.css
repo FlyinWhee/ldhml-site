@@ -53,6 +53,8 @@ body { margin: 0; }
 .dn-have ul { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .dn-have li { padding: 4px 10px; background: rgba(0, 0, 0, .35); border: 1px solid var(--panel-line); }
 .dn u { color: var(--mark-b); font-weight: 700; }
+.dn u.dn-h { display: inline-block; margin-left: .25em; padding: .1em .35em; border: 1px solid #FFC24D; color: #FFC24D; font-size: .78em; line-height: 1.1; vertical-align: .08em; } .dn u.dn-h-captain { background: #FFC24D; color: #14100A; } .dn-have li.dn-capt { border-color: #FFC24D; }
+.dn-counts .dn-tpay { min-width: 4.2em; text-align: right; color: var(--muted); }
 .dn-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .dn-tiles span { display: grid; min-width: 64px; padding: 8px 12px; text-align: center; background: rgba(0, 0, 0, .4); border: 1px solid var(--panel-line); }
 .dn-tiles b { font: 800 26px/1 var(--f-text); font-variant-numeric: tabular-nums; color: var(--led-on); } .dn-tiles i { margin-top: 4px; color: var(--muted); font-size: 12px; }
@@ -92,7 +94,7 @@ body { margin: 0; }
   .dn-screen .dn-panel { overflow: hidden; padding: calc(var(--u) * .8) calc(var(--u) * 1.1); height: 100%; }
   .dn-screen .dn-panel h2 { font-size: calc(var(--u) * 1.15); margin-bottom: calc(var(--u) * .4); }
   .dn-screen .dn-lines li, .dn-screen .dn-counts li { padding: calc(var(--u) * .16) 0; font-size: calc(var(--u) * 1.1); gap: calc(var(--u) * .7); }
-  .dn-screen .dn-counts { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 1.2); }
+  .dn-screen .dn-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * .9); } .dn-screen .dn-counts li { gap: calc(var(--u) * .35); font-size: calc(var(--u) * .95); } .dn-screen .dn-counts .dn-tpay { min-width: 3.6em; }   /* room for the full team name */
   .dn-screen .dn-lines li small { display: inline; margin-left: .5em; } .dn-screen .dn-lines li b { display: inline; } .dn-screen .dn-lines li > span:not(.crest) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dn-screen .dn-ev-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dn-screen .dn-turn { min-height: 0; }
