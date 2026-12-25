@@ -45,6 +45,15 @@ export async function ensureInscription(DB, { season_id, league, person_id }, by
   await DB.prepare('INSERT INTO inscriptions (season_id, league, person_id, seasons, amount, created_at, created_by) VALUES (?, ?, ?, 1, ?, ?, ?)')
     .bind(season_id, league, person_id, price ?? null, now(), by || null).run();
 }
+/** The same for many players at once (an import): one INSERT statement, or null when nobody needs one. */
+export async function ensureInscriptions(DB, { season_id, league, person_ids }, by) {
+  const line = await seasonLine(DB), row = await DB.prepare('SELECT season_price FROM league_prices WHERE league = ?').bind(league).first();
+  const { results } = await DB.prepare('SELECT * FROM inscriptions WHERE league = ? AND season_id <= ?').bind(league, season_id).all();
+  const has = new Set(results.filter((ins) => covered(line, ins).includes(season_id)).map((ins) => ins.person_id));
+  const need = person_ids.filter((id) => !has.has(id));
+  return need.length ? DB.prepare(`INSERT INTO inscriptions (season_id, league, person_id, seasons, amount, created_at, created_by) SELECT ?, ?, j.value, 1, ?, ?, ? FROM json_each(?) j`)
+    .bind(season_id, league, (row ? row.season_price : DEFAULT_PRICE) ?? null, now(), by || null, JSON.stringify(need)) : null;
+}
 /** A player was removed from a league for a season: the inscriptions starting that season go, unless money was received. */
 export async function dropInscription(DB, { season_id, league, person_id }) {
   await DB.prepare(`DELETE FROM inscriptions WHERE season_id = ? AND league = ? AND person_id = ?

@@ -357,6 +357,7 @@ a.ta-lc-warn:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ta-lgrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; }
 .ta-lgrow .ta-switch { margin-left: 0; justify-self: end; }
 .ta-lgrow > .note { justify-self: end; }
+#ta-champs .ta-lgrow { grid-template-columns: minmax(0, 1fr); } #ta-champs .ta-lgrow > .note { justify-self: start; }   /* the team list is too wide to sit beside the badge */
 tr.ta-cur td:first-child b { color: var(--ball); }
 /* Captain accounts: a table */
 .ta-caps-t td { vertical-align: middle; }

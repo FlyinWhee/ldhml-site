@@ -202,6 +202,9 @@ The tools have **their own schedule** (`games`, migration 0007; code `tools/src/
 - **A league in a season** (`season_leagues`, migration 0006; it was `league_rules`): one row per league and season, **active or not** (`enabled`) and **its rules** (cap, ages, age date, notes). No row = active, no rules. A league switched off for a season disappears from that season in the tools (scope bars, Calendrier, home, captain pages) and takes no replacement (`409 league_off`); its data stays. Configuration: "Active cette saison" on each league card. New leagues are still added in `leagues.json` (look, logo, NBHPA category).
 - **The public site and the live season:** the stats site builds the season of `leagues.json`; it cannot follow the tools by itself (a switch needs new NBHPA nos., clearing `data/`, a fetch from home). So: `GET /api/public/season` (public, no personal data: name, NBHPA no., leagues switched off) and `npm run season:check [tools address]` compares it with `leagues.json` and prints the steps; the admin home warns when the live season is not the one the public site shows, or when no season is live.
 
+## The draft night, the import, the hidden parts (built 2026-12-25)
+See `docs/draft.md`. Repêchage and Importer are pages of a draft league; the import works for every league. **Configuration → Fonctions** (super admins) shows or hides Remplacements, Calendrier, Paiements and Capitaines in the admin (off by default; the demo shows all). After a deploy with migration 0015 these four parts are hidden until a super admin switches them on.
+
 ## Next
 - Import tool for the league file (Excel or Google Sheet) when the owner has it (salaries, birth dates, rosters).
 - Confirm the Retro rules with the league (cap sum, ages, goalie age, age date) and whether other leagues use them.

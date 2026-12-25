@@ -12,6 +12,9 @@ import { isDemo, demoAdminLogin } from './demo.js';
 import { publishApi } from './publish.js';
 import { championsApi } from './champions.js';
 import { paymentApi, deleteFor } from './payments.js';
+import { featuresApi } from './features.js';
+import { draftApi, dropDrafts } from './drafts.js';
+import { importApi } from './import.js';
 import { today as todayIs } from './clock.js';
 
 const audit = (env, admin, action, target, detail) =>
@@ -73,6 +76,11 @@ export async function adminApi(req, env, url) {
   // ---- champions (owner, 2026-12-17): picked here, written into leagues.json for the stats site: src/champions.js ----
   const champ = await championsApi({ req, env, url, path, m, admin, seasonData, audit: (action, target, detail) => audit(env, admin, action, target, detail) });
   if (champ) return champ;
+
+  const ctx = { req, env, url, path, m, admin, audit: (action, target, detail) => audit(env, admin, action, target, detail), seasonData: () => seasonData(env, url) };
+  // ---- what the admin pages show (features.js), the draft night (drafts.js), player lists from the league's file (import.js) ----
+  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx);
+  if (extra) return extra;
 
   // ---- seasons ----
   // An NBHPA season no.: null when empty, false when not a positive whole number. The playoffs have their own NBHPA
@@ -228,6 +236,7 @@ export async function adminApi(req, env, url) {
       env.DB.prepare('DELETE FROM replacement_lines WHERE replacement_id IN (SELECT id FROM replacements WHERE season_id = ?)').bind(id),
       env.DB.prepare('DELETE FROM game_rosters WHERE game_ref IN (SELECT id FROM games WHERE season_id = ?)').bind(id),
       ...deleteFor(env.DB, 'season_id = ?', id),
+      ...dropDrafts(env.DB, id),
       ...['replacements', 'games', 'captain_access', 'rosters', 'league_players', 'section_players', 'season_leagues', 'teams', 'seasons'].map((tb) =>
         env.DB.prepare(`DELETE FROM ${tb} WHERE ${tb === 'seasons' ? 'id' : 'season_id'} = ?`).bind(id))]);
     await audit(env, admin, 'season.delete', 'season:' + id);

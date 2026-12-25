@@ -137,3 +137,13 @@ Choices made during the work (the owner can change them):
 - **"Équipe principale / Toutes les équipes" is gone** (owner: its purpose is not clear). Team page: "Réguliers / Remplaçants". Stats and player pages: "Inclure les matchs comme remplaçant", on or off.
 - **Champions are picked in the tools** (owner, 2026-12-17: NBHPA has no way to give them). They reach the site through `leagues.json` (a commit from the Worker), like the playoff season: the site makes no request to the tools, and works with a minimal tools setup (one season row).
 - The tools (admin, captains) keep their own stylesheet, `tools/site-classic.css` (a copy of the old CSS), so a site change never breaks them. **Restyle (owner, 2026-12-17: "just the styling, no layout/functional changes yet"):** the tools now take the Dek Mixte colours (the site tokens mapped to the old names in `:root`), the fonts (Saira italic 900 for titles, Inter for text), dark only, and the slanted stripe under the top bar. The layout and the classes did not change.
+
+## The draft night in the tools (2026-12-25)
+Details: `docs/draft.md`.
+- **The admins' own files are the truth** (owner): "we have Excel files of the league admins that are actually the source of truth for our records". NBHPA lacks some players. Rosters and draft lists are the league's own. An import replaces what we have; NBHPA only gives a link (its number) and past numbers.
+- **The owner gives and checks each file.** Nobody takes a league file from a computer folder on their own. Tests use invented players.
+- **Two pages by private link: a second exception to "never public".** The projector page must open on any computer and on the players' phones with no sign-in. It is read only, with names, positions and picks. The captains' view (with the salaries) uses its own key, because captain accounts are not in use yet.
+- **A pick writes the roster at once.** No second step to create the teams after the draft.
+- **Trades are their own record, not edits of the picks,** so that the history is right and a trade can be undone.
+- **Unused parts are hidden, not removed** (`features`: replacements, calendar, payments, captains; off by default, super admins switch them). **Not per season, on purpose:** it says what the admins use now, not season data. Hidden only in the admin pages: the API and the data stay.
+- **Sign-ups by import still create the inscription** (what the player owes) even with payments hidden, so nothing is missing when payments are switched on.

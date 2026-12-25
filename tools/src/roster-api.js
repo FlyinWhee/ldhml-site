@@ -4,6 +4,7 @@
 import { json, fail, readJson, cleanText, now } from './http.js';
 import { isArchived } from './seasons.js';
 import { freezePast } from './lineups.js';
+import { reopenSlot, forgetPerson } from './drafts.js';
 import { ensureInscription, dropInscription, deleteFor, personPayments } from './payments.js';
 
 const num = (v) => (v === '' || v == null ? null : Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : NaN);
@@ -110,6 +111,7 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     await DB.batch([
       DB.prepare('DELETE FROM replacement_lines WHERE absent_id = ? OR sub_id = ?').bind(id, id),
       DB.prepare('DELETE FROM replacements WHERE NOT EXISTS (SELECT 1 FROM replacement_lines l WHERE l.replacement_id = replacements.id)'),
+      forgetPerson(DB, id),
       DB.prepare('DELETE FROM rosters WHERE person_id = ?').bind(id),
       DB.prepare('DELETE FROM game_rosters WHERE person_id = ?').bind(id),
       DB.prepare('DELETE FROM league_players WHERE person_id = ?').bind(id),
@@ -208,6 +210,8 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     if (await isArchived(DB, tsid)) return fail(409, 'season_archived');
     if (await DB.prepare('SELECT 1 FROM rosters WHERE team_id = ? AND removed_at IS NULL').bind(id).first() ||
         await DB.prepare('SELECT 1 FROM games WHERE away_team = ? OR home_team = ?').bind(id, id).first() ||
+        await DB.prepare('SELECT 1 FROM draft_picks WHERE team_id = ? OR orig_team = ?').bind(id, id).first() ||
+        await DB.prepare('SELECT 1 FROM draft_trades WHERE team_a = ? OR team_b = ?').bind(id, id).first() ||
         await DB.prepare('SELECT 1 FROM captain_access WHERE team_ref = ? AND revoked_at IS NULL').bind(id).first()) return fail(409, 'team_in_use');
     await DB.batch([
       DB.prepare('DELETE FROM replacement_lines WHERE replacement_id IN (SELECT id FROM replacements WHERE team_id = ?)').bind(id),
@@ -252,6 +256,7 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     if (rt) await freezePast(DB, rt);   // the games already played keep the roster they had
     const r = await DB.prepare('UPDATE rosters SET removed_at = ?, removed_by = ? WHERE id = ? AND removed_at IS NULL').bind(now(), admin.id, Number(x[1])).run();
     if (!r.meta.changes) return fail(404, 'roster');
+    await reopenSlot(DB, Number(x[1]));   // picked in a draft that is running: the slot opens again (drafts.js)
     // a team league: off the team = out of the league; a draft league: back in the draft pool
     if ((leagueOf(ro.league) || {}).section !== 'draft') {
       await DB.prepare('DELETE FROM league_players WHERE season_id = ? AND league = ? AND person_id = ?').bind(ro.season_id, ro.league, ro.person_id).run();

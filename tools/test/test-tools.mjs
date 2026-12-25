@@ -19,6 +19,7 @@ const SHIFT = Date.parse(nights[Math.floor(nights.length / 2)] + 'T17:00:00Z') -
 const fixClock = (D) => class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + SHIFT); } static now() { return D.now() + SHIFT; } };
 globalThis.Date = fixClock(Date);
 const DB = await makeD1(path.join(root, 'tools/migrations'));
+DB.raw.exec('UPDATE features SET enabled = 1');   // these tests walk through every part of the tools; the switches are tested in test-draft.mjs
 const env = { DB, ASSETS: makeAssets(path.join(root, 'dist-tools')), CODE_PEPPER: 'test-pepper-0123456789', DEV: '1', EMAIL_MODE: 'console', SUPER_ADMINS: 'boss@example.test, Root@example.test' };
 const quiet = console.log; console.log = () => {};   // the console email mode prints codes
 
@@ -833,7 +834,7 @@ assert.equal((await call('/api/nothing')).status, 404);
 }
 
 // ad blockers hide elements named like ads (EasyList: .ad-body, .ad-msg, .ad-panel, .ad-btn...): no ad- names in the tool pages
-for (const f of ['admin/admin.js', 'admin/admin.css', 'captain/captain.js', 'captain/captain.css', 'shared/builder.js', 'shared/builder.css', 'shared/guard.js', 'shared/scroll.js', 'shared/lineup.js', 'shared/lineup.css', 'admin/refresh-run.js', 'admin/index.html', 'captain/index.html', 'index.html'])
+for (const f of ['admin/draft.js', 'admin/import.js', 'admin/draft.css', 'draft/draft.js', 'draft/draft.css', 'shared/playerfile.js', 'shared/draft-core.js', 'admin/admin.js', 'admin/admin.css', 'captain/captain.js', 'captain/captain.css', 'shared/builder.js', 'shared/builder.css', 'shared/guard.js', 'shared/scroll.js', 'shared/lineup.js', 'shared/lineup.css', 'admin/refresh-run.js', 'admin/index.html', 'captain/index.html', 'index.html'])
   assert.ok(!/(?<![\w-])ad-[a-z0-9'"]/.test(await readFile(path.join(root, 'dist-tools', f), 'utf8')), 'no ad- class or id in ' + f + ' (ad blockers hide them)');
 
 // ---- the admin page in a browser (jsdom), wired to the Worker ----
@@ -844,6 +845,7 @@ const scripts = { '/assets/look.js': await readFile(path.join(root, 'dist-tools/
   '/shared/guard.js': await readFile(path.join(root, 'dist-tools/shared/guard.js'), 'utf8'), '/shared/scroll.js': await readFile(path.join(root, 'dist-tools/shared/scroll.js'), 'utf8'),
   '/assets/parsers.js': await readFile(path.join(root, 'dist-tools/assets/parsers.js'), 'utf8'), '/assets/refresh.js': await readFile(path.join(root, 'dist-tools/assets/refresh.js'), 'utf8'),
   '/admin/refresh-run.js': await readFile(path.join(root, 'dist-tools/admin/refresh-run.js'), 'utf8') };
+for (const f of ['/shared/playerfile.js', '/shared/draft-core.js', '/admin/import.js', '/admin/draft.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
 const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
 const jar = {};
 // Outside the Worker: raw.githubusercontent.com serves this checkout; admin.nbhpa.com is a fake league server (set per test).
@@ -908,7 +910,7 @@ assert.ok([...d.querySelectorAll('.ta-lcard')].every((c) => c.querySelector('.ta
 assert.equal(d.querySelectorAll('.ta-ctx-pop .ta-ctx-lg').length, season.leagues.length, 'the switcher lists every league');
 w.location.hash = hL(lg); await wait(250);
 assert.ok(d.querySelector('.nav a[aria-current="page"]').getAttribute('href') === hL(lg) && d.querySelectorAll('.ta-kpis .ta-kpi').length === 4 && d.querySelector('.ta-ovteams'), 'a league opens on its overview (key numbers, to validate, teams)');
-assert.equal(d.querySelectorAll('#tabbar a').length, 6, 'league level: six tabs (Aperçu, Calendrier, Équipes, Remplacements, Paiements, Réglages)');
+assert.equal(d.querySelectorAll('#tabbar a').length, 7, 'draft league level: seven tabs (Aperçu, Repêchage, Calendrier, Équipes, Remplacements, Paiements, Réglages)');
 assert.ok(d.querySelector('.ta-crumbs a[href="' + hS(lg.section) + '"]'), 'the section is one step up');
 { // Paiements (owner, 2026-11-21): every player of the league, what they owe and paid; a payment in one modal
   w.location.hash = hL(lg, 'pay'); await wait(300);

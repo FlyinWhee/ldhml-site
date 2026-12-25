@@ -7,6 +7,12 @@ Status as of 2026-10-15.
 - **Unraid refresh.** Not set up. The owner is new to Unraid: walk step by step (see `operations.md`).
 - **Owner cleanup:** delete the Worker in the Cloudflare account and the GitHub variable `LDHML_API` (the repo no longer uses them). Keep the rest as is.
 
+## Draft night (2026-12-25, branch `draft-night`)
+- **To do before the night:** merge, apply migration 0015 to the real database, deploy the tools, then a full rehearsal with the real list on the real projector.
+- **First real file:** the owner provides it and checks it on the approval step (formats: `docs/draft.md`).
+- **To confirm with the league:** protected players, number of rounds, snake or same order, clock, salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
+- **Later:** ratings, our own sign-up form, a clean format for the league files.
+
 ## Redesign (December 2026)
 - **Admin refresh and the playoffs:** fixed and deployed (2026-12-15; cause in `docs/gotchas.md`, "An admin tab keeps old scripts"). Deployed from `main` plus this fix only; the fix is committed on `redesign`, so **do not deploy the tools from `main` before the merge**. Still to see: a real refresh from the admin that saves the playoffs.
 - **The public site refresh runs only from admin.ldhml.com (2026-12-17).** The demo published the 17 December refresh with its old steps (no playoffs; only the dates changed). The demo can no longer publish (code on `redesign`; its `GITHUB_TOKEN` secret must be deleted). The real tools need their own `GITHUB_TOKEN` (the owner sets it; see `operations.md`).

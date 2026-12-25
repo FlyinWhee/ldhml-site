@@ -1,0 +1,295 @@
+// The draft night (owner, 2026-12-25). Read docs/draft.md first.
+//   admin   /api/admin/drafts...        set up (order, clock, links), then run it: pick, next, undo, pass, trade (slots, players)
+//   public  /api/public/draft?k=<key>   read only, by a private link: the big screen, or the captains' view (with the salaries)
+// A pick writes the roster at once. The pool = the league's sign-ups with no team. Light for the admins: over the cap or out of
+// time is shown, never refused. Every change answers with the whole new state, and raises "rev".
+import { json, fail, readJson, now } from './http.js';
+import { isArchived } from './seasons.js';
+import { freezePast } from './lineups.js';
+
+const MAX_SLOTS = 600;
+const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, '-').replace(/\//g, '_');
+
+/** The people of the stats site with their season lines (dist-tools/data/people.json, from the build): site_id -> row. */
+const statsCache = new WeakMap();
+async function statsPeople(env, url) {
+  if (statsCache.has(env.ASSETS)) return statsCache.get(env.ASSETS);
+  const r = await env.ASSETS.fetch(new Request(new URL('/data/people.json', url.origin)));
+  const d = r.ok ? await r.json() : { seasonName: '', people: [] };
+  const out = { season: d.seasonName, by: new Map(d.people.map((p) => [p.id, p])) };
+  if (r.ok) statsCache.set(env.ASSETS, out);
+  return out;
+}
+/** A person's line of last season at a position: in this league, else in the league where they played the most. */
+function lineOf(p, slug, pos) {
+  if (!p) return null;
+  const all = Object.entries(p.st || {}).filter(([, x]) => x[pos]).map(([league, x]) => ({ league, teams: x.teams, ...x[pos] }));
+  return all.find((x) => x.league === slug) || all.sort((a, b) => b.gp - a.gp)[0] || null;
+}
+
+/** Everything a draft page needs. salary: false leaves every salary and the cap out of the answer. */
+async function stateOf(env, url, data, d, { salary = true } = {}) {
+  const DB = env.DB, lg = data.leagues.find((l) => l.slug === d.league) || { slug: d.league, name: d.league, short: d.league, theme: 'default', section: 'draft' };
+  const season = await DB.prepare('SELECT id, name, status FROM seasons WHERE id = ?').bind(d.season_id).first();
+  const cap = await DB.prepare('SELECT salary_cap FROM season_leagues WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).first('salary_cap');
+  const { results: teams } = await DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(d.season_id, d.league).all();
+  const { results: picks } = await DB.prepare(`SELECT k.id, k.no, k.round, k.team_id, k.orig_team, k.person_id, k.picked_at, k.passed_at FROM draft_picks k WHERE k.draft_id = ? ORDER BY k.no, k.id`).bind(d.id).all();
+  const { results: rows } = await DB.prepare(`SELECT u.person_id, u.pos, u.role, p.name, p.sex, p.site_id, sp.salary_s, sp.salary_g, r.team_id
+    FROM league_players u JOIN people p ON p.id = u.person_id
+    LEFT JOIN section_players sp ON sp.season_id = u.season_id AND sp.section = ? AND sp.person_id = u.person_id
+    LEFT JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL
+    WHERE u.season_id = ? AND u.league = ? ORDER BY p.name COLLATE NOCASE`).bind(lg.section, d.season_id, d.league).all();
+  const st = await statsPeople(env, url);
+  const players = rows.map((r) => {
+    const sp = r.site_id ? st.by.get(r.site_id) : null;
+    const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, role: r.role, team_id: r.team_id, site_id: r.site_id, rank: (sp && sp.rank && sp.rank[r.pos]) || null, last: lineOf(sp, d.league, r.pos) };
+    if (salary) o.salary = (r.pos === 'g' ? r.salary_g : r.salary_s) ?? null;
+    return o;
+  });
+  // a pick keeps its name even when the player left the league after the draft
+  const known = new Set(players.map((p) => p.id)), gone = picks.filter((k) => k.person_id && !known.has(k.person_id)).map((k) => k.person_id);
+  for (const id of gone) { const p = await DB.prepare('SELECT id, name, sex FROM people WHERE id = ?').bind(id).first(); if (p) players.push({ ...p, pos: 's', role: null, team_id: null, left: true, last: null }); }
+  const cur = picks.find((k) => !k.person_id && !k.passed_at);
+  const { results: trades } = await DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d.id).all();
+  return {
+    draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, current: cur ? cur.id : null },
+    now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, salary,
+    league: { slug: lg.slug, name: lg.name, short: lg.short, theme: lg.theme, logo: lg.logo }, teams, players,
+    picks: picks.map((k) => ({ id: k.id, no: k.no, round: k.round, team_id: k.team_id, orig_team: k.orig_team, person_id: k.person_id, passed: !!k.passed_at })),
+    trades: trades.map((x) => ({ id: x.id, a: x.team_a, b: x.team_b, at: x.created_at, ...JSON.parse(x.detail) }))
+  };
+}
+
+/** GET /api/public/draft?k=<key>[&rev=<n>]: the big screen or the captains' view. Nothing new since rev: a short answer. */
+export async function publicDraft(env, url, seasonData) {
+  const k = String(url.searchParams.get('k') || ''), DB = env.DB;
+  if (!/^[A-Za-z0-9_-]{24}$/.test(k)) return fail(404, 'draft');
+  const d = await DB.prepare('SELECT * FROM drafts WHERE screen_key = ? OR captain_key = ?').bind(k, k).first();
+  if (!d) return fail(404, 'draft');
+  if (url.searchParams.get('rev') === String(d.rev)) return json({ same: true, now: now() });
+  const captain = d.captain_key === k, data = await seasonData();
+  if (!data) return fail(500, 'server');
+  return json({ view: captain ? 'captain' : 'screen', ...(await stateOf(env, url, data, d, { salary: captain || !!d.show_salary })) });
+}
+
+/** A player taken off a team (Équipes page) while the draft runs: their slot opens again. Called by roster-api.js. */
+export const reopenSlot = (DB, rosterId) => DB.batch([
+  DB.prepare("UPDATE drafts SET rev = rev + 1, reveal_pick = NULL WHERE status = 'live' AND id IN (SELECT draft_id FROM draft_picks WHERE roster_id = ?)").bind(rosterId),
+  DB.prepare("UPDATE draft_picks SET person_id = NULL, roster_id = NULL, picked_at = NULL, picked_by = NULL WHERE roster_id = ? AND draft_id IN (SELECT id FROM drafts WHERE status = 'live')").bind(rosterId)]);
+/** Full delete of a person: their slot stays used, with no name. */
+export const forgetPerson = (DB, id) => DB.prepare('UPDATE draft_picks SET person_id = NULL, roster_id = NULL, passed_at = COALESCE(picked_at, passed_at, 1) WHERE person_id = ?').bind(id);
+/** Delete the draft of a season (the season goes). */
+export const dropDrafts = (DB, seasonId) => [
+  DB.prepare('DELETE FROM draft_trades WHERE draft_id IN (SELECT id FROM drafts WHERE season_id = ?)').bind(seasonId),
+  DB.prepare('DELETE FROM draft_picks WHERE draft_id IN (SELECT id FROM drafts WHERE season_id = ?)').bind(seasonId),
+  DB.prepare('DELETE FROM drafts WHERE season_id = ?').bind(seasonId)];
+
+export async function draftApi({ req, env, url, path, m, admin, audit, seasonData }) {
+  if (!/^\/(drafts|teams\/copy)(\/|$)/.test(path)) return null;
+  const DB = env.DB, data = await seasonData();
+  if (!data) return fail(500, 'server');
+  const leagueOf = (slug) => data.leagues.find((l) => l.slug === slug && l.section === 'draft');
+  const draft = (id) => DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(id).first();
+  const answer = async (id) => { const d = await draft(id); return json({ ok: true, state: await stateOf(env, url, data, d), keys: { screen: d.screen_key, captain: d.captain_key } }); };
+
+  // The teams of another season, to start a new one (names, codes, logos; the NBHPA link is per season, so it stays empty).
+  if (m === 'POST' && path === '/teams/copy') {
+    const b = await readJson(req) || {}, to = Number(b.season_id) || 0, from = Number(b.from_season) || 0;
+    if (!to || !from || to === from || !data.leagues.some((l) => l.slug === b.league) || !await DB.prepare('SELECT 1 FROM seasons WHERE id = ?').bind(to).first()) return fail(400, 'season');
+    if (await isArchived(DB, to)) return fail(409, 'season_archived');
+    const r = await DB.prepare(`INSERT INTO teams (season_id, league, name, abb, logo, created_at, created_by)
+      SELECT ?, t.league, t.name, t.abb, t.logo, ?, ? FROM teams t WHERE t.season_id = ? AND t.league = ?
+      AND NOT EXISTS (SELECT 1 FROM teams x WHERE x.season_id = ? AND x.league = t.league AND x.abb = t.abb) ORDER BY t.id`).bind(to, now(), admin.id, from, b.league, to).run();
+    await audit('team.copy', 'season:' + to, { from, league: b.league, added: r.meta.changes });
+    return json({ ok: true, added: r.meta.changes });
+  }
+
+  if (m === 'GET' && path === '/drafts') {
+    const d = await DB.prepare('SELECT * FROM drafts WHERE season_id = ? AND league = ?').bind(Number(url.searchParams.get('season')) || 0, url.searchParams.get('league') || '').first();
+    if (!d) {   // no draft in this season: say which season has one that is not done, or that is done for a season to come (the page goes there)
+      const o = await DB.prepare("SELECT d.season_id FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.league = ? AND (d.status <> 'done' OR s.status = 'upcoming') AND s.status <> 'archived' ORDER BY d.status = 'done', d.season_id DESC LIMIT 1").bind(url.searchParams.get('league') || '').first('season_id');
+      return json({ state: null, other: o || null });
+    }
+    if (url.searchParams.get('rev') === String(d.rev)) return json({ same: true });
+    return json({ state: await stateOf(env, url, data, d), keys: { screen: d.screen_key, captain: d.captain_key } });
+  }
+  if (m === 'POST' && path === '/drafts') {
+    const b = await readJson(req) || {}, sid = Number(b.season_id) || 0;
+    if (!leagueOf(b.league) || !await DB.prepare('SELECT 1 FROM seasons WHERE id = ?').bind(sid).first()) return fail(400, 'draft');
+    if (await isArchived(DB, sid)) return fail(409, 'season_archived');
+    const r = await DB.prepare('INSERT OR IGNORE INTO drafts (season_id, league, pick_seconds, screen_key, captain_key, created_at, created_by) VALUES (?, ?, 120, ?, ?, ?, ?)')
+      .bind(sid, b.league, newKey(), newKey(), now(), admin.id).run();
+    const id = await DB.prepare('SELECT id FROM drafts WHERE season_id = ? AND league = ?').bind(sid, b.league).first('id');
+    if (r.meta.changes) await audit('draft.create', 'draft:' + id, { season: sid, league: b.league });
+    return answer(id);
+  }
+
+  const x = path.match(/^\/drafts\/(\d+)(?:\/([a-z-]+))?$/);
+  if (m !== 'POST' || !x) return null;
+  const d = await draft(Number(x[1])), act = x[2] || 'options';
+  if (!d) return fail(404, 'draft');
+  if (await isArchived(DB, d.season_id)) return fail(409, 'season_archived');
+  const b = await readJson(req, 65536) || {}, id = d.id;
+  const { results: picks } = await DB.prepare('SELECT * FROM draft_picks WHERE draft_id = ? ORDER BY no, id').bind(id).all();
+  const used = (k) => !!(k.person_id || k.passed_at), current = picks.find((k) => !used(k)) || null;
+  const slot = () => (b.pick_id ? picks.find((k) => k.id === Number(b.pick_id)) : null);
+  const teamOk = async (t) => !!await DB.prepare('SELECT 1 FROM teams WHERE id = ? AND season_id = ? AND league = ?').bind(Number(t) || 0, d.season_id, d.league).first();
+  const bump = (set = '', ...v) => DB.prepare(`UPDATE drafts SET rev = rev + 1${set ? ', ' + set : ''} WHERE id = ?`).bind(...v, id);
+  const CLOCK = 'reveal_pick = NULL, clock_at = ?, clock_left = NULL';   // the team on the clock, with a full clock
+
+  if (act === 'options') {
+    const sec = b.pick_seconds === null || b.pick_seconds === '' ? null : Number(b.pick_seconds);
+    if (sec !== null && !(Number.isInteger(sec) && sec >= 10 && sec <= 3600)) return fail(400, 'draft_clock');
+    await bump('pick_seconds = ?, show_salary = ?', sec, b.show_salary ? 1 : 0).run();
+    await audit('draft.options', 'draft:' + id, { pick_seconds: sec, show_salary: !!b.show_salary });
+    return answer(id);
+  }
+  // The whole order at once (made on the page, or read from a file). Only before the first pick: after that, slot by slot.
+  if (act === 'order') {
+    if (picks.some(used)) return fail(409, 'draft_started');
+    const list = Array.isArray(b.picks) ? b.picks : null;
+    if (!list || list.length > MAX_SLOTS || !list.every((k) => Number.isInteger(k.round) && k.round >= 1 && k.round <= 99 && Number.isInteger(k.team_id))) return fail(400, 'draft_order');
+    const ids = new Set((await DB.prepare('SELECT id FROM teams WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).all()).results.map((t) => t.id));
+    if (!list.every((k) => ids.has(k.team_id))) return fail(400, 'draft_order');
+    const rows = list.map((k, i) => ({ r: k.round, t: k.team_id, i })).sort((p, q) => p.r - q.r || p.i - q.i).map((k, i) => ({ no: i + 1, r: k.r, t: k.t }));
+    await DB.batch([DB.prepare('DELETE FROM draft_picks WHERE draft_id = ?').bind(id),
+      DB.prepare(`INSERT INTO draft_picks (draft_id, no, round, team_id) SELECT ?, j.value ->> 'no', j.value ->> 'r', j.value ->> 't' FROM json_each(?) j`).bind(id, JSON.stringify(rows)), bump()]);
+    await audit('draft.order', 'draft:' + id, { slots: rows.length });
+    return answer(id);
+  }
+  if (act === 'status') {
+    if (!['setup', 'live', 'done'].includes(b.status)) return fail(400, 'draft');
+    if (b.status === 'live' && !picks.length) return fail(409, 'draft_no_order');
+    if (b.status === 'setup' && picks.some(used)) return fail(409, 'draft_started');
+    await bump('status = ?, ' + CLOCK, b.status, b.status === 'live' ? now() : null).run();
+    await audit('draft.' + b.status, 'draft:' + id);
+    return answer(id);
+  }
+  if (act === 'keys') {   // new private links: the old ones stop working
+    await bump('screen_key = ?, captain_key = ?', newKey(), newKey()).run();
+    await audit('draft.keys', 'draft:' + id);
+    return answer(id);
+  }
+  if (act === 'delete') {
+    if (picks.some((k) => k.person_id)) return fail(409, 'draft_started');
+    await DB.batch([DB.prepare('DELETE FROM draft_trades WHERE draft_id = ?').bind(id), DB.prepare('DELETE FROM draft_picks WHERE draft_id = ?').bind(id), DB.prepare('DELETE FROM drafts WHERE id = ?').bind(id)]);
+    await audit('draft.delete', 'draft:' + id);
+    return json({ ok: true, state: null });
+  }
+  // ---- the slots, one by one, at any time: a traded slot, one more, one less ----
+  if (act === 'slot') {
+    const k = slot();
+    if (!k || used(k) || !await teamOk(b.team_id)) return fail(400, 'draft_slot');
+    const to = Number(b.team_id), first = k.orig_team || k.team_id;
+    // a change while preparing is a correction; once the draft is live it is a trade (the first owner is kept)
+    await DB.batch([DB.prepare('UPDATE draft_picks SET team_id = ?, orig_team = ? WHERE id = ?').bind(to, d.status === 'setup' || first === to ? null : first, k.id), bump()]);
+    await audit('draft.slot', 'draft:' + id, { no: k.no, from: k.team_id, to });
+    return answer(id);
+  }
+  if (act === 'slot-add') {   // at the end of a round (a new last round when it does not exist)
+    const round = Number(b.round);
+    if (!Number.isInteger(round) || round < 1 || round > 99 || picks.length >= MAX_SLOTS || !await teamOk(b.team_id)) return fail(400, 'draft_slot');
+    const no = picks.filter((k) => k.round <= round).reduce((a, k) => Math.max(a, k.no), 0) + 1;
+    await DB.batch([DB.prepare('UPDATE draft_picks SET no = no + 1 WHERE draft_id = ? AND no >= ?').bind(id, no),
+      DB.prepare('INSERT INTO draft_picks (draft_id, no, round, team_id) VALUES (?, ?, ?, ?)').bind(id, no, round, Number(b.team_id)), bump()]);
+    await audit('draft.slot-add', 'draft:' + id, { no, round, team: Number(b.team_id) });
+    return answer(id);
+  }
+  if (act === 'slot-del') {
+    const k = slot();
+    if (!k || k.person_id) return fail(400, 'draft_slot');
+    await DB.batch([DB.prepare('DELETE FROM draft_picks WHERE id = ?').bind(k.id), DB.prepare('UPDATE draft_picks SET no = no - 1 WHERE draft_id = ? AND no > ?').bind(id, k.no), bump()]);
+    await audit('draft.slot-del', 'draft:' + id, { no: k.no });
+    return answer(id);
+  }
+
+  // ---- the draft runs ----
+  if (d.status !== 'live') return fail(409, 'draft_not_live');
+  // A trade: players (drafted, or on the team before) and open slots, both ways, in one transaction. The rosters change at once;
+  // a pick keeps the team that drafted the player. trade-undo puts everything back when nothing moved since.
+  if (act === 'trade' || act === 'trade-undo') {
+    let a, bb, det, old = null;
+    if (act === 'trade') {
+      const list = (v) => [...new Set((Array.isArray(v) ? v : []).map(Number))];
+      a = Number(b.a); bb = Number(b.b); det = { a_players: list(b.a_players), b_players: list(b.b_players), a_slots: list(b.a_slots), b_slots: list(b.b_slots) };
+      if (a === bb || !await teamOk(a) || !await teamOk(bb) || !Object.values(det).some((v) => v.length) || Object.values(det).some((v) => v.length > 60)) return fail(400, 'draft_trade');
+    } else {
+      old = await DB.prepare('SELECT * FROM draft_trades WHERE id = ? AND draft_id = ?').bind(Number(b.trade_id) || 0, id).first();
+      if (!old) return fail(404, 'draft_trade');
+      const o = JSON.parse(old.detail);
+      a = old.team_b; bb = old.team_a; det = { a_players: o.a_players, b_players: o.b_players, a_slots: o.a_slots, b_slots: o.b_slots };   // the same things, back from where they went
+    }
+    const { results: on } = await DB.prepare(`SELECT r.id, r.person_id, r.team_id FROM rosters r WHERE r.season_id = ? AND r.league = ? AND r.removed_at IS NULL AND r.team_id IN (?, ?)`).bind(d.season_id, d.league, a, bb).all();
+    const at = now(), moves = [], slots = [];
+    for (const [side, from, to] of [['a', a, bb], ['b', bb, a]]) {
+      for (const pid of det[side + '_players']) { const r = on.find((x2) => x2.person_id === pid && x2.team_id === from); if (!r) return fail(409, 'draft_trade_moved'); moves.push({ r: r.id, p: pid, t: to }); }
+      for (const kid of det[side + '_slots']) { const k = picks.find((x2) => x2.id === kid && x2.team_id === from && !used(x2)); if (!k) return fail(409, 'draft_trade_moved'); const first = k.orig_team || k.team_id; slots.push({ k: kid, t: to, o: first === to ? null : first }); }
+    }
+    for (const x2 of [a, bb]) await freezePast(DB, x2);
+    const J = JSON.stringify(moves), stmts = [];
+    if (moves.length) stmts.push(
+      DB.prepare(`UPDATE rosters SET removed_at = ?, removed_by = ? WHERE id IN (SELECT j.value ->> 'r' FROM json_each(?) j)`).bind(at, admin.id, J),
+      DB.prepare(`INSERT INTO rosters (season_id, league, team_id, person_id, pos, jersey, added_at, added_by) SELECT r.season_id, r.league, j.value ->> 't', r.person_id, r.pos, r.jersey, ?, ? FROM json_each(?) j JOIN rosters r ON r.id = j.value ->> 'r'`).bind(at, admin.id, J),
+      // the pick follows the player's new roster row, so undoing the pick still takes them off their team
+      DB.prepare(`UPDATE draft_picks SET roster_id = (SELECT n.id FROM rosters n WHERE n.season_id = ? AND n.league = ? AND n.person_id = draft_picks.person_id AND n.removed_at IS NULL)
+        WHERE draft_id = ? AND roster_id IN (SELECT j.value ->> 'r' FROM json_each(?) j)`).bind(d.season_id, d.league, id, J));
+    if (slots.length) stmts.push(DB.prepare(`UPDATE draft_picks SET team_id = j.value ->> 't', orig_team = j.value ->> 'o' FROM json_each(?) j WHERE draft_picks.id = j.value ->> 'k'`).bind(JSON.stringify(slots)));
+    stmts.push(old ? DB.prepare('DELETE FROM draft_trades WHERE id = ?').bind(old.id)
+      : DB.prepare('INSERT INTO draft_trades (draft_id, team_a, team_b, detail, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a, bb, JSON.stringify(det), at, admin.id));
+    // the slot on the clock changed hands: the new team gets a full clock
+    const clockToo = current && !d.reveal_pick && slots.some((k) => k.k === current.id);
+    stmts.push(clockToo ? bump(CLOCK, at) : bump());
+    await DB.batch(stmts);
+    await audit(old ? 'draft.trade-undo' : 'draft.trade', 'draft:' + id, { a: old ? old.team_a : a, b: old ? old.team_b : bb, ...det });
+    return answer(id);
+  }
+  // Pick a player for the current slot (or for an open slot by its id). The player goes on the team at once.
+  if (act === 'pick') {
+    const k = slot() || current, pid = Number(b.person_id) || 0;
+    if (!k || k.person_id) return fail(409, 'draft_slot_used');
+    const u = await DB.prepare('SELECT pos FROM league_players WHERE season_id = ? AND league = ? AND person_id = ?').bind(d.season_id, d.league, pid).first();
+    if (!u) return fail(400, 'draft_not_in_pool');
+    const on = await DB.prepare('SELECT t.name FROM rosters r JOIN teams t ON t.id = r.team_id WHERE r.season_id = ? AND r.league = ? AND r.person_id = ? AND r.removed_at IS NULL').bind(d.season_id, d.league, pid).first();
+    if (on) return fail(409, 'already_on_roster', { team: on.name });
+    await freezePast(DB, k.team_id);
+    const at = now();
+    // one transaction; two admins at the same time: the second one changes nothing (the slot, or the roster index, refuses it)
+    let res;
+    try {
+      res = await DB.batch([
+        DB.prepare('UPDATE draft_picks SET person_id = ?, picked_at = ?, picked_by = ?, passed_at = NULL WHERE id = ? AND person_id IS NULL').bind(pid, at, admin.id, k.id),
+        DB.prepare(`INSERT INTO rosters (season_id, league, team_id, person_id, pos, added_at, added_by)
+          SELECT ?, ?, team_id, person_id, ?, ?, ? FROM draft_picks WHERE id = ? AND person_id = ? AND roster_id IS NULL`).bind(d.season_id, d.league, u.pos, at, admin.id, k.id, pid),
+        DB.prepare(`UPDATE draft_picks SET roster_id = (SELECT r.id FROM rosters r WHERE r.season_id = ? AND r.league = ? AND r.person_id = ? AND r.removed_at IS NULL) WHERE id = ? AND person_id = ?`).bind(d.season_id, d.league, pid, k.id, pid),
+        bump('reveal_pick = ?, clock_at = NULL, clock_left = NULL', k.id)]);
+    } catch { return fail(409, 'draft_slot_used'); }
+    if (!res[0].meta.changes) return fail(409, 'draft_slot_used');
+    await audit('draft.pick', 'draft:' + id, { no: k.no, team: k.team_id, person: pid });
+    return answer(id);
+  }
+  if (act === 'next') { await bump(CLOCK, now()).run(); return answer(id); }   // from the pick on screen to the next team
+  if (act === 'pass') {
+    if (!current) return fail(409, 'draft_slot_used');
+    await DB.batch([DB.prepare('UPDATE draft_picks SET passed_at = ? WHERE id = ? AND person_id IS NULL').bind(now(), current.id), bump(CLOCK, now())]);
+    await audit('draft.pass', 'draft:' + id, { no: current.no, team: current.team_id });
+    return answer(id);
+  }
+  // Undo a slot (the last one by default): the player goes back to the pool, the slot opens again.
+  if (act === 'undo') {
+    const when = (k) => k.picked_at || k.passed_at || 0;
+    const k = slot() || picks.filter(used).sort((p, q) => when(q) - when(p) || q.no - p.no)[0];
+    if (!k || !used(k)) return fail(409, 'draft_nothing');
+    await DB.batch([DB.prepare('DELETE FROM rosters WHERE id = ? AND removed_at IS NULL').bind(k.roster_id || 0),
+      DB.prepare('UPDATE draft_picks SET person_id = NULL, roster_id = NULL, picked_at = NULL, picked_by = NULL, passed_at = NULL WHERE id = ?').bind(k.id), bump(CLOCK, now())]);
+    await audit('draft.undo', 'draft:' + id, { no: k.no, team: k.team_id, person: k.person_id });
+    return answer(id);
+  }
+  if (act === 'clock') {
+    if (!d.pick_seconds || d.reveal_pick) return fail(409, 'draft_clock');
+    if (b.do === 'pause' && d.clock_at) await bump('clock_left = ?, clock_at = NULL', Math.max(0, d.pick_seconds - (now() - d.clock_at))).run();
+    else if (b.do === 'resume' && !d.clock_at) await bump('clock_at = ?, clock_left = NULL', now() - (d.pick_seconds - (d.clock_left ?? d.pick_seconds))).run();
+    else if (b.do === 'reset') await bump('clock_at = ?, clock_left = NULL', now()).run();
+    return answer(id);
+  }
+  return null;
+}

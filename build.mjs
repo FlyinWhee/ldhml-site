@@ -313,4 +313,11 @@ await writeFile(path.join(toolsOut, 'assets/ranks.js'), await read('shared/ranks
 await writeFile(path.join(toolsOut, 'assets/parsers.js'), await read('shared/parsers.js'));   // the stats site refresh in the admin (Données du site public)
 await writeFile(path.join(toolsOut, 'assets/refresh.js'), await read('shared/refresh.js'));
 await writeFile(path.join(toolsOut, 'data/season.json'), JSON.stringify(seasonExport));
+// The people with their NBHPA person id and season lines: the import matches a league file to them, the draft shows them.
+// Every person of the registry (also one who did not play this season), then their lines per league when they have some.
+await writeFile(path.join(toolsOut, 'data/people.json'), JSON.stringify({ seasonName: cfg.seasonName, people: (reg.people || []).map((r) => {
+  const p = people[r.id];
+  return { id: r.id, nid: r.nid, name: p ? p.name : nice(r.name), sex: r.sex, rank: p ? p.rank : null,
+    st: p ? Object.fromEntries(Object.values(p.in).flatMap((inst) => Object.entries(inst.leagues).map(([slug, x]) => [slug, { teams: x.teams, s: x.s, g: x.g }]))) : {} };
+}) }));
 console.log(`Built the home page, ${sections.length} sections (${sections.map((s) => s.path).join(', ')}) and ${leagues.length} leagues: ${leagues.map((l) => `${sectionLinks[l.lg.section].path}/${pathOf(l.lg)}`).join(', ')} (about ${(total / outDirs.length / leagues.length / 1024).toFixed(0)} KB each). ${Object.keys(people).length} people.`);

@@ -11,6 +11,10 @@
 | 4 | `site/test-hub.mjs` | Entry page: one card per section, links, fr/en, no request. Section pages: one card per league of the section, picker, player list, every profile, links to league pages and the other section, polite requests. |
 | 5 | `site/test-live.mjs` | Live engine with a fake clock and fake server (see below). |
 | 6 | `site/test-pwa.mjs` | Manifest, icons, service worker, no SW in the preview build. |
+| 7 | `tools/test/test-tools.mjs` | The tools: the real Worker on an in-memory database, admin and captain pages. |
+| 8 | `tools/test/test-draft.mjs` | The draft night (`docs/draft.md`): file reader, import, draft, trades, what the public pages may show, pages. Invented players only. |
+
+The steps after the build do not depend on each other: run them at the same time to save time.
 
 All tests use **jsdom** (no real browser, no layout, no CSS cascade for visibility). No network is used.
 
