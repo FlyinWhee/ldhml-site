@@ -59,6 +59,14 @@ const quiet = console.log;
   assert.deepEqual(F.order(F.paste('Ronde 1\tLynx\tCastors'), T).unknown, ['Castors']);
 }
 
+// ---------- the templates: what we give out, we can read back ----------
+{
+  const book = F.xlsx([{ name: 'Joueurs', rows: [['NO NBHPA', 'PRENOM', 'NOM', 'SEXE', 'NAISSANCE', 'POSITION', 'SALAIRE', 'EQUIPE', 'CAPITAINE'], ['12345', 'Marc', 'Exemple', 'H', '1990-05-14', 'Attaque', 7.5, 'Lynx', 'x'], ['', 'Julie', 'Inventée', 'F', '1988', 'Défense', 4, '', ''], ['', 'Paul', 'Fictif', 'H', '', 'Gardien', '6,5', '', '']], widths: [9, 9, 9, 9, 9, 9, 9, 9, 9], choices: { 3: ['H', 'F'] } }, { name: 'Aide & notes', rows: [['Colonne'], ['NOM']], widths: [9] }]);
+  const back = await F.read(book.buffer, 'modele.xlsx'); assert.deepEqual(back.map((x) => x.name), ['Joueurs', 'Aide & notes']); assert.equal(F.lists(back[1].grid).length, 0);
+  const ls = F.lists(back[0].grid); assert.deepEqual(ls.map((l) => [l.title, l.team, !!l.rest, l.people.map((p) => [p.name, p.sex, p.pos, p.role, p.salary, p.salary_g, p.nid, p.birth_year, !!p.cap])]), [['Lynx', true, false, [['Marc Exemple', 'm', 's', 'A', 7.5, null, '12345', 1990, true]]], ['', false, true, [['Julie Inventée', 'f', 's', 'D', 4, null, null, 1988, false], ['Paul Fictif', 'm', 'g', null, null, 6.5, null, null, false]]]], 'only the captains have a team');
+  const ord = await F.read(F.xlsx([{ name: 'Ordre', rows: [['RONDE', 'CHOIX', 'EQUIPE'], [1, 1, 'Lynx'], [1, 2, 'Hiboux'], [2, 3, 'Hiboux']], widths: [9, 9, 9] }]).buffer, 'o.xlsx'); assert.deepEqual(F.order(ord[0].grid, [{ id: 1, name: 'Lynx', abb: 'LYN' }, { id: 2, name: 'Hiboux', abb: 'HIB' }]).picks.map((k) => [k.round, k.team]), [[1, 1], [1, 2], [2, 2]]);
+}
+
 // ---------- the API ----------
 const DB = await makeD1(path.join(root, 'tools/migrations'));
 const env = { DB, ASSETS: makeAssets(path.join(root, 'dist-tools')), CODE_PEPPER: 'test-pepper-0123456789', DEV: '1', EMAIL_MODE: 'console', SUPER_ADMINS: 'boss@example.test' };
@@ -71,7 +79,7 @@ let jar = '';
 const signIn = async (email) => { console.log = () => {}; const c = (await call('/api/admin/login/start', { email }, '')).data.devCode, r = await call('/api/admin/login/verify', { email, code: c }, ''); console.log = quiet; return r.cookie.split(';')[0]; };
 for (const [e, n] of [['boss@example.test', 'Boss'], ['aide@example.test', 'Aide']]) await DB.prepare('INSERT INTO admins (email, name, created_at) VALUES (?, ?, 1)').bind(e, n).run();
 const aide = await signIn('aide@example.test'); jar = await signIn('boss@example.test');
-let r;
+let r; const K0 = (s) => s.picks.find((k) => k.id === s.draft.current);
 // the switches: everything off at the start; only a super admin changes them
 assert.deepEqual((await A('/features')).data.features, { subs: false, cal: false, pay: false, captains: false });
 assert.equal((await call('/api/admin/features', { key: 'pay', enabled: true }, aide)).status, 403);
@@ -145,6 +153,32 @@ await D('slot-add', { round: 3, team_id: HIB }); assert.deepEqual(s.picks.at(-1)
 // off the team from the Équipes page while the draft runs: the slot opens again
 const ro = await one('SELECT id FROM rosters WHERE person_id = ? AND season_id = ? AND removed_at IS NULL', zoe, sid); await A('/rosters/' + ro.id + '/remove', {}); s = (await A('/drafts?season=' + sid + '&league=retro')).data.state; assert.equal(s.picks.find((k) => k.id === passed.id).person_id, null);
 
+// ---- anything can be corrected at any time ----
+{
+  const st = async () => (s = (await A('/drafts?season=' + sid + '&league=retro')).data.state), P = (pid) => s.players.find((p) => p.id === pid), slotOf = (pid) => s.picks.find((k) => k.person_id === pid);
+  await st(); const before = s.picks.map((k) => [k.id, k.team_id]);
+  // the wrong name was typed: another player on the same pick, the first one is back in the pool; nothing else moves
+  const k = slotOf(alice), cur = s.draft.current; await D('fix', { pick_id: k.id, person_id: zoe }); assert.deepEqual([await team(zoe), await team(alice), slotOf(zoe).id, s.draft.current], [LYN, undefined, k.id, cur]);
+  // the wrong team: the pick and the player move together, with no trade
+  await D('fix', { pick_id: k.id, team_id: CAS }); assert.deepEqual([await team(zoe), slotOf(zoe).team_id, slotOf(zoe).orig_team], [CAS, CAS, null]); await D('fix', { pick_id: k.id, team_id: LYN, person_id: alice }); assert.deepEqual([await team(alice), await team(zoe)], [LYN, undefined]);
+  assert.equal((await D('fix', { pick_id: k.id, person_id: luc })).data.error, 'already_on_roster'); assert.equal((await D('fix', { pick_id: cur, person_id: zoe })).data.error, 'draft_slot');
+  // the player was traded since: the right one takes their place on the new team, and in the trade
+  await D('trade', { a: LYN, b: HIB, a_players: [alice] }); const tr = s.trades.at(-1); await D('fix', { pick_id: k.id, person_id: zoe }); assert.deepEqual([await team(zoe), await team(alice), s.trades.at(-1).a_players], [HIB, undefined, [zoe]]);
+  assert.equal(s.draft.announce.trade, tr.id, 'a trade is announced'); await D('announce', { trade_id: tr.id }); assert.equal(s.draft.announce.trade, tr.id); assert.equal((await D('announce', { trade_id: 999 })).status, 404);
+  await D('trade-undo', { trade_id: tr.id }); assert.equal(s.draft.announce, null); assert.equal(await team(zoe), LYN); await D('fix', { pick_id: k.id, person_id: alice });
+  // a pick out of turn, one more pick in the middle, one more round
+  const later = s.picks.at(-1); await D('pick', { pick_id: later.id, person_id: zoe }); await D('next'); assert.equal(s.draft.current, cur, 'the team on the clock keeps its turn'); await D('undo', { pick_id: later.id });
+  await D('slot-add', { before: cur, team_id: CAS }); assert.equal(K0(s).team_id, CAS, 'a pick before the current one goes first'); assert.deepEqual(s.picks.map((x) => x.no), s.picks.map((x, i) => i + 1)); await D('slot-del', { pick_id: s.draft.current }); assert.equal(s.draft.current, cur);
+  const n = s.picks.length; await D('round-add', { teams: [CAS, HIB, LYN] }); assert.deepEqual(s.picks.slice(n).map((x) => [x.no, x.round, x.team_id]), [[n + 1, 4, CAS], [n + 2, 4, HIB], [n + 3, 4, LYN]]); for (const x of s.picks.slice(n)) await D('slot-del', { pick_id: x.id });
+  // a late player, then the captain without a pick, then out of the league
+  await imp([{ name: 'Éric Retardataire', sex: 'm', pos: 's', salary: 8 }]); const eric = await id('Éric Retardataire'); await D('place', { person_id: eric, team_id: CAS, hold: 'captain' });
+  assert.deepEqual([await team(eric), P(eric).hold, P(eric).salary], [CAS, 'captain', 8], 'the captain is on the team and their salary counts'); assert.equal((await D('leave', { person_id: eric })).data.error, 'already_on_roster');
+  assert.equal((await D('pick', { person_id: eric })).data.error, 'already_on_roster'); assert.equal((await D('place', { person_id: alice, team_id: CAS })).data.error, 'draft_is_pick');
+  await D('place', { person_id: eric, team_id: HIB, hold: 'protected' }); assert.deepEqual([await team(eric), P(eric).hold], [HIB, 'protected']); await D('place', { person_id: eric, team_id: null }); assert.deepEqual([await team(eric), P(eric).hold], [undefined, null]);
+  await D('leave', { person_id: eric }); assert.ok(!P(eric)); assert.equal((await one('SELECT COUNT(*) AS n FROM inscriptions WHERE person_id = ?', eric)).n, 0, 'nothing owed');
+  assert.deepEqual(s.picks.map((x) => [x.id, x.team_id]), before, 'the order is as before');
+}
+
 // ---- the public page: by key only; salaries for the captains, on the screen only when chosen; nothing personal ----
 const pub = (k, x = '') => call('/api/public/draft?k=' + k + x, undefined, '');
 assert.equal((await pub('x')).status, 404); assert.equal((await pub('A'.repeat(24))).status, 404);
@@ -167,7 +201,7 @@ const open = async (file, hash, cookie) => {
   const html = await readFile(path.join(root, 'dist-tools', file), 'utf8'), src = {}; for (const m of html.matchAll(/<script src="([^"]+)"/g)) src[m[1]] = await readFile(path.join(root, 'dist-tools' + m[1]), 'utf8');
   const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', (e) => { if (!/Not implemented/.test(String(e))) errors.push(String(e.stack || e)); });
   const dom = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + src[x] + '</script>'), { runScripts: 'dangerously', url: ORIGIN + '/' + file.replace('index.html', '') + hash, virtualConsole: vc, pretendToBeVisual: true, beforeParse(w) {
-    w.confirm = () => true; w.scrollTo = () => {}; w.Response = Response; w.Blob = Blob;
+    w.confirm = () => true; w.scrollTo = () => {}; w.Response = Response; w.Blob = Blob; w.TextEncoder = TextEncoder;
     w.fetch = async (u, o = {}) => { const res = await worker.fetch(new Request(new URL(u, ORIGIN), { method: o.method || 'GET', body: o.body, headers: { ...(o.headers || {}), Origin: ORIGIN, Cookie: cookie, 'CF-Connecting-IP': '203.0.113.7' } }), env); return { ok: res.ok, status: res.status, json: () => res.json() }; };
   } });
   return { w: dom.window, d: dom.window.document, errors, $: (q) => dom.window.document.querySelector(q), txt: (q) => (dom.window.document.querySelector(q) || {}).textContent || '' };
@@ -180,6 +214,13 @@ const open = async (file, hash, cookie) => {
   assert.deepEqual(c.errors, []); c.w.close();
   const bad = await open('draft/index.html', '#nope', ''); await wait(() => bad.$('.dn-msg'), 'a bad link'); bad.w.close();
 }
+await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'Omar Réserve', sex: 'm', pos: 's', salary: 2 }]);
+{ // the draft pages announce a trade: the big screen and the captains' view; again when an admin asks for it
+  const x = (await A('/drafts?season=' + sid + '&league=retro')).data.state, k = x.picks.find((y) => y.person_id), o = x.teams.find((y) => y.id !== k.team_id && y.id !== x.players.find((z) => z.id === k.person_id).team_id), from = x.players.find((z) => z.id === k.person_id).team_id;
+  assert.equal((await A('/drafts/' + did + '/trade', { a: from, b: o.id, a_players: [k.person_id] })).status, 200);
+  const big = await open('draft/index.html', '#' + k2.screen, ''); await wait(() => big.$('.dn-is-trade'), 'the trade on the big screen'); assert.deepEqual(big.errors, []); big.w.close();
+  const c = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => c.$('.dn-told'), 'the trade in the captains view'); assert.match(c.txt('.dn-told'), /donne/); c.w.close();
+}
 { // the admin: hidden features, a pick, a trade, then the import page with a pasted list
   const p = await open('admin/index.html', '#/draft/retro/draft', jar); await wait(() => p.$('.dr-pool'), 'the draft page'); 
   assert.deepEqual([...p.d.querySelectorAll('#tabbar a')].map((x) => x.textContent), ['Aperçu', 'Repêchage', 'Équipes', 'Réglages'], 'the unused parts are hidden');
@@ -187,7 +228,22 @@ const open = async (file, hash, cookie) => {
   q.$('[data-dr="choose"]').click(); assert.match(q.txt('.ta-modal'), /Confirmer/); q.$('[data-dr="pick"]').click(); await wait(() => q.$('[data-dr="next"]'), 'the pick on screen');
   q.$('[data-dr="next"]').click(); await wait(() => !q.$('[data-dr="next"]'), 'the next team');
   q.$('[data-dr="trade-new"]').click(); assert.ok(q.$('.dr-tcols')); q.$('[data-dr="close"]').click(); assert.ok(!q.$('.ta-modal'));
+  // correct an old pick from the board, add a late player from the page (somebody known is asked about, never made twice), the captain, announce again
+  const set = (sel, v) => { const n = q.$(sel); n.value = String(v); assert.equal(n.value, String(v), sel); }, api = async () => (await A('/drafts?season=' + sid + '&league=retro')).data.state;
+  let now0 = await api(); const pk = now0.picks.find((k) => k.person_id), free = now0.players.find((x) => !x.team_id);
+  q.$('.dr-board [data-dr="slot"][data-id="' + pk.id + '"]').click(); set('[data-dr-slot-p]', free.id); q.$('[data-dr="slot-save"]').click(); await wait(() => !q.$('.ta-modal'), 'the corrected pick'); now0 = await api(); assert.equal(now0.picks.find((k) => k.id === pk.id).person_id, free.id);
+  q.$('.dr-board [data-dr="slot"][data-id="' + pk.id + '"]').click(); set('[data-dr-slot-p]', pk.person_id); q.$('[data-dr="slot-save"]').click(); await wait(() => !q.$('.ta-modal'), 'the pick as it was');
+  const people0 = (await one('SELECT COUNT(*) AS n FROM people')).n;
+  q.$('[data-dr="player-new"]').click(); q.$('[data-dr="player-save"]').click(); assert.match(q.txt('.ta-modal .ta-err'), /nom/); set('[data-dr-p="name"]', 'Tardif Inventé'); set('[data-dr-p="sex"]', 'm'); set('[data-dr-p="pos"]', 'D'); set('[data-dr-p="sal"]', '5,5'); q.$('[data-dr="player-save"]').click();
+  await wait(() => /Tardif Inventé/.test(q.txt('.dr-pool')), 'the late player in the pool'); const late = (await api()).players.find((x) => x.name === 'Tardif Inventé'); assert.deepEqual([late.sex, late.role, late.salary], ['m', 'D', 5.5]);
+  q.$('[data-dr="player-new"]').click(); set('[data-dr-p="name"]', 'Tardiff Inventé'); q.$('[data-dr="player-save"]').click(); await wait(() => q.$('[data-dr-p="who"]'), 'the question about a known name'); q.$('[data-dr="player-save"]').click(); await wait(() => !q.$('.ta-modal'), 'the known person'); assert.equal((await one('SELECT COUNT(*) AS n FROM people')).n, people0 + 1);
+  q.$('.dr-pool [data-id="' + late.id + '"]').click(); q.$('.ta-modal [data-dr="player"]').click(); q.$('.ta-modal [data-dr="place-new"]').click(); set('[data-dr-pl-team]', CAS); assert.equal(q.$('[data-dr-pl-hold]').value, 'other'); set('[data-dr-pl-hold]', 'captain'); q.$('[data-dr="place"]').click(); await wait(() => !q.$('.ta-modal'), 'the captain'); assert.match(q.txt('.dr-tm .dr-tag'), /C/);
+  q.$('.dr-who[data-id="' + late.id + '"]').click(); q.$('[data-dr="place-off"]').click(); await wait(() => !q.$('.ta-modal'), 'off the team'); assert.equal((await api()).players.find((x) => x.id === late.id).team_id, null);
+  if (!(await api()).trades.length) assert.fail('a trade is needed here'); q.$('[data-dr="announce"]').click(); await wait(() => /annoncé/.test(q.txt('.ta-msg')), 'announced again');
+  q.$('[data-dr="reset-ask"]').click(); assert.match(q.txt('.ta-modal'), /seront annulés/); q.$('[data-dr="close"]').click();
   q.w.location.hash = '#/draft/retro/import'; await wait(() => q.$('[data-im-paste]'), 'the import page');
+  assert.ok(!q.$('[data-im="season"]'), 'the season being prepared: no warning');
+  assert.match(q.txt('.im-guide'), /CAPITAINE/); let file = null; q.w.URL.createObjectURL = (b) => { file = b; return 'blob:x'; }; q.w.URL.revokeObjectURL = () => {}; q.$('[data-im="template"]').click(); const tpl = await F.read(await file.arrayBuffer(), 'x.xlsx'); assert.deepEqual([tpl[0].name, tpl[0].grid.length, tpl[0].grid[0].length, F.lists(tpl[1].grid).length], ['Joueurs', 1, 9, 0], 'the template');
   q.$('[data-im-paste]').value = 'NOM\tSEXE\tSALAIRE\nLucas Inventer\tH\t7\nAlice Exemple\tF\t3\nNora Toute-Neuve\tF\t2'; q.$('[data-im="paste"]').click(); await wait(() => q.$('[data-im="compare"]'), 'the lists'); q.$('[data-im="compare"]').click();
   assert.ok(q.$('[data-im="send"]').disabled, 'a doubtful name blocks the import until the admin decides'); q.$('[data-im="accept"]').click(); assert.ok(!q.$('[data-im="send"]').disabled); q.$('[data-im="send"]').click(); await wait(() => /Import terminé/.test(q.txt('#ta-import')), 'the import');
   assert.ok(await id('Nora Toute-Neuve')); assert.equal(await id('Lucas Inventer'), luc, 'the name of the file wins'); assert.deepEqual(q.errors, []); q.w.close();
@@ -195,6 +251,15 @@ const open = async (file, hash, cookie) => {
   const f = await open('admin/index.html', '#/draft/retro/import', jar); await wait(() => f.$('[data-im-paste]'), 'the import page');
   f.$('[data-im-paste]').value = 'Horodatage\tPrénom et nom\tSexe\tLigue\n2026-12-01 10:00:00\tZacharie Fictif\tHomme\tDraft\n2026-12-01 11:00:00\tMia Inventée\tFemme\tRétro\n2026-12-01 12:00:00\tNoé Fictif\tHomme\tDraft, Rétro'; f.$('[data-im="paste"]').click(); await wait(() => f.$('[data-im="compare"]'), 'the lists of the form');
   assert.deepEqual([...f.d.querySelectorAll('[data-im-use]')].map((x) => [x.getAttribute('aria-label'), x.value]).sort(), [['Draft, Rétro', 'in'], ['Draft', 'skip'], ['Rétro', 'in']], 'the other league is not imported here; two leagues ticked is'); assert.deepEqual(f.errors, []); f.w.close();
+}
+// after a rehearsal: everything is taken back, the captain stays on their team, the order is the first one
+{
+  const D2 = async (a, b = {}) => (await A('/drafts/' + did + '/' + a, b)).data.state || {}; let q = (await A('/drafts?season=' + sid + '&league=retro')).data.state;
+  const cap = q.players.find((p) => !p.team_id && p.id !== alice); q = await D2('place', { person_id: cap.id, team_id: LYN, hold: 'captain' }); await D2('trade', { a: LYN, b: CAS, a_players: [cap.id] });
+  await D2('status', { status: 'done' }); assert.equal((await A('/drafts/' + did + '/reset', {})).status, 409, 'a finished draft is opened again first'); await D2('status', { status: 'live' });
+  const hand = q.players.filter((p) => p.team_id && !q.picks.some((k) => k.person_id === p.id)).map((p) => p.id); q = await D2('reset');
+  assert.deepEqual([q.draft.status, q.trades.length, q.picks.filter((k) => k.person_id || k.passed || k.orig_team).length, q.picks.length > 4], ['setup', 0, 0, true]);
+  assert.deepEqual(q.players.filter((p) => p.team_id).map((p) => p.id).sort(), hand.sort()); assert.deepEqual([q.players.find((p) => p.id === cap.id).team_id, q.players.find((p) => p.id === cap.id).hold], [LYN, 'captain']);
 }
 // a season with players on teams is not wiped by mistake; once they are off, it goes with its draft and trades
 assert.equal((await A('/seasons/' + sid + '/delete', {})).data.error, 'season_in_use');

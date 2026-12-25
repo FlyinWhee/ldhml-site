@@ -4,7 +4,7 @@
 // (D1 limits the number of queries per request: never one query per player).
 //   GET  /api/admin/import/base?season&league   the known people, who is on the list, the teams
 //   POST /api/admin/import/players              { season_id, league, source, rows: [...] }
-// A row: { id | site_id | neither (a new person), name, nid, sex, pos, role, salary, salary_g, birth_year, birth_month, list: 'in' | 'sub', team_id }
+// A row: { id | site_id | neither (a new person), name, nid, sex, pos, role, salary, salary_g, birth_year, birth_month, list: 'in' | 'sub', team_id, hold: 'captain' | 'protected' }
 //   pos null = the file does not say it (a known position stays)
 //   'in'  = signed up in the league (the draft pool when no team)      'sub' = on the section list only (a replacement player)
 // THE LEAGUE'S FILE IS THE TRUTH (owner, 2026-12-25): what it says (name, sex, birth, position, salary, team) replaces what we have.
@@ -26,7 +26,7 @@ function rowOf(r) {
   if (!r || typeof r !== 'object') return null;
   const o = { id: blank(r.id) ? null : Number(r.id), site_id: blank(r.site_id) ? null : String(r.site_id), nid: blank(r.nid) ? null : String(r.nid), name: cleanText(r.name, 80),
     sex: ['m', 'f'].includes(r.sex) ? r.sex : null, pos: r.pos === 'g' ? 'g' : r.pos === 's' ? 's' : null, role: ['A', 'D', 'AD'].includes(r.role) ? r.role : null, list: r.list === 'sub' ? 'sub' : 'in',
-    s: salary(r.salary), g: salary(r.salary_g), by: inInt(r.birth_year, 1900, 2100), bm: inInt(r.birth_month, 1, 12), team: blank(r.team_id) ? null : Number(r.team_id) };
+    s: salary(r.salary), g: salary(r.salary_g), by: inInt(r.birth_year, 1900, 2100), bm: inInt(r.birth_month, 1, 12), team: blank(r.team_id) ? null : Number(r.team_id), hold: r.hold === 'captain' || r.hold === 'protected' ? r.hold : null };
   if (!o.name || [o.s, o.g, o.by, o.bm].some(Number.isNaN) || (o.id !== null && !Number.isInteger(o.id)) || (o.team !== null && !Number.isInteger(o.team))) return null;
   if ((o.site_id && !/^L\d{4,}$/.test(o.site_id)) || (o.nid && !/^\d{1,12}$/.test(o.nid))) return null;
   if (o.by === null) o.bm = null;
@@ -120,6 +120,9 @@ export async function importApi({ req, env, url, path, m, admin, audit, seasonDa
     const rosterAt = stmts.length;
     if (on.length) stmts.push(DB.prepare(`INSERT OR IGNORE INTO rosters (season_id, league, team_id, person_id, pos, added_at, added_by)
       SELECT ?1, ?2, j.value ->> 't', j.value ->> 'p', COALESCE(j.value ->> 'pos', (SELECT u.pos FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = j.value ->> 'p'), 's'), ?3, ?4 FROM json_each(?5) j`).bind(sid, lg.slug, at, admin.id, J(on.map((r) => ({ t: r.team, p: r.pid, pos: r.pos })))));
+    const held = on.filter((r) => r.hold).map((r) => ({ p: r.pid, t: r.team, h: r.hold }));   // the captains of the file (not a player taken with a pick)
+    if (held.length) stmts.push(DB.prepare(`UPDATE league_players SET hold = j.value ->> 'h' FROM json_each(?) j WHERE league_players.season_id = ? AND league_players.league = ? AND league_players.person_id = j.value ->> 'p'
+      AND NOT EXISTS (SELECT 1 FROM draft_picks k JOIN drafts d ON d.id = k.draft_id WHERE d.season_id = league_players.season_id AND d.league = league_players.league AND k.person_id = league_players.person_id)`).bind(J(held), sid, lg.slug));
     stmts.push(DB.prepare('UPDATE drafts SET rev = rev + 1 WHERE season_id = ? AND league = ?').bind(sid, lg.slug));
     const res = await DB.batch(stmts);
     const after = await DB.prepare('SELECT COUNT(*) AS n FROM league_players WHERE season_id = ? AND league = ?').bind(sid, lg.slug).first('n');

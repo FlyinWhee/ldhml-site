@@ -124,6 +124,7 @@ body { margin: 0; }
 .dn-cap { max-width: 1500px; margin: 0 auto; padding: 12px; }
 .dn-strip { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-left: 8px solid var(--tc, var(--mark-a)); background: var(--surface); position: sticky; top: 0; z-index: 3; }
 .dn-strip p { flex: 1; min-width: 0; } .dn-strip b { display: block; font: italic 900 20px/1.1 var(--f-display); text-transform: uppercase; } .dn-strip .dn-clock { font-size: 30px; }
+.dn-told { position: static; border-left-color: var(--mark-b); background: var(--panel-2); margin-bottom: 8px; }
 .dn-capgrid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; margin-top: 12px; align-items: start; }
 .dn-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .dn-tabs button, .dn-chips button { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); background: none; cursor: pointer; font-weight: 700; } .dn-tabs i { color: var(--muted); font-weight: 500; }

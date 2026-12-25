@@ -19,6 +19,12 @@
       toDraft: 'Aller au repêchage →', toTeams: 'Voir les équipes →', again: 'Importer une autre liste', salNote: 'Une case vide (ou un salaire de 0) ne change rien. Vous pouvez importer la même liste de nouveau quand d’autres personnes s’inscrivent : personne n’est ajouté deux fois.',
       again1: '{n} déjà inscrits', new1: '{n} nouvelles inscriptions', gone: 'Inscrits dans la ligue, mais absents de ce fichier ({n})', goneNote: 'L’import ne retire personne. Pour retirer un joueur : page Équipes, « Modifier ».', carry: 'Sans salaire dans le fichier : reprendre celui de la dernière saison', names: 'Écrire les noms comme dans le fichier ({n} différents)', was: 'nom actuel : {n}',
       done4: '{n} noms corrigés selon le fichier.', done5: '{n} salaires repris de la dernière saison.', form: 'Réponses d’un formulaire : la dernière réponse de chaque personne compte. Les courriels et téléphones ne sont pas lus.',
+      curSeason: 'Vous importez dans la saison en cours ({s}).', goSeason: 'Importer plutôt dans {s} →',
+      g_h: 'Comment préparer le fichier', g_lede: 'Une ligne par joueur, les titres sur la première ligne, un fichier (ou une feuille) par ligue. Le modèle a déjà les bons titres.', g_get: 'Télécharger le modèle Excel', g_fileName: 'modele-joueurs.xlsx', g_sheet1: 'Joueurs', g_sheet2: 'Aide', g_col: 'Colonne', g_need: 'Nécessaire ?', g_what: 'Quoi écrire', g_ex: 'Exemple',
+      g_need0: 'Utile', g_what0: 'Le numéro NBHPA du joueur : la façon la plus sûre de le reconnaître. Vide si vous ne le savez pas.', g_need1: 'Oui', g_what1: 'Le prénom. Le nom complet dans la seule colonne NOM fonctionne aussi.', g_need2: 'Oui', g_what2: 'Le nom de famille.', g_need3: 'Fortement conseillé', g_what3: 'H ou F.', g_need4: 'Facultatif', g_what4: 'La date (année-mois-jour), ou seulement l’année. Jamais montrée aux capitaines ni au public.',
+      g_need5: 'Fortement conseillé', g_what5: 'Attaque, Défense, Attaque et défense, ou Gardien. Un nouveau joueur sans position n’est pas considéré comme gardien.', g_need6: 'Conseillé', g_what6: 'En millions. Vide ou 0 : inconnu, le salaire de la dernière saison est gardé.', g_need7: 'Capitaines seulement', g_what7: 'Le nom de l’équipe, comme dans les outils. Laissez vide pour un joueur à repêcher.', g_need8: 'Capitaines seulement', g_what8: 'x pour le capitaine. Il est placé dans son équipe : pas dans le bassin, mais son salaire compte.', g_ex7: 'Jaws', g_ex8: 'x',
+      g_rules: 'À savoir', g_r1: 'L’ordre des colonnes, les accents et les majuscules ne comptent pas.', g_r2: 'Évitez les cellules fusionnées dans la ligne de titres, et l’ancien format .xls (enregistrez en .xlsx).', g_r3: 'Une case vide ne change rien. Une case remplie remplace ce que nous avons.', g_r4: 'Vous pouvez importer la même liste plusieurs fois : personne n’est ajouté deux fois, personne n’est retiré.', g_r5: 'Plusieurs listes sur une même feuille (femmes, hommes, gardiens, ou une par équipe) fonctionnent aussi, chacune avec sa ligne de titres.',
+      g_form: 'Réponses d’un formulaire Google', g_formP: 'Ouvrez les réponses dans Google Sheets, puis téléchargez le fichier (.xlsx ou .csv), ou copiez les cellules avec la ligne des questions. Gardez les colonnes telles quelles.', g_f1: 'La colonne « Horodateur » doit rester : c’est elle qui dit que ce sont des réponses.', g_f2: 'Questions reconnues : prénom et nom, sexe, date de naissance, position, no NBHPA, ligue.', g_f3: 'Si une personne répond deux fois, sa dernière réponse compte.', g_f4: 'Les courriels, téléphones et commentaires ne sont pas lus.',
       e_old: 'Ancien format Excel (.xls) : enregistrez le fichier en .xlsx, puis réessayez.', e_read: 'Ce fichier ne peut pas être lu.', e_import_row: 'Une ligne n’est pas valide : {name}.', e_import_twice: 'Deux lignes pour la même personne : {a} et {b}.', e_import_rows: 'Trop de joueurs d’un coup (maximum 600).',
       e_season_archived: 'Cette saison est archivée : lecture seule.', e_any: 'L’import a échoué. Rien n’a été enregistré.', m: 'H', f: 'F', g: 'G', noSal: 'sans salaire'
     },
@@ -35,6 +41,12 @@
       toDraft: 'Go to the draft →', toTeams: 'See the teams →', again: 'Import another list', salNote: 'An empty cell (or a salary of 0) changes nothing. You can import the same list again when more people sign up: nobody is added twice.',
       again1: '{n} already signed up', new1: '{n} new sign-ups', gone: 'Signed up in the league, but not in this file ({n})', goneNote: 'The import takes nobody out. To remove a player: Teams page, “Edit”.', carry: 'No salary in the file: use the one of the last season', names: 'Write the names as in the file ({n} differ)', was: 'current name: {n}',
       done4: '{n} names corrected from the file.', done5: '{n} salaries taken from the last season.', form: 'Answers of a form: the last answer of each person counts. E-mails and phone numbers are not read.',
+      curSeason: 'You are importing into the current season ({s}).', goSeason: 'Import into {s} instead →',
+      g_h: 'How to prepare the file', g_lede: 'One row per player, the titles in the first row, one file (or one sheet) per league. The template already has the right titles (in French, like the league’s files).', g_get: 'Download the Excel template', g_fileName: 'modele-joueurs.xlsx', g_sheet1: 'Joueurs', g_sheet2: 'Help', g_col: 'Column', g_need: 'Needed?', g_what: 'What to write', g_ex: 'Example',
+      g_need0: 'Useful', g_what0: 'The player’s NBHPA number: the surest way to recognize them. Empty if you do not know it.', g_need1: 'Yes', g_what1: 'The first name. The full name in the NOM column alone also works.', g_need2: 'Yes', g_what2: 'The last name.', g_need3: 'Strongly advised', g_what3: 'H (man) or F (woman).', g_need4: 'Optional', g_what4: 'The date (year-month-day), or only the year. Never shown to the captains or the public.',
+      g_need5: 'Strongly advised', g_what5: 'Attaque, Défense, Attaque et défense, or Gardien (goalie). A new player with no position is not taken as a goalie.', g_need6: 'Advised', g_what6: 'In millions. Empty or 0: not known, the salary of the last season is kept.', g_need7: 'Captains only', g_what7: 'The team name, as in the tools. Leave it empty for a player to draft.', g_need8: 'Captains only', g_what8: 'x for the captain. They are put on their team: not in the pool, but their salary counts.', g_ex7: 'Jaws', g_ex8: 'x',
+      g_rules: 'Good to know', g_r1: 'The order of the columns, the accents and the capitals do not matter.', g_r2: 'Avoid merged cells in the title row, and the old .xls format (save as .xlsx).', g_r3: 'An empty cell changes nothing. A filled cell replaces what we have.', g_r4: 'You can import the same list many times: nobody is added twice, nobody is removed.', g_r5: 'Several lists on one sheet (women, men, goalies, or one per team) also work, each with its own title row.',
+      g_form: 'Answers of a Google Form', g_formP: 'Open the answers in Google Sheets, then download the file (.xlsx or .csv), or copy the cells with the row of questions. Keep the columns as they are.', g_f1: 'The “Timestamp” column must stay: it says that these are answers.', g_f2: 'Questions it knows: first and last name, sex, birth date, position, NBHPA no., league.', g_f3: 'When a person answers twice, the last answer counts.', g_f4: 'E-mails, phone numbers and comments are not read.',
       e_old: 'Old Excel format (.xls): save the file as .xlsx, then try again.', e_read: 'This file cannot be read.', e_import_row: 'A row is not valid: {name}.', e_import_twice: 'Two rows for the same person: {a} and {b}.', e_import_rows: 'Too many players at once (600 at most).',
       e_season_archived: 'This season is archived: read only.', e_any: 'The import failed. Nothing was saved.', m: 'M', f: 'W', g: 'G', noSal: 'no salary'
     }
@@ -52,8 +64,9 @@
     S.asTeams = S.lists.some(function (L) { return L.team; });
     var sub = /rempla|libre|attente|expansion|reserve|agent/;
     S.lists.forEach(function (L, n) {
-      L.use = sub.test(F.fold(L.title)) || (S.asTeams && !L.title) ? 'skip' : 'in';   // a second list (old free agents, expansion): the admin says so
-      L.to = teamFor(L.title);
+      L.use = sub.test(F.fold(L.title)) || (S.asTeams && !L.title && !L.rest) ? 'skip' : 'in';   // a second list (old free agents, expansion): the admin says so
+      L.to = L.rest ? '' : teamFor(L.title);
+      if (L.part && L.to === 'new' && S.base.teams.length) L.to = '';   // a team name we do not know, for a few players only: the admin says which team
       L.n = n;
     });
     // the answers of one form for several leagues: only this league's lists are chosen, two leagues ticked included
@@ -89,10 +102,7 @@
     return Promise.all([C.api('/import/base?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)), fetch('/data/people.json').then(function (r) { return r.ok ? r.json() : { people: [] }; }).catch(function () { return { people: [] }; })]).then(function (r) {
       if (!r[0].ok) throw new Error('base');
       S.base = r[0].data;
-      var site = {}, nid = {};
-      S.base.people.forEach(function (p) { if (p.site_id) site[p.site_id] = 1; if (p.nid) nid[p.nid] = 1; });
-      var rest = r[1].people.filter(function (p) { return !site[p.id] && !nid[p.nid]; }).map(function (p) { return { id: null, site_id: p.id, nid: p.nid, name: p.name, sex: p.sex }; });
-      S.ix = F.index(S.base.people.concat(rest));
+      S.ix = F.index(F.known(S.base.people, r[1].people));
     });
   }
 
@@ -141,7 +151,7 @@
         var p = r.p, c = target(r);
         return { id: c ? c.id : null, site_id: c ? c.site_id : null, name: c && !(S.fileNames && renames(r)) ? c.name : p.name, sex: p.sex || (c && !c.id && c.sex) || null, pos: p.sure ? p.pos : null, role: p.role, salary: p.salary, salary_g: p.salary_g, birth_year: p.birth_year, birth_month: p.birth_month,
           // a new person never takes the NBHPA no. of somebody known; a known one keeps theirs
-          nid: c ? c.nid || p.nid : p.nid && S.ix.nid[p.nid] ? null : p.nid, list: p.list, team_id: p.team_id };
+          nid: c ? c.nid || p.nid : p.nid && S.ix.nid[p.nid] ? null : p.nid, list: p.list, team_id: p.team_id, hold: p.cap && p.team_id ? 'captain' : null };
       }) });
     }).then(function (r) {
       if (!r.ok) throw r;
@@ -157,14 +167,34 @@
   function draw() {
     if (!el) return;
     var head = '<p class="ta-back"><a class="lnk" href="' + esc(C.backHref) + '">' + esc(t('back')) + '</a></p><h1 class="ph">' + esc(t('h')) + '</h1><p class="lede">' + esc(t('into', { l: C.league.name, s: C.season.name })) + '. ' + esc(t('lede')) + '</p>' + steps() +
-      (S.err ? '<p class="ta-msg ta-err" role="alert">' + esc(S.err) + '</p>' : '');
+      curNote() + (S.err ? '<p class="ta-msg ta-err" role="alert">' + esc(S.err) + '</p>' : '');
     var y = window.scrollY;
     el.innerHTML = head + (S.busy ? '<p class="empty">' + esc(t(S.step === 1 ? 'reading' : 'working')) + '</p>' : [null, fileStep, listStep, reviewStep, doneStep][S.step]());
     if (S.keep) { S.keep = false; window.scrollTo(0, y); }
   }
+  /* The current season, when a next one is being prepared: probably not where the list goes. */
+  function curNote() {
+    var up = S.step === 1 && C.season.status === 'active' && (C.seasons || []).filter(function (x) { return x.status === 'upcoming'; }).pop();
+    return up ? '<p class="ta-msg">' + esc(t('curSeason', { s: C.season.name })) + ' <button type="button" class="lnk ta-linkbtn" data-im="season" data-id="' + up.id + '">' + esc(t('goSeason', { s: up.name })) + '</button></p>' : '';
+  }
   function fileStep() {
     return '<section class="ta-panel im-file"><label class="ta-btn im-pick">' + esc(t('pick')) + '<input type="file" accept=".xlsx,.xlsm,.csv,.txt" data-im-file></label><p class="note">' + esc(t('private')) + '</p>' +
-      '<label class="im-paste">' + esc(t('orPaste')) + '<textarea class="ctl" rows="6" data-im-paste></textarea></label><p><button type="button" class="ta-btn ta-btn-sm ta-ghost" data-im="paste">' + esc(t('usePaste')) + '</button></p></section>';
+      '<label class="im-paste">' + esc(t('orPaste')) + '<textarea class="ctl" rows="6" data-im-paste></textarea></label><p><button type="button" class="ta-btn ta-btn-sm ta-ghost" data-im="paste">' + esc(t('usePaste')) + '</button></p></section>' + guide();
+  }
+  /* What the file must look like: the same table on the page and in the second sheet of the template. The column names are
+   * French (the league's files); the reader knows them (shared/playerfile.js, COLS), and test-draft.mjs reads the template back. */
+  var COLUMNS = ['NO NBHPA', 'PRENOM', 'NOM', 'SEXE', 'NAISSANCE', 'POSITION', 'SALAIRE', 'EQUIPE', 'CAPITAINE'], EXAMPLE = ['12345', 'Marc', 'Exemple', 'H', '1990-05-14', 'Attaque', '7,5', '', ''];
+  var guideRows = function () { return COLUMNS.map(function (c, i) { return [c, t('g_need' + i), t('g_what' + i), EXAMPLE[i] || t('g_ex' + i)]; }); };
+  function guide() {
+    var li = function (keys) { return '<ul class="im-ul">' + keys.map(function (k) { return '<li>' + esc(t(k)) + '</li>'; }).join('') + '</ul>'; };
+    return '<section class="ta-panel im-guide"><h2 class="ta-ph">' + esc(t('g_h')) + '</h2><p>' + esc(t('g_lede')) + '</p><p class="ta-btns"><button type="button" class="ta-btn ta-btn-sm" data-im="template">' + esc(t('g_get')) + '</button></p>' +
+      '<ul class="im-cols"><li class="im-colh"><b>' + esc(t('g_col')) + '</b><b>' + esc(t('g_need')) + '</b><b>' + esc(t('g_what')) + '</b><b>' + esc(t('g_ex')) + '</b></li>' + guideRows().map(function (r) { return '<li><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span><span>' + esc(r[2]) + '</span><code>' + esc(r[3]) + '</code></li>'; }).join('') + '</ul>' +
+      '<h3 class="ta-h3">' + esc(t('g_rules')) + '</h3>' + li(['g_r1', 'g_r2', 'g_r3', 'g_r4', 'g_r5']) + '<h3 class="ta-h3">' + esc(t('g_form')) + '</h3><p>' + esc(t('g_formP')) + '</p>' + li(['g_f1', 'g_f2', 'g_f3', 'g_f4']) + '</section>';
+  }
+  function template() {
+    var bytes = F.xlsx([{ name: t('g_sheet1'), rows: [COLUMNS], widths: [12, 18, 22, 8, 14, 20, 10, 24, 12], choices: { 3: ['H', 'F'], 5: ['Attaque', 'Défense', 'Attaque et défense', 'Gardien'], 8: ['x'] } },
+      { name: t('g_sheet2'), rows: [[t('g_col'), t('g_need'), t('g_what'), t('g_ex')]].concat(guideRows(), [[]], ['g_r1', 'g_r2', 'g_r3', 'g_r4', 'g_r5'].map(function (k) { return ['', '', t(k)]; })), widths: [16, 20, 80, 16] }]);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = t('g_fileName'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   }
   function listStep() {
     var opt = function (v, cur, label) { return '<option value="' + esc(v) + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + esc(label) + '</option>'; };
@@ -173,7 +203,7 @@
     var rows = S.lists.map(function (L, i) {
       return '<li class="im-list' + (L.use === 'skip' ? ' im-off' : '') + '"><div><b>' + esc(L.title || t('untitled')) + '</b><span class="note">' + esc(t('nP', { n: L.people.length })) + ' · ' + esc(tallyTxt(L.people)) + '</span></div><div class="im-use"><select class="ctl" data-im-use="' + i + '" aria-label="' + esc(L.title || t('untitled')) + '">' +
         ['in', 'sub', 'skip'].map(function (u) { return opt(u, L.use, t('use_' + u)); }).join('') + '</select>' +
-        (teamy && S.asTeams && L.use === 'in' ? '<select class="ctl" data-im-team="' + i + '" aria-label="' + esc(t('team')) + '">' + opt('', L.to, '—') + S.base.teams.map(function (x) { return opt(x.id, L.to, x.name); }).join('') + (L.title ? opt('new', L.to, t('newTeam', { n: F.nice(L.title) })) : '') + '</select>' : '') + '</div></li>';
+        (teamy && !L.rest && S.asTeams && L.use === 'in' ? '<select class="ctl" data-im-team="' + i + '" aria-label="' + esc(t('team')) + '">' + opt('', L.to, '—') + S.base.teams.map(function (x) { return opt(x.id, L.to, x.name); }).join('') + (L.title ? opt('new', L.to, t('newTeam', { n: F.nice(L.title) })) : '') + '</select>' : '') + '</div></li>';
     }).join('');
     return '<div class="im-bar">' + sheets + '<button type="button" class="lnk ta-linkbtn" data-im="restart">' + esc(t('other')) + '</button></div>' + (S.lists.length ? '<section class="ta-panel"><h2 class="ta-ph">' + esc(t('found')) + '</h2>' +
       (teamy ? '<label class="ta-switch im-switch"><input type="checkbox" data-im-teams' + (S.asTeams ? ' checked' : '') + '> ' + esc(t('asTeams')) + '</label><p class="note">' + esc(t('asTeamsNote')) + '</p>' : '') + (S.lists.some(function (L) { return L.form; }) ? '<p class="note">' + esc(t('form')) + '</p>' : '') + '<ul class="im-lists">' + rows + '</ul>' +
@@ -216,6 +246,8 @@
     var b = e.target.closest('[data-im]'); if (!b || S.busy) return;
     var a = b.getAttribute('data-im');
     if (a === 'paste') { S.busy = true; var txt = el.querySelector('[data-im-paste]').value; gotSheets([{ name: 'CSV', grid: F.paste(txt) }], '').catch(failRead); return; }
+    if (a === 'season') { C.onSeason(Number(b.getAttribute('data-id'))); return; }
+    if (a === 'template') { template(); return; }
     if (a === 'restart') { S = fresh(S.key); draw(); return; }
     if (a === 'lists') { S.step = 2; draw(); return; }
     if (a === 'compare') { compare(); draw(); window.scrollTo(0, 0); return; }

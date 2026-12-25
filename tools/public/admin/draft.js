@@ -9,20 +9,24 @@
     fr: {
       h: 'Repêchage', loading: 'Chargement…', none: 'Aucun repêchage pour {s}.', noneP: 'Choisissez la saison à préparer. Elle peut ne pas exister encore dans NBHPA.', create: 'Préparer le repêchage de {s}', newSeason: '+ Nouvelle saison', season: 'Saison', curWarn: 'C’est la saison en cours. Pour la prochaine saison, créez-la d’abord ou choisissez-la ici.',
       st_setup: 'En préparation', st_live: 'En direct', st_done: 'Terminé',
-      s1: 'Saison', s2: 'Équipes', s3: 'Joueurs', s4: 'Ordre', s5: 'Horloge et affichage', s6: 'Pages du repêchage',
+      s1: 'Saison', s2: 'Équipes', s3: 'Joueurs', s4: 'Ordre', s5: 'Horloge et affichage', sCap: 'Capitaines', s6: 'Pages du repêchage',
       noTeams: 'Aucune équipe pour cette saison.', newTeam: '+ Nouvelle équipe', copy: 'Copier les équipes de', copyGo: 'Copier', copied: '{n} équipes copiées.', manageTeams: 'Gérer les équipes →',
-      pool: '{n} joueurs dans le bassin', onTeam: '{n} déjà dans une équipe', m: 'hommes', f: 'femmes', g: 'gardiens', protect: 'Un joueur déjà dans une équipe (par exemple un joueur protégé) n’est pas dans le bassin.', imp: 'Importer des joueurs', csv: 'Télécharger la liste (CSV)', noSal: '{n} sans salaire',
+      pool: '{n} joueurs dans le bassin', onTeam: '{n} déjà dans une équipe', m: 'hommes', f: 'femmes', g: 'gardiens', protect: 'Un joueur déjà dans une équipe (son capitaine, par exemple) n’est pas dans le bassin.', imp: 'Importer des joueurs', csv: 'Télécharger la liste (CSV)', noSal: '{n} sans salaire',
       fit: '{s} choix pour {p} joueurs.', fitMore: 'Il restera {n} joueurs sans équipe.', fitLess: 'Il y a {n} choix de trop.',
       ordHow: 'L’ordre de la ronde 1, puis le nombre de rondes. Vous pouvez aussi importer un ordre.', up: 'Monter', down: 'Descendre', random: 'Tirer au hasard', rounds: 'Rondes', mode: 'Rondes suivantes', snake: 'Ordre inversé une ronde sur deux', same: 'Même ordre à chaque ronde', make: 'Créer l’ordre', remake: 'Refaire l’ordre', confirmRemake: 'Remplacer l’ordre actuel ?',
-      ordFile: 'Importer un ordre (Excel, CSV ou cellules collées)', ordFileHow: 'Un tableau avec « Ronde » et « Équipe », une ligne ou une colonne par ronde, ou une simple liste d’équipes.', file: 'Choisir un fichier', read: 'Lire', ordFound: '{n} choix en {r} rondes trouvés.', ordNone: 'Aucun ordre trouvé.', ordMap: 'Noms à associer', ordUse: 'Utiliser cet ordre', ignore: 'Ignorer',
-      seeSlots: 'Voir et corriger chaque choix ({n})', round: 'Ronde {n}', slotHint: 'Touchez un choix pour changer l’équipe.', addSlot: '+ Choix',
+      ordFile: 'Importer un ordre (Excel, CSV ou cellules collées)', ordFileHow: 'Un tableau avec « Ronde » et « Équipe », une ligne ou une colonne par ronde, ou une simple liste d’équipes.', file: 'Choisir un fichier', ordTpl: 'Télécharger un modèle Excel', ordTplP: 'Le modèle contient déjà les équipes et l’ordre affiché plus haut : changez les équipes, puis importez-le.', c_no: 'CHOIX', read: 'Lire', ordFound: '{n} choix en {r} rondes trouvés.', ordNone: 'Aucun ordre trouvé.', ordMap: 'Noms à associer', ordUse: 'Utiliser cet ordre', ignore: 'Ignorer',
+      seeSlots: 'Voir et corriger chaque choix ({n})', round: 'Ronde {n}', slotHint: 'Touchez un choix pour le corriger : son équipe, son joueur, un choix de plus avant, ou le retirer.', addSlot: '+ Choix',
       clock: 'Secondes par choix', clockNote: 'Vide : aucune horloge. Le temps écoulé est affiché, jamais bloqué.', salScreen: 'Montrer les salaires sur le grand écran', save: 'Enregistrer', saved: 'Enregistré.',
       screen: 'Page publique (grand écran)', screenP: 'Pour le projecteur. Le même lien fonctionne sur un téléphone.', capt: 'Vue des capitaines', captP: 'Tous les joueurs avec leurs salaires, les choix et les échanges. Déjà utile avant le repêchage : la liste suit les inscriptions.', open: 'Ouvrir ↗', copyLink: 'Copier le lien', copiedLink: 'Lien copié', renew: 'Changer les deux liens', confirmRenew: 'Créer de nouveaux liens ? Les anciens ne fonctionneront plus.', private: 'Toute personne qui a un lien peut voir la page. La page publique ne montre jamais de donnée personnelle, et les salaires seulement si vous l’avez choisi.',
       start: 'Démarrer le repêchage', startNo: 'Créez l’ordre avant de démarrer.', del: 'Supprimer ce repêchage', confirmDel: 'Supprimer ce repêchage et son ordre ? Les équipes et les joueurs restent.', back: 'Retour à la préparation',
       onClock: 'Au tour de', pickNo: 'Ronde {r} · Choix {n}', over: 'temps écoulé', pause: 'Pause', resume: 'Reprendre', reset: 'Repartir l’horloge', pass: 'Passer ce tour', confirmPass: 'Passer le tour de {t} ?', trade: 'Échange', newTrade: 'Faire un échange', tradeH: 'Échange entre deux équipes', trades: 'Échanges', gives: '{t} donne', nothing: 'rien', tradeGo: 'Confirmer l’échange', tradeHow: 'Cochez ce que chaque équipe donne : des joueurs, des choix à venir, ou les deux.', noPlayers: 'Aucun joueur pour l’instant.', slotShort: 'R{r} · choix {n}', players: 'Joueurs', slots: 'Choix à venir', confirmTradeUndo: 'Annuler cet échange ? Les joueurs et les choix retournent à leur équipe d’avant.', editSlot: 'Changer l’équipe', next: 'Prochain choix →', undo: 'Annuler', undoThis: 'Annuler ce choix', confirmUndo: 'Annuler le choix de {t} : {p} ?', picked: '{t} choisit',
       last: 'Tous les choix sont faits.', finish: 'Terminer le repêchage', confirmFinish: 'Terminer le repêchage ? Vous pourrez le rouvrir.', reopen: 'Rouvrir',
       search: 'Chercher un joueur', all: 'Tous', by_salary: 'Salaire', by_name: 'Nom', by_pts: 'Points', noMatch: 'Aucun joueur.', confirmH: 'Confirmer le choix', confirmGo: 'Confirmer', cancel: 'Annuler', chooses: 'choisit', payAfter: 'Masse salariale après ce choix : {v}', capIs: 'plafond {c}', overCap: 'Au-dessus du plafond',
-      upNext: 'À venir', recent: 'Derniers choix', teams: 'Équipes', passed: 'passé', via: 'de {t}', slotH: 'Ronde {r} · Choix {n}', slotTeam: 'Équipe', slotDel: 'Retirer ce choix', close: 'Fermer', fillSlot: 'Tour passé : choisir maintenant', filling: 'Vous choisissez pour un tour passé :', stopFill: 'Revenir au choix en cours',
+      upNext: 'À venir', recent: 'Derniers choix', teams: 'Équipes', passed: 'passé', via: 'de {t}', slotH: 'Ronde {r} · Choix {n}', slotTeam: 'Équipe', slotDel: 'Retirer ce choix', close: 'Fermer', fillSlot: 'Choisir maintenant', filling: 'Vous choisissez pour :', stopFill: 'Revenir au choix en cours',
+      capHow: 'Un capitaine est dans son équipe dès le départ : il n’est pas dans le bassin, et son salaire compte dans la masse salariale.', noCap: 'Sans capitaine : {t}', addCap: '+ Capitaine', placeH: 'Placer un joueur sans choix', reason: 'Pourquoi', r_captain: 'Capitaine', r_protected: 'Joueur protégé', r_other: 'Autre raison', takeOff: 'Retirer de l’équipe', h_captain: 'C', h_protected: 'P', player: 'Joueur',
+      addPlayer: '+ Ajouter un joueur', newPlayerH: 'Ajouter un joueur au bassin', editPlayer: 'Modifier ou retirer ce joueur', editH: 'Modifier le joueur', noPick: 'Placer dans une équipe sans choix', leave: 'Retirer de la ligue', confirmLeave: 'Retirer {p} de la ligue pour cette saison ?', looksLike: 'Ce nom ressemble à quelqu’un de connu. Qui est-ce ?', isNew: 'Nouvelle personne', salOdd: 'Le salaire doit être un nombre entre 0 et 99.', nameNeed: 'Écrivez le nom du joueur.', savedP: '{p} : enregistré.', already: '{p} est déjà inscrit : ses données sont mises à jour.',
+      allPicks: 'Tous les choix : voir et corriger', edit: 'Modifier', insBefore: 'Insérer un choix avant', insH: 'Nouveau choix avant le choix {n}', addRound: '+ Ajouter une ronde', leftOver: '{n} joueurs sont encore sans équipe.', tradedNote: 'Ce joueur a été échangé depuis : il est maintenant avec {t}. Si vous changez le joueur, le nouveau prend sa place là-bas.', announce: 'Annoncer de nouveau', announced: 'Échange annoncé sur les pages du repêchage.',
+      restart: 'Recommencer à zéro', resetH: 'Recommencer le repêchage à zéro', resetP: '{n} choix et {x} échanges seront annulés. Les joueurs choisis retournent dans le bassin. Les équipes, les capitaines, la liste des joueurs et l’ordre de départ restent. Utile après une répétition. On ne peut pas revenir en arrière : téléchargez d’abord la liste si vous en avez besoin.', resetGo: 'Tout annuler et recommencer', c_cap: 'Capitaine', e_draft_is_pick: 'Ce joueur a été choisi au repêchage : corrigez son choix.', e_import_row: 'Une donnée du joueur n’est pas valide.',
       doneP: 'Le repêchage est terminé. Les joueurs sont dans leurs équipes.', seeTeams: 'Voir les équipes →', offline: 'Connexion perdue. Nouvel essai…', last_s: '{gp} PJ · {g} B · {a} P · {p} PTS', last_g: '{gp} PJ · {w} V · {l} D', role_A: 'Attaque', role_D: 'Défense', role_AD: 'Attaque et défense', goalie: 'Gardien',
       c_name: 'Nom', c_sex: 'Sexe', c_pos: 'Position', c_sal: 'Salaire', c_team: 'Équipe', c_round: 'Ronde', c_pick: 'Choix', sx_m: 'H', sx_f: 'F',
       e_draft: 'Ce repêchage n’existe plus.', e_draft_clock: 'L’horloge doit être entre 10 et 3600 secondes.', e_draft_started: 'Impossible : des choix sont déjà faits.', e_draft_order: 'Cet ordre n’est pas valide.', e_draft_no_order: 'Créez l’ordre avant de démarrer.', e_draft_slot: 'Ce choix ne peut pas être modifié.', e_draft_not_live: 'Le repêchage n’est pas en direct.', e_draft_slot_used: 'Ce choix est déjà fait (peut-être par un autre admin).', e_draft_not_in_pool: 'Ce joueur n’est pas inscrit dans la ligue.', e_draft_nothing: 'Rien à annuler.', e_draft_trade: 'Choisissez deux équipes et au moins un joueur ou un choix.', e_draft_trade_moved: 'Impossible : un des joueurs ou des choix n’est plus dans la même équipe, ou le choix est déjà fait.', e_already_on_roster: 'Ce joueur est déjà dans une équipe : {team}.'
@@ -30,20 +34,24 @@
     en: {
       h: 'Draft', loading: 'Loading…', none: 'No draft for {s}.', noneP: 'Choose the season to prepare. It does not have to exist in NBHPA yet.', create: 'Prepare the draft of {s}', newSeason: '+ New season', season: 'Season', curWarn: 'This is the current season. For the next season, create it first or choose it here.',
       st_setup: 'In preparation', st_live: 'Live', st_done: 'Done',
-      s1: 'Season', s2: 'Teams', s3: 'Players', s4: 'Order', s5: 'Clock and display', s6: 'Draft pages',
+      s1: 'Season', s2: 'Teams', s3: 'Players', s4: 'Order', s5: 'Clock and display', sCap: 'Captains', s6: 'Draft pages',
       noTeams: 'No team for this season.', newTeam: '+ New team', copy: 'Copy the teams of', copyGo: 'Copy', copied: '{n} teams copied.', manageTeams: 'Manage the teams →',
-      pool: '{n} players in the pool', onTeam: '{n} already on a team', m: 'men', f: 'women', g: 'goalies', protect: 'A player already on a team (a protected player, for example) is not in the pool.', imp: 'Import players', csv: 'Download the list (CSV)', noSal: '{n} with no salary',
+      pool: '{n} players in the pool', onTeam: '{n} already on a team', m: 'men', f: 'women', g: 'goalies', protect: 'A player already on a team (its captain, for example) is not in the pool.', imp: 'Import players', csv: 'Download the list (CSV)', noSal: '{n} with no salary',
       fit: '{s} picks for {p} players.', fitMore: '{n} players will be left with no team.', fitLess: 'There are {n} picks too many.',
       ordHow: 'The order of round 1, then the number of rounds. You can also import an order.', up: 'Move up', down: 'Move down', random: 'Draw at random', rounds: 'Rounds', mode: 'Next rounds', snake: 'Reversed every other round', same: 'Same order every round', make: 'Create the order', remake: 'Redo the order', confirmRemake: 'Replace the current order?',
-      ordFile: 'Import an order (Excel, CSV or pasted cells)', ordFileHow: 'A table with “Round” and “Team”, one row or one column per round, or a plain list of teams.', file: 'Choose a file', read: 'Read', ordFound: '{n} picks in {r} rounds found.', ordNone: 'No order found.', ordMap: 'Names to link', ordUse: 'Use this order', ignore: 'Ignore',
-      seeSlots: 'See and correct every pick ({n})', round: 'Round {n}', slotHint: 'Tap a pick to change its team.', addSlot: '+ Pick',
+      ordFile: 'Import an order (Excel, CSV or pasted cells)', ordFileHow: 'A table with “Round” and “Team”, one row or one column per round, or a plain list of teams.', file: 'Choose a file', ordTpl: 'Download an Excel template', ordTplP: 'The template already has the teams and the order shown above: change the teams, then import it.', c_no: 'CHOIX', read: 'Read', ordFound: '{n} picks in {r} rounds found.', ordNone: 'No order found.', ordMap: 'Names to link', ordUse: 'Use this order', ignore: 'Ignore',
+      seeSlots: 'See and correct every pick ({n})', round: 'Round {n}', slotHint: 'Tap a pick to correct it: its team, its player, one more before it, or remove it.', addSlot: '+ Pick',
       clock: 'Seconds per pick', clockNote: 'Empty: no clock. Time over is shown, it never blocks.', salScreen: 'Show the salaries on the big screen', save: 'Save', saved: 'Saved.',
       screen: 'Public page (big screen)', screenP: 'For the projector. The same link works on a phone.', capt: 'Captains’ view', captP: 'Every player with their salary, the picks and the trades. Already useful before the draft: the list follows the sign-ups.', open: 'Open ↗', copyLink: 'Copy the link', copiedLink: 'Link copied', renew: 'Change both links', confirmRenew: 'Create new links? The old ones will stop working.', private: 'Anyone with a link can see the page. The public page never shows personal data, and salaries only if you chose it.',
       start: 'Start the draft', startNo: 'Create the order before you start.', del: 'Delete this draft', confirmDel: 'Delete this draft and its order? The teams and the players stay.', back: 'Back to preparation',
       onClock: 'On the clock', pickNo: 'Round {r} · Pick {n}', over: 'time over', pause: 'Pause', resume: 'Resume', reset: 'Restart the clock', pass: 'Pass this turn', confirmPass: 'Pass the turn of {t}?', trade: 'Trade', newTrade: 'Make a trade', tradeH: 'Trade between two teams', trades: 'Trades', gives: '{t} gives', nothing: 'nothing', tradeGo: 'Confirm the trade', tradeHow: 'Tick what each team gives: players, coming picks, or both.', noPlayers: 'No player yet.', slotShort: 'R{r} · pick {n}', players: 'Players', slots: 'Coming picks', confirmTradeUndo: 'Undo this trade? The players and the picks go back to the team they had before.', editSlot: 'Change the team', next: 'Next pick →', undo: 'Undo', undoThis: 'Undo this pick', confirmUndo: 'Undo the pick of {t}: {p}?', picked: '{t} picks',
       last: 'Every pick is made.', finish: 'End the draft', confirmFinish: 'End the draft? You can open it again.', reopen: 'Open again',
       search: 'Search a player', all: 'All', by_salary: 'Salary', by_name: 'Name', by_pts: 'Points', noMatch: 'No player.', confirmH: 'Confirm the pick', confirmGo: 'Confirm', cancel: 'Cancel', chooses: 'picks', payAfter: 'Payroll after this pick: {v}', capIs: 'cap {c}', overCap: 'Over the cap',
-      upNext: 'Coming up', recent: 'Last picks', teams: 'Teams', passed: 'passed', via: 'from {t}', slotH: 'Round {r} · Pick {n}', slotTeam: 'Team', slotDel: 'Remove this pick', close: 'Close', fillSlot: 'Turn passed: pick now', filling: 'You are picking for a passed turn:', stopFill: 'Back to the current pick',
+      upNext: 'Coming up', recent: 'Last picks', teams: 'Teams', passed: 'passed', via: 'from {t}', slotH: 'Round {r} · Pick {n}', slotTeam: 'Team', slotDel: 'Remove this pick', close: 'Close', fillSlot: 'Pick now', filling: 'You are picking for:', stopFill: 'Back to the current pick',
+      capHow: 'A captain is on their own team from the start: not in the pool, and their salary counts in the payroll.', noCap: 'No captain: {t}', addCap: '+ Captain', placeH: 'Place a player without a pick', reason: 'Why', r_captain: 'Captain', r_protected: 'Protected player', r_other: 'Another reason', takeOff: 'Take off the team', h_captain: 'C', h_protected: 'P', player: 'Player',
+      addPlayer: '+ Add a player', newPlayerH: 'Add a player to the pool', editPlayer: 'Edit or remove this player', editH: 'Edit the player', noPick: 'Place on a team without a pick', leave: 'Remove from the league', confirmLeave: 'Remove {p} from the league for this season?', looksLike: 'This name looks like somebody known. Who is it?', isNew: 'New person', salOdd: 'The salary must be a number between 0 and 99.', nameNeed: 'Write the name of the player.', savedP: '{p}: saved.', already: '{p} is already signed up: their data is updated.',
+      allPicks: 'Every pick: see and correct', edit: 'Edit', insBefore: 'Insert a pick before', insH: 'New pick before pick {n}', addRound: '+ Add a round', leftOver: '{n} players still have no team.', tradedNote: 'This player was traded since: they are now with {t}. If you change the player, the new one takes their place there.', announce: 'Announce again', announced: 'Trade announced on the draft pages.',
+      restart: 'Start over', resetH: 'Start the draft over', resetP: '{n} picks and {x} trades will be taken back. The drafted players return to the pool. The teams, the captains, the player list and the starting order stay. Useful after a rehearsal. This cannot be undone: download the list first if you need it.', resetGo: 'Take everything back and start over', c_cap: 'Captain', e_draft_is_pick: 'This player was drafted: correct their pick.', e_import_row: 'Something about the player is not valid.',
       doneP: 'The draft is done. The players are on their teams.', seeTeams: 'See the teams →', offline: 'Connection lost. Trying again…', last_s: '{gp} GP · {g} G · {a} A · {p} PTS', last_g: '{gp} GP · {w} W · {l} L', role_A: 'Forward', role_D: 'Defence', role_AD: 'Forward and defence', goalie: 'Goalie',
       c_name: 'Name', c_sex: 'Sex', c_pos: 'Position', c_sal: 'Salary', c_team: 'Team', c_round: 'Round', c_pick: 'Pick', sx_m: 'M', sx_f: 'W',
       e_draft: 'This draft does not exist any more.', e_draft_clock: 'The clock must be between 10 and 3600 seconds.', e_draft_started: 'Not possible: picks are already made.', e_draft_order: 'This order is not valid.', e_draft_no_order: 'Create the order before you start.', e_draft_slot: 'This pick cannot be changed.', e_draft_not_live: 'The draft is not live.', e_draft_slot_used: 'This pick is already made (maybe by another admin).', e_draft_not_in_pool: 'This player is not signed up in the league.', e_draft_nothing: 'Nothing to undo.', e_draft_trade: 'Choose two teams and at least one player or pick.', e_draft_trade_moved: 'Not possible: one of the players or picks is no longer with the same team, or the pick is already made.', e_already_on_roster: 'This player is already on a team: {team}.'
@@ -131,9 +139,20 @@
       '<p class="ta-btns">' + btn('team-new', t('newTeam')) + (froms.length ? '<span class="dr-copy">' + esc(t('copy')) + ' <select class="ctl" data-dr-from aria-label="' + esc(t('copy')) + '">' + froms.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join('') + '</select> ' + btn('copy', t('copyGo'), 'ta-ghost') + '</span>' : '') + '</p>';
     var fit = slots && pool.length ? '<p>' + esc(t('fit', { s: slots, p: pool.length })) + (slots < pool.length ? ' <span class="im-why">' + esc(t('fitMore', { n: pool.length - slots })) + '</span>' : slots > pool.length ? ' <span class="im-why">' + esc(t('fitLess', { n: slots - pool.length })) + '</span>' : '') + '</p>' : '';
     var players = '<p><b>' + esc(t('pool', { n: pool.length })) + '</b> · ' + n.m + ' ' + esc(t('m')) + ' · ' + n.f + ' ' + esc(t('f')) + ' · ' + n.g + ' ' + esc(t('g')) + (on ? ' · ' + esc(t('onTeam', { n: on })) : '') + (noSal ? ' · <span class="im-why">' + esc(t('noSal', { n: noSal })) + '</span>' : '') + '</p>' + fit +
-      '<p class="ta-btns"><a class="ta-btn ta-btn-sm" href="' + esc(C.importHref) + '">' + esc(t('imp')) + '</a>' + (s.players.length ? btn('csv', t('csv'), 'ta-ghost') : '') + '</p><p class="note">' + esc(t('protect')) + ' <a class="lnk" href="' + esc(C.teamsHref) + '">' + esc(t('manageTeams')) + '</a></p>';
-    return '<div class="dr-steps">' + step(1, true, t('s1'), '<div>' + seasonPick() + '</div>') + step(2, s.teams.length > 1, t('s2'), teams) + step(3, pool.length > 0, t('s3'), players) + step(4, slots > 0, t('s4'), orderPanel()) + step(5, true, t('s5'), optionsPanel()) + step(6, true, t('s6'), linksPanel()) + '</div>' +
+      '<p class="ta-btns"><a class="ta-btn ta-btn-sm" href="' + esc(C.importHref) + '">' + esc(t('imp')) + '</a>' + btn('player-new', t('addPlayer'), 'ta-ghost') + (s.players.length ? btn('csv', t('csv'), 'ta-ghost') : '') + '</p><p class="note">' + esc(t('protect')) + ' <a class="lnk" href="' + esc(C.teamsHref) + '">' + esc(t('manageTeams')) + '</a></p>';
+    return '<div class="dr-steps">' + step(1, true, t('s1'), '<div>' + seasonPick() + '</div>') + step(2, s.teams.length > 1, t('s2'), teams) + step(3, pool.length > 0, t('s3'), players) + step(4, s.teams.length > 0 && !capless().length, t('sCap'), captainsPanel()) + step(5, slots > 0, t('s4'), orderPanel()) + step(6, true, t('s5'), optionsPanel()) + step(7, true, t('s6'), linksPanel()) + '</div>' +
       '<div class="dr-go">' + btn('start', t('start'), 'dr-big', slots ? '' : ' disabled') + (slots ? '' : '<span class="note">' + esc(t('startNo')) + '</span>') + '<button type="button" class="ta-del" data-dr="delete">' + esc(t('del')) + '</button></div>';
+  }
+  /* The captains (and, next seasons, the protected players): on their team before the first pick. */
+  var heldOf = function (tm) { return K.roster(D.s, tm.id); };
+  var capless = function () { return D.s.teams.filter(function (tm) { return !heldOf(tm).some(function (p) { return p.hold === 'captain'; }); }); };
+  var tagOf = function (p) { return p.hold ? ' <i class="dr-tag" title="' + esc(t('r_' + p.hold)) + '">' + esc(t('h_' + p.hold)) + '</i>' : ''; };
+  function captainsPanel() {
+    var s = D.s, no = capless();
+    if (!s.teams.length) return '<p class="note">' + esc(t('noTeams')) + '</p>';
+    return '<p class="note">' + esc(t('capHow')) + '</p>' + (no.length && no.length < s.teams.length ? '<p class="im-why">' + esc(t('noCap', { t: no.map(function (tm) { return tm.name; }).join(', ') })) + '</p>' : '') + '<ul class="dr-caps">' + s.teams.map(function (tm) {
+      return '<li>' + teamTxt(tm) + '<span class="dr-held">' + heldOf(tm).map(function (p) { return '<button type="button" class="dr-chip" data-dr="who" data-id="' + p.id + '">' + esc(p.name) + tagOf(p) + ' <i>' + esc(money(p.salary)) + '</i></button>'; }).join('') + btn('place-new', t('addCap'), 'ta-ghost', ' data-team="' + tm.id + '"') + '</span></li>';
+    }).join('') + '</ul>';
   }
   /* The order editor keeps its own copy of round 1 until "Créer l'ordre". */
   function ord() {
@@ -168,8 +187,15 @@
           return '<li class="im-row' + (f.map[x] ? '' : ' im-ask') + '"><div class="im-who"><b>' + esc(x) + '</b></div><div class="im-is"><select class="ctl" data-dr-map="' + i + '" aria-label="' + esc(x) + '"><option value="">—</option>' + D.s.teams.map(function (tm) { return '<option value="' + tm.id + '"' + (String(f.map[x]) === String(tm.id) ? ' selected' : '') + '>' + esc(tm.name) + '</option>'; }).join('') + '<option value="skip"' + (f.map[x] === 'skip' ? ' selected' : '') + '>' + esc(t('ignore')) + '</option></select></div></li>';
         }).join('') + '</ul>' : '') + '<p>' + btn('ord-use', t('ordUse'), '', miss || !n.length ? ' disabled' : '') + '</p>';
     }
-    return '<details class="dr-ofile"' + (f ? ' open' : '') + ' data-dr-file-open><summary>' + esc(t('ordFile')) + '</summary><p class="note">' + esc(t('ordFileHow')) + '</p><div class="dr-ofile-in"><label class="ta-btn ta-btn-sm ta-ghost im-pick">' + esc(t('file')) + '<input type="file" accept=".xlsx,.xlsm,.csv,.txt" data-dr-file></label>' +
+    return '<details class="dr-ofile"' + (f ? ' open' : '') + ' data-dr-file-open><summary>' + esc(t('ordFile')) + '</summary><p class="note">' + esc(t('ordFileHow')) + ' ' + esc(t('ordTplP')) + '</p><p>' + btn('ord-tpl', t('ordTpl'), 'ta-ghost') + '</p><div class="dr-ofile-in"><label class="ta-btn ta-btn-sm ta-ghost im-pick">' + esc(t('file')) + '<input type="file" accept=".xlsx,.xlsm,.csv,.txt" data-dr-file></label>' +
       '<textarea class="ctl" rows="4" data-dr-paste aria-label="' + esc(t('ordFile')) + '"></textarea>' + btn('ord-read', t('read'), 'ta-ghost') + '</div>' + body + '</details>';
+  }
+  var orderOf = function (o, rounds) { var out = []; for (var q = 1; q <= rounds; q++) (o.snake && q % 2 === 0 ? o.ids.slice().reverse() : o.ids).forEach(function (tid) { out.push({ round: q, team_id: tid }); }); return out; };
+  var roundsOk = function () { return Math.min(99, Math.max(1, Math.floor(roundsNow()) || 1)); };
+  function save(bytes, name, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }
+  function orderTemplate() {
+    var s = D.s, list = s.picks.length ? s.picks : orderOf(ord(), roundsOk()), names = s.teams.map(function (x) { return x.name; }), short = names.join(',').length < 250 && !names.some(function (x) { return x.indexOf(',') >= 0; });
+    save(F.xlsx([{ name: 'Ordre', rows: [['RONDE', 'CHOIX', 'EQUIPE']].concat(list.map(function (k, i) { return [k.round, i + 1, teamBy(k.team_id).name]; })), widths: [10, 10, 34], choices: short ? { 2: names } : {} }]), 'modele-ordre-' + C.league.slug + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   }
   function useOrderSheets(sheets) {
     var best = null; sheets.forEach(function (x) { var r = F.order(x.grid, D.s.teams), ok = r.picks.filter(function (k) { return k.team; }).length; if (!best || ok > best.ok) best = { ok: ok, res: r }; });
@@ -181,9 +207,16 @@
     return (edit ? '<p class="note">' + esc(t('slotHint')) + '</p>' : '') + '<div class="dr-board">' + keys.map(function (r) {
       return '<div class="dr-round"><h3 class="ta-h3">' + esc(t('round', { n: r })) + '</h3><ol>' + rounds[r].map(function (k) {
         var tm = teamBy(k.team_id), p = K.player(s, k.person_id), in1 = '<i>' + k.no + '</i><b>' + esc(tm.abb) + '</b><span>' + esc(p ? p.name : k.passed ? t('passed') : tm.name) + '</span>' + (k.orig_team ? '<em>' + esc(t('via', { t: teamBy(k.orig_team).abb })) + '</em>' : '');
-        return '<li class="dr-slot' + (k.id === s.draft.current && s.draft.status === 'live' ? ' dr-cur' : '') + (K.used(k) ? ' dr-used' : '') + '" style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '">' + (edit && !k.person_id ? '<button type="button" data-dr="slot" data-id="' + k.id + '">' + in1 + '</button>' : '<div>' + in1 + '</div>') + '</li>';
+        return '<li class="dr-slot' + (k.id === s.draft.current && s.draft.status === 'live' ? ' dr-cur' : '') + (K.used(k) ? ' dr-used' : '') + '" style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '">' + (edit ? '<button type="button" data-dr="slot" data-id="' + k.id + '">' + in1 + '</button>' : '<div>' + in1 + '</div>') + '</li>';
       }).join('') + (edit ? '<li class="dr-slot dr-add"><button type="button" data-dr="slot-new" data-r="' + r + '">' + esc(t('addSlot')) + '</button></li>' : '') + '</ol></div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + (edit ? '<p>' + btn('round-add', t('addRound'), 'ta-ghost') + '</p>' : '');
+  }
+  /* The next round: round 1 as it was before the trades, reversed on even rounds when round 2 was. */
+  function nextRound() {
+    var s = D.s, of = function (r) { return s.picks.filter(function (k) { return k.round === r; }).map(function (k) { return k.orig_team || k.team_id; }).filter(function (id, i, a) { return a.indexOf(id) === i; }); };
+    var one = of(1), two = of(2), n = s.picks.reduce(function (a, k) { return Math.max(a, k.round); }, 0) + 1, snake = !two.length || two.join() === one.slice().reverse().join();
+    s.teams.forEach(function (tm) { if (one.indexOf(tm.id) < 0) one.push(tm.id); });
+    return snake && n % 2 === 0 ? one.reverse() : one;
   }
   function optionsPanel() {
     var d = D.s.draft;
@@ -206,14 +239,14 @@
       var c = teamBy(cur.team_id), sec = K.clock(s, D.got);
       top = '<section class="ta-panel dr-now" style="--tc:' + L.colorVar(C.league.slug, c.abb) + '"><p class="dr-k">' + esc(t('pickNo', { r: cur.round, n: cur.no })) + (cur.orig_team ? ' · ' + esc(t('via', { t: teamBy(cur.orig_team).name })) : '') + '</p><div class="dr-now-t">' + crest(c, '') + '<div><span>' + esc(t('onClock')) + '</span><strong>' + esc(c.name) + '</strong></div>' + (sec == null ? '' : '<b class="dr-clock" data-dr-clock></b>') + '</div>' +
         '<p class="ta-btns">' + (s.draft.pick_seconds ? btn('clock', t(s.draft.clock_at ? 'pause' : 'resume'), 'ta-ghost', ' data-do="' + (s.draft.clock_at ? 'pause' : 'resume') + '"') + btn('clock', t('reset'), 'ta-ghost', ' data-do="reset"') : '') + btn('trade-new', t('newTrade'), 'ta-ghost', ' data-team="' + cur.team_id + '"') + btn('pass', t('pass'), 'ta-ghost') + '</p></section>';
-    } else top = '<section class="ta-panel dr-now"><p><strong>' + esc(t('last')) + '</strong></p><p>' + btn('finish', t('finish'), 'dr-big') + '</p></section>';
+    } else top = '<section class="ta-panel dr-now"><p><strong>' + esc(t('last')) + '</strong></p>' + (K.pool(s).length ? '<p class="im-why">' + esc(t('leftOver', { n: K.pool(s).length })) + '</p>' : '') + '<p class="ta-btns">' + btn('finish', t('finish'), 'dr-big') + (K.pool(s).length ? btn('round-add', t('addRound'), 'ta-ghost') : '') + btn('trade-new', t('newTrade'), 'ta-ghost') + '</p></section>';
     if (fill) top += '<p class="ta-msg">' + esc(t('filling')) + ' <b>' + esc(teamBy(fill.team_id).name) + '</b> (' + esc(t('pickNo', { r: fill.round, n: fill.no })) + ') <button type="button" class="lnk ta-linkbtn" data-dr="stop-fill">' + esc(t('stopFill')) + '</button></p>';
     var up = K.upcoming(s).slice(0, 8), done = s.picks.filter(K.used).sort(function (a, b) { return b.no - a.no; }).slice(0, 8);
     var line = function (k, right) { var x = teamBy(k.team_id), pl = K.player(s, k.person_id); return '<li><span class="dr-no">' + k.no + '</span>' + crest(x) + '<span class="dr-lt"><b>' + esc(pl ? pl.name : x.name) + '</b>' + (pl || k.passed ? '<small>' + esc(x.name + (k.passed ? ' · ' + t('passed') : '')) + '</small>' : '') + (k.orig_team ? '<small>' + esc(t('via', { t: teamBy(k.orig_team).name })) + '</small>' : '') + '</span>' + right + '</li>'; };
     var side = '<section class="ta-panel"><h2 class="ta-ph">' + esc(t('upNext')) + '</h2><ol class="dr-lines">' + up.map(function (k) { return line(k, '<button type="button" class="lnk ta-linkbtn" data-dr="trade-new" data-team="' + k.team_id + '" data-id="' + k.id + '">' + esc(t('trade')) + '</button>'); }).join('') + '</ol></section>' + tradesPanel(true) +
-      '<section class="ta-panel"><h2 class="ta-ph">' + esc(t('recent')) + '</h2><ol class="dr-lines">' + done.map(function (k) { return line(k, (k.passed ? '<button type="button" class="lnk ta-linkbtn" data-dr="fill" data-id="' + k.id + '">' + esc(t('fillSlot')) + '</button>' : '') + '<button type="button" class="lnk ta-linkbtn" data-dr="undo" data-id="' + k.id + '">' + esc(t('undo')) + '</button>'); }).join('') + '</ol></section>';
-    return '<div class="dr-live"><div class="ta-col">' + top + (cur || fill ? poolPanel() : '') + '</div><div class="ta-col">' + side + teamsPanel() + '</div></div><details class="ta-panel im-fold"' + (D.openBoard ? ' open' : '') + ' data-dr-fold="openBoard"><summary>' + esc(t('s4')) + '</summary>' + board(true) + '</details><details class="ta-panel im-fold"' + (D.openLinks ? ' open' : '') + ' data-dr-fold="openLinks"><summary>' + esc(t('s5') + ' · ' + t('s6')) + '</summary>' + optionsPanel() + linksPanel() + '</details>' +
-      '<div class="dr-go">' + (cur ? btn('finish', t('finish'), 'ta-ghost') : '') + (s.picks.some(K.used) ? '' : btn('to-setup', t('back'), 'ta-ghost')) + btn('csv', t('csv'), 'ta-ghost') + '</div>';
+      '<section class="ta-panel"><h2 class="ta-ph">' + esc(t('recent')) + '</h2><ol class="dr-lines">' + done.map(function (k) { return line(k, (k.passed ? '<button type="button" class="lnk ta-linkbtn" data-dr="fill" data-id="' + k.id + '">' + esc(t('fillSlot')) + '</button>' : '<button type="button" class="lnk ta-linkbtn" data-dr="slot" data-id="' + k.id + '">' + esc(t('edit')) + '</button>') + '<button type="button" class="lnk ta-linkbtn" data-dr="undo" data-id="' + k.id + '">' + esc(t('undo')) + '</button>'); }).join('') + '</ol></section>';
+    return '<div class="dr-live"><div class="ta-col">' + top + (cur || fill || K.pool(s).length ? poolPanel() : '') + '</div><div class="ta-col">' + side + teamsPanel(true) + '</div></div><details class="ta-panel im-fold"' + (D.openBoard ? ' open' : '') + ' data-dr-fold="openBoard"><summary>' + esc(t('allPicks')) + '</summary>' + board(true) + '</details><details class="ta-panel im-fold"' + (D.openLinks ? ' open' : '') + ' data-dr-fold="openLinks"><summary>' + esc(t('s5') + ' · ' + t('s6')) + '</summary>' + optionsPanel() + linksPanel() + '</details>' +
+      '<div class="dr-go">' + (cur ? btn('finish', t('finish'), 'ta-ghost') : '') + (s.picks.some(K.used) ? '' : btn('to-setup', t('back'), 'ta-ghost')) + btn('csv', t('csv'), 'ta-ghost') + (s.picks.some(K.used) || s.trades.length ? '<button type="button" class="ta-del" data-dr="reset-ask">' + esc(t('restart')) + '</button>' : '') + '</div>';
   }
   function poolRows() {
     var s = D.s, q = F.fold(D.q), list = K.pool(s).filter(function (p) { return (!D.grp || K.group(p) === D.grp) && (!q || q.split(' ').every(function (w) { return F.fold(p.name).indexOf(w) >= 0; })); });
@@ -225,21 +258,21 @@
   function poolPanel() {
     var pool = K.pool(D.s), n = K.count(pool), chip = function (v, label, c) { return '<button type="button" class="dr-chip" data-dr="grp" data-v="' + v + '" aria-pressed="' + (D.grp === v) + '">' + esc(label) + ' <i>' + c + '</i></button>'; };
     return '<section class="ta-panel"><h2 class="ta-ph">' + esc(t('pool', { n: pool.length })) + '</h2><input class="ctl dr-q" type="search" data-dr-q placeholder="' + esc(t('search')) + '" aria-label="' + esc(t('search')) + '" value="' + esc(D.q) + '" autocomplete="off"><div class="dr-chips">' + chip('', t('all'), pool.length) + chip('m', t('m'), n.m) + chip('f', t('f'), n.f) + chip('g', t('g'), n.g) +
-      '<select class="ctl" data-dr-sort aria-label="Tri">' + ['salary', 'name', 'pts'].map(function (k) { return '<option value="' + k + '"' + (D.sort === k ? ' selected' : '') + '>' + esc(t('by_' + k)) + '</option>'; }).join('') + '</select></div><ul class="dr-pool" data-dr-pool>' + poolRows() + '</ul></section>';
+      '<select class="ctl" data-dr-sort aria-label="Tri">' + ['salary', 'name', 'pts'].map(function (k) { return '<option value="' + k + '"' + (D.sort === k ? ' selected' : '') + '>' + esc(t('by_' + k)) + '</option>'; }).join('') + '</select></div><ul class="dr-pool" data-dr-pool>' + poolRows() + '</ul><p>' + btn('player-new', t('addPlayer'), 'ta-ghost') + '</p></section>';
   }
-  function teamsPanel() {
+  function teamsPanel(edit) {
     var s = D.s;
     return '<section class="ta-panel"><h2 class="ta-ph">' + esc(t('teams')) + '</h2>' + s.teams.map(function (tm) {
       var r = K.roster(s, tm.id), pay = K.payroll(r), n = K.count(r), over = s.cap != null && pay.total > s.cap;
       return '<details class="dr-tm"' + (D.openTeam[tm.id] ? ' open' : '') + ' data-dr-tm="' + tm.id + '"><summary>' + crest(tm) + '<b>' + esc(tm.name) + '</b><span class="num' + (over ? ' ta-over' : '') + '">' + r.length + ' · ' + esc(money(pay.total)) + (s.cap != null ? ' / ' + esc(money(s.cap)) : '') + '</span></summary><p class="note">' + n.m + ' ' + esc(t('m')) + ' · ' + n.f + ' ' + esc(t('f')) + ' · ' + n.g + ' ' + esc(t('g')) + '</p><ul class="dr-roster">' +
-        r.map(function (p) { return '<li><span>' + esc(p.name) + (p.pos === 'g' ? ' (G)' : '') + '</span><span class="num">' + esc(money(p.salary)) + '</span></li>'; }).join('') + '</ul></details>';
+        r.map(function (p) { var nm = esc(p.name) + (p.pos === 'g' ? ' (G)' : '') + tagOf(p); return '<li>' + (edit ? '<button type="button" class="dr-who" data-dr="who" data-id="' + p.id + '">' + nm + '</button>' : '<span>' + nm + '</span>') + '<span class="num">' + esc(money(p.salary)) + '</span></li>'; }).join('') + '</ul></details>';
     }).join('') + '</section>';
   }
   function tradesPanel(edit) {
     var list = D.s.trades.slice().reverse();
     var side = function (x) { return '<span><b>' + esc(t('gives', { t: x.team.name })) + '</b> ' + esc(x.players.map(function (p) { return p.name; }).concat(x.slots.map(function (k) { return t('slotShort', { r: k.round, n: k.no }); })).join(', ') || t('nothing')) + '</span>'; };
     return '<section class="ta-panel"><h2 class="ta-ph">' + esc(t('trades')) + (list.length ? ' <span class="ta-hcnt">' + list.length + '</span>' : '') + '</h2>' + (list.length ? '<ul class="dr-trades">' + list.map(function (x) {
-      return '<li><div>' + K.trade(D.s, x).map(side).join('') + '</div>' + (edit ? '<button type="button" class="lnk ta-linkbtn" data-dr="trade-undo" data-id="' + x.id + '">' + esc(t('undo')) + '</button>' : '') + '</li>';
+      return '<li><div>' + K.trade(D.s, x).map(side).join('') + '</div>' + (edit ? '<div class="dr-tacts"><button type="button" class="lnk ta-linkbtn" data-dr="announce" data-id="' + x.id + '">' + esc(t('announce')) + '</button> <button type="button" class="lnk ta-linkbtn" data-dr="trade-undo" data-id="' + x.id + '">' + esc(t('undo')) + '</button></div>' : '') + '</li>';
     }).join('') + '</ul>' : '') + (edit ? '<p>' + btn('trade-new', t('newTrade'), 'ta-ghost') + '</p>' : '') + '</section>';
   }
   function tradeDialog(g) {
@@ -261,31 +294,82 @@
   function dialog() {
     var s = D.s, g = D.dlg, title = '', body = '';
     if (g.kind === 'pick') {
-      var p = K.player(s, g.id), k = K.pick(s, D.fill) || K.current(s); if (!p || !k) { D.dlg = null; return ''; }
+      var p = K.player(s, g.id), k = K.pick(s, D.fill) || K.current(s); if (!p) { D.dlg = null; return ''; }
+      if (!k) return playerDialog(g);   // no pick left: edit the player, or place them on a team
       var tm = teamBy(k.team_id), after = K.payroll(K.roster(s, tm.id).concat([p])), over = s.cap != null && after.total > s.cap;
       title = t('confirmH');
       body = '<div class="dr-conf" style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '">' + crest(tm, '') + '<p><span>' + esc(tm.name) + ' ' + esc(t('chooses')) + '</span><strong>' + esc(p.name) + '</strong><span>' + esc([posTxt(p), sexTxt(p), money(p.salary)].filter(Boolean).join(' · ')) + '</span></p></div>' +
         '<p class="' + (over ? 'ta-over' : 'note') + '">' + esc(t('payAfter', { v: money(after.total) }) + (s.cap != null ? ' · ' + t('capIs', { c: money(s.cap) }) : '')) + (over ? ' · <b>' + esc(t('overCap')) + '</b>' : '') + '</p>' +
-        '<div class="ta-modal-f"><button type="button" class="lnk ta-linkbtn" data-dr="close">' + esc(t('cancel')) + '</button>' + btn('pick', t('confirmGo'), '', ' data-first') + '</div>';
+        '<div class="ta-modal-f"><button type="button" class="lnk ta-linkbtn dr-left" data-dr="player" data-id="' + p.id + '">' + esc(t('editPlayer')) + '</button><button type="button" class="lnk ta-linkbtn" data-dr="close">' + esc(t('cancel')) + '</button>' + btn('pick', t('confirmGo'), '', ' data-first') + '</div>';
     } else if (g.kind === 'trade') {
       title = t('tradeH'); body = tradeDialog(g);
+    } else if (g.kind === 'player') return playerDialog(g);
+    else if (g.kind === 'place') {
+      var pp = K.player(s, g.id), on = pp && pp.team_id;
+      title = t('placeH');
+      body = '<div class="ta-form ta-col">' + (pp ? '<p class="dr-pname"><strong>' + esc(pp.name) + '</strong> ' + esc([posTxt(pp), money(pp.salary)].filter(Boolean).join(' · ')) + '</p>' : '<label>' + esc(t('player')) + '<select class="ctl" data-dr-pl data-first><option value="">—</option>' + K.pool(s).sort(K.byName).map(function (x) { return opt(x.id, null, x.name + ' (' + money(x.salary) + ')'); }).join('') + '</select></label>') +
+        '<label>' + esc(t('slotTeam')) + '<select class="ctl" data-dr-pl-team><option value="">—</option>' + teamOpts(on || g.team) + '</select></label><label>' + esc(t('reason')) + '<select class="ctl" data-dr-pl-hold>' + ['captain', 'protected', 'other'].map(function (h) { return opt(h, on ? pp.hold || 'other' : g.team ? 'captain' : 'other', t('r_' + h)); }).join('') + '</select></label></div>' +
+        '<div class="ta-modal-f">' + (on ? '<button type="button" class="ta-del" data-dr="place-off" data-id="' + pp.id + '">' + esc(t('takeOff')) + '</button>' : '') + (pp ? '<button type="button" class="lnk ta-linkbtn dr-left" data-dr="player" data-id="' + pp.id + '">' + esc(t('editH')) + '</button>' : '') + cancelBtn() + btn('place', t('save')) + '</div>';
+    } else if (g.kind === 'reset') {
+      title = t('resetH'); body = '<p>' + esc(t('resetP', { n: K.made(s).length, x: s.trades.length })) + '</p><div class="ta-modal-f">' + btn('csv', t('csv'), 'ta-ghost') + cancelBtn() + '<button type="button" class="ta-del" data-dr="reset">' + esc(t('resetGo')) + '</button></div>';
     } else {
-      var kk = g.kind === 'slot' ? K.pick(s, g.id) : null; if (g.kind === 'slot' && !kk) { D.dlg = null; return ''; }
-      title = kk ? t('slotH', { r: kk.round, n: kk.no }) : t('round', { n: g.round }) + ' · ' + t('addSlot');
-      body = '<div class="ta-form ta-col"><label>' + esc(t('slotTeam')) + '<select class="ctl" data-dr-slot-team data-first>' + s.teams.map(function (x) { return '<option value="' + x.id + '"' + (kk && kk.team_id === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label></div>' +
-        '<div class="ta-modal-f">' + (kk ? '<button type="button" class="ta-del" data-dr="slot-del">' + esc(t('slotDel')) + '</button>' : '') + '<button type="button" class="lnk ta-linkbtn" data-dr="close">' + esc(t('cancel')) + '</button>' + btn('slot-save', t('save')) + '</div>';
+      var kk = g.kind === 'slot' ? K.pick(s, g.id) : null, bf = g.before ? K.pick(s, g.before) : null; if (g.kind === 'slot' && !kk) { D.dlg = null; return ''; }
+      var kp = kk && K.player(s, kk.person_id), live = s.draft.status === 'live', first = kk ? kk.team_id : bf ? bf.team_id : null;
+      title = kk ? t('slotH', { r: kk.round, n: kk.no }) : bf ? t('insH', { n: bf.no }) : t('round', { n: g.round }) + ' · ' + t('addSlot');
+      body = '<div class="ta-form ta-col"><label>' + esc(t('slotTeam')) + '<select class="ctl" data-dr-slot-team data-first>' + teamOpts(first) + '</select></label>' +
+        (kp ? '<label>' + esc(t('player')) + '<select class="ctl" data-dr-slot-p>' + opt(kp.id, kp.id, kp.name) + K.pool(s).sort(K.byName).map(function (x) { return opt(x.id, null, x.name + ' (' + money(x.salary) + ')'); }).join('') + '</select></label>' : '') + '</div>' +
+        (kp && kp.team_id && kp.team_id !== kk.team_id ? '<p class="note">' + esc(t('tradedNote', { t: teamBy(kp.team_id).name })) + '</p>' : '') +
+        (kk ? '<p class="ta-btns">' + (live && !kp ? btn('fill', t('fillSlot'), 'ta-ghost', ' data-id="' + kk.id + '"') : '') + (live && K.used(kk) ? btn('undo', t('undoThis'), 'ta-ghost', ' data-id="' + kk.id + '"') : '') + btn('slot-before', t('insBefore'), 'ta-ghost', ' data-id="' + kk.id + '"') + '</p>' : '') +
+        '<div class="ta-modal-f">' + (kk && !kp ? '<button type="button" class="ta-del" data-dr="slot-del">' + esc(t('slotDel')) + '</button>' : '') + cancelBtn() + btn('slot-save', t('save')) + '</div>';
     }
-    return '<div class="ta-modal-back" data-dr="close"></div><div class="ta-modal' + (g.kind === 'trade' ? ' dr-wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="dr-dt"><div class="ta-modal-h"><h2 id="dr-dt">' + esc(title) + '</h2><button type="button" class="ta-x" data-dr="close" aria-label="' + esc(t('close')) + '">×</button></div>' + (D.msg && D.msg.bad ? '<p class="ta-msg ta-err" role="alert">' + esc(D.msg.text) + '</p>' : '') + body + '</div>';
+    return modal(title, body, g.kind === 'trade' ? ' dr-wide' : '');
+  }
+  var opt = function (v, cur, label) { return '<option value="' + esc(v) + '"' + (cur != null && String(cur) === String(v) ? ' selected' : '') + '>' + esc(label) + '</option>'; };
+  var teamOpts = function (cur) { return D.s.teams.map(function (x) { return opt(x.id, cur, x.name); }).join(''); };
+  var cancelBtn = function () { return '<button type="button" class="lnk ta-linkbtn" data-dr="close">' + esc(t('cancel')) + '</button>'; };
+  /* A player: a new one (a late sign-up), or the data of one in the pool or on a team. g.v = what is typed; g.ask = the known people who look like them. */
+  function playerDialog(g) {
+    var p = g.id ? K.player(D.s, g.id) : null, v = g.v || (p ? { name: p.name, sex: p.sex || '', pos: p.pos === 'g' ? 'g' : p.role || '', sal: p.salary == null ? '' : String(p.salary) } : { name: D.q || '', sex: '', pos: '', sal: '' });
+    var body = '<div class="ta-form ta-col"><label>' + esc(t('c_name')) + '<input class="ctl" data-dr-p="name" maxlength="80" autocomplete="off" value="' + esc(v.name) + '"' + (g.ask ? '' : ' data-first') + '></label>' +
+      '<label>' + esc(t('c_sex')) + '<select class="ctl" data-dr-p="sex"><option value="">—</option>' + opt('m', v.sex, t('sx_m')) + opt('f', v.sex, t('sx_f')) + '</select></label><label>' + esc(t('c_pos')) + '<select class="ctl" data-dr-p="pos"><option value="">—</option>' + ['A', 'D', 'AD'].map(function (r) { return opt(r, v.pos, t('role_' + r)); }).join('') + opt('g', v.pos, t('goalie')) + '</select></label>' +
+      '<label>' + esc(t('c_sal')) + '<input class="ctl" data-dr-p="sal" inputmode="decimal" autocomplete="off" value="' + esc(v.sal) + '"></label>' +
+      (g.ask ? '<label class="im-why">' + esc(t('looksLike')) + '<select class="ctl" data-dr-p="who" data-first>' + g.ask.map(function (c, i) { return opt(i, 0, c.name); }).join('') + opt('new', null, t('isNew')) + '</select></label>' : '') + '</div>' +
+      (p && !p.team_id ? '<p class="ta-btns">' + btn('place-new', t('noPick'), 'ta-ghost', ' data-id="' + p.id + '"') + '</p>' : '') +
+      '<div class="ta-modal-f">' + (p && !p.team_id ? '<button type="button" class="ta-del" data-dr="leave" data-id="' + p.id + '">' + esc(t('leave')) + '</button>' : '') + cancelBtn() + btn('player-save', t('save')) + '</div>';
+    return modal(t(p ? 'editH' : 'newPlayerH'), body, '');
+  }
+  /* A new player goes through the same matching as an import: nobody known is created twice. */
+  function savePlayer() {
+    var g = D.dlg, val = function (k) { var n = el.querySelector('[data-dr-p="' + k + '"]'); return n ? n.value.trim() : ''; }, v = g.v = { name: val('name'), sex: val('sex'), pos: val('pos'), sal: val('sal') }, who = val('who');
+    var sal = v.sal === '' ? null : Number(v.sal.replace(',', '.').replace(/\s*M$/i, '')), bad = !v.name ? 'nameNeed' : sal !== null && !(sal >= 0 && sal < 100) ? 'salOdd' : '';
+    if (bad) { D.msg = { bad: true, text: t(bad) }; draw(); return; }
+    if (g.ask && g.askFor !== F.fold(v.name)) g.ask = null;   // the name changed since the question
+    var send = function (c) {
+      var had = !g.id && c && c.id && K.player(D.s, c.id), nm = c && !g.id ? c.name : v.name;
+      call('/import/players', { season_id: C.season.id, league: C.league.slug, source: 'draft', carry: true, rows: [{ id: g.id || (c && c.id) || null, site_id: c ? c.site_id : null, nid: c ? c.nid : null, name: nm, sex: v.sex || (c && !c.id && c.sex) || null, pos: v.pos === 'g' ? 'g' : v.pos ? 's' : null, role: v.pos === 'g' ? null : v.pos || null, salary: v.pos === 'g' ? null : sal, salary_g: v.pos === 'g' ? sal : null, list: 'in' }] }, t(had ? 'already' : 'savedP', { p: nm }))
+        .then(function (z) { if (z && z.ok) { D.q = ''; loadStateQuiet().then(draw); } });
+    };
+    if (g.id) { send(null); return; }
+    if (g.ask) { send(who === 'new' ? null : g.ask[Number(who)]); return; }
+    if (D.busy) return; D.busy = true; D.msg = null;
+    Promise.all([C.api('/import/base?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)), fetch('/data/people.json').then(function (r) { return r.ok ? r.json() : { people: [] }; }).catch(function () { return { people: [] }; })]).then(function (r) {
+      D.busy = false; if (!r[0].ok) { D.msg = { bad: true, text: errOf(r[0]) }; draw(); return; }
+      var m = F.match({ name: v.name, sex: v.sex || null, nid: null }, F.index(F.known(r[0].data.people, r[1].people)));
+      if (m.to || m.how === 'new') { send(m.to); return; }
+      g.ask = m.options; g.askFor = F.fold(v.name); draw();
+    }, function () { D.busy = false; D.off = true; draw(); });
+  }
+  function modal(title, body, cls) {
+    return '<div class="ta-modal-back" data-dr="close"></div><div class="ta-modal' + cls + '" role="dialog" aria-modal="true" aria-labelledby="dr-dt"><div class="ta-modal-h"><h2 id="dr-dt">' + esc(title) + '</h2><button type="button" class="ta-x" data-dr="close" aria-label="' + esc(t('close')) + '">×</button></div>' + (D.msg && D.msg.bad ? '<p class="ta-msg ta-err" role="alert">' + esc(D.msg.text) + '</p>' : '') + body + '</div>';
   }
   /* The list as it is now: opens in Excel, and the import page can read it again. */
   function csv() {
     var s = D.s, by = {}; s.picks.forEach(function (k) { if (k.person_id) by[k.person_id] = k; });
     var cell = function (x) { x = x == null ? '' : String(x); if (/^[=+\-@\t]/.test(x)) x = "'" + x; return /[";\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
-    var rows = [[t('c_name'), t('c_sex'), t('c_pos'), t('c_sal'), t('c_team'), t('c_round'), t('c_pick')]].concat(s.players.filter(function (p) { return !p.left; }).map(function (p) {
-      var k = by[p.id]; return [p.name, p.sex ? t('sx_' + p.sex) : '', posTxt(p), p.salary == null ? '' : String(p.salary).replace('.', C.lang === 'fr' ? ',' : '.'), p.team_id ? teamBy(p.team_id).name : '', k ? k.round : '', k ? k.no : ''];
+    var rows = [[t('c_name'), t('c_sex'), t('c_pos'), t('c_sal'), t('c_team'), t('c_cap'), t('c_round'), t('c_pick')]].concat(s.players.filter(function (p) { return !p.left; }).map(function (p) {
+      var k = by[p.id]; return [p.name, p.sex ? t('sx_' + p.sex) : '', posTxt(p), p.salary == null ? '' : String(p.salary).replace('.', C.lang === 'fr' ? ',' : '.'), p.team_id ? teamBy(p.team_id).name : '', p.hold === 'captain' ? 'x' : '', k ? k.round : '', k ? k.no : ''];
     }));
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(function (r) { return r.map(cell).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'repechage-' + C.league.slug + '-' + F.fold(C.season.name).replace(/ /g, '-') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    save('\ufeff' + rows.map(function (r) { return r.map(cell).join(';'); }).join('\r\n'), 'repechage-' + C.league.slug + '-' + F.fold(C.season.name).replace(/ /g, '-') + '.csv', 'text/csv;charset=utf-8');
   }
 
   /* ---------- events ---------- */
@@ -304,10 +388,10 @@
     if (a === 'random') { o = ord(); for (var n = o.ids.length - 1; n > 0; n--) { var r = crypto.getRandomValues(new Uint32Array(1))[0] % (n + 1), y = o.ids[n]; o.ids[n] = o.ids[r]; o.ids[r] = y; } draw(); return; }
     if (a === 'make') {
       o = ord(); if (s.picks.length && !window.confirm(t('confirmRemake'))) return;
-      var picks = [], rn = Math.min(99, Math.max(1, Math.floor(roundsNow()) || 1));
-      for (var q = 1; q <= rn; q++) (o.snake && q % 2 === 0 ? o.ids.slice().reverse() : o.ids).forEach(function (tid) { picks.push({ round: q, team_id: tid }); });
+      var picks = orderOf(o, roundsOk());
       act('order', { picks: picks }).then(function (z) { if (z && z.ok) { D.ord = null; draw(); } }); return;
     }
+    if (a === 'ord-tpl') { orderTemplate(); return; }
     if (a === 'ord-read') { useOrderSheets([{ grid: F.paste(sel('[data-dr-paste]').value) }]); return; }
     if (a === 'ord-use') {
       if (s.picks.length && !window.confirm(t('confirmRemake'))) return;
@@ -315,7 +399,31 @@
     }
     if (a === 'slot') { D.dlg = { kind: 'slot', id: id }; draw(); return; }
     if (a === 'slot-new') { D.dlg = { kind: 'slot-new', round: Number(b.getAttribute('data-r')) }; draw(); return; }
-    if (a === 'slot-save') { var tid = Number(sel('[data-dr-slot-team]').value); if (D.dlg.kind === 'slot') act('slot', { pick_id: D.dlg.id, team_id: tid }); else act('slot-add', { round: D.dlg.round, team_id: tid }); return; }
+    if (a === 'slot-before') { D.msg = null; D.dlg = { kind: 'slot-new', before: id }; draw(); return; }
+    if (a === 'slot-save') {
+      var tid = Number(sel('[data-dr-slot-team]').value), g1 = D.dlg, pk = g1.kind === 'slot' && K.pick(s, g1.id);
+      if (!pk) act('slot-add', g1.before ? { before: g1.before, team_id: tid } : { round: g1.round, team_id: tid });
+      else if (pk.person_id) act('fix', { pick_id: pk.id, team_id: tid, person_id: Number(sel('[data-dr-slot-p]').value) });
+      else if (pk.team_id === tid) { D.dlg = null; draw(); }
+      else act('slot', { pick_id: pk.id, team_id: tid });
+      return;
+    }
+    if (a === 'round-add') { act('round-add', { teams: nextRound() }); return; }
+    // the players
+    if (a === 'player-new') { D.msg = null; D.dlg = { kind: 'player', id: null }; draw(); return; }
+    if (a === 'player') { D.msg = null; D.dlg = { kind: 'player', id: id }; draw(); return; }
+    if (a === 'player-save') { savePlayer(); return; }
+    if (a === 'leave') { if (window.confirm(t('confirmLeave', { p: K.player(s, id).name }))) act('leave', { person_id: id }); return; }
+    if (a === 'who') { var pw = s.picks.filter(function (k) { return k.person_id === id; })[0]; D.msg = null; D.dlg = pw ? { kind: 'slot', id: pw.id } : { kind: 'place', id: id }; draw(); return; }
+    if (a === 'place-new') { D.msg = null; D.dlg = { kind: 'place', id: id || null, team: Number(b.getAttribute('data-team')) || null }; draw(); return; }
+    if (a === 'place') {
+      var ps = sel('[data-dr-pl]'), who = D.dlg.id || Number(ps && ps.value), pt = Number(sel('[data-dr-pl-team]').value), ph = sel('[data-dr-pl-hold]').value; if (!who || !pt) return;
+      act('place', { person_id: who, team_id: pt, hold: ph }); return;
+    }
+    if (a === 'place-off') { act('place', { person_id: id, team_id: null }); return; }
+    if (a === 'reset-ask') { D.msg = null; D.dlg = { kind: 'reset' }; draw(); return; }
+    if (a === 'reset') { act('reset').then(function (z) { if (z && z.ok) { D.fill = null; D.ord = null; draw(); } }); return; }
+    if (a === 'announce') { act('announce', { trade_id: id }, t('announced')); return; }
     if (a === 'slot-del') { act('slot-del', { pick_id: D.dlg.id }); return; }
     // options and links
     if (a === 'options') { act('options', { pick_seconds: sel('[data-dr-sec]').value.trim() || null, show_salary: sel('[data-dr-sal]').checked }, t('saved')); return; }
@@ -333,7 +441,7 @@
     if (a === 'trade-new') { var first = Number(b.getAttribute('data-team')) || null; D.msg = null; D.dlg = { kind: 'trade', a: first, b: null, a_players: {}, a_slots: {}, b_players: {}, b_slots: {} }; if (id) D.dlg.a_slots[id] = true; draw(); return; }
     if (a === 'trade') { var g = D.dlg, on = function (m) { return Object.keys(m).filter(function (z) { return m[z]; }).map(Number); }; act('trade', { a: g.a, b: g.b, a_players: on(g.a_players), b_players: on(g.b_players), a_slots: on(g.a_slots), b_slots: on(g.b_slots) }); return; }
     if (a === 'trade-undo') { if (window.confirm(t('confirmTradeUndo'))) act('trade-undo', { trade_id: id }); return; }
-    if (a === 'fill') { D.fill = id; draw(); window.scrollTo(0, 0); return; }
+    if (a === 'fill') { D.dlg = null; D.fill = id === s.draft.current ? null : id; draw(); window.scrollTo(0, 0); return; }
     if (a === 'stop-fill') { D.fill = null; draw(); return; }
     if (a === 'choose') { D.dlg = { kind: 'pick', id: id }; draw(); return; }
     if (a === 'pick') { var slot = K.pick(s, D.fill) || K.current(s); act('pick', { person_id: D.dlg.id, pick_id: slot.id }).then(function (z) { if (z) { D.dlg = null; if (z.ok) { D.q = ''; D.fill = null; } draw(); } }); }

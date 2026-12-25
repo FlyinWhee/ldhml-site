@@ -6,6 +6,7 @@
  *   LDFile.lists(grid)              -> [{ title, team, people: [...] }]   team: the title is a team name
  *   LDFile.merge(people)            -> one row per person
  *   LDFile.match(row, index)        -> { how, to, options }            index = LDFile.index(candidates)
+ *   LDFile.xlsx(sheets)             -> Uint8Array: a small workbook (the templates); sheets = [{ name, rows, widths, choices: { column index: [values] } }]
  *   LDFile.order(grid, teams)       -> { picks: [{ round, name, team }], unknown: [names] }                                */
 (function (root) {
   'use strict';
@@ -108,12 +109,51 @@
     return Promise.resolve([{ name: name || 'CSV', grid: paste(text) }]);
   }
 
+  /* ---------- writing: the templates ----------
+   * A plain .xlsx: a zip with no compression, text and number cells, a bold first row that stays in view, drop-down choices. */
+  var CRC = null;
+  function crc32(u8) {
+    var i, c, k; if (!CRC) { CRC = []; for (i = 0; i < 256; i++) { c = i; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[i] = c >>> 0; } }
+    c = 0xFFFFFFFF; for (i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], dir = [], at = 0, n = 0;
+    var bytes = function (list) { var u = []; list.forEach(function (x) { for (var i = 0; i < x[1]; i++) u.push((x[0] >>> (8 * i)) & 255); }); return new Uint8Array(u); };   // [value, size] little endian
+    var put = function (list, u) { list.push(u); return u.length; };
+    Object.keys(files).forEach(function (name) {
+      var nm = enc.encode(name), d = enc.encode(files[name]), same = [[20, 2], [0x0800, 2], [0, 2], [0, 2], [0x21, 2], [crc32(d), 4], [d.length, 4], [d.length, 4], [nm.length, 2], [0, 2]], here = at;
+      at += put(parts, bytes([[0x04034b50, 4]].concat(same))) + put(parts, nm) + put(parts, d);
+      put(dir, bytes([[0x02014b50, 4], [20, 2]].concat(same, [[0, 2], [0, 2], [0, 2], [0, 4], [here, 4]]))); put(dir, nm); n++;
+    });
+    var size = dir.reduce(function (a, u) { return a + u.length; }, 0), all = parts.concat(dir, [bytes([[0x06054b50, 4], [0, 2], [0, 2], [n, 2], [n, 2], [size, 4], [at, 4], [0, 2]])]);
+    var out = new Uint8Array(all.reduce(function (a, u) { return a + u.length; }, 0)), p = 0; all.forEach(function (u) { out.set(u, p); p += u.length; });
+    return out;
+  }
+  function xlsx(sheets) {
+    var x = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }, col = function (i) { return String.fromCharCode(65 + i); };   // 26 columns are enough here
+    var head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/', T = 'application/vnd.openxmlformats-officedocument.spreadsheetml.', files = {};
+    files['[Content_Types].xml'] = head + '<Types xmlns="' + P + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + T + 'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="' + T + 'styles+xml"/>' + sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="' + T + 'worksheet+xml"/>'; }).join('') + '</Types>';
+    files['_rels/.rels'] = head + '<Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    files['xl/workbook.xml'] = head + '<workbook xmlns="' + M + '" xmlns:r="' + R + '"><sheets>' + sheets.map(function (s, i) { return '<sheet name="' + x(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>';
+    files['xl/_rels/workbook.xml.rels'] = head + '<Relationships xmlns="' + P + 'relationships">' + sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="' + R + '/styles" Target="styles.xml"/></Relationships>';
+    files['xl/styles.xml'] = head + '<styleSheet xmlns="' + M + '"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>';
+    sheets.forEach(function (s, i) {
+      var ch = s.choices || {}, keys = Object.keys(ch);
+      files['xl/worksheets/sheet' + (i + 1) + '.xml'] = head + '<worksheet xmlns="' + M + '"><sheetViews><sheetView workbookViewId="0"' + (i ? '' : ' tabSelected="1"') + '><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        '<cols>' + s.widths.map(function (w, c) { return '<col min="' + (c + 1) + '" max="' + (c + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + s.rows.map(function (r, n) {
+          return '<row r="' + (n + 1) + '">' + r.map(function (v, c) { return v === '' || v == null ? '' : typeof v === 'number' ? '<c r="' + col(c) + (n + 1) + '"><v>' + v + '</v></c>' : '<c r="' + col(c) + (n + 1) + '" t="inlineStr" s="' + (n ? 2 : 1) + '"><is><t xml:space="preserve">' + x(v) + '</t></is></c>'; }).join('') + '</row>';
+        }).join('') + '</sheetData>' + (keys.length ? '<dataValidations count="' + keys.length + '">' + keys.map(function (c) { return '<dataValidation type="list" allowBlank="1" errorStyle="warning" showErrorMessage="1" sqref="' + col(Number(c)) + '2:' + col(Number(c)) + '400"><formula1>' + x('"' + ch[c].join(',') + '"') + '</formula1></dataValidation>'; }).join('') + '</dataValidations>' : '') + '</worksheet>';
+    });
+    return zip(files);
+  }
+
   /* ---------- the lists of players in a sheet ----------
    * The admins' sheets have several lists: side by side (women | men | goalies), one under the other, one per team. A list
    * starts at a header cell that names it (JOUEUSE(S), HOMMES, GARDIEN, NOM…) with other known headers beside it. */
   var NAMES = { joueuse: { sex: 'f' }, femme: { sex: 'f' }, fille: { sex: 'f' }, women: { sex: 'f' }, homme: { sex: 'm' }, men: { sex: 'm' }, gardien: { pos: 'g' }, gardienne: { pos: 'g', sex: 'f' }, goalie: { pos: 'g' }, goaler: { pos: 'g' },
     'gardien de but': { pos: 'g' }, joueur: {}, nom: {}, name: {}, player: {}, 'nom complet': {}, 'nom du joueur': {}, 'prenom nom': {}, 'nom prenom': {}, 'prenom et nom': {}, 'nom et prenom': {}, 'nom de famille': {} };
-  var COLS = [[/nbhpa/, 'nid'], [/^(salaire|salary|sal|m)$/, 'salary'], [/^cote$|^rating$/, 'cote'], [/^position$|^pos$/, 'role'], [/^sexe?$|^genre$/, 'sex'], [/naissance|^ddn$|birth/, 'birth'], [/^prenom$|^first name$/, 'first'], [/^equipe$|^team$/, 'team']];
+  var COLS = [[/nbhpa/, 'nid'], [/^(salaire|salary|sal|m)$/, 'salary'], [/^cote$|^rating$/, 'cote'], [/^position$|^pos$/, 'role'], [/^sexe?$|^genre$/, 'sex'], [/naissance|^ddn$|birth/, 'birth'], [/^prenom$|^first name$/, 'first'], [/^equipe$|^team$/, 'team'], [/^capitaine$|^captain$/, 'cap']];
   var colOf = function (cell) { var k = headKey(cell); for (var i = 0; i < COLS.length; i++) if (COLS[i][0].test(k)) return COLS[i][1]; return null; };
   var SKIP = /^(total|cap|div|masse|espace|liste)\b/;
   var nameLike = function (s) { return !!s && !isNum(s) && /[a-zà-ÿ]{2}/i.test(s) && !SKIP.test(fold(s)) && !NAMES[headKey(s)] && s.length <= 80; };
@@ -153,6 +193,7 @@
       nid: /^[1-9]\d{2,11}$/.test(nid) ? nid : null, salary: null, salary_g: null, birth_year: bd ? bd.y : null, birth_month: bd ? bd.m : null };
     if (sal !== '' && Number(sal) > 0 && Number(sal) < 100) p[goalie ? 'salary_g' : 'salary'] = Number(sal);   // 0 = not rated in the league's file
     var tm = v('team'); if (nameLike(tm)) p.team = tm;
+    if (/^(x|o|oui|y|yes|1|c|vrai|true|capitaine|captain)$/.test(fold(v('cap')))) p.cap = true;
     return p;
   }
   var birthOf = function (s) {
@@ -254,6 +295,10 @@
       by = {}; keys = [];
       res.forEach(function (L) { L.people.forEach(function (p) { if (!by[p.team]) { by[p.team] = { title: p.team, people: [] }; keys.push(p.team); } by[p.team].people.push(p); }); });
       res = keys.map(function (k) { return by[k]; }); teams = true;
+    } else if (!teams && res.some(function (L) { return L.people.some(function (p) { return p.team; }); })) {   // only some players have a team (the captains): the others stay in their list
+      by = {}; keys = [];
+      res.forEach(function (L) { L.people.forEach(function (p) { var k = (p.team ? 'team ' : 'list ') + (p.team || L.title); if (!by[k]) { by[k] = { title: p.team || L.title, team: !!p.team, part: !!p.team, rest: !p.team, people: [] }; keys.push(k); } by[k].people.push(p); }); });
+      return keys.map(function (k) { return by[k]; });
     }
     return res.map(function (L) { return { title: L.title, team: teams, people: L.people }; });
   }
@@ -266,7 +311,7 @@
       var had = (p.nid && by['#' + p.nid]) || by[fold(p.name)];
       if (had && had.nid && p.nid && had.nid !== p.nid) had = null;   // two people with the same name
       if (!had) { had = Object.assign({}, p); out.push(had); }
-      else { ['nid', 'sex', 'role', 'salary', 'salary_g', 'birth_year', 'birth_month', 'team_id'].forEach(function (k) { if (had[k] == null && p[k] != null) had[k] = p[k]; }); if (!had.sure && p.sure) { had.pos = p.pos; had.sure = true; } had.twice = true; }
+      else { ['nid', 'sex', 'role', 'salary', 'salary_g', 'birth_year', 'birth_month', 'team_id', 'cap'].forEach(function (k) { if (had[k] == null && p[k] != null) had[k] = p[k]; }); if (!had.sure && p.sure) { had.pos = p.pos; had.sure = true; } had.twice = true; }
       if (had.nid) by['#' + had.nid] = by['#' + had.nid] || had;
       by[fold(p.name)] = by[fold(p.name)] || had;
     });
@@ -293,6 +338,12 @@
     var nid = {}, name = {};
     people.forEach(function (p) { if (p.nid) nid[p.nid] = p; (name[fold(p.name)] = name[fold(p.name)] || []).push(p); });
     return { all: people, nid: nid, name: name };
+  }
+  /* Everybody we know: the people of the tools, plus the people of the stats site who are not in the tools yet. */
+  function known(people, sitePeople) {
+    var site = {}, nid = {};
+    people.forEach(function (p) { if (p.site_id) site[p.site_id] = 1; if (p.nid) nid[p.nid] = 1; });
+    return people.concat(sitePeople.filter(function (p) { return !site[p.id] && !nid[p.nid]; }).map(function (p) { return { id: null, site_id: p.id, nid: p.nid, name: p.name, sex: p.sex }; }));
   }
   /* how: 'nid' (the NBHPA no.), 'name' (the exact name, one person), 'new' (nobody close): settled. Anything else is for the
    * admin to approve: 'nid_name' (the no. is known, under another name), 'name_nid' (the name is known, with another no.),
@@ -364,5 +415,5 @@
     return { picks: picks, unknown: unknown };
   }
 
-  root.LDFile = { read: read, paste: paste, lists: lists, merge: merge, index: index, match: match, likeness: likeness, order: order, fold: fold, nice: nice };
+  root.LDFile = { read: read, paste: paste, xlsx: xlsx, known: known, lists: lists, merge: merge, index: index, match: match, likeness: likeness, order: order, fold: fold, nice: nice };
 })(typeof window !== 'undefined' ? window : globalThis);

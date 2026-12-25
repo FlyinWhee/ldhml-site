@@ -10,17 +10,17 @@
       soon: 'Le repêchage va bientôt commencer', order1: 'Ordre de la ronde 1', noOrder: 'L’ordre sera annoncé bientôt.', inPool: 'joueurs disponibles', round: 'Ronde', pick: 'Choix', of: 'sur {n}', onClock: 'Au tour de', over: 'Temps écoulé', paused: 'Pause', theyHave: 'Déjà dans l’équipe', first: 'Premier choix de l’équipe', selects: 'choisit',
       m: 'Hommes', f: 'Femmes', g: 'Gardiens', m1: 'Homme', f1: 'Femme', g1: 'Gardien', A: 'Attaque', D: 'Défense', AD: 'Attaque / défense', next: 'À venir', last: 'Derniers choix', best: 'Meilleurs pointeurs disponibles', goalies: 'Gardiens disponibles', teams: 'Équipes', trades: 'Échanges', trade: 'Échange', gives: 'donne', nothing: 'rien', via: 'de {t}', passed: 'passe son tour', noneYet: 'Aucun choix pour l’instant.', slot: 'R{r} · choix {n}',
       GP: 'PJ', G: 'B', A2: 'P', P: 'PTS', W: 'V', Lo: 'D', SV: '% arr.', SO: 'BL', rank: 'Rang', lastS: 'Statistiques {s}', rookie: 'Pas de statistiques {s}', done: 'Repêchage terminé', allMade: 'Tous les choix sont faits', full: 'Plein écran', players: 'joueurs', sal: 'Salaire',
-      captain: 'Vue des capitaines', pool: 'Joueurs', picks: 'Choix', search: 'Chercher un joueur', all: 'Tous', pos: 'Position', min: 'Salaire min', max: 'max', sort: 'Trier', by_salary: 'Salaire', by_name: 'Nom', by_pts: 'Points', by_rank: 'Rang', showTaken: 'Montrer aussi les joueurs déjà choisis', none: 'Aucun joueur avec ces filtres.', reset: 'Effacer les filtres', count: '{n} joueurs', myTeam: 'Mon équipe', choose: 'Choisir…', payroll: 'Masse salariale', cap: 'plafond {c}', left: 'reste {v}', overBy: 'dépasse de {v}', yourTurn: 'C’est à vous !', inN: 'Votre tour dans {n} choix', noMore: 'Aucun autre choix', noSal: '{n} sans salaire', mine: 'Mes choix', live: 'En direct', setup: 'En préparation' },
+      captain: 'Vue des capitaines', pool: 'Joueurs', picks: 'Choix', search: 'Chercher un joueur', all: 'Tous', pos: 'Position', min: 'Salaire min', max: 'max', sort: 'Trier', by_salary: 'Salaire', by_name: 'Nom', by_pts: 'Points', by_rank: 'Rang', showTaken: 'Montrer aussi les joueurs déjà choisis', none: 'Aucun joueur avec ces filtres.', reset: 'Effacer les filtres', count: '{n} joueurs', myTeam: 'Mon équipe', choose: 'Choisir…', payroll: 'Masse salariale', cap: 'plafond {c}', left: 'reste {v}', overBy: 'dépasse de {v}', yourTurn: 'C’est à vous !', inN: 'Votre tour dans {n} choix', noMore: 'Aucun autre choix', noSal: '{n} sans salaire', mine: 'Mes choix', h_captain: 'C', h_protected: 'P', live: 'En direct', setup: 'En préparation' },
     en: { draft: 'Draft', bad: 'This link does not work (any more). Ask a league admin for the new link.', loading: 'Loading…', offline: 'Connection lost. The page will update by itself.',
       soon: 'The draft starts soon', order1: 'Order of round 1', noOrder: 'The order will be announced soon.', inPool: 'players available', round: 'Round', pick: 'Pick', of: 'of {n}', onClock: 'On the clock', over: 'Time over', paused: 'Paused', theyHave: 'Already on the team', first: 'First pick of the team', selects: 'selects',
       m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', A: 'Forward', D: 'Defence', AD: 'Forward / defence', next: 'Coming up', last: 'Last picks', best: 'Top scorers available', goalies: 'Goalies available', teams: 'Teams', trades: 'Trades', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'No pick yet.', slot: 'R{r} · pick {n}',
       GP: 'GP', G: 'G', A2: 'A', P: 'PTS', W: 'W', Lo: 'L', SV: 'SV%', SO: 'SO', rank: 'Rank', lastS: '{s} stats', rookie: 'No stats for {s}', done: 'Draft complete', allMade: 'Every pick is made', full: 'Full screen', players: 'players', sal: 'Salary',
-      captain: 'Captains’ view', pool: 'Players', picks: 'Picks', search: 'Search a player', all: 'All', pos: 'Position', min: 'Salary min', max: 'max', sort: 'Sort', by_salary: 'Salary', by_name: 'Name', by_pts: 'Points', by_rank: 'Rank', showTaken: 'Also show the players already picked', none: 'No player with these filters.', reset: 'Clear the filters', count: '{n} players', myTeam: 'My team', choose: 'Choose…', payroll: 'Payroll', cap: 'cap {c}', left: '{v} left', overBy: '{v} over', yourTurn: 'It is your turn!', inN: 'Your turn in {n} picks', noMore: 'No more picks', noSal: '{n} with no salary', mine: 'My picks', live: 'Live', setup: 'In preparation' }
+      captain: 'Captains’ view', pool: 'Players', picks: 'Picks', search: 'Search a player', all: 'All', pos: 'Position', min: 'Salary min', max: 'max', sort: 'Sort', by_salary: 'Salary', by_name: 'Name', by_pts: 'Points', by_rank: 'Rank', showTaken: 'Also show the players already picked', none: 'No player with these filters.', reset: 'Clear the filters', count: '{n} players', myTeam: 'My team', choose: 'Choose…', payroll: 'Payroll', cap: 'cap {c}', left: '{v} left', overBy: '{v} over', yourTurn: 'It is your turn!', inN: 'Your turn in {n} picks', noMore: 'No more picks', noSal: '{n} with no salary', mine: 'My picks', h_captain: 'C', h_protected: 'P', live: 'Live', setup: 'In preparation' }
   };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* storage can be blocked */ } return null; };
   var lang = store('ldhml-lang') === 'en' ? 'en' : 'fr';
   var t = function (k, v) { var s = STR[lang][k] || STR.fr[k] || k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n] == null ? '' : v[n]); }); return s; };
-  var key = location.hash.slice(1), s = null, got = 0, off = false, bad = false, flash = null, seen = null, rot = 0, beats = 0, busy = false;
+  var key = location.hash.slice(1), s = null, got = 0, off = false, bad = false, flash = null, heard = null, flashEnd = 0, rot = 0, beats = 0, busy = false;
   var V = { tab: 'pool', q: '', grp: '', role: '', min: '', max: '', sort: 'salary', taken: false, team: 0, open: {} };
   var money = function (v) { return v == null ? '—' : (Math.round(v * 100) / 100) + 'M'; };
   var pc = function (x) { return x == null ? '—' : (Math.round(x * 1000) / 10).toFixed(1); };
@@ -45,7 +45,7 @@
   function rosters() {
     return '<div class="dn-rosters" style="--c:' + (s.teams.length > 5 ? Math.ceil(s.teams.length / 2) : s.teams.length || 1) + '">' + s.teams.map(function (tm) {
       var r = K.roster(s, tm.id), pay = K.payroll(r);
-      return '<article' + tc(tm) + '><h3>' + crest(tm, 'sm') + '<span>' + esc(tm.name) + '</span><i>' + r.length + '</i></h3><ol>' + r.map(function (p) { return '<li><span>' + esc(p.name) + (p.pos === 'g' ? ' <u>G</u>' : '') + '</span>' + (s.salary ? '<em>' + esc(money(p.salary)) + '</em>' : '') + '</li>'; }).join('') + '</ol>' +
+      return '<article' + tc(tm) + '><h3>' + crest(tm, 'sm') + '<span>' + esc(tm.name) + '</span><i>' + r.length + '</i></h3><ol>' + r.map(function (p) { return '<li><span>' + esc(p.name) + (p.hold ? ' <u>' + esc(t('h_' + p.hold)) + '</u>' : '') + (p.pos === 'g' ? ' <u>G</u>' : '') + '</span>' + (s.salary ? '<em>' + esc(money(p.salary)) + '</em>' : '') + '</li>'; }).join('') + '</ol>' +
         (s.salary ? '<p class="dn-pay' + (s.cap != null && pay.total > s.cap ? ' dn-over' : '') + '">' + esc(money(pay.total) + (s.cap != null ? ' / ' + money(s.cap) : '')) + '</p>' : '') + '</article>';
     }).join('') + '</div>';
   }
@@ -133,6 +133,7 @@
       var k = rev || cur, tm = K.team(s, k.team_id), p = rev && K.player(s, rev.person_id);
       strip = '<section class="dn-strip"' + tc(tm) + '>' + crest(tm) + '<p><small>' + esc(t('round') + ' ' + k.round + ' · ' + t('pick') + ' ' + k.no + ' · ' + (p ? tm.name + ' ' + t('selects') : t('onClock'))) + '</small><b>' + esc(p ? p.name : tm.name) + '</b></p>' + (!p && d.pick_seconds ? '<span class="dn-clock" data-clock></span>' : '') + '</section>';
     } else strip = '<section class="dn-strip"><p><b>' + esc(t(d.status === 'done' ? 'done' : d.status === 'live' ? 'allMade' : 'soon')) + '</b></p></section>';
+    if (flash) strip = '<section class="dn-strip dn-told" role="status"><p><small>' + esc(t('trade')) + '</small>' + K.trade(s, flash).map(function (x) { return '<b>' + esc(x.team.name + ' ' + t('gives') + ' : ' + (x.players.map(function (p) { return p.name; }).concat(x.slots.map(function (k) { return t('slot', { r: k.round, n: k.no }); })).join(', ') || t('nothing'))) + '</b>'; }).join('') + '</p></section>' + strip;
     var tab = function (x, n) { return '<button type="button" data-a="tab" data-v="' + x + '" aria-pressed="' + (V.tab === x) + '">' + esc(t(x)) + (n ? ' <i>' + n + '</i>' : '') + '</button>'; };
     var up = K.upcoming(s);
     var body = V.tab === 'pool' ? poolView() : V.tab === 'teams' ? rosters() : V.tab === 'trades' ? tradesHtml(99) || '<p class="dn-note">—</p>' : '<div class="dn-two">' + panel(t('last'), '<ol class="dn-lines">' + (lastPicks(999).map(pickLi).join('') || '<li>' + esc(t('noneYet')) + '</li>') + '</ol>') + panel(t('next'), '<ol class="dn-lines">' + up.map(slotLi).join('') + '</ol>') + '</div>';
@@ -165,11 +166,11 @@
       if (d.same) { if (was) draw(); return; }
       var strip = function (x) { return x && JSON.stringify(x, function (k, v) { return k === 'now' ? 0 : v; }); }, changed = strip(s) !== strip(d);
       s = d; got = Date.now();
-      // a trade made since the last look: shown for a while on the big screen
-      var ids = s.trades.map(function (x) { return x.id; }), fresh = seen && s.trades.filter(function (x) { return seen.indexOf(x.id) < 0; }).pop();
-      if (fresh && s.view === 'screen') { flash = fresh; setTimeout(function () { flash = null; draw(); }, 12000); changed = true; }
-      if (flash && ids.indexOf(flash.id) < 0) { flash = null; changed = true; }
-      seen = ids;
+      // a trade just made (or announced again by an admin): shown for a while on every draft page
+      var an = s.draft.announce, at = an ? an.at : 0, trade = function (id) { return K.one(s.trades, id); };
+      if (an && (heard === null ? s.now - at < 12 : at !== heard) && trade(an.trade)) { flash = trade(an.trade); clearTimeout(flashEnd); flashEnd = setTimeout(function () { flash = null; draw(); }, 12000); changed = true; }
+      else if (flash) { flash = trade(flash.id); changed = true; }   // undone, or corrected
+      heard = at;
       if (changed || was) draw();
     }).catch(function () { busy = false; if (!off) { off = true; draw(); } });
   }

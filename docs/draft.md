@@ -8,18 +8,47 @@ League page of a draft league → **Repêchage**. The page is a list of steps; e
 
 1. **Season.** Pick or create the season to prepare ("Hiver 2027"). It does not have to exist in NBHPA. The current season stays the current one.
 2. **Teams.** Copy the teams of a past season, or add them on the Équipes page.
-3. **Players.** Import the sign-ups (below). Do it again each time people sign up. The **pool** is everybody signed up in the league with no team. A protected player is put on their team before the draft, on the Équipes page: they are then out of the pool.
-4. **Order.** Order of round 1, number of rounds, then reversed every other round (snake) or the same order each round. Or import the whole order from a file.
-5. **Options.** Clock per pick (or none), salaries on the public page (off by default).
-6. **Links.** One for the public page, one for the captains' view.
-7. **Start.** Choose a player, confirm. The public page shows the pick. "Prochain choix" shows the next team.
+3. **Players.** Import the sign-ups (below). Do it again each time people sign up. The **pool** is everybody signed up in the league with no team.
+4. **Captains.** Each captain is on their own team from the start: not in the pool, and their salary counts. From the import (EQUIPE and CAPITAINE columns), or "+ Capitaine".
+5. **Order.** Order of round 1, number of rounds, then reversed every other round (snake) or the same order each round. Or import the whole order from a file (the page gives a template).
+6. **Options.** Clock per pick (or none), salaries on the public page (off by default).
+7. **Links.** One for the public page, one for the captains' view.
+8. **Start.** Choose a player, confirm. The public page shows the pick. "Prochain choix" shows the next team.
 
-During the draft: undo a pick, pass a turn (it can be used later), pause the clock, add or remove a pick, **trade**.
 At the end: "Terminer". The rosters are normal rosters: change them on the Équipes page. "Rouvrir" puts the draft back live. The list downloads as CSV.
+
+## When something goes wrong
+The rule (owner, 2026-12-25): "we need to be able to react to any weird situation that happens during the draft and not be hamstrung by the tool". A new feature of the draft must keep this true, and a new case goes in this table and in `test-draft.mjs`.
+
+| Situation | What to do | API |
+|---|---|---|
+| Wrong player confirmed just now | "Annuler ce choix" | `undo` |
+| Wrong player or team on an older pick | "Modifier" in the last picks, or touch the pick in "Tous les choix": change the player, the team, or both. The clock and the team on the clock do not move. If the player was traded since, the right one takes their place on the new team | `fix` |
+| A pick to take back later in the draft | Undo it: that turn is then the current one. "Passer ce tour" to fill it later | `undo`, `pass` |
+| A team picks out of turn, or a turn was passed | Touch the pick, "Choisir maintenant" | `pick` + `pick_id` |
+| One more pick, anywhere (compensation, a forgotten pick) | Touch the next pick, "Insérer un choix avant" | `slot-add` + `before` |
+| A pick too many, or a wrong team in the order | Touch the pick: remove it, or change its team | `slot-del`, `slot` |
+| Players left after the last round | "+ Ajouter une ronde" | `round-add` |
+| A late player, or one missing from the list | "+ Ajouter un joueur" (known people are recognized) | `import/players` |
+| A wrong salary, sex or position | Touch the player, "Modifier ou retirer ce joueur" | `import/players` |
+| A player does not come any more | The same, "Retirer de la ligue" (drafted: undo the pick first) | `leave` |
+| A player goes to a team without a pick | The same, "Placer dans une équipe sans choix" | `place` |
+| A trade | "Faire un échange": players, coming picks, or both. Announced on the pages | `trade` |
+| People missed the trade | "Annoncer de nouveau" | `announce` |
+| A trade was wrong | "Annuler" on the trade. If something of it moved since: make the opposite trade | `trade-undo` |
+| The clock is a problem | Pause, restart, or empty the seconds in the options | `clock`, `options` |
+| The computer or browser of the admin fails | Open the page on another device: everything is on the server. Two admins can work at the same time | |
+| No internet | Write the picks on paper and enter them after. The big screen keeps its last state | |
+| Ended too early | "Rouvrir" | `status` |
+| A rehearsal, or start again | "Recommencer à zéro" (all picks and trades; captains, players and order stay). Not on a finished draft: open it again first | `reset` |
+
+Not covered in one step: a trade between three teams (make two trades).
 
 ## Rules
 - **A pick writes the roster at once** (`rosters`). There is no "publish the result" step, so nothing can be lost.
 - **Never a block** (rule 15 of `tools/CLAUDE.md`): over the cap or out of time is shown, never refused.
+- **On a team without a pick:** `league_players.hold` says why: `captain` or `protected` (shown C and P), NULL = by hand. Out of the pool, in the payroll.
+- **A trade is announced** on every draft page for 12 seconds (`drafts.announce_trade`, `announce_at`), then stays in the trades list.
 - **A trade** (`draft_trades`) moves drafted players and picks not used yet, between two teams, in one step. Undo works while everything it moved is still in place (else `draft_trade_moved`). `draft_picks.orig_team` keeps the first owner of a pick. A pick keeps the team that drafted the player.
 - A player taken off a team on the Équipes page during the draft goes back to the pool, and the pick opens again.
 - Every step writes an `audit` row. An archived season is read only.
@@ -35,7 +64,7 @@ At the end: "Terminer". The rosters are normal rosters: change them on the Équi
 - Layout: from 900 px wide, the big screen fills the window without scrolling (sizes in `--u`). Below, one column.
 
 ## Import
-Admin page `#/<section>/<league>/import` (button on Repêchage and Équipes). Four steps: file, lists, approval, done. Nothing is saved before the approval.
+Admin page `#/<section>/<league>/import` (button on Repêchage and Équipes). The page explains the file and gives an Excel template (`LDFile.xlsx`; texts `g_*` in `import.js`): **keep the page, the template and the reader (`COLS`) in step**; the tests read the template back. Four steps: file, lists, approval, done. Nothing is saved before the approval.
 
 - **The league's file is the truth** (owner). Its name, sex, birth, position, salary and team replace ours. An empty cell (or a salary of 0) changes nothing. The NBHPA no. only fills a blank.
 - **Import the same list again and again.** Nobody is added twice. Nobody is taken out: the page lists who is signed up but not in the file.
@@ -51,6 +80,21 @@ Admin page `#/<section>/<league>/import` (button on Repêchage and Équipes). Fo
 
 Both were tested with **invented data only**. The first real file must be checked by the owner on the approval step.
 
+### The template
+`NO NBHPA | PRENOM | NOM | SEXE | NAISSANCE | POSITION | SALAIRE | EQUIPE | CAPITAINE`, one file (or sheet) per league. EQUIPE and CAPITAINE (`x`) only for the players already on a team: the others go to the pool. A LIGUE column is not read (only the league question of a form is).
+
+## Next seasons (owner, 2026-12-25; not built)
+This season is a reset: nobody is protected, each captain is on their own team.
+- **Protected players:** the captains flag the players they protect. Those players are not in the draft, but their salary counts. The data is ready (`hold = 'protected'`, an admin can set it now); the captains' page to flag them is not built.
+- **Special order rules:** in some cases a team acts as an **expansion team** and gets pre-emptive picks to catch up. The rules are to be written with the owner. For now an admin can insert those picks by hand.
+
+## Files it reads (`tools/public/shared/playerfile.js`)
+`.xlsx`, `.csv`, or cells pasted from Excel or Google Sheets.
+- **Lists with a header row.** A name column (NOM, JOUEUR, JOUEUSE, GARDIEN...) and at least one of: NBHPA, SALAIRE, POSITION, SEXE, NAISSANCE, PRENOM, EQUIPE. Several lists side by side or one under the other are fine. A title above a list is its name (a team, or "Remplaçants").
+- **Answers of a Google Form.** Recognized by "Horodateur" (or "Timestamp"). The last answer of a person counts. Emails, phones and free comments are not read. The answers are grouped by the "league" question; only the lists that name this league are chosen, and the admin can change it.
+
+Both were tested with **invented data only**. The first real file must be checked by the owner on the approval step.
+
 ### Suggested file (when the league restructures its files; not needed for the draft)
 One sheet, one row per player, one header row, no merged cells, no totals: `NO NBHPA | PRENOM | NOM | SEXE | NAISSANCE | POSITION | SALAIRE`, one file (or sheet) per league. A LIGUE column is not read (only the league question of a form is). An EQUIPE column counts only when **every** row has a team; partly filled, it is ignored.
 
@@ -58,6 +102,7 @@ One sheet, one row per player, one header row, no merged cells, no totals: `NO N
 | File | Role |
 |---|---|
 | `tools/migrations/0015_draft.sql` | `drafts`, `draft_picks`, `draft_trades`, `features`, `league_players.role` |
+| `tools/migrations/0016_draft_hold.sql` | `league_players.hold` (captain, protected), the announced trade |
 | `tools/src/drafts.js` | the draft API and the public answer |
 | `tools/src/import.js` | writes an approved import, in one transaction |
 | `tools/src/features.js` | the switches of the unused parts |
@@ -68,5 +113,5 @@ One sheet, one row per player, one header row, no merged cells, no totals: `NO N
 
 ## Not done
 - Player ratings ("cotes") are not stored; the salary is.
-- No screen for protected players: use the Équipes page.
+- No page where the captains flag their protected players (next seasons).
 - No sign-up form of our own: Google Forms, then import.

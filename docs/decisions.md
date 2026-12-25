@@ -145,5 +145,7 @@ Details: `docs/draft.md`.
 - **Two pages by private link: a second exception to "never public".** The projector page must open on any computer and on the players' phones with no sign-in. It is read only, with names, positions and picks. The captains' view (with the salaries) uses its own key, because captain accounts are not in use yet.
 - **A pick writes the roster at once.** No second step to create the teams after the draft.
 - **Trades are their own record, not edits of the picks,** so that the history is right and a trade can be undone.
+- **Never stuck during the draft** (owner): every pick, player, team and trade can be corrected at any time, in one or two taps. The list of situations is in `docs/draft.md`.
+- **Captains and protected players are the same thing in the data:** on a team without a pick, with a reason (`hold`). So the protected players of the next seasons need a page for the captains, not a new model.
 - **Unused parts are hidden, not removed** (`features`: replacements, calendar, payments, captains; off by default, super admins switch them). **Not per season, on purpose:** it says what the admins use now, not season data. Hidden only in the admin pages: the API and the data stay.
 - **Sign-ups by import still create the inscription** (what the player owes) even with payments hidden, so nothing is missing when payments are switched on.
