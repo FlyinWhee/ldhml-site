@@ -147,5 +147,8 @@ Details: `docs/draft.md`.
 - **Trades are their own record, not edits of the picks,** so that the history is right and a trade can be undone.
 - **Never stuck during the draft** (owner): every pick, player, team and trade can be corrected at any time, in one or two taps. The list of situations is in `docs/draft.md`.
 - **Captains and protected players are the same thing in the data:** on a team without a pick, with a reason (`hold`). So the protected players of the next seasons need a page for the captains, not a new model.
+- **Rules warn, admins decide** (owner, 2026-12-25): "it shouldn't block". The cap and the men and women per team are league settings per season; the person who enters the pick or the trade sees the warning and can still confirm.
+- **No clock by default** (owner, 2026-12-25: "I don't know if we want to have a clock"). It stays one switch away.
+- **The draft order is a pattern, then free:** three usual patterns and a direction per round make the whole order, with a preview; every pick can then be changed by hand. No order rule is fixed in the code of the draft itself: it only reads the list of picks.
 - **Unused parts are hidden, not removed** (`features`: replacements, calendar, payments, captains; off by default, super admins switch them). **Not per season, on purpose:** it says what the admins use now, not season data. Hidden only in the admin pages: the API and the data stay.
 - **Sign-ups by import still create the inscription** (what the player owes) even with payments hidden, so nothing is missing when payments are switched on.

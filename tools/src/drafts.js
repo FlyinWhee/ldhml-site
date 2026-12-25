@@ -7,7 +7,7 @@
 import { json, fail, readJson, now } from './http.js';
 import { isArchived } from './seasons.js';
 import { freezePast } from './lineups.js';
-import { dropInscription } from './payments.js';
+import { dropInscription, ensureInscriptions } from './payments.js';
 
 const MAX_SLOTS = 600;
 const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, '-').replace(/\//g, '_');
@@ -33,10 +33,10 @@ function lineOf(p, slug, pos) {
 async function stateOf(env, url, data, d, { salary = true } = {}) {
   const DB = env.DB, lg = data.leagues.find((l) => l.slug === d.league) || { slug: d.league, name: d.league, short: d.league, theme: 'default', section: 'draft' };
   const season = await DB.prepare('SELECT id, name, status FROM seasons WHERE id = ?').bind(d.season_id).first();
-  const cap = await DB.prepare('SELECT salary_cap FROM season_leagues WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).first('salary_cap');
+  const rule = await DB.prepare('SELECT salary_cap, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).first() || {}, cap = rule.salary_cap;
   const { results: teams } = await DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(d.season_id, d.league).all();
   const { results: picks } = await DB.prepare(`SELECT k.id, k.no, k.round, k.team_id, k.orig_team, k.person_id, k.picked_at, k.passed_at FROM draft_picks k WHERE k.draft_id = ? ORDER BY k.no, k.id`).bind(d.id).all();
-  const { results: rows } = await DB.prepare(`SELECT u.person_id, u.pos, u.role, u.hold, p.name, p.sex, p.site_id, sp.salary_s, sp.salary_g, r.team_id
+  const { results: rows } = await DB.prepare(`SELECT u.person_id, u.pos, u.hold, p.name, p.sex, p.site_id, sp.salary_s, sp.salary_g, r.team_id
     FROM league_players u JOIN people p ON p.id = u.person_id
     LEFT JOIN section_players sp ON sp.season_id = u.season_id AND sp.section = ? AND sp.person_id = u.person_id
     LEFT JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL
@@ -44,20 +44,20 @@ async function stateOf(env, url, data, d, { salary = true } = {}) {
   const st = await statsPeople(env, url);
   const players = rows.map((r) => {
     const sp = r.site_id ? st.by.get(r.site_id) : null;
-    const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, role: r.role, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id, rank: (sp && sp.rank && sp.rank[r.pos]) || null, last: lineOf(sp, d.league, r.pos) };
+    const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id, rank: (sp && sp.rank && sp.rank[r.pos]) || null, last: lineOf(sp, d.league, r.pos) };
     if (salary) o.salary = (r.pos === 'g' ? r.salary_g : r.salary_s) ?? null;
     return o;
   });
   // a pick keeps its name even when the player left the league after the draft
   const known = new Set(players.map((p) => p.id)), gone = picks.filter((k) => k.person_id && !known.has(k.person_id)).map((k) => k.person_id);
-  for (const id of gone) { const p = await DB.prepare('SELECT id, name, sex FROM people WHERE id = ?').bind(id).first(); if (p) players.push({ ...p, pos: 's', role: null, team_id: null, left: true, last: null }); }
+  for (const id of gone) { const p = await DB.prepare('SELECT id, name, sex FROM people WHERE id = ?').bind(id).first(); if (p) players.push({ ...p, pos: 's', team_id: null, left: true, last: null }); }
   const cur = picks.find((k) => !k.person_id && !k.passed_at);
   const { results: trades } = await DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d.id).all();
   return {
     draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at } : null, current: cur ? cur.id : null },
-    now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, salary,
+    now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
     league: { slug: lg.slug, name: lg.name, short: lg.short, theme: lg.theme, logo: lg.logo }, teams, players,
-    picks: picks.map((k) => ({ id: k.id, no: k.no, round: k.round, team_id: k.team_id, orig_team: k.orig_team, person_id: k.person_id, passed: !!k.passed_at })),
+    picks: picks.map((k) => ({ id: k.id, no: k.no, round: k.round, team_id: k.team_id, orig_team: k.orig_team, person_id: k.person_id, passed: !!k.passed_at, at: k.picked_at || k.passed_at || null })),
     trades: trades.map((x) => ({ id: x.id, a: x.team_a, b: x.team_b, at: x.created_at, ...JSON.parse(x.detail) }))
   };
 }
@@ -102,6 +102,10 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const r = await DB.prepare(`INSERT INTO teams (season_id, league, name, abb, logo, created_at, created_by)
       SELECT ?, t.league, t.name, t.abb, t.logo, ?, ? FROM teams t WHERE t.season_id = ? AND t.league = ?
       AND NOT EXISTS (SELECT 1 FROM teams x WHERE x.season_id = ? AND x.league = t.league AND x.abb = t.abb) ORDER BY t.id`).bind(to, now(), admin.id, from, b.league, to).run();
+    // the league rules come with the teams, where the new season has none yet (a rule already set stays)
+    const RULES = ['salary_cap', 'min_age_m', 'min_age_f', 'min_age_g', 'age_on', 'team_m', 'team_f'];
+    await DB.prepare(`INSERT INTO season_leagues (season_id, league, ${RULES}, updated_at, updated_by) SELECT ?, league, ${RULES}, ?, ? FROM season_leagues WHERE season_id = ? AND league = ?
+      ON CONFLICT (season_id, league) DO UPDATE SET ${RULES.map((c) => `${c} = COALESCE(${c}, excluded.${c})`)}`).bind(to, now(), admin.id, from, b.league).run();
     await audit('team.copy', 'season:' + to, { from, league: b.league, added: r.meta.changes });
     return json({ ok: true, added: r.meta.changes });
   }
@@ -119,7 +123,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const b = await readJson(req) || {}, sid = Number(b.season_id) || 0;
     if (!leagueOf(b.league) || !await DB.prepare('SELECT 1 FROM seasons WHERE id = ?').bind(sid).first()) return fail(400, 'draft');
     if (await isArchived(DB, sid)) return fail(409, 'season_archived');
-    const r = await DB.prepare('INSERT OR IGNORE INTO drafts (season_id, league, pick_seconds, screen_key, captain_key, created_at, created_by) VALUES (?, ?, 120, ?, ?, ?, ?)')
+    const r = await DB.prepare('INSERT OR IGNORE INTO drafts (season_id, league, pick_seconds, screen_key, captain_key, created_at, created_by) VALUES (?, ?, NULL, ?, ?, ?, ?)')
       .bind(sid, b.league, newKey(), newKey(), now(), admin.id).run();
     const id = await DB.prepare('SELECT id FROM drafts WHERE season_id = ? AND league = ?').bind(sid, b.league).first('id');
     if (r.meta.changes) await audit('draft.create', 'draft:' + id, { season: sid, league: b.league });
@@ -142,7 +146,8 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   if (act === 'options') {
     const sec = b.pick_seconds === null || b.pick_seconds === '' ? null : Number(b.pick_seconds);
     if (sec !== null && !(Number.isInteger(sec) && sec >= 10 && sec <= 3600)) return fail(400, 'draft_clock');
-    await bump('pick_seconds = ?, show_salary = ?', sec, b.show_salary ? 1 : 0).run();
+    const on = sec && !d.pick_seconds && d.status === 'live' && !d.reveal_pick;   // a clock switched on during the draft: the team on the clock gets a full one
+    await bump('pick_seconds = ?, show_salary = ?' + (on ? ', clock_at = ?, clock_left = NULL' : ''), sec, b.show_salary ? 1 : 0, ...(on ? [now()] : [])).run();
     await audit('draft.options', 'draft:' + id, { pick_seconds: sec, show_salary: !!b.show_salary });
     return answer(id);
   }
@@ -243,6 +248,44 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     if (!gone.meta.changes) return fail(400, 'draft_not_in_pool');
     await dropInscription(DB, { season_id: d.season_id, league: d.league, person_id: pid });   // nothing owed, unless money was received
     await audit('signup.delete', 'person:' + pid, { season: d.season_id, league: d.league, draft: id });
+    return answer(id);
+  }
+  // The players of another season of this league, with their last salary: a quick start, or a mock draft (owner, 2026-12-25). All of
+  // them go to the pool; who is signed up already stays as they are. The league's file, imported after, still replaces it all.
+  if (act === 'players-copy') {
+    const from = Number(b.from_season) || 0, sec = (leagueOf(d.league) || {}).section;
+    if (!from || from === d.season_id || !sec) return fail(400, 'season');
+    const { results: who } = await DB.prepare(`SELECT person_id AS p, MIN(pos) AS pos FROM (SELECT person_id, pos FROM league_players WHERE season_id = ?1 AND league = ?2
+        UNION SELECT r.person_id, r.pos FROM rosters r WHERE r.season_id = ?1 AND r.league = ?2 AND r.removed_at IS NULL AND NOT EXISTS (SELECT 1 FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = r.person_id)) x
+      WHERE NOT EXISTS (SELECT 1 FROM league_players n WHERE n.season_id = ?3 AND n.league = ?2 AND n.person_id = x.person_id) GROUP BY person_id`).bind(from, d.league, d.season_id).all();
+    if (!who.length) return fail(409, 'draft_no_players');
+    const at = now(), J = JSON.stringify(who), owe = await ensureInscriptions(DB, { season_id: d.season_id, league: d.league, person_ids: who.map((w) => w.p) }, admin.id);
+    await DB.batch([
+      DB.prepare(`INSERT INTO section_players (season_id, section, person_id, salary_s, salary_g, created_at, created_by)
+        SELECT ?, ?, j.value ->> 'p', o.salary_s, o.salary_g, ?, ? FROM json_each(?) j LEFT JOIN section_players o ON o.season_id = ? AND o.section = ? AND o.person_id = j.value ->> 'p' WHERE true
+        ON CONFLICT (season_id, section, person_id) DO UPDATE SET salary_s = COALESCE(salary_s, excluded.salary_s), salary_g = COALESCE(salary_g, excluded.salary_g)`).bind(d.season_id, sec, at, admin.id, J, from, sec),
+      DB.prepare(`INSERT INTO league_players (season_id, league, person_id, pos, created_at, created_by) SELECT ?, ?, j.value ->> 'p', j.value ->> 'pos', ?, ? FROM json_each(?) j`).bind(d.season_id, d.league, at, admin.id, J),
+      ...(owe ? [owe] : []), bump()]);
+    await audit('draft.players-copy', 'draft:' + id, { from, added: who.length });
+    return json({ ...(await (await answer(id)).json()), added: who.length });
+  }
+  // Empty the player list, for example after a mock draft with last season's players. Only while preparing a season to come, with no
+  // pick made: everybody leaves the league (the captains too). The people themselves, and money received, stay.
+  if (act === 'players-clear') {
+    if (d.status !== 'setup' || picks.some(used)) return fail(409, 'draft_started');
+    if (await DB.prepare('SELECT status FROM seasons WHERE id = ?').bind(d.season_id).first('status') !== 'upcoming') return fail(409, 'draft_not_upcoming');
+    const sec = (leagueOf(d.league) || {}).section || '', at3 = [d.season_id, d.league];
+    const n = await DB.prepare('SELECT COUNT(*) AS n FROM league_players WHERE season_id = ? AND league = ?').bind(...at3).first('n');
+    await DB.batch([
+      // the section list (salaries): only the people of this league who play in no other league of the section
+      DB.prepare(`DELETE FROM section_players WHERE season_id = ?1 AND section = ?2 AND person_id IN (SELECT person_id FROM league_players WHERE season_id = ?1 AND league = ?3)
+        AND person_id NOT IN (SELECT person_id FROM league_players WHERE season_id = ?1 AND league <> ?3 AND league IN (SELECT value FROM json_each(?4)))`)
+        .bind(d.season_id, sec, d.league, JSON.stringify(data.leagues.filter((l) => l.section === sec).map((l) => l.slug))),
+      DB.prepare('DELETE FROM rosters WHERE season_id = ? AND league = ?').bind(...at3),
+      DB.prepare('DELETE FROM league_players WHERE season_id = ? AND league = ?').bind(...at3),
+      DB.prepare('DELETE FROM inscriptions WHERE season_id = ? AND league = ? AND NOT EXISTS (SELECT 1 FROM payments y WHERE y.inscription_id = inscriptions.id)').bind(...at3),
+      bump()]);
+    await audit('draft.players-clear', 'draft:' + id, { players: n });
     return answer(id);
   }
   // Start over, for example after a rehearsal: every pick and trade is taken back, the drafted players return to the pool, the

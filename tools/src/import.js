@@ -4,7 +4,7 @@
 // (D1 limits the number of queries per request: never one query per player).
 //   GET  /api/admin/import/base?season&league   the known people, who is on the list, the teams
 //   POST /api/admin/import/players              { season_id, league, source, rows: [...] }
-// A row: { id | site_id | neither (a new person), name, nid, sex, pos, role, salary, salary_g, birth_year, birth_month, list: 'in' | 'sub', team_id, hold: 'captain' | 'protected' }
+// A row: { id | site_id | neither (a new person), name, nid, sex, pos, salary, salary_g, birth_year, birth_month, list: 'in' | 'sub', team_id, hold: 'captain' | 'protected' }
 //   pos null = the file does not say it (a known position stays)
 //   'in'  = signed up in the league (the draft pool when no team)      'sub' = on the section list only (a replacement player)
 // THE LEAGUE'S FILE IS THE TRUTH (owner, 2026-12-25): what it says (name, sex, birth, position, salary, team) replaces what we have.
@@ -25,7 +25,7 @@ const salary = (v) => (blank(v) ? null : Number.isFinite(Number(v)) && Number(v)
 function rowOf(r) {
   if (!r || typeof r !== 'object') return null;
   const o = { id: blank(r.id) ? null : Number(r.id), site_id: blank(r.site_id) ? null : String(r.site_id), nid: blank(r.nid) ? null : String(r.nid), name: cleanText(r.name, 80),
-    sex: ['m', 'f'].includes(r.sex) ? r.sex : null, pos: r.pos === 'g' ? 'g' : r.pos === 's' ? 's' : null, role: ['A', 'D', 'AD'].includes(r.role) ? r.role : null, list: r.list === 'sub' ? 'sub' : 'in',
+    sex: ['m', 'f'].includes(r.sex) ? r.sex : null, pos: r.pos === 'g' ? 'g' : r.pos === 's' ? 's' : null, list: r.list === 'sub' ? 'sub' : 'in',
     s: salary(r.salary), g: salary(r.salary_g), by: inInt(r.birth_year, 1900, 2100), bm: inInt(r.birth_month, 1, 12), team: blank(r.team_id) ? null : Number(r.team_id), hold: r.hold === 'captain' || r.hold === 'protected' ? r.hold : null };
   if (!o.name || [o.s, o.g, o.by, o.bm].some(Number.isNaN) || (o.id !== null && !Number.isInteger(o.id)) || (o.team !== null && !Number.isInteger(o.team))) return null;
   if ((o.site_id && !/^L\d{4,}$/.test(o.site_id)) || (o.nid && !/^\d{1,12}$/.test(o.nid))) return null;
@@ -108,10 +108,10 @@ export async function importApi({ req, env, url, path, m, admin, audit, seasonDa
       WHERE season_id = ? AND section = ? AND salary_s IS NULL AND salary_g IS NULL AND person_id IN (SELECT value FROM json_each(?))
         AND EXISTS (SELECT 1 FROM section_players o WHERE o.section = section_players.section AND o.person_id = section_players.person_id AND o.season_id < section_players.season_id AND (o.salary_s IS NOT NULL OR o.salary_g IS NOT NULL))`)
       .bind(sid, lg.section, J(rows.map((r) => r.pid))));
-    if (ins.length) stmts.push(DB.prepare(`INSERT INTO league_players (season_id, league, person_id, pos, role, created_at, created_by)
-      SELECT ?1, ?2, j.value ->> 'p', COALESCE(j.value ->> 'pos', (SELECT u.pos FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = j.value ->> 'p'), 's'), j.value ->> 'role', ?3, ?4 FROM json_each(?5) j WHERE true
-      ON CONFLICT (season_id, league, person_id) DO UPDATE SET pos = excluded.pos, role = COALESCE(excluded.role, role), updated_at = excluded.created_at, updated_by = excluded.created_by`)
-      .bind(sid, lg.slug, at, admin.id, J(ins.map((r) => ({ p: r.pid, pos: r.pos, role: r.role })))));
+    if (ins.length) stmts.push(DB.prepare(`INSERT INTO league_players (season_id, league, person_id, pos, created_at, created_by)
+      SELECT ?1, ?2, j.value ->> 'p', COALESCE(j.value ->> 'pos', (SELECT u.pos FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = j.value ->> 'p'), 's'), ?3, ?4 FROM json_each(?5) j WHERE true
+      ON CONFLICT (season_id, league, person_id) DO UPDATE SET pos = excluded.pos, updated_at = excluded.created_at, updated_by = excluded.created_by`)
+      .bind(sid, lg.slug, at, admin.id, J(ins.map((r) => ({ p: r.pid, pos: r.pos })))));
     if (owe) stmts.push(owe);
     // the file says another team: the player moves (the old row stays as history). A player picked in the draft stays: undo the pick first.
     const off = J(on.map((r) => ({ t: r.team, p: r.pid })));

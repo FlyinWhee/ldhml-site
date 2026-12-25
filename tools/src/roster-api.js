@@ -322,16 +322,16 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
   }
   if (m === 'POST' && path === '/rules') {
     const b = await readJson(req) || {}, s = await season(b.season_id);
-    const cap = num(b.salary_cap), am = int(b.min_age_m, 0, 99), af = int(b.min_age_f, 0, 99), ag = int(b.min_age_g, 0, 99);
+    const cap = num(b.salary_cap), am = int(b.min_age_m, 0, 99), af = int(b.min_age_f, 0, 99), ag = int(b.min_age_g, 0, 99), tm = int(b.team_m, 0, 50), tf = int(b.team_f, 0, 50);
     const notes = b.notes ? cleanText(b.notes, 500) : null, ageOn = b.age_on === 'year' ? 'year' : b.age_on == null || b.age_on === '' || b.age_on === 'game' ? null : NaN;
-    if (!s || !leagueOf(b.league) || bad(cap, am, af, ag, ageOn) || (b.notes && !notes)) return fail(400, 'rules');
+    if (!s || !leagueOf(b.league) || bad(cap, am, af, ag, ageOn, tm, tf) || (b.notes && !notes)) return fail(400, 'rules');
     if (await isArchived(DB, s.id)) return fail(409, 'season_archived');
-    await DB.prepare(`INSERT INTO season_leagues (season_id, league, salary_cap, min_age_m, min_age_f, min_age_g, age_on, notes, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    await DB.prepare(`INSERT INTO season_leagues (season_id, league, salary_cap, min_age_m, min_age_f, min_age_g, age_on, notes, team_m, team_f, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (season_id, league) DO UPDATE SET salary_cap = excluded.salary_cap, min_age_m = excluded.min_age_m, min_age_f = excluded.min_age_f,
-      min_age_g = excluded.min_age_g, age_on = excluded.age_on, notes = excluded.notes,
+      min_age_g = excluded.min_age_g, age_on = excluded.age_on, notes = excluded.notes, team_m = excluded.team_m, team_f = excluded.team_f,
       updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
-      .bind(s.id, b.league, cap, am, af, ag, ageOn, notes, now(), admin.id).run();
-    await audit('rules.set', 'season:' + s.id, { league: b.league, salary_cap: cap, min_age_m: am, min_age_f: af, min_age_g: ag, age_on: ageOn });
+      .bind(s.id, b.league, cap, am, af, ag, ageOn, notes, tm, tf, now(), admin.id).run();
+    await audit('rules.set', 'season:' + s.id, { league: b.league, salary_cap: cap, min_age_m: am, min_age_f: af, min_age_g: ag, age_on: ageOn, team_m: tm, team_f: tf });
     return json({ ok: true });
   }
   return null;

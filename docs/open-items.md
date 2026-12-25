@@ -8,10 +8,10 @@ Status as of 2026-10-15.
 - **Owner cleanup:** delete the Worker in the Cloudflare account and the GitHub variable `LDHML_API` (the repo no longer uses them). Keep the rest as is.
 
 ## Draft night (2026-12-25, branch `draft-night`)
-- **To do before the night:** merge, apply migrations 0015 and 0016 to the real database, deploy the tools, then a full rehearsal with the real list on the real projector.
+- **To do before the night:** merge, apply migrations 0015, 0016 and 0017 to the real database, deploy the tools, then a full rehearsal with the real list on the real projector.
 - **First real file:** the owner provides it and checks it on the approval step (formats: `docs/draft.md`).
 - **Next seasons:** protected players flagged by the captains, and the expansion team rules (`docs/draft.md` "Next seasons"): write the rules with the owner first.
-- **To confirm with the league:** number of rounds, snake or same order, clock, salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
+- **To confirm with the league:** number of rounds, order (this season: probably top to bottom every round), clock or not, men and women per team for each league (an exact number or a minimum? the tools warn above it), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
 - **Later:** ratings, our own sign-up form, a clean format for the league files.
 
 ## Redesign (December 2026)

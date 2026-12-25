@@ -38,7 +38,37 @@
     var f = function (from, to, ps, ks) { return { team: team(s, from), to: team(s, to), players: ps.map(function (id) { return player(s, id) || { id: id, name: '?' }; }), slots: ks.map(function (id) { return pick(s, id); }).filter(Boolean) }; };
     return [f(x.a, x.b, x.a_players, x.a_slots), f(x.b, x.a, x.b_players, x.b_slots)];
   };
+  /* What happened, newest first: the picks, the passed turns and the trades in one list (owner, 2026-12-25), so a few actions in
+   * a row stay clear. { trade } or { pick }. The same second: the later pick first, a trade after the pick it follows. */
+  var events = function (s) {
+    var out = s.picks.filter(used).map(function (k) { return { at: k.at || 0, no: k.no, pick: k }; }).concat(s.trades.map(function (x) { return { at: x.at || 0, no: 1e6 + x.id, trade: x }; }));
+    return out.sort(function (a, b) { return b.at - a.at || b.no - a.no; });
+  };
+  /* The league's rules on a list of players: [{ k: 'cap', total, over }, { k: 'm' | 'f', n, max }, { k: 'short', m, f, left }]. The make-up of
+   * a team (s.rules) does not count the goalies, nor a player whose sex we do not know. left = the picks the team still has (null: not known). */
+  var issues = function (s, list, left) {
+    var out = [], r = s.rules || {}, pay = payroll(list).total, need = {};
+    if (s.cap != null && pay > s.cap) out.push({ k: 'cap', total: pay, over: Math.round((pay - s.cap) * 100) / 100 });
+    ['m', 'f'].forEach(function (g) {
+      var n = list.filter(function (p) { return p.pos !== 'g' && p.sex === g; }).length;
+      if (r[g] != null && n > r[g]) out.push({ k: g, n: n, max: r[g] });
+      need[g] = r[g] == null ? 0 : Math.max(0, r[g] - n);
+    });
+    if (left != null && need.m + need.f > left) out.push({ k: 'short', m: need.m, f: need.f, left: left });
+    return out;
+  };
+  /* The same rules after a change that is not made yet. moves: { person: team or null }, slots: { pick: new team }, usedId: the pick it uses.
+   * Answers one line per team that changes and breaks a rule: [{ team, issues }]. */
+  var after = function (s, moves, slots, usedId) {
+    var ids = {}, has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); }, open = s.picks.filter(function (k) { return !used(k) && k.id !== usedId; });
+    s.players.forEach(function (p) { if (has(moves, p.id) && moves[p.id] !== p.team_id) { if (p.team_id) ids[p.team_id] = 1; if (moves[p.id]) ids[moves[p.id]] = 1; } });
+    s.picks.forEach(function (k) { if (has(slots, k.id)) { ids[k.team_id] = 1; ids[slots[k.id]] = 1; } });
+    return Object.keys(ids).map(Number).map(function (id) {
+      var list = s.players.filter(function (p) { return (has(moves, p.id) ? moves[p.id] : p.team_id) === id; }), left = open.filter(function (k) { return (has(slots, k.id) ? slots[k.id] : k.team_id) === id; }).length;
+      return { team: team(s, id), issues: issues(s, list, s.picks.length ? left : null) };
+    }).filter(function (x) { return x.issues.length; });
+  };
   var pct = function (x) { return x.sa ? x.sv / x.sa : null; };
   root.LDDraftCore = { one: one, team: team, player: player, pick: pick, current: current, used: used, upcoming: upcoming, made: made, pool: pool, group: group, count: count, byName: byName, bySalary: bySalary,
-    roster: roster, payroll: payroll, points: points, clock: clock, mmss: mmss, turnIn: turnIn, trade: trade, pct: pct };
+    roster: roster, payroll: payroll, points: points, clock: clock, mmss: mmss, turnIn: turnIn, trade: trade, events: events, issues: issues, after: after, pct: pct };
 })(typeof window !== 'undefined' ? window : globalThis);

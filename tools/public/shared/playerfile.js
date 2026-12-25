@@ -162,10 +162,10 @@
 
   function headerOf(row) {
     if (!row) return null;
-    var heads = [], known = 0, sal = false;
+    var heads = [], known = 0, sal = false, person = row.some(function (cell) { return nameLike(cell) && !colOf(cell); });
     row.forEach(function (cell, c) {
       var n = NAMES[headKey(cell)], k = !n && colOf(cell);
-      if (n) heads.push({ c: c, sex: n.sex || null, pos: n.pos || 's', key: headKey(cell) }); else if (k) { known++; if (k === 'salary') sal = true; }
+      if (n) heads.push({ c: c, sex: n.sex || null, pos: n.pos || 's', key: headKey(cell) }); else if (k && !(person && headKey(cell) === 'm')) { known++; if (k === 'salary') sal = true; }   // "Marc | M | Joueur" is a player, not a header
     });
     if (!heads.length || !known) return null;
     // "JOUEUR" beside "JOUEUSE" is the men's list; alone it says nothing about the sex
@@ -187,8 +187,8 @@
   /* One player from a row. v(key) = the cell of a column. */
   function personOf(raw, v, pos, sex, line) {
     var goalie = pos === 'g' || GOALIE.test(raw) || /^(g|gardien|goalie|goaler|goaltender)/.test(fold(v('role')));
-    var nid = v('nid').replace(/\.0+$/, '').replace(/\s/g, ''), sal = v('salary').replace(',', '.').replace(/[^\d.]/g, ''), cote = v('cote').toUpperCase(), sx = fold(v('sex')), bd = birthOf(v('birth')), role = roleOf(v('role'));
-    var p = { row: line, raw: raw, name: nice(unComma(raw.replace(GOALIE, ''))), pos: goalie ? 'g' : 's', sure: goalie || !!sex || !!v('role'), role: goalie ? null : role,   // sure: the file really says the position
+    var nid = v('nid').replace(/\.0+$/, '').replace(/\s/g, ''), sal = v('salary').replace(',', '.').replace(/[^\d.]/g, ''), cote = v('cote').toUpperCase(), sx = fold(v('sex')), bd = birthOf(v('birth'));
+    var p = { row: line, raw: raw, name: nice(unComma(raw.replace(GOALIE, ''))), pos: goalie ? 'g' : 's', sure: goalie || !!sex || !!v('role'),   // sure: the file really says the position (a player or a goalie, nothing else: "attaque" and "défense" are players)
       sex: sex || (/^(f|femme|w|une femme)/.test(sx) ? 'f' : /^(m|h|homme|un homme)/.test(sx) ? 'm' : /^W\d/.test(cote) ? 'f' : /^H\d/.test(cote) && !goalie ? 'm' : null),
       nid: /^[1-9]\d{2,11}$/.test(nid) ? nid : null, salary: null, salary_g: null, birth_year: bd ? bd.y : null, birth_month: bd ? bd.m : null };
     if (sal !== '' && Number(sal) > 0 && Number(sal) < 100) p[goalie ? 'salary_g' : 'salary'] = Number(sal);   // 0 = not rated in the league's file
@@ -203,7 +203,6 @@
     if ((m = /^\d{1,2}[-/.](\d{1,2})[-/.](\d{4})$/.exec(s))) return { y: Number(m[2]), m: Number(m[1]) <= 12 ? Number(m[1]) : null };
     return /^(19|20)\d{2}$/.test(s) ? { y: Number(s), m: null } : null;
   };
-  var roleOf = function (s) { var k = fold(s).replace(/ /g, ''); return /^(a|att|attaque|attaquant|f)$/.test(k) ? 'A' : /^(d|def|defense|defenseur)$/.test(k) ? 'D' : /^(ad|da|lesdeux|both)$/.test(k) || (/att|forward/.test(k) && /def/.test(k)) ? 'AD' : /^(att|forward)/.test(k) ? 'A' : /^def/.test(k) ? 'D' : null; };
 
   /* The answers of an online form (Google Forms, as a file or as pasted cells): one row per answer, the questions as headers,
    * the first column is the time of the answer. The questions are free text, so they are recognized by their words. One
@@ -311,7 +310,7 @@
       var had = (p.nid && by['#' + p.nid]) || by[fold(p.name)];
       if (had && had.nid && p.nid && had.nid !== p.nid) had = null;   // two people with the same name
       if (!had) { had = Object.assign({}, p); out.push(had); }
-      else { ['nid', 'sex', 'role', 'salary', 'salary_g', 'birth_year', 'birth_month', 'team_id', 'cap'].forEach(function (k) { if (had[k] == null && p[k] != null) had[k] = p[k]; }); if (!had.sure && p.sure) { had.pos = p.pos; had.sure = true; } had.twice = true; }
+      else { ['nid', 'sex', 'salary', 'salary_g', 'birth_year', 'birth_month', 'team_id', 'cap'].forEach(function (k) { if (had[k] == null && p[k] != null) had[k] = p[k]; }); if (!had.sure && p.sure) { had.pos = p.pos; had.sure = true; } had.twice = true; }
       if (had.nid) by['#' + had.nid] = by['#' + had.nid] || had;
       by[fold(p.name)] = by[fold(p.name)] || had;
     });
