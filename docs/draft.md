@@ -52,7 +52,7 @@ Admin page `#/<section>/<league>/import` (button on Repêchage and Équipes). Fo
 Both were tested with **invented data only**. The first real file must be checked by the owner on the approval step.
 
 ### Suggested file (when the league restructures its files; not needed for the draft)
-One sheet, one row per player, one header row, no merged cells, no totals: `NO NBHPA | PRENOM | NOM | SEXE | NAISSANCE | POSITION | SALAIRE | LIGUE | EQUIPE`.
+One sheet, one row per player, one header row, no merged cells, no totals: `NO NBHPA | PRENOM | NOM | SEXE | NAISSANCE | POSITION | SALAIRE`, one file (or sheet) per league. A LIGUE column is not read (only the league question of a form is). An EQUIPE column counts only when **every** row has a team; partly filled, it is ignored.
 
 ## Files
 | File | Role |
