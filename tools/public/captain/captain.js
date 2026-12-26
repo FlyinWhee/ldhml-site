@@ -107,8 +107,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   function teamHead(tm) {
     var l = leagueOf(tm.league) || { slug: tm.league, teams: [] };
     var dt = (l.teams || []).filter(function (x) { return x.id === tm.nbhpa_team_id; })[0] || {};
-    var name = tm.nbhpa_team_id && l.path ? '<a class="tl strong" href="' + esc(home(l) + '#team-' + tm.nbhpa_team_id) + '">' + esc(tm.name) + '</a>' : '<b>' + esc(tm.name) + '</b>';
-    var badge = l.path ? window.LDLook.leagueBadge({ slug: l.slug, short: l.short, name: l.name, logo: l.logo }, { href: home(l), title: l.name, theme: l.theme }) : '';
+    var name = tm.nbhpa_team_id && l.path && !l.own ? '<a class="tl strong" href="' + esc(home(l) + '#team-' + tm.nbhpa_team_id) + '">' + esc(tm.name) + '</a>' : '<b>' + esc(tm.name) + '</b>';
+    var badge = l.path ? window.LDLook.leagueBadge({ slug: l.slug, short: l.short, name: l.name, logo: l.logo }, { href: l.own ? '' : home(l), title: l.name, theme: l.theme }) : '';
     return '<span class="tcell">' + window.LDLook.crest({ abb: tm.abb, logo: tm.logo || dt.logo }, tm.league, '') + name + '</span>' + badge;
   }
   /* A player of the team: their page in THIS league (most detail); the section page when they have not played in it yet. */
@@ -392,6 +392,14 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   }
 
   /* ---------- data ---------- */
+  /* The leagues as they are in the season of the chosen team (names, colours, new leagues: src/leagues.js). */
+  var siteLg = null;
+  function setLeagues(by) {
+    var tm = S.teams.filter(function (x) { return x.id === S.teamId; })[0]; if (by) S.leagues = by;
+    if (!S.data || !tm || !S.leagues || !S.leagues[tm.season_id]) return;
+    if (!siteLg) { siteLg = {}; S.data.leagues.forEach(function (l) { siteLg[l.slug] = l; }); }
+    S.data.leagues = S.leagues[tm.season_id].map(function (l) { return Object.assign({ teams: [], games: [] }, siteLg[l.slug], l); });
+  }
   function load() {
     return Promise.all([api('/teams'), api('/replacements')]).then(function (rs) {
       if (rs[0].status === 401) { S.me = null; S.step = 'email'; S.sub = null; say('err', t('e_session')); return; }
@@ -399,7 +407,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       S.reqs = rs[1].data.replacements || [];
       S.today = rs[1].data.today || '';
       if (!S.teams.some(function (x) { return x.id === S.teamId; })) S.teamId = S.teams.length ? S.teams[0].id : null;
-      route();
+      setLeagues(rs[0].data.leagues); route();
       if (!S.teamId) { S.games = []; return; }
       if (S.view === 'players') return api('/players?team=' + S.teamId).then(function (r) { S.players = (r.ok && r.data.players) || []; });
       return api('/lineups?team=' + S.teamId).then(function (r) { S.games = (r.ok && r.data.games) || []; });

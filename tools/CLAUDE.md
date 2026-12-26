@@ -15,6 +15,7 @@ src/games.js       our schedule (games table): read helpers, the optional NBHPA 
 src/guest.js       a replacement player not on the list ("joueur hors-ligue")
 src/admins.js      admin accounts: super admins (SUPER_ADMINS secret), the admin list and its changes (super admins only)
 src/publish.js     the stats site refresh: GET /refresh/base, POST /refresh/publish (checks, then one GitHub commit), GET /refresh/status (super admins)
+src/leagues.js     the leagues: the snapshot + those made in the admin, their name, colour and logo per season (docs/tools.md "Seasons and leagues per season")
 src/champions.js   the champion of each league, for any season (the table `champions`); the season of the site is also written to leagues.json
 src/drafts.js      the draft night: order, picks, trades, and the public answer by private link (docs/draft.md)
 src/carry.js       what a season takes from the last one, league by league (teams, captains, players); the captain mark of a roster

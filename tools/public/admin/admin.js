@@ -394,6 +394,13 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
 
   /* ---------- stats data helpers: leagues, teams, players (public) ---------- */
   var leagueOf = function (slug) { return S.data && S.data.leagues.filter(function (l) { return l.slug === slug; })[0]; };
+  /* The leagues as they are in the chosen season: a name can change with a season, and a new league starts in one (src/leagues.js). */
+  var siteLg = null, setLeagues = function () {
+    if (!S.data) return;
+    if (!siteLg) { siteLg = {}; S.data.leagues.forEach(function (l) { siteLg[l.slug] = l; }); }
+    var list = S.leagues && S.leagues[S.seasonId]; if (list) S.data.leagues = list.map(function (l) { return Object.assign({ teams: [], games: [] }, siteLg[l.slug], l); });
+  };
+  var siteLeagues = function () { return (S.data ? S.data.leagues : []).filter(function (l) { return !l.own; }); };   // those the public site has
   var site = function () { return (S.data && S.data.siteUrl) || '/'; };
   var nameOf = function (s) { return s && s.name ? (s.name[lang] || s.name.fr) : ''; };
   var curSeason = function () { return S.seasons.filter(function (x) { return x.id === S.seasonId; })[0]; };
@@ -530,12 +537,12 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var rf = S.rf, b = S.rfBase, run = !!(rf && rf.running), sel = S.rfSel || {};
     var last = !b ? '' : b.last ? '<p class="note">' + esc(t('rfLast', { at: fmt(b.last.at), by: b.last.by || '—', lg: (b.last.leagues || []).join(', ') })) + ext(b.last.url, 'GitHub') + '</p>' : '<p class="note">' + t('rfNever') + '</p>';
     var info = !b ? '<p class="note">' + t('loading') + '</p>' : !b.configured ? '<p class="ta-msg ta-err">' + t('rf_notConfigured') + '</p>' : '';
-    var lgs = (S.data ? S.data.leagues : []).map(function (l) {
+    var lgs = siteLeagues().map(function (l) {
       var at = S.rfMeta && S.rfMeta[l.slug];
       return '<li><label class="ta-rf-lg"><input type="checkbox" data-rf-lg="' + esc(l.slug) + '"' + (sel[l.slug] === false ? '' : ' checked') + (run ? ' disabled' : '') + '>' + leagueOnly(l, false) +
         '<span class="note">' + esc(at ? t('rfDataOf', { d: new Date(at).toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto' }) }) : t('rfNoData')) + '</span></label></li>';
     }).join('');
-    var none = S.data && S.data.leagues.every(function (l) { return sel[l.slug] === false; });
+    var none = S.data && siteLeagues().every(function (l) { return sel[l.slug] === false; });
     var btn = run ? '<button type="button" class="ta-btn ta-ghost" data-rf-stop' + (rf.ctl.stop ? ' disabled' : '') + '>' + t('rfStop') + '</button>' :
       '<button type="button" class="ta-btn" data-rf-go' + (!b || !b.configured || none ? ' disabled' : '') + '>' + t('rfGo') + '</button>';
     return head + '<section class="sec ta-rf">' + last + info +
@@ -558,7 +565,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     }, Promise.resolve());
   }
   function rfStart() {
-    var leagues = S.data.leagues.filter(function (l) { return (S.rfSel || {})[l.slug] !== false; }).map(function (l) { return l.slug; });
+    var leagues = siteLeagues().filter(function (l) { return (S.rfSel || {})[l.slug] !== false; }).map(function (l) { return l.slug; });
     var rf = S.rf = { running: true, log: [], ctl: { stop: false } };
     var add = function (key, p, kind) {
       var e = { key: key, p: p || {}, kind: kind || 'info', time: new Date().toLocaleTimeString(lang === 'fr' ? 'fr-CA' : 'en-CA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) };
@@ -577,7 +584,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       S.rfBase = r.ok ? r.data : { configured: false, last: null };
       // without the token (not set up yet) the dates still come from the public repo (main)
       var rawBase = r.ok && r.data.raw ? r.data.raw : 'https://raw.githubusercontent.com/' + ((r.ok && r.data.repo) || 'FlyinWhee/ldhml-site') + '/' + ((r.ok && r.data.branch) || 'main') + '/';
-      var metas = (S.data ? S.data.leagues : []).map(function (l) {
+      var metas = siteLeagues().map(function (l) {
         return fetch(rawBase + 'data/' + l.slug + '/meta.json', { cache: 'no-store' }).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
           .then(function (m) { return [l.slug, m && m.fetchedAt]; });
       });
@@ -624,7 +631,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var off = leagueOff(l.slug), ch = P.champOf(s.id, l.slug), chs = ((S.champs && S.champs.options[s.id]) || {})[l.slug] || [], prev = s.status !== 'archived' && lastSeason();
     return '<article class="ta-lgset' + (off ? ' ta-lgoff' : '') + '" data-league-setup="' + esc(l.slug) + '"><div class="ta-lgset-h">' + leagueOnly(l) + '<span class="note">' + esc(t('nTeamsLg', { n: teams.length })) + '</span>' +
       '<label class="ta-switch ta-ar"><input type="checkbox" data-league-on="' + esc(l.slug) + '"' + (off ? '' : ' checked') + '> ' + t('leagueOn') + '</label></div>' +
-      (off ? '<p class="note ta-offnote">' + t('leagueOffNote') + '</p>' : '') +
+      (off ? '<p class="note ta-offnote">' + t('leagueOffNote') + '</p>' : '') + (S.ro ? '' : P.lookForm(l, s)) +
       '<h3 class="ta-h3">' + t('rulesH') + '</h3><form class="ta-form ta-row ta-rule" data-rules="' + esc(l.slug) + '">' +
       '<label>' + t('salaryCap') + '<input class="ctl ta-sm" name="salary_cap" inputmode="decimal" value="' + val(r.salary_cap) + '"></label>' +
       '<label>' + t('minAgeM') + '<input class="ctl ta-sm" name="min_age_m" inputmode="numeric" value="' + val(r.min_age_m) + '"></label>' +
@@ -639,7 +646,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       (rows ? '<div class="tbl-wrap"><table class="tbl ta-tbl"><thead><tr><th>' + t('team') + '</th><th>' + t('abb') + '</th><th class="num">NBHPA</th><th class="num">' + t('playersShort') + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="note">' + t('noTeamsLeague') + '</p>') +
       '<p class="ta-btns ta-ar"><button type="button" class="ta-btn ta-btn-sm" data-team-new="' + esc(l.slug) + '">' + t('newTeam') + '</button>' +
       (canImport ? '<button type="button" class="ta-btn ta-btn-sm" data-import-league="' + esc(l.slug) + '">' + t('importLeague') + '</button>' : '') + '</p>' +
-      (prev ? '<h3 class="ta-h3">' + t('laH') + '</h3><p class="note">' + esc(t('laSet', { n: prev.name })) + '</p><p><button type="button" class="ta-btn ta-btn-sm ta-ghost" data-last-go="' + esc(l.slug) + '">' + esc(t('laBtn', { n: prev.name })) + '</button></p>' : '') + '</article>';
+      (prev ? '<h3 class="ta-h3">' + t('laH') + '</h3><p class="note">' + esc(t('laSet', { n: prev.name })) + '</p><p><button type="button" class="ta-btn ta-btn-sm ta-ghost" data-last-go="' + esc(l.slug) + '">' + esc(t('laBtn', { n: prev.name })) + '</button></p>' : '') +
+      (l.own && !teams.length ? '<p class="ta-btns"><button type="button" class="ta-del" data-lg-del="' + esc(l.slug) + '" data-name="' + esc(l.short) + '">' + esc(t('lkDel')) + '</button></p>' : '') + '</article>';
   }
   /* The parts of the tools, on or off (src/features.js). Super admins only: it changes the pages of every admin. */
   function featuresPanel() {
@@ -1000,6 +1008,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var adm = m.kind === 'admin-edit' && S.admins.filter(function (x) { return x.id === m.id; })[0];
     if (adm) return { title: t('editAdmin'), body: '<form class="ta-form ta-col" data-adm-f="' + adm.id + '"><label>' + t('name') + '<input class="ctl" name="name" required maxlength="80" value="' + esc(adm.name) + '"></label>' +
       '<p class="note">' + esc(adm.email) + ' · ' + t('adminEmailNote') + '</p>' + footer() + '</form>' };
+    if (m.kind === 'league-new') return { title: t('lkNew') + ' · ' + curSeason().name, body: P.lookForm(null, curSeason()), wide: true };
     if (m.kind === 'season-new') {
       /* a name and an order number, nothing else (owner, 2026-12-25): the season starts empty, each league takes what it wants after */
       var d = S.data || {}, first = !S.seasons.length;   // the very first season: the one of the stats data is proposed
@@ -1198,7 +1207,9 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
         var cur = seasonKept() || S.seasons.filter(function (s) { return s.status === 'active'; })[0] || S.seasons.filter(function (s) { return S.data && s.nbhpa_season_id === S.data.seasonId; })[0] || S.seasons[0];
         S.seasonId = cur ? cur.id : null;
       }
-      keepSeason();
+      keepSeason(); S.leagues = rs[0].data.leagues || {}; setLeagues();
+      if (S.lost) { route(); wantSettings(); }   // the address of a league made in the admin: known only now
+      if (S.level === 'league' && S.data && !leagueOf(S.league)) { S.level = 'ldhml'; S.tab = 'leagues'; history.replaceState(history.state, '', '#/ligues'); }   // this season does not have that league
       fixScope();
       if (S.level === 'league' && S.tab === 'overview') S.tab = P.firstTab();
       var more = [], set = !!(S.modal && (S.modal.kind === 'league' || S.modal.back));   // the settings of a league are open
@@ -1319,6 +1330,10 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     } else if (f.hasAttribute('data-price')) {
       api('/league-prices', 'POST', { league: f.getAttribute('data-price'), season_price: numOrNull(v('season_price')), plan_on: !!(f.elements.plan_on && f.elements.plan_on.checked),
         plan_price: numOrNull(v('plan_price')), plan_seasons: numOrNull(v('plan_seasons')) }).then(function (r) { done(r, r.ok && r.data.filled ? t('priceFilled', { n: r.data.filled }) : null); });
+    } else if (f.hasAttribute('data-look')) {
+      var lk = f.getAttribute('data-look'), radio = function (n) { var c = f.querySelector('[name="' + n + '"]:checked'); return c ? c.value : null; };
+      api('/leagues' + (lk ? '/' + lk : ''), 'POST', { season_id: S.seasonId, section: radio('section'), name: v('name'), short: v('short'), theme: radio('theme'), logo: radio('logo') })
+        .then(function (r) { done(r, r.ok && !lk ? t('lkMade', { l: v('short') || v('name') }) : null); });
     } else if (f.hasAttribute('data-rules')) {
       api('/rules', 'POST', { season_id: S.seasonId, league: f.getAttribute('data-rules'), salary_cap: numOrNull(v('salary_cap')), min_age_m: numOrNull(v('min_age_m')),
         min_age_f: numOrNull(v('min_age_f')), min_age_g: numOrNull(v('min_age_g')), team_m: numOrNull(v('team_m')), team_f: numOrNull(v('team_f')), age_on: v('age_on') || null, notes: v('notes') || null }).then(function (r) { if (r.ok) S.modal = null; done(r); });
@@ -1369,7 +1384,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.modal) { closeModal(); render(); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-act],[data-last-open],[data-last-close],[data-last-go],[data-last-do],[data-lg-on],[data-roster-cap],[data-revoke],[data-disable],[data-enable],[data-delete-cap],[data-delete-season],[data-edit-cap],[data-access-cap],[data-access-team],' +
-      '[data-payf],[data-pay-add],[data-pay-open],[data-pay-del],[data-ins-plan],[data-ins-single],[data-plg],[data-plf],[data-cf],[data-edit-person-btn],[data-del-list],[data-del-person],[data-roster-remove],[data-edit-team-btn],[data-del-team],[data-team-new],[data-import-league],[data-sub-team],[data-sf],[data-decide],[data-cancel-req],[data-psort],[data-pfsex],[data-pfmiss],[data-pfpos],[data-cal-date],[data-sub-game],[data-home-miss],[data-edit-season],[data-games-import],[data-game-new],[data-game-edit],[data-game-del],[data-su-del],[data-adm-edit],[data-adm-disable],[data-adm-enable],[data-adm-del]');
+      '[data-payf],[data-pay-add],[data-pay-open],[data-pay-del],[data-ins-plan],[data-ins-single],[data-plg],[data-plf],[data-cf],[data-edit-person-btn],[data-del-list],[data-del-person],[data-roster-remove],[data-edit-team-btn],[data-lg-del],[data-del-team],[data-team-new],[data-import-league],[data-sub-team],[data-sf],[data-decide],[data-cancel-req],[data-psort],[data-pfsex],[data-pfmiss],[data-pfpos],[data-cal-date],[data-sub-game],[data-home-miss],[data-edit-season],[data-games-import],[data-game-new],[data-game-edit],[data-game-del],[data-su-del],[data-adm-edit],[data-adm-disable],[data-adm-enable],[data-adm-del]');
     if (!b) return;
     var act = b.getAttribute('data-act'), nm = b.getAttribute('data-name');
     var num = function (a) { return Number(b.getAttribute(a)); };
@@ -1421,6 +1436,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     if (b.hasAttribute('data-last-do')) { b.disabled = true; lastDo(b.getAttribute('data-last-do'), Number(b.getAttribute('data-id'))); return; }
     if (b.hasAttribute('data-lg-on')) { api('/season-leagues', 'POST', { season_id: S.seasonId, league: S.league, enabled: b.getAttribute('data-lg-on') === '1' }).then(function (r) { done(r); }); return; }
     if (b.hasAttribute('data-roster-cap')) { api('/rosters/' + b.getAttribute('data-roster-cap') + '/captain', 'POST', { on: b.getAttribute('aria-pressed') !== 'true' }).then(function (r) { done(r); }); return; }
+    if (act === 'league-new') { openModal({ kind: 'league-new' }); return; }
     if (act === 'season-new') { openModal({ kind: 'season-new' }); return; }
     if (act === 'admin-new') { openModal({ kind: 'admin-new' }); return; }
     if (b.hasAttribute('data-adm-edit')) { openModal({ kind: 'admin-edit', id: num('data-adm-edit') }); return; }
@@ -1453,6 +1469,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     if (b.hasAttribute('data-del-list')) { if (window.confirm(t('confirmRemoveList', { n: nm }))) api('/section-players/' + b.getAttribute('data-del-list') + '/delete', 'POST', {}).then(function (r) { done(r); }); return; }
     if (b.hasAttribute('data-del-person')) { if (window.confirm(t('confirmDeletePerson', { n: nm }))) api('/people/' + b.getAttribute('data-del-person') + '/delete', 'POST', {}).then(function (r) { done(r, t('deleted')); }); return; }
     if (b.hasAttribute('data-roster-remove')) { if (window.confirm(t('confirmRemoveRoster', { n: nm }))) api('/rosters/' + b.getAttribute('data-roster-remove') + '/remove', 'POST', {}).then(function (r) { done(r); }); return; }
+    if (b.hasAttribute('data-lg-del')) { if (window.confirm(t('lkDelQ', { l: nm }))) api('/leagues/' + b.getAttribute('data-lg-del') + '/delete', 'POST', {}).then(function (r) { if (r.ok) S.modal = null; done(r, t('deleted')); }); return; }
     if (b.hasAttribute('data-del-team')) { if (window.confirm(t('confirmDeleteTeam', { n: nm }))) api('/teams/' + b.getAttribute('data-del-team') + '/delete', 'POST', {}).then(function (r) { done(r, t('deleted')); }); return; }
   });
   /* Routes: #/ (home), #/ligues, #/joueurs, #/saisons, #/gestion, #/audit; #/<section> (its players); #/<section>/<league>[/<tab>]
@@ -1461,6 +1478,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
    * Old links (#teams, #cal, #subs/new/…, #players, #setup…) still work, in the remembered section or league. */
   function route() {
     var raw = location.hash.replace('#', ''); if (raw.charAt(0) === '/') raw = raw.slice(1);
+    S.lost = false;
     var parts = raw ? raw.split('/') : [], p0 = parts[0], before = S.level + ':' + S.tab, sub = null;
     var sec = S.data && p0 ? (S.data.sections || []).filter(function (x) { return x.path === p0 || x.key === p0; })[0] : null;
     if (!p0) { S.level = 'ldhml'; S.tab = 'home'; }
@@ -1474,6 +1492,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     else if (sec) {
       S.section = sec.key;
       var lg = parts[1] && S.data.leagues.filter(function (l) { return l.section === sec.key && (l.path === parts[1] || l.slug === parts[1]); })[0];
+      S.lost = !lg && !!parts[1] && parts[1] !== 'players';
       if (!lg) { S.level = 'section'; S.tab = parts[1] === 'players' && Number(parts[2]) ? 'person' : 'players'; if (S.tab === 'person' && S.personId !== Number(parts[2])) { S.person = null; S.personId = Number(parts[2]); } }
       else {
         S.level = 'league'; S.league = lg.slug; S.tab = LEAGUE_TABS.indexOf(parts[2]) >= 0 && (parts[2] !== 'draft' || isDraft(lg)) ? parts[2] : 'overview';

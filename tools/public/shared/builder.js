@@ -138,7 +138,7 @@
     var l = leagueOf(ctx, league) || { slug: league, teams: [] };
     var dt = (l.teams || []).filter(function (x) { return x.id === team.nbhpa_team_id; })[0] || {};
     if (team.logo) dt = { logo: team.logo };
-    var href = plain ? '' : ctx.teamHref ? ctx.teamHref(team, league) : team.nbhpa_team_id && l.path ? home(ctx, l) + '#team-' + team.nbhpa_team_id : '';   // ctx.teamHref: the admin's own team page
+    var href = plain ? '' : ctx.teamHref ? ctx.teamHref(team, league) : team.nbhpa_team_id && l.path && !l.own ? home(ctx, l) + '#team-' + team.nbhpa_team_id : '';   // ctx.teamHref: the admin's own team page
     var name = href ? '<a class="tl strong" href="' + esc(href) + '">' + esc(team.name) + '</a>' : '<b>' + esc(team.name) + '</b>';
     return '<span class="tcell">' + window.LDLook.crest({ abb: team.abb, logo: dt.logo }, league, 'sm') + name + '</span>';
   }
@@ -222,7 +222,7 @@
 
   /* ---------- a request: the same compact card in the queue, the history and the captain's list ----------
    * Header: (team) game, status (result). One line per replacement. Then only the problems, in words; every check in a fold. */
-  var leagueTag = function (ctx, slug) { var l = leagueOf(ctx, slug); return l ? window.LDLook.leagueBadge({ slug: l.slug, short: l.short, name: l.name, logo: l.logo }, { href: ctx.leagueHref ? ctx.leagueHref(slug) : home(ctx, l), title: l.name, theme: l.theme }) : ''; };
+  var leagueTag = function (ctx, slug) { var l = leagueOf(ctx, slug); return l ? window.LDLook.leagueBadge({ slug: l.slug, short: l.short, name: l.name, logo: l.logo }, { href: ctx.leagueHref ? ctx.leagueHref(slug) : l.own ? '' : home(ctx, l), title: l.name, theme: l.theme }) : ''; };
   /** What does not pass in a request, in words: [{ s: 'warn' | 'fail', text }] (the card, and the home page of the admins). */
   function issuesOf(q, ctx) {
     var names = q.lines.map(function (l) { return { a: l.absent_name, s: l.sub_name || t(ctx.lang, 'nobody') }; }), outSum = 0, inSum = 0;

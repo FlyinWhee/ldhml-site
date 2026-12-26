@@ -11,6 +11,7 @@ import { liveSeason } from './seasons.js';
 import { isDemo, demoRefuses } from './demo.js';
 import { setToday, simulated } from './clock.js';
 import { publicDraft } from './drafts.js';
+import { seasonData } from './leagues.js';
 
 /* One area per address (owner, 2026-11-20): ADMIN_URL (https://admin.ldhml.com/) serves the admin at its root, CAPTAIN_URL
  * (https://capitaine.ldhml.com/) the captain area. "/" shows the area's page (same files: /admin/..., /captain/...); the
@@ -49,10 +50,7 @@ export default {
           urls: { admin: env.ADMIN_URL || null, captain: env.CAPTAIN_URL || null } }, 200, { 'Access-Control-Allow-Origin': '*' });
       }
       // The draft night, by a private link (docs/draft.md): the big screen, or the captains' view. Read only.
-      if (req.method === 'GET' && url.pathname === '/api/public/draft') return await publicDraft(env, url, async () => {
-        const r = await env.ASSETS.fetch(new Request(new URL('/data/season.json', url.origin)));
-        return r.ok ? r.json() : null;
-      });
+      if (req.method === 'GET' && url.pathname === '/api/public/draft') return await publicDraft(env, url, () => seasonData(env, url));
       return fail(404, 'not_found');
     } catch (e) {
       console.error(e);

@@ -22,7 +22,7 @@ Goal: create a season in the admin, type its NBHPA numbers, and the public site 
 **How:** the database holds the information; the admin writes `leagues.json` from it with the same GitHub commit (`tools/src/publish.js`). The site keeps its speed and still works when the tools are down.
 **Rule** (owner, 2026-12-26): the public site shows the season "en cours" of the tools. An upcoming season never changes it, so the last season's stats stay online while the next one is prepared.
 1. **Season switch** (first: Hiver 2027 needs it): the NBHPA category id of each league and season (`season_leagues`), a check of each number from the admin's browser before saving, then "Mettre cette saison sur le site": moves the old data to `data/archive/<seasonId>/`, writes `leagues.json`, starts the data refresh.
-2. **Leagues in the database:** names, short names, section, address, colour theme, on or off, order. Today the tools read them from the snapshot of their last deploy (`/data/season.json`), so a new league needs a deploy: remove that dependency here.
+2. **Leagues in the database: built in the tools** (2026-12-26, `docs/tools.md`): a new league, and names, colours and logos per season, with no deploy. **Left for the public site:** write them into `leagues.json` with the season switch (point 1), and a build that accepts a league with no NBHPA data yet (Draft Récré).
 3. **Champions of every season:** the database and the admin have them for every season (2026-12-26). Left: show the past champions on the site (with "Past seasons" below).
 4. **League logos uploaded from the admin:** the browser makes the sizes (page, tab icon, app icons), the Worker commits them to `assets/`.
 5. **Our rosters on the public site** (owner, 2026-12-26: "we are the source of truth for the teams, the lineups"; plan proposed, waiting for his answers). The numbers stay NBHPA's; our data says who is who.
@@ -42,19 +42,19 @@ The owner gave the Inscription workbook of the season (`private/league-files/202
 
   | League | Ours today | Night | Cap |
   |---|---|---|---|
-  | Draft Compé 3x3 (`D3C`) | `draft` | Sunday | to confirm |
-  | Draft Rétro 4x4 (`D4R`) | `retro` | Wednesday | 39 (the league, 2026-12-26) |
-  | Draft Récré 3x3 (`D3R`), men, a development league, salaries 1M to 6M | new | Sunday | to confirm |
+  | Draft Compé 3x3 (`D3C`) | `draft`, renamed | Sunday | to confirm |
+  | Draft Rétro 4x4 (`D4R`) | `retro`, renamed | Wednesday | 39 (the league, 2026-12-26) |
+  | Draft Récré 3x3 (`D3R`), men, a development league, salaries 1M to 6M | `draft-recre`, new | Sunday | to confirm |
   | Division 3x3 (A) | `3v3-a` | Sunday | 50 |
   | Division 3x3 (B) | `3v3-b` | Sunday | 40 |
   | Division 4x4 (B) | `4v4-b` | Sunday | 55 |
-  | Division 3x3 (30 ans+) | `vintage`, renamed (owner: "pretty safe") | Wednesday | 50 |
+  | Division 3x3 (30 ans+) | `vintage`, renamed | Wednesday | 50 |
 
-  So no league leaves: Vintage gets a new name and Récré is a seventh league. A league needs a name per season for this (public site: still "Vintage" for Automne 2026), part of "Leagues in the database".
+  So no league leaves: Vintage gets a new name and Récré is a seventh league. **Both are done in the tools** (names from Hiver 2027 on). The public site still shows the old names, until the season switch.
 - **Draft Compé is nearly full:** 40 sign-ups (23 men, 11 women, 6 goalies) and a poster that says "quelques places, hommes et femmes": 6 teams of 4 men, 2 women and a goalie (confirmed by the league, 2026-12-26), not the 8 teams of last season.
 - **Colours of the names in the lists** (green, orange, yellow): the meaning is not known; ignored for now (owner). Everybody on the list is loaded.
 - **The cap in their file is a formula:** the sum of all salaries / the number of teams, + 1 (Rétro: rounded down). The protection list is 60 % of it. It moves with each sign-up, so set it the day of the draft. Idea: show this suggested cap on the draft page.
-- **Draft Récré is a new league, not ready:** 19 sign-ups, no team, no NBHPA category yet. Its rule is men only, so no number of women per team. A league of the tools comes from `leagues.json` today, and a league without NBHPA data breaks the public build. So it needs "Leagues in the database" (above, point 2) first.
+- **Draft Récré is a new league:** it exists in the tools with its 19 sign-ups (7 with no salary). To come from the league: teams, captains, cap, men per team. Its poster says men, and one woman is on the list. No NBHPA category yet.
 - **The other leagues:** the file says who is back by the colour of the team name (green yes, yellow to confirm, red no). Set up later from the season page; the team tabs are not final.
 
 ## A new season from the last one (owner, 2026-12-25; plan approved "as a very good starting point", built the same day)

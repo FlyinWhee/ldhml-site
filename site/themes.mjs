@@ -12,7 +12,9 @@ export const THEMES = {
   draft: accents(['#FF8A1F', '#FFA552'], CYAN),
   ice: accents(['#4D9BFF', '#86BBFF'], PINK),      // 3 vs 3 A: blue
   asphalt: accents(['#C9CDE0', '#DDE0EE'], PINK),  // 3 vs 3 B: silver
-  pitch: accents(['#A97BFF', '#C3A2FF'], CYAN)     // 4 vs 4 B: violet
+  pitch: accents(['#A97BFF', '#C3A2FF'], CYAN),    // 4 vs 4 B: violet
+  mint: accents(['#2FD6A0', '#74E8C3'], PINK),     // free: a new league (tools/src/leagues.js)
+  coral: accents(['#FF6B57', '#FF9A8B'], CYAN)     // free
 };
 
 const tokens = (o) => Object.entries(o).map(([k, v]) => `--${k}: ${v};`).join(' ');

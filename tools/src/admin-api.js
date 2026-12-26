@@ -16,17 +16,12 @@ import { paymentApi, deleteFor, owingByLeague } from './payments.js';
 import { featuresApi, isOn } from './features.js';
 import { draftApi, dropDrafts } from './drafts.js';
 import { importApi } from './import.js';
+import { seasonData, leaguesBySeason, leaguesApi } from './leagues.js';
 import { today as todayIs } from './clock.js';
 
 const audit = (env, admin, action, target, detail) =>
   env.DB.prepare('INSERT INTO audit (at, actor_kind, actor_id, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(now(), 'admin', admin.id, action, target, detail ? JSON.stringify(detail) : null).run();
-
-// The stats snapshot of the current season (built by build.mjs into the Worker assets: /data/season.json).
-async function seasonData(env, url) {
-  const r = await env.ASSETS.fetch(new Request(new URL('/data/season.json', url.origin)));
-  return r.ok ? r.json() : null;
-}
 
 const seasonKey = (name) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -80,7 +75,7 @@ export async function adminApi(req, env, url) {
 
   const ctx = { req, env, url, path, m, admin, audit: (action, target, detail) => audit(env, admin, action, target, detail), seasonData: () => seasonData(env, url) };
   // ---- what the admin pages show (features.js), the draft night (drafts.js), player lists from the league's file (import.js) ----
-  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx) || await carryApi(ctx);
+  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx) || await carryApi(ctx) || await leaguesApi(ctx);
   if (extra) return extra;
 
   // ---- seasons ----
@@ -89,7 +84,8 @@ export async function adminApi(req, env, url) {
   const nbNo = (v) => { if (v === '' || v == null) return null; const n = Number(v); return Number.isInteger(n) && n > 0 ? n : false; };
   if (m === 'GET' && path === '/seasons') {
     const { results } = await env.DB.prepare('SELECT id, key, name, seq, nbhpa_season_id, nbhpa_playoff_season_id, status, created_at FROM seasons ORDER BY seq IS NULL, seq DESC, id DESC').all();
-    return json({ seasons: results });
+    const data = await seasonData(env, url);
+    return json({ seasons: results, leagues: data ? await leaguesBySeason(env, data) : {} });
   }
   if (m === 'POST' && path === '/seasons') {
     const body = await readJson(req) || {};

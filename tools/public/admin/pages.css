@@ -231,3 +231,17 @@ select.wk-in { min-width: 170px; text-align: left; }
 .wk-t a[data-open-p]:hover, .wk-side a[data-open-p]:hover { color: var(--ball); text-decoration: underline; }
 .wk-side header small { flex: 0 0 100%; display: flex; align-items: center; }
 .wk-panel .ta-h3 { margin: 22px 0 8px; }
+
+/* the look of a league (lookForm in pages.js): name, colour, logo */
+.ta-form.lk-form { align-items: flex-start; }
+.lk-form > label { margin: 0; }
+.lk-form .ta-h3, .lk-form .note { flex: 1 1 100%; margin: 0; }
+.lk-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.lk-pick legend { padding: 0; margin-bottom: 6px; font: 700 10px/1 var(--f-text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ta-form .lk-pick label { position: relative; display: grid; place-items: center; flex: none; min-width: 40px; height: 40px; border: 2px solid var(--line); border-radius: 4px; cursor: pointer; }
+.lk-pick label:has(input:checked) { border-color: var(--ink); background: var(--panel-2); }
+.lk-pick label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lk-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lk-c { width: 24px; height: 24px; border-radius: 50%; background: var(--ball); }
+.lk-l { width: 32px; height: 32px; background-position: center; background-size: contain; background-repeat: no-repeat; }
+.lk-t { padding: 0 10px; font: 600 13px/1 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--ink); }

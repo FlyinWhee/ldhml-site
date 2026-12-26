@@ -80,10 +80,15 @@
     if (rated && (/evaluation|liste de joueur/.test(key) || (big.length > 600 && rated > big.length / 2))) S.lists[0].use = 'rate';
     // the answers of one form for several leagues: only this league's lists are chosen, two leagues ticked included
     // ("Draft, Rétro"); the exact name first: "Draft" is not "Draft Rétro"
-    var lg = F.fold(C.league.short), names = function (s) { return s.split(/[,;·+\/&]| et | and /i).map(function (x) { return F.fold(x).replace(/^ldhml /, ''); }); };
-    var forms = S.lists.filter(function (L) { return L.form; }), mine = forms.filter(function (L) { return names(L.title).indexOf(lg) >= 0; });
-    if (!mine.length) mine = forms.filter(function (L) { return F.fold(L.title).indexOf(lg) >= 0; });
+    var lg = aliases(), has = function (l) { return lg.some(function (a) { return l.indexOf(a) >= 0; }); }, names = function (s) { return s.split(/[,;·+\/&]| et | and /i).map(function (x) { return F.fold(x).replace(/^ldhml /, ''); }); };
+    var forms = S.lists.filter(function (L) { return L.form; }), mine = forms.filter(function (L) { return has(names(L.title)); });
+    if (!mine.length) mine = forms.filter(function (L) { return F.fold(L.title).indexOf(lg[0]) >= 0; });
     if (mine.length) forms.forEach(function (L) { if (mine.indexOf(L) < 0) L.use = 'skip'; });
+  }
+  /* The names of this league in a file: its short name now and before, with or without "Draft" ("Draft Compé" was "Draft"). */
+  function aliases() {
+    var a = [C.league.short].concat(C.league.aka || []).map(F.fold);
+    return a.concat(a.map(function (x) { return x.replace(/^draft (?=.)/, ''); })).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
   }
   function teamFor(title) {
     if (!title) return '';
@@ -93,11 +98,11 @@
   /* The sheet to open first: the one named like the league, or whose title names it ("LIGUE DRAFT RÉTRO - SAISON #6": the tab names change from
    * season to season), a "liste" before the rest. */
   function bestSheet() {
-    var lg = F.fold(C.league.short), tab = lg.replace(/^(\d)v\d (\w)$/, '$1$2'), best = 0, top = -1;   // "3v3 B": the league's tab is "3B"
+    var lg = aliases(), tabs = lg.map(function (x) { return x.replace(/^(\d)[vx]\d (\w)$/, '$1$2'); }), best = 0, top = -1;   // "3v3 B": the league's tab is "3B"
     S.sheets.forEach(function (s, i) {
-      var ls = F.lists(s.grid), n = ls.reduce(function (a, L) { return a + L.people.length; }, 0), k = F.fold(s.name), own = ls.some(function (L) { return (' ' + F.fold(L.title)).replace(/^ ligue( draft(?= \w+ saison))? /, ' ').indexOf(' ' + lg + ' saison ') === 0; });
+      var ls = F.lists(s.grid), n = ls.reduce(function (a, L) { return a + L.people.length; }, 0), k = F.fold(s.name), own = ls.some(function (L) { var h = F.fold(L.title).replace(/^ligue( draft(?= \w+ saison))? /, ''); return lg.some(function (a) { return h.indexOf(a + ' saison ') === 0; }); });
       s.n = n;
-      var score = !n ? -1 : (n > 3 ? 1 : 0) + (k.indexOf(lg) >= 0 || k === tab || own ? 4 : 0) + (/list/.test(k) ? 2 : 0);
+      var score = !n ? -1 : (n > 3 ? 1 : 0) + (lg.some(function (a) { return k.indexOf(a) >= 0; }) || tabs.indexOf(k) >= 0 || own ? 4 : 0) + (/list/.test(k) ? 2 : 0);
       if (score > top) { top = score; best = i; }
     });
     return best;

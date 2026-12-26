@@ -27,6 +27,10 @@ window.LDPages = function (x) {
       wkNeedCap: 'Plafond à entrer', wkReady: 'Prête ✓',
       wkLgLede: 'Cliquez une case pour la changer.', wkActive: 'Active', wkMen: 'Hommes / éq.', wkWomen: 'Femmes / éq.', wkMinM: 'Âge min. H', wkMinF: 'Âge min. F', wkMinG: 'Âge min. G', wkChamp: 'Champion', wkMenF: 'Hommes par équipe', wkWomenF: 'Femmes par équipe',
       wkSeLede: 'Le site public suit la saison « En cours ».', wkSeason: 'Saison', wkOrder: 'Ordre', wkPo: 'Séries', wkChampOf: 'Champion {l}', wkWork: 'Travailler dans {n}', wkNoToken: 'Le site public ne peut pas être mis à jour d’ici : la clé GitHub manque. Un champion choisi part avec le prochain rafraîchissement.',
+      lkNew: 'Nouvelle ligue', lkNewB: 'Nouvelle ligue', lkH: 'Nom et couleurs', lkName: 'Nom', lkShort: 'Nom court', lkSec: 'Section', lkTheme: 'Couleur', lkLogo: 'Logo', lkNoLogo: 'Sans logo', lkGo: 'Créer la ligue',
+      lkFrom: 'À partir de {s}. Les saisons d’avant gardent leur nom.', lkStart: 'La ligue commence avec {s}. Elle n’apparaît pas dans les saisons d’avant.', lkNot: 'Le site public ne montre pas encore ce nom.', lkMade: 'Ligue créée : {l}.',
+      lkDel: 'Supprimer la ligue', lkDelQ: 'Supprimer la ligue {l} ?', lkPh: 'Draft Récré 3x3', lkPhS: 'Draft Récré',
+      e_league_look: 'Il faut un nom, et un nom court de 24 caractères au plus.', e_league_exists: 'Une autre ligue de cette saison a déjà ce nom.', e_league_used: 'Cette ligue a des équipes, des joueurs ou des matchs. Désactivez-la plutôt pour cette saison.', e_league_site: 'Cette ligue est sur le site public : elle ne peut pas être supprimée. Désactivez-la pour cette saison.',
       wkMgLede: 'Ce qui est rare et ne dépend pas d’une ligue.', wkLog: 'Dernières actions', wkLogAll: 'Tout le journal', wkEmpty: 'vide', wkYes: 'oui', wkNone: 'Aucun'
     },
     en: {
@@ -45,6 +49,10 @@ window.LDPages = function (x) {
       wkNeedCap: 'Cap to enter', wkReady: 'Ready ✓',
       wkLgLede: 'Click a cell to change it.', wkActive: 'Active', wkMen: 'Men / team', wkWomen: 'Women / team', wkMinM: 'Min. age M', wkMinF: 'Min. age W', wkMinG: 'Min. age G', wkChamp: 'Champion', wkMenF: 'Men per team', wkWomenF: 'Women per team',
       wkSeLede: 'The public site follows the active season.', wkSeason: 'Season', wkOrder: 'Order', wkPo: 'Playoffs', wkChampOf: '{l} champion', wkWork: 'Work in {n}', wkNoToken: 'The public site cannot be updated from here: the GitHub key is missing. A champion goes out with the next refresh.',
+      lkNew: 'New league', lkNewB: 'New league', lkH: 'Name and colours', lkName: 'Name', lkShort: 'Short name', lkSec: 'Section', lkTheme: 'Colour', lkLogo: 'Logo', lkNoLogo: 'No logo', lkGo: 'Create the league',
+      lkFrom: 'From {s} on. The seasons before keep their name.', lkStart: 'The league starts with {s}. It does not show in the seasons before.', lkNot: 'The public site does not show this name yet.', lkMade: 'League created: {l}.',
+      lkDel: 'Delete the league', lkDelQ: 'Delete the league {l}?', lkPh: 'Draft Récré 3x3', lkPhS: 'Draft Récré',
+      e_league_look: 'A name is required, and a short name of 24 characters at most.', e_league_exists: 'Another league of this season already has this name.', e_league_used: 'This league has teams, players or games. Switch it off for this season instead.', e_league_site: 'This league is on the public site: it cannot be deleted. Switch it off for this season.',
       wkMgLede: 'What is rare and does not depend on a league.', wkLog: 'Last actions', wkLogAll: 'The whole log', wkEmpty: 'empty', wkYes: 'yes', wkNone: 'None'
     }
   });
@@ -285,6 +293,18 @@ window.LDPages = function (x) {
     return head + (x.on('subs') ? waiting() : '') + (x.on('cal') ? nights() : progress()) + (side.length > 1 ? '<div class="wk-two"><div>' + side.join('</div><div>') + '</div></div>' : side[0]);
   }
 
+  /* The name, the colour and the logo of a league from a season on (src/leagues.js); l = null: a new league. */
+  function lookForm(l, s) {
+    var o = l || {}, k = (S.data && S.data.looks) || { themes: [], logos: [] };
+    var field = function (n, label, max, ph) { return '<label>' + esc(t(label)) + '<input class="ctl" name="' + n + '" maxlength="' + max + '" value="' + esc(o[n] || '') + '"' + (l ? '' : ' placeholder="' + esc(t(ph)) + '"') + (n === 'name' ? ' required' : '') + ' autocomplete="off"></label>'; };
+    var pick = function (n, label, list, cur) { return '<fieldset class="lk-pick"><legend>' + esc(t(label)) + '</legend>' + list.map(function (y) { return '<label title="' + esc(y[2] || y[0]) + '"><input type="radio" name="' + n + '" value="' + esc(y[0]) + '"' + (y[0] === (cur || '') ? ' checked' : '') + '>' + y[1] + '</label>'; }).join('') + '</fieldset>'; };
+    var secs = ((S.data && S.data.sections) || []).map(function (y) { return [y.key, '<span class="lk-t">' + esc(x.nameOf(y)) + '</span>']; });
+    return '<form class="ta-form ta-row lk-form" data-look="' + esc(o.slug || '') + '">' + (l ? '<h3 class="ta-h3">' + esc(t('lkH')) + '</h3>' : '') + field('name', 'lkName', 60, 'lkPh') + field('short', 'lkShort', 24, 'lkPhS') + (l ? '' : pick('section', 'lkSec', secs, 'draft')) +
+      pick('theme', 'lkTheme', k.themes.map(function (y) { return [y, '<span class="lk-c" data-t="' + esc(y) + '"></span>']; }), o.theme || 'default') +
+      pick('logo', 'lkLogo', k.logos.map(function (y) { return [y, '<span class="lk-l lg-logo-' + esc(y) + '"></span>']; }).concat([['', '<span class="lk-t">' + esc(t('lkNoLogo')) + '</span>', t('lkNoLogo')]]), l ? o.logo : 'dek') +
+      '<p class="note">' + esc(t(l ? 'lkFrom' : 'lkStart', { s: s.name }) + ' ' + t('lkNot')) + '</p><button class="ta-btn ta-btn-sm" type="submit">' + esc(t(l ? 'save' : 'lkGo')) + '</button></form>';
+  }
+
   /* ---------- Ligues: the whole season in one table ---------- */
   function viewLeagues() {
     var s = x.season(), money = function (v) { return x.money(v); };
@@ -297,7 +317,7 @@ window.LDPages = function (x) {
         champCell(s.id, l, 'wk-hp') + '<td class="wk-act"><button type="button" class="wk-b" data-lg-set="' + esc(l.slug) + '" aria-label="' + esc(t('wkSettings') + ', ' + l.short) + '"><span aria-hidden="true">⚙</span></button></td></tr>';
     });
     var th = function (k, cls) { return '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(t(k)) + '</th>'; };
-    return title(t('wkLeagues'), S.ro ? '' : t('wkLgLede')) + '<div class="tbl-wrap"><table class="tbl wk-t wk-grid" id="wk-leagues"><thead><tr>' + th('wkLeague') + th('wkActive', 'wk-hp') + th('wkTeams', 'num') + th('wkPlayers', 'num') + th('wkNoTeam', 'num') + th('wkCap', 'num wk-hp') + th('wkMen', 'num wk-hp') + th('wkWomen', 'num wk-hp') + th('wkMinM', 'num wk-hp') + th('wkMinF', 'num wk-hp') + th('wkMinG', 'num wk-hp') + th('wkChamp', 'wk-hp') + '<th></th></tr></thead><tbody>' +
+    return title(t('wkLeagues'), S.ro ? '' : t('wkLgLede'), S.ro ? '' : '<button type="button" class="wk-b wk-main" data-act="league-new">+ ' + esc(t('lkNewB')) + '</button>') + '<div class="tbl-wrap"><table class="tbl wk-t wk-grid" id="wk-leagues"><thead><tr>' + th('wkLeague') + th('wkActive', 'wk-hp') + th('wkTeams', 'num') + th('wkPlayers', 'num') + th('wkNoTeam', 'num') + th('wkCap', 'num wk-hp') + th('wkMen', 'num wk-hp') + th('wkWomen', 'num wk-hp') + th('wkMinM', 'num wk-hp') + th('wkMinF', 'num wk-hp') + th('wkMinG', 'num wk-hp') + th('wkChamp', 'wk-hp') + '<th></th></tr></thead><tbody>' +
       groups.map(function (g) { return '<tr class="wk-gr"><td colspan="13">' + esc(x.nameOf(g.sec)) + '</td></tr>' + g.rows.join(''); }).join('') + '</tbody></table></div>' + tokenNote();
   }
   var tokenNote = function () { return S.champs && !S.champs.configured ? '<p class="wk-n">' + esc(t('wkNoToken')) + '</p>' : ''; };
@@ -407,5 +427,5 @@ window.LDPages = function (x) {
   });
 
   return { cell: cell, EMPTY: EMPTY, num: num, topHtml: topHtml, ctxHtml: ctxHtml, navHtml: navHtml, firstTab: firstTab, hold: hold, afterRender: afterRender, toast: toast, saveChamp: saveChamp, champOf: champOf,
-    home: viewHome, leagues: viewLeagues, seasons: viewSeasons, manage: viewManage };
+    home: viewHome, leagues: viewLeagues, seasons: viewSeasons, manage: viewManage, lookForm: lookForm };
 };

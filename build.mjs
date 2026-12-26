@@ -8,7 +8,7 @@ import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { themeCss, cardCss } from './site/themes.mjs';
+import { THEMES, themeCss, cardCss } from './site/themes.mjs';
 import { peopleIndex } from './site/people.mjs';
 
 globalThis.DOMParser ??= class {}; // the parsers need a DOMParser only when they parse HTML
@@ -312,7 +312,8 @@ await writeFile(path.join(toolsOut, 'assets/look.js'), await read('shared/look.j
 await writeFile(path.join(toolsOut, 'assets/ranks.js'), await read('shared/ranks.js'));
 await writeFile(path.join(toolsOut, 'assets/parsers.js'), await read('shared/parsers.js'));   // the stats site refresh in the admin (Données du site public)
 await writeFile(path.join(toolsOut, 'assets/refresh.js'), await read('shared/refresh.js'));
-await writeFile(path.join(toolsOut, 'data/season.json'), JSON.stringify(seasonExport));
+// looks: what a league made or renamed in the admin can use (tools/src/leagues.js)
+await writeFile(path.join(toolsOut, 'data/season.json'), JSON.stringify({ ...seasonExport, looks: { themes: Object.keys(THEMES), logos: logoKeys } }));
 // The people with their NBHPA person id and season lines: the import matches a league file to them, the draft shows them.
 // Every person of the registry (also one who did not play this season), then their lines per league when they have some.
 await writeFile(path.join(toolsOut, 'data/people.json'), JSON.stringify({ seasonName: cfg.seasonName, people: (reg.people || []).map((r) => {

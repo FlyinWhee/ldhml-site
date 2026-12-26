@@ -9,15 +9,11 @@ import { replacementApi } from './replacements.js';
 import { lineupApi } from './lineups.js';
 import { teamPayments } from './payments.js';
 import { isOn } from './features.js';
+import { seasonData, leaguesBySeason } from './leagues.js';
 
 const audit = (env, cap, action, target, detail) =>
   env.DB.prepare('INSERT INTO audit (at, actor_kind, actor_id, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(now(), 'captain', cap.id, action, target, detail ? JSON.stringify(detail) : null).run();
-
-async function seasonData(env, url) {
-  const r = await env.ASSETS.fetch(new Request(new URL('/data/season.json', url.origin)));
-  return r.ok ? r.json() : null;
-}
 
 /** The captain's teams: open access, seasons not archived, newest season first. */
 const myTeams = (env, cap) => env.DB.prepare(`SELECT t.id, t.season_id, t.league, t.name, t.abb, t.logo, t.nbhpa_team_id, s.name AS season_name, s.status AS season_status
@@ -77,7 +73,9 @@ export async function captainApi(req, env, url) {
       const payOf = (id) => { const y = pays[id]; return y ? { amount: y.amount, paid: y.paid, balance: y.balance, status: y.status, seasons: y.seasons, k: y.k, payments: y.payments.map((z) => ({ amount: z.amount, method: z.method, created_at: z.created_at })) } : null; };
       out.push({ ...t, rules, roster: roster.map((r) => ({ person_id: r.person_id, name: r.name, site_id: r.site_id, sex: r.sex, pos: r.pos, salary: (r.pos === 'g' ? r.salary_g : r.salary_s) ?? null, pay: payOf(r.person_id) })) });
     }
-    return json({ teams: out });
+    // the leagues as they are in the seasons of these teams (names, colours: src/leagues.js)
+    const by = data ? await leaguesBySeason(env, data) : {};
+    return json({ teams: out, leagues: Object.fromEntries(teams.map((t) => [t.season_id, by[t.season_id] || []])) });
   }
 
   // The player list of my team's section, this season, to find a replacement: name, sex, salaries, teams, sign-ups.

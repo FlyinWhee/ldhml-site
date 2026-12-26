@@ -8,6 +8,7 @@ import { json, fail, readJson, now } from './http.js';
 import { isArchived } from './seasons.js';
 import { freezePast } from './lineups.js';
 import { copyTeams } from './carry.js';
+import { leagueIn } from './leagues.js';
 import { dropInscription, ensureInscriptions } from './payments.js';
 
 const MAX_SLOTS = 600;
@@ -33,7 +34,7 @@ function lineOf(p, slug, pos) {
 /** Everything a draft page needs. salary: false leaves the salary of each player and the cap out of the answer. What a team costs
  * so far (teams[].pay) is always there: the big screen shows it (owner, 2026-12-25). */
 async function stateOf(env, url, data, d, { salary = true } = {}) {
-  const DB = env.DB, lg = data.leagues.find((l) => l.slug === d.league) || { slug: d.league, name: d.league, short: d.league, theme: 'default', section: 'draft' };
+  const DB = env.DB, lg = await leagueIn(env, data, d.season_id, d.league) || { slug: d.league, name: d.league, short: d.league, theme: 'default', section: 'draft' };
   const season = await DB.prepare('SELECT id, name, status FROM seasons WHERE id = ?').bind(d.season_id).first();
   const rule = await DB.prepare('SELECT salary_cap, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).first() || {}, cap = rule.salary_cap;
   const { results: teams } = await DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(d.season_id, d.league).all();
