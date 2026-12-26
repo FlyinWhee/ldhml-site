@@ -38,9 +38,23 @@ Mockup (private to the owner): https://claude.ai/artifact/MU3dChYQn1mwKScDhiS71J
 ## Hiver 2027: the two drafts, then the leagues (owner, 2026-12-26)
 The owner gave the Inscription workbook of the season (`private/league-files/2027-hiver/`). **The drafts of Rétro (4 against 4) and Draft (3 against 3, "compétition") are on the next Sunday.** Both lists were rehearsed on a local copy of the live database: they load cleanly. How the file is read: `docs/draft.md` "The league's own files".
 - **Rétro is complete:** 40 men, 40 women, 10 goalies for 10 teams, and every captain has signed up.
-- **Draft is not:** 40 sign-ups (23 men, 11 women, 6 goalies). That is nearly 6 teams of 7, not the 8 of last season. To decide by the league: the number of teams and their captains.
+- **The leagues of the season** (from the league's posters, given by the owner; the names there are the ones to use):
+
+  | League | Ours today | Night | Cap |
+  |---|---|---|---|
+  | Draft Compé 3x3 (`D3C`) | `draft` | Sunday | to confirm |
+  | Draft Rétro 4x4 (`D4R`) | `retro` | Wednesday | 41 for now, to confirm |
+  | Draft Récré 3x3 (`D3R`), men, a development league, salaries 1M to 6M | new | Sunday | to confirm |
+  | Division 3x3 (A) | `3v3-a` | Sunday | 50 |
+  | Division 3x3 (B) | `3v3-b` | Sunday | 40 |
+  | Division 4x4 (B) | `4v4-b` | Sunday | 55 |
+  | Division 3x3 (30 ans+) | `vintage`, renamed (owner: "pretty safe") | Wednesday | 50 |
+
+  So no league leaves: Vintage gets a new name and Récré is a seventh league. A league needs a name per season for this (public site: still "Vintage" for Automne 2026), part of "Leagues in the database".
+- **Draft Compé is nearly full:** 40 sign-ups (23 men, 11 women, 6 goalies) and a poster that says "quelques places, hommes et femmes": this looks like 6 teams of 4 men, 2 women and a goalie, not the 8 teams of last season. To confirm by the league, with the captains.
+- **Colours of the names in the lists** (green, orange, yellow): the meaning is not known; ignored for now (owner). Everybody on the list is loaded.
 - **The cap in their file is a formula:** the sum of all salaries / the number of teams, + 1 (Rétro: rounded down). The protection list is 60 % of it. It moves with each sign-up, so set it the day of the draft. Idea: show this suggested cap on the draft page.
-- **Draft Récré is a new league, not ready:** 19 sign-ups, no team, no NBHPA category yet. A league of the tools comes from `leagues.json` today, and a league without NBHPA data breaks the public build. So it needs "Leagues in the database" (above, point 2) first. Which league leaves is the league's decision.
+- **Draft Récré is a new league, not ready:** 19 sign-ups, no team, no NBHPA category yet. Its rule is men only, so no number of women per team. A league of the tools comes from `leagues.json` today, and a league without NBHPA data breaks the public build. So it needs "Leagues in the database" (above, point 2) first.
 - **The other leagues:** the file says who is back by the colour of the team name (green yes, yellow to confirm, red no). Set up later from the season page; the team tabs are not final.
 
 ## A new season from the last one (owner, 2026-12-25; plan approved "as a very good starting point", built the same day)
