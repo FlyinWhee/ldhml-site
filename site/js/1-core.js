@@ -660,8 +660,6 @@
     cols.push(numCol('l', 'l', function (p) { return p.l; }));
     cols.push(numCol('t', 't', function (p) { return p.t; }));
     if (!opts.compact) {
-      cols.push(numCol('sa', 'sa', function (p) { return p.sa; }));
-      cols.push(numCol('sv', 'sv', function (p) { return p.sv; }));
       cols.push(numCol('ga', 'ga', function (p) { return p.ga; }, { dir: 'asc' }));
     }
     cols.push(numCol('gaa', 'gaa', function (p) { return p.gaa; }, { key: true, dir: 'asc', html: function (p) { return f2(p.gaa); } }));

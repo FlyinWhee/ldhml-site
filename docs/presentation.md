@@ -47,7 +47,7 @@ All team visuals come from `shared/look.js` (`LDLook`). It is inlined into every
 ## Context for the numbers
 - Say what a number covers: total, season or playoffs (`compBar`), substitute games or not (`scopeBar`), the snapshot date on pages without live data ("Numbers of 15 October"), the season.
 - Say what the source does not record: team goals without a scorer, goals worth 2, missing goalies (see `ambNote`, `unscored`, `logGap`). Never hide a gap; add a note.
-- **No save percentage, anywhere** (owner, 2026-12-26): the shots are not recorded well (most games of the draft, 3v3 and 4v4 leagues have no saves at all). A goalie is read by **goals against per game** (`gaa`, "MOY" / "GAA", two decimals, the lowest is the best). The goals against match the final scores. The raw shots and saves stay only in the detailed tables.
+- **No save percentage anywhere, and no shots or saves for a goalie** (owner, 2026-12-26): the shots are not recorded well (most games of the draft, 3v3 and 4v4 leagues have no saves at all). A goalie is read by **goals against per game** (`gaa`, "MOY" / "GAA", two decimals, the lowest is the best). The goals against match the final scores. Only the page of a game shows its shots and saves (team shots, box score).
 - Show thresholds next to the list ("min. 2 GP").
 
 ## Checklist for a new view

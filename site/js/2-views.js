@@ -91,7 +91,8 @@
 
   /* ================= leaders ================= */
   var q2 = function (p) { return p.gp >= 2; };
-  /* No save percentage anywhere: the shots are not recorded well (owner, 2026-12-26). A goalie is read by goals against per game (gaa).
+  /* No save percentage, shots or saves for a goalie: the shots are not recorded well (owner, 2026-12-26). A goalie is read by goals against
+   * per game (gaa). Only the page of a game shows its shots and saves.
    * sk, gk: the lists (default: the season). min: games needed for the per-game and goalie leaders (default 2). */
   function leaderDefs(sk, gk, min) {
     var skaters = sk || skatersNow(), goalies = gk || goaliesNow();
@@ -441,8 +442,6 @@
       { label: t('date'), title: t('date'), html: logDate(log), foot: function () { return esc(footL); } },
       { label: t('opp'), title: t('opp'), html: function (x) { var o = T[x.opp]; return o ? '<span class="tcell">' + tchip(o.abb, true) + '<a class="tl wide" href="#team-' + o.id + '">' + esc(o.name) + '</a></span>' : ''; } },
       { label: t('result'), title: t('result'), html: function (x) { return chip(x.r, '') + ' <a class="tl" href="#game-' + x.game.id + '">' + x.gf + '-' + x.ga + '</a>'; } },
-      { label: L('sa')[0], title: L('sa')[1], num: true, html: function (x) { return x.sa; }, foot: function (rows) { return sum(rows, function (x) { return x.sa; }); } },
-      { label: L('sv')[0], title: L('sv')[1], num: true, html: function (x) { return x.sv; }, foot: function (rows) { return sum(rows, function (x) { return x.sv; }); } },
       { label: L('ga')[0], title: L('ga')[1], num: true, key: true, html: function (x) { return x.ga; }, foot: function (rows) { return sum(rows, function (x) { return x.ga; }); } }
     ];
     if (showTeam) cols.splice(1, 0, teamLogCol());
@@ -472,7 +471,7 @@
       var gn = function (k, f) { return { label: L(k)[0], title: L(k)[1], num: true, html: function (r) { return f(r.s); }, foot: function (rs) { return sum(rs, function (r) { return f(r.s); }); } }; };
       out += (out ? '<div class="box-sub"></div>' : '') + simpleTable([
         { label: t('teamCol'), title: t('teamCol'), html: function (r) { return teamCell2(r.a); }, foot: function () { return esc(t('all')); } },
-        gn('gp', function (s) { return s.gp; }), gn('w', function (s) { return s.w; }), gn('l', function (s) { return s.l; }), gn('sa', function (s) { return s.sa; }), gn('sv', function (s) { return s.sv; }), gn('ga', function (s) { return s.ga; }),
+        gn('gp', function (s) { return s.gp; }), gn('w', function (s) { return s.w; }), gn('l', function (s) { return s.l; }), gn('ga', function (s) { return s.ga; }),
         { label: L('gaa')[0], title: L('gaa')[1], num: true, key: true, html: function (r) { return r.s.gp ? f2(r.s.ga / r.s.gp) : '-'; }, foot: function (rs) { var n = sum(rs, function (r) { return r.s.gp; }); return n ? f2(sum(rs, function (r) { return r.s.ga; }) / n) : '-'; } }
       ], grows, t('all'));
     }
@@ -516,7 +515,7 @@
       var c = gl || zg, d = pgl || zg, grows = [{ l: t('seasonCol'), s: c, href: '#goalies' }, { l: t('poCol'), s: d, href: '#playoffs' }, { l: t('totalCol'), s: tot(c, d, ['gp', 'w', 'l', 't', 'sa', 'sv', 'ga', 'so']) }];
       var m = function (k, f, key) { return { label: L(k)[0], title: L(k)[1], num: true, key: key, html: function (x) { return f(x.s); } }; };
       out += (out ? '<div class="box-sub"></div>' : '') + simpleTable([lbl, m('gp', function (s) { return s.gp; }), m('w', function (s) { return s.w; }), m('l', function (s) { return s.l; }),
-        m('sa', function (s) { return s.sa; }), m('sv', function (s) { return s.sv; }), m('ga', function (s) { return s.ga; }), m('gaa', function (s) { return s.gp ? f2(s.ga / s.gp) : '-'; }, true), m('so', function (s) { return s.so; })], grows);
+        m('ga', function (s) { return s.ga; }), m('gaa', function (s) { return s.gp ? f2(s.ga / s.gp) : '-'; }, true), m('so', function (s) { return s.so; })], grows);
     }
     return '<section class="sec">' + secH(t('seasonAndPo')) + out + '</section>';
   }
