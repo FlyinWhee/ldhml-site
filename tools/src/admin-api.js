@@ -12,8 +12,8 @@ import { adminsApi, ensureSuperAdmin, isSuper } from './admins.js';
 import { isDemo, demoAdminLogin } from './demo.js';
 import { publishApi } from './publish.js';
 import { championsApi } from './champions.js';
-import { paymentApi, deleteFor } from './payments.js';
-import { featuresApi } from './features.js';
+import { paymentApi, deleteFor, owingByLeague } from './payments.js';
+import { featuresApi, isOn } from './features.js';
 import { draftApi, dropDrafts } from './drafts.js';
 import { importApi } from './import.js';
 import { today as todayIs } from './clock.js';
@@ -294,6 +294,12 @@ export async function adminApi(req, env, url) {
   // ---- home dashboard: what needs the admins' attention this season (counts; the replacements come from /replacements) ----
   if (m === 'GET' && path === '/dashboard') {
     const sid = Number(url.searchParams.get('season')) || 0, DB = env.DB;
+    // per league: its teams, its players, and those with no team yet (only=counts: the numbers in the bar of a league)
+    const { results: counts } = await DB.prepare(`SELECT league, SUM(teams) AS teams, SUM(players) AS players, SUM(no_team) AS no_team FROM (
+        SELECT league, 1 AS teams, 0 AS players, 0 AS no_team FROM teams WHERE season_id = ?1
+        UNION ALL SELECT u.league, 0, 1, NOT EXISTS (SELECT 1 FROM rosters r WHERE r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL) FROM league_players u WHERE u.season_id = ?1)
+      GROUP BY league`).bind(sid).all();
+    if (url.searchParams.get('only') === 'counts') return json({ counts });
     const { results: missing } = await DB.prepare(`SELECT sp.section, COUNT(*) AS players, SUM(sp.salary_s IS NULL AND sp.salary_g IS NULL) AS no_salary,
         SUM(p.birth_year IS NULL) AS no_birth, SUM(p.nid IS NULL) AS no_nid
       FROM section_players sp JOIN people p ON p.id = sp.person_id WHERE sp.season_id = ? GROUP BY sp.section`).bind(sid).all();
@@ -312,7 +318,13 @@ export async function adminApi(req, env, url) {
     const gamesN = await DB.prepare('SELECT COUNT(*) AS n FROM games WHERE season_id = ?').bind(sid).first('n');
     const season = await DB.prepare('SELECT * FROM seasons WHERE id = ?').bind(sid).first();
     const plan = await nbhpaPlan(DB, await seasonData(env, url), season, null);
-    return json({ missing, noCaptain, teams, rulesLeagues: rules.map((r) => r.league), captainsNeverIn: neverIn, nights, games: gamesN,
+    // the games of the next six game nights, every league together (the home page of a live season)
+    const { results: upcoming } = await DB.prepare(`SELECT g.id, g.league, g.date, g.time, g.venue, g.court, a.id AS away_id, a.abb AS away_abb, a.name AS away_name, a.logo AS away_logo, a.nbhpa_team_id AS away_nb,
+        h.id AS home_id, h.abb AS home_abb, h.name AS home_name, h.logo AS home_logo, h.nbhpa_team_id AS home_nb
+      FROM games g JOIN teams a ON a.id = g.away_team JOIN teams h ON h.id = g.home_team WHERE g.season_id = ?1 AND g.cancelled = 0
+        AND g.date IN (SELECT DISTINCT x.date FROM games x WHERE x.season_id = ?1 AND x.cancelled = 0 AND x.date >= ?2 ORDER BY x.date LIMIT 6) ORDER BY g.date, g.time IS NULL, g.time, g.league, g.id`).bind(sid, today).all();
+    const owing = await isOn(env, 'pay') ? await owingByLeague(DB, sid) : null;
+    return json({ missing, noCaptain, teams, rulesLeagues: rules.map((r) => r.league), captainsNeverIn: neverIn, nights, games: gamesN, today, upcoming, counts, owing,
       nbhpa: plan ? { add: plan.add.length, update: plan.update.length } : null });
   }
 

@@ -75,7 +75,7 @@ The playoffs of the season: NBHPA keeps them in their own season (`leagues.json`
 The build puts `D.po = { meta (with name), games, box, teamMap, nb: [{ id: NBHPA playoff team id, abb }] }` in the page only when `meta.seasonId` equals `leagues.json` "playoffs".seasonId. Playoff stats on the site come from the box scores.
 
 ## `leagues.json` "champions" (optional; owner, 2026-12-17)
-`"champions": { "<slug>": "<team id of the season>" }`, one line under `seasonName`. NBHPA gives no playoff winner: an admin picks it in the tools (Configuration > Champions) and the Worker writes this line by a commit (`src/champions.js`; the data refresh also brings it). The build puts `D.champion` (a team id, or null) in the league page and `champion: { id, abb, name }` in the hub summary. An id that is not a team of the season is ignored. At a new season, remove the line (the tools write it again for the new season).
+`"champions": { "<slug>": "<team id of the season>" }`, one line under `seasonName`. NBHPA gives no playoff winner: an admin picks it in the tools (Ligues or Saisons) and the Worker writes this line by a commit (`src/champions.js`; the data refresh also brings it). The build puts `D.champion` (a team id, or null) in the league page and `champion: { id, abb, name }` in the hub summary. An id that is not a team of the season is ignored. At a new season, remove the line (the tools write it again for the new season).
 
 ## `box.json`
 ```

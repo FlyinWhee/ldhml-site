@@ -47,7 +47,9 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
   // ---------- people and the league player list ----------
   if (m === 'GET' && path === '/people') {
     if (q.get('all')) {
-      const { results } = await DB.prepare('SELECT id, name, site_id FROM people ORDER BY name COLLATE NOCASE').all();
+      // with season=: the sections whose list they are on that season (the search opens the right page)
+      const { results } = await DB.prepare(`SELECT p.id, p.name, p.site_id, (SELECT GROUP_CONCAT(sp.section) FROM section_players sp WHERE sp.person_id = p.id AND sp.season_id = ?) AS sections
+        FROM people p ORDER BY p.name COLLATE NOCASE`).bind(Number(q.get('season')) || 0).all();
       return json({ people: results });
     }
     const s = await season(q.get('season')), section = q.get('section');
@@ -322,7 +324,9 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     return json({ rules: results });
   }
   if (m === 'POST' && path === '/rules') {
-    const b = await readJson(req) || {}, s = await season(b.season_id);
+    let b = await readJson(req) || {}; const s = await season(b.season_id);
+    // patch: true = only the fields sent change (one cell of the Ligues table); without it the form sends them all
+    if (b.patch === true && s) b = { ...(await DB.prepare('SELECT salary_cap, min_age_m, min_age_f, min_age_g, age_on, notes, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(s.id, String(b.league || '')).first() || {}), ...b };
     const cap = num(b.salary_cap), am = int(b.min_age_m, 0, 99), af = int(b.min_age_f, 0, 99), ag = int(b.min_age_g, 0, 99), tm = int(b.team_m, 0, 50), tf = int(b.team_f, 0, 50);
     const notes = b.notes ? cleanText(b.notes, 500) : null, ageOn = b.age_on === 'year' ? 'year' : b.age_on == null || b.age_on === '' || b.age_on === 'game' ? null : NaN;
     if (!s || !leagueOf(b.league) || bad(cap, am, af, ag, ageOn, tm, tf) || (b.notes && !notes)) return fail(400, 'rules');

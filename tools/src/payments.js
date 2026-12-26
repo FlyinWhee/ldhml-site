@@ -79,6 +79,18 @@ async function shape(DB, line, ins, seasonId) {
   return { id: ins.id, season_id: ins.season_id, first_season: first ? first.name : null, seasons: ins.seasons, k: seasonId ? c.indexOf(seasonId) + 1 : null,
     amount: ins.amount, paid, balance: ins.amount == null ? null : ins.amount - paid, status: statusOf(ins.amount, paid), note: ins.note, payments: pays };
 }
+/** What is still to receive this season, by league (the home page): { slug: { players, amount (cents) } }. */
+export async function owingByLeague(DB, seasonId) {
+  const line = await seasonLine(DB), out = {}, who = {};
+  const { results } = await DB.prepare(`SELECT i.*, (SELECT COALESCE(SUM(y.amount), 0) FROM payments y WHERE y.inscription_id = i.id) AS paid FROM inscriptions i WHERE i.amount IS NOT NULL`).all();
+  for (const i of results) {
+    if (i.paid >= i.amount || !covered(line, i).includes(seasonId)) continue;
+    const o = out[i.league] = out[i.league] || { players: 0, amount: 0 }, k = i.league + ':' + i.person_id;
+    if (!who[k]) { who[k] = 1; o.players++; }
+    o.amount += i.amount - i.paid;
+  }
+  return out;
+}
 /** A team's players this season and what each owes (the captain's team page: read only). person_id -> shape. */
 export async function teamPayments(DB, team, personIds) {
   const line = await seasonLine(DB), out = {};

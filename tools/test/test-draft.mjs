@@ -252,8 +252,8 @@ await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'O
 }
 { // the admin: hidden features, a pick, a trade, then the import page with a pasted list
   const p = await open('admin/index.html', '#/draft/retro/draft', jar); await wait(() => p.$('.dr-pool'), 'the draft page'); 
-  assert.deepEqual([...p.d.querySelectorAll('#tabbar a')].map((x) => x.textContent), ['Aperçu', 'Repêchage', 'Équipes', 'Réglages'], 'the unused parts are hidden');
-  const q = p; assert.equal(Number(q.$('#ta-season').value), sid, 'the page opens the season that has a draft, not the live one');
+  assert.deepEqual([...p.d.querySelectorAll('.wk-tabs a')].map((x) => x.textContent.replace(/[ \d]/g, '')), ['Équipes', 'Joueurs', 'Repêchage'], 'the unused parts are hidden');
+  const q = p; assert.equal(Number(q.$('#wk-dseason [data-go-season][aria-current]').getAttribute('data-go-season')), sid, 'the page opens the season that has a draft, not the live one');
   q.$('[data-dr="choose"]').click(); assert.match(q.txt('.ta-modal'), /Confirmer/); q.$('[data-dr="pick"]').click(); await wait(() => q.$('[data-dr="next"]'), 'the pick on screen');
   q.$('[data-dr="next"]').click(); await wait(() => !q.$('[data-dr="next"]'), 'the next team');
   q.tab('hist'); assert.match(q.txt('.dr-hist'), /⇄/); assert.ok(q.$('.dr-hist [data-dr="slot"]') && q.$('.dr-hist [data-dr="trade-undo"]'), 'picks and trades in one history, each with its corrections'); q.tab('players');

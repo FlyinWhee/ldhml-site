@@ -96,12 +96,20 @@ export function withPlayoffs(text, po) {
 
 /* Champions (owner, 2026-12-17; src/champions.js). The tools season of an NBHPA season (the active one first). */
 export const seasonOfNb = (env, nb) => env.DB.prepare("SELECT id, name, status FROM seasons WHERE nbhpa_season_id = ? ORDER BY status = 'active' DESC, id DESC LIMIT 1").bind(Number(nb) || 0).first();
-/** { slug: team id } of that season, or null when the tools have no such season (leagues.json then keeps its line). */
+/** { slug: team id } of that season, or null when the tools have no such season (leagues.json then keeps its line).
+ *  Only teams the stats site knows: a team of the tools with no NBHPA no. ("t<id>") stays out. */
 export async function championsFor(env, nb) {
   const s = await seasonOfNb(env, nb);
   if (!s) return null;
-  const { results } = await env.DB.prepare('SELECT league, team_id FROM champions WHERE season_id = ? ORDER BY league').bind(s.id).all();
+  const { results } = await env.DB.prepare("SELECT league, team_id FROM champions WHERE season_id = ? AND team_id NOT LIKE 't%' ORDER BY league").bind(s.id).all();
   return Object.fromEntries(results.map((r) => [r.league, String(r.team_id)]));
+}
+/** The champions the site must show: those it has, with the tools' picks over them. A league the tools do not know keeps its
+ *  champion (owner, 2026-12-26: one pick must never take the others off the site); `gone` = the league whose champion was removed. */
+export function mergeChampions(site, map, gone) {
+  const out = { ...(site || {}), ...(map || {}) };
+  if (gone) delete out[gone];
+  return out;
 }
 /** leagues.json with its "champions" line for map (no line when map is empty). One line changes. null when it cannot. */
 export function withChampions(text, map) {
@@ -203,9 +211,9 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     // leagues.json: the playoff season of the tools season, when it changed
     const want = await wantedPlayoffs(env, cfg);
     // and the champions picked in the tools (src/champions.js), when they changed (a pick saved without the token reaches the site here)
-    const champs = await championsFor(env, cfg.seasonId);
+    const picked = await championsFor(env, cfg.seasonId), champs = picked && mergeChampions(cfg.champions, picked);
     const playoffsChanged = want.same && JSON.stringify(cfg.playoffs || null) !== JSON.stringify(want.playoffs || null);
-    // a refresh never takes champions off the site: with no pick in the tools it keeps the line (removing one is done in Configuration)
+    // a refresh never takes a champion off the site: a league with no pick in the tools keeps the one it has (removing one is done in Ligues)
     const champsChanged = !!champs && Object.keys(champs).length > 0 && JSON.stringify(cfg.champions || {}) !== JSON.stringify(champs);
     if (playoffsChanged || champsChanged) {
       const r0 = await fetch(rawUrl(env, b.base) + 'leagues.json', { headers: { 'User-Agent': 'ldhml-tools' } });

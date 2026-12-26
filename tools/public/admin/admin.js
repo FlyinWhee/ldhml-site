@@ -21,16 +21,15 @@
       otherSeasons: '+{n} dans une autre saison', grant: 'Donner l’accès', league: 'Ligue', team: 'Équipe', chooseLeague: 'Ligue…', chooseTeam: 'Équipe…',
       revoke: 'Retirer l’accès', disable: 'Désactiver', enable: 'Réactiver', disabled: 'Désactivé', lastLogin: 'Dernière connexion : {d}', never: 'Jamais connecté',
       noData: 'Pas de données d’équipes pour cette saison. Les données des outils couvrent la saison {s}.', profile: 'Profil de joueur',
-      leaguesOfSeason: 'Ligues de la saison', leaguesHint: 'Pour la saison choisie : chaque ligue, active ou non, ses règles et ses équipes.', seasons: 'Saisons', newSeason: 'Nouvelle saison', nbhpaId: 'No de saison NBHPA', status: 'Statut', st_upcoming: 'En préparation', st_active: 'En cours', st_archived: 'Archivée',
-      created: 'Créée', key: 'Clé', noSeasons: 'Aucune saison.', seasonHint: 'Chaque outil et chaque accès appartient à une saison. Le no NBHPA lie la saison aux statistiques.',
+      leaguesHint: 'Pour la saison choisie : chaque ligue, active ou non, ses règles et ses équipes.', seasons: 'Saisons', newSeason: 'Nouvelle saison', nbhpaId: 'No de saison NBHPA', status: 'Statut', st_upcoming: 'En préparation', st_active: 'En cours', st_archived: 'Archivée',
+      created: 'Créée', key: 'Clé', noSeasons: 'Aucune saison.',
       audit: 'Journal des actions', when: 'Quand', who: 'Qui', what: 'Action', target: 'Cible', detail: 'Détail', auditNote: 'Les 100 dernières actions.', system: 'Système (script)',
       edit: 'Modifier', save: 'Enregistrer', cancel: 'Annuler', editEmailNote: 'Un nouveau courriel ferme les sessions ouvertes du capitaine et annule un code en attente.',
       saved: 'Enregistré.', confirmRevoke: 'Retirer cet accès ?', confirmDisable: 'Désactiver ce capitaine ? Ses sessions seront fermées.', del: 'Supprimer', deleted: 'Supprimé.',
       confirmDeleteCap: 'Supprimer définitivement {n} ? Le compte, ses accès (toutes les saisons) et ses données personnelles dans le journal seront effacés. Impossible d’annuler.',
       confirmDeleteSeason: 'Supprimer la saison {n} ? Impossible d’annuler.', e_season_in_use: 'Des capitaines ont encore un accès actif dans cette saison. Retirez ces accès d’abord.',
       e_email: 'Adresse courriel invalide.', e_code: 'Code invalide ou expiré.', e_session: 'Votre session a expiré. Reconnectez-vous.',
-      chH: 'Champions', chHint: 'Le gagnant des séries de chaque ligue, pour {n}. NBHPA ne le donne pas : choisissez-le ici. Le site public le montre environ 2 minutes après (une carte sur la page de la ligue et de l’équipe).', chNone: '— Pas encore —',
-      chNoSeason: 'Créez d’abord la saison du site public ({n}, no NBHPA {no}) dans « Saisons » ci-dessus. Aucun joueur, équipe ou capitaine n’est requis.', chPending: 'pas encore sur le site', chNoToken: 'Le site public ne peut pas être mis à jour d’ici : la clé GitHub manque (GITHUB_TOKEN). Le choix est gardé et partira avec le prochain rafraîchissement.',
+      chNone: '— Pas encore —', chWhat: 'Le gagnant des séries. NBHPA ne le donne pas. Le site public le montre environ 2 minutes après, pour la saison qu’il affiche.',
       chPublished: 'Champion enregistré. Le site public sera à jour dans environ 2 minutes.', chSavedOnly: 'Champion enregistré. Il partira sur le site au prochain rafraîchissement des données.', e_champ_season: 'Créez d’abord la saison {name} (no NBHPA {no}).', e_snapshot: 'Les données du site ne sont pas disponibles. Réessayez.',
       e_season: 'Saison invalide : un nom est requis, et les no NBHPA (saison, séries) doivent être des nombres différents.', e_season_exists: 'Cette saison existe déjà.',
       e_captain: 'Capitaine invalide : un nom et un courriel sont requis.', e_captain_exists: 'Un capitaine a déjà ce courriel.', e_access: 'Accès invalide.',
@@ -38,13 +37,12 @@
       e_server: 'Erreur du serveur. Réessayez.', e_origin: 'Requête refusée.', e_net: 'Le serveur ne répond pas.',
       lang: 'English', foot: 'Outils LDHML. Les courriels restent dans la base de données des outils, jamais sur le site public.',
       tabPlayers: 'Joueurs', tabTeams: 'Équipes', tabRules: 'Règles', section: 'Section',
-      playersLede: 'La liste des joueurs de la section pour la saison choisie : salaires, et équipes dans chaque ligue de la section. Une personne reste la même d’une saison à l’autre.',
       addPlayer: 'Ajouter un joueur…', addToList: 'Ajouter une personne existante à la liste', personField: 'Personne', salaryS: 'Salaire joueur (M)', salaryG: 'Salaire gardien (M)', add: 'Ajouter',
       newPerson: 'Nouvelle personne', sex: 'Sexe', sexM: 'H', sexF: 'F', birth: 'Naissance', month: 'Mois', year: 'Année',
       filterName: 'Filtrer par nom', nPlayers: '{n} joueurs', noPlayers: 'Aucun joueur dans cette liste.', teamsCol: 'Équipes', removeFromList: 'Retirer de la liste',
       confirmRemoveList: 'Retirer {n} de la liste de cette section pour cette saison ?', confirmDeletePerson: 'Supprimer définitivement {n} ? Toutes les saisons : listes et alignements. Impossible d’annuler.',
       seedHint: 'Tests locaux : « node tools/scripts/seed-local.mjs » remplit les listes et les alignements à partir des données actuelles.',
-      teamsLede: 'Les équipes de la ligue : leurs capitaines et leurs alignements officiels. Seuls les administrateurs les modifient.', rosterH: 'Alignement', orNewCaptain: 'Ou créer un nouveau capitaine', accounts: 'Comptes des capitaines ({n})', e_pickOrNew: 'Choisissez un capitaine, ou entrez le nom et le courriel d’un nouveau.',
+      rosterH: 'Alignement', orNewCaptain: 'Ou créer un nouveau capitaine', accounts: 'Comptes des capitaines ({n})', e_pickOrNew: 'Choisissez un capitaine, ou entrez le nom et le courriel d’un nouveau.',
       importTeams: 'Importer les équipes des données NBHPA', noTeams: 'Aucune équipe pour cette saison.', newTeam: 'Nouvelle équipe', abb: 'Code', nbhpaTeam: 'No d’équipe NBHPA (facultatif)',
       pos: 'Position', posS: 'Joueur', posG: 'Gardien', payroll: 'Masse salariale : {v}', payrollCap: 'Masse salariale : {v} / {c}', overCap: 'au-dessus du plafond', missingSalary: '{n} sans salaire',
       removeFromRoster: 'Retirer de l’alignement', confirmRemoveRoster: 'Retirer {n} de cette équipe ? L’historique reste.', confirmDeleteTeam: 'Supprimer l’équipe {n} ?', emptyRoster: 'Alignement vide.',
@@ -69,16 +67,15 @@
       otherSeasons: '+{n} in another season', grant: 'Give access', league: 'League', team: 'Team', chooseLeague: 'League…', chooseTeam: 'Team…',
       revoke: 'Remove access', disable: 'Disable', enable: 'Enable', disabled: 'Disabled', lastLogin: 'Last sign-in: {d}', never: 'Never signed in',
       noData: 'No team data for this season. The tools data covers the {s} season.', profile: 'Player profile',
-      leaguesOfSeason: 'Leagues of the season', leaguesHint: 'For the chosen season: each league, active or not, its rules and its teams.', seasons: 'Seasons', newSeason: 'New season', nbhpaId: 'NBHPA season no.', status: 'Status', st_upcoming: 'In preparation', st_active: 'Active', st_archived: 'Archived',
-      created: 'Created', key: 'Key', noSeasons: 'No season.', seasonHint: 'Every tool and every access belongs to a season. The NBHPA no. links the season to the stats.',
+      leaguesHint: 'For the chosen season: each league, active or not, its rules and its teams.', seasons: 'Seasons', newSeason: 'New season', nbhpaId: 'NBHPA season no.', status: 'Status', st_upcoming: 'In preparation', st_active: 'Active', st_archived: 'Archived',
+      created: 'Created', key: 'Key', noSeasons: 'No season.',
       audit: 'Action log', when: 'When', who: 'Who', what: 'Action', target: 'Target', detail: 'Detail', auditNote: 'The last 100 actions.', system: 'System (script)',
       edit: 'Edit', save: 'Save', cancel: 'Cancel', editEmailNote: 'A new email closes the captain’s open sessions and cancels a pending code.',
       saved: 'Saved.', confirmRevoke: 'Remove this access?', confirmDisable: 'Disable this captain? Their sessions will be closed.', del: 'Delete', deleted: 'Deleted.',
       confirmDeleteCap: 'Delete {n} for good? The account, its access (every season) and its personal data in the log will be erased. This cannot be undone.',
       confirmDeleteSeason: 'Delete the {n} season? This cannot be undone.', e_season_in_use: 'Captains still have active access in this season. Remove that access first.',
       e_email: 'Invalid email address.', e_code: 'Invalid or expired code.', e_session: 'Your session expired. Sign in again.',
-      chH: 'Champions', chHint: 'The playoff winner of each league, for {n}. NBHPA does not give it: pick it here. The public site shows it about 2 minutes later (a card on the league and team pages).', chNone: '— Not yet —',
-      chNoSeason: 'First create the season of the public site ({n}, NBHPA no. {no}) in “Seasons” above. No player, team or captain is needed.', chPending: 'not on the site yet', chNoToken: 'The public site cannot be updated from here: the GitHub key is missing (GITHUB_TOKEN). The pick is kept and goes out with the next refresh.',
+      chNone: '— Not yet —', chWhat: 'The playoff winner. NBHPA does not give it. The public site shows it about 2 minutes later, for the season it displays.',
       chPublished: 'Champion saved. The public site will be up to date in about 2 minutes.', chSavedOnly: 'Champion saved. It goes to the site with the next data refresh.', e_champ_season: 'First create the season {name} (NBHPA no. {no}).', e_snapshot: 'The site data is not available. Try again.',
       e_season: 'Invalid season: a name is required, and the NBHPA nos. (season, playoffs) must be different numbers.', e_season_exists: 'This season already exists.',
       e_captain: 'Invalid captain: a name and an email are required.', e_captain_exists: 'A captain already has this email.', e_access: 'Invalid access.',
@@ -86,13 +83,12 @@
       e_server: 'Server error. Try again.', e_origin: 'Request refused.', e_net: 'The server does not answer.',
       lang: 'Français', foot: 'LDHML tools. Emails stay in the tools database, never on the public site.',
       tabPlayers: 'Players', tabTeams: 'Teams', tabRules: 'Rules', section: 'Section',
-      playersLede: 'The section player list for the chosen season: salaries, and teams in each league of the section. A person stays the same person from one season to the next.',
       addPlayer: 'Add a player…', addToList: 'Add an existing person to the list', personField: 'Person', salaryS: 'Skater salary (M)', salaryG: 'Goalie salary (M)', add: 'Add',
       newPerson: 'New person', sex: 'Sex', sexM: 'M', sexF: 'W', birth: 'Birth', month: 'Month', year: 'Year',
       filterName: 'Filter by name', nPlayers: '{n} players', noPlayers: 'No player in this list.', teamsCol: 'Teams', removeFromList: 'Remove from the list',
       confirmRemoveList: 'Remove {n} from this section’s list for this season?', confirmDeletePerson: 'Delete {n} for good? Every season: lists and rosters. This cannot be undone.',
       seedHint: 'Local tests: "node tools/scripts/seed-local.mjs" fills the lists and rosters from the current data.',
-      teamsLede: 'The teams of the league: their captains and official rosters. Only admins change them.', rosterH: 'Roster', orNewCaptain: 'Or create a new captain', accounts: 'Captain accounts ({n})', e_pickOrNew: 'Pick a captain, or enter the name and email of a new one.',
+      rosterH: 'Roster', orNewCaptain: 'Or create a new captain', accounts: 'Captain accounts ({n})', e_pickOrNew: 'Pick a captain, or enter the name and email of a new one.',
       importTeams: 'Import the teams from the NBHPA data', noTeams: 'No team for this season.', newTeam: 'New team', abb: 'Code', nbhpaTeam: 'NBHPA team no. (optional)',
       pos: 'Position', posS: 'Skater', posG: 'Goalie', payroll: 'Payroll: {v}', payrollCap: 'Payroll: {v} / {c}', overCap: 'over the cap', missingSalary: '{n} without a salary',
       removeFromRoster: 'Remove from the roster', confirmRemoveRoster: 'Remove {n} from this team? The history stays.', confirmDeleteTeam: 'Delete the team {n}?', emptyRoster: 'Empty roster.',
@@ -113,20 +109,19 @@
       teamCaptains: 'Capitaines', noCaptainTeam: 'Aucun capitaine.', addCaptainToTeam: 'Ajouter un capitaine', withoutAccess: 'Capitaines sans accès dans cette ligue ({n})',
       giveAccess: 'Donner un accès', accessTitle: 'Donner un accès · {l}', captainField: 'Capitaine', chooseCaptain: 'Capitaine…', editCaptainTitle: 'Modifier le capitaine',
       newPersonTitle: 'Nouvelle personne', addExisting: 'Ajouter une personne existante', editPersonTitle: 'Modifier {n}', editTeamTitle: 'Modifier l’équipe', newTeamTitle: 'Nouvelle équipe · {l}',
-      close: 'Fermer', plAll: 'Toute la section', plIn: 'Dans cette ligue', plFree: 'Sans équipe dans cette ligue', elsewhere: 'Ailleurs :',
+      close: 'Fermer', plAll: 'Toute la section', plLeague: 'Toute la ligue', plIn: 'Dans cette ligue', plFree: 'Sans équipe dans cette ligue', elsewhere: 'Ailleurs :',
       noTeamsLeague: 'Aucune équipe dans cette ligue pour cette saison.',
-      tabSetup: 'Configuration', setupLede: 'Ce qui se règle une fois par saison : les saisons, puis pour chaque ligue ses règles et ses équipes (avec le lien vers NBHPA).',
+      setupLede: 'Ce qui se règle une fois par saison : les saisons, puis pour chaque ligue ses règles et ses équipes (avec le lien vers NBHPA).',
       rulesH: 'Règles', teamsSetup: 'Équipes', nTeamsLg: '{n} équipes', playersShort: 'Joueurs', importLeague: 'Importer les équipes depuis NBHPA',
-      setupLink: 'Les équipes se créent et se modifient dans',
       colS: 'J$', colG: 'G$', colSFull: 'Salaire joueur (millions)', colGFull: 'Salaire gardien (millions)', fAll: 'Tous', fAllData: 'Toutes les données',
       fNoSal: 'Sans salaire', fNoBirth: 'Sans naissance', fNoNid: 'Sans no NBHPA', from: 'de', to: 'à',
       fAllPos: 'Toutes positions', fSkaters: 'Joueurs', fGoalies: 'Gardiens', colPos: 'Salaire', colPosFull: 'Salaire à sa position (G$ pour un gardien, J$ sinon), en millions',
       colNid: 'NBHPA', colNidFull: 'No de joueur NBHPA (obligatoire à partir de 2027)', nidField: 'No NBHPA (facultatif)',
       nidHint: 'Le no de joueur NBHPA deviendra obligatoire en 2027 (compte NBHPA requis pour tous). Il lie la personne aux statistiques.',
       editSeason: 'Modifier la saison', confirmActivate: 'Mettre « {n} » en cours ? À faire quand cette saison commence : pour la préparer, laissez-la « En préparation ». {o} passera en Archivée (lecture seule).',
-      archivedBanner: 'Saison archivée : lecture seule. Pour la modifier, changez son statut dans Configuration.', e_season_archived: 'Cette saison est archivée : lecture seule.',
+      archivedBanner: 'Saison archivée : lecture seule. Pour la modifier, changez son statut dans Saisons.', e_season_archived: 'Cette saison est archivée : lecture seule.',
       liveMismatch: 'Le site public montre la saison {p} (no NBHPA {pn}) ; la saison en cours des outils est {t} (no NBHPA {tn}). Changez l’une des deux (docs/operations.md, « Nouvelle saison »).',
-      noLive: 'Aucune saison en cours. Choisissez-en une dans Configuration (Modifier, Statut : En cours).', liveHint: 'En préparation : une saison que vous préparez (équipes, joueurs, repêchage). Rien ne change sur le site public. En cours : la saison des capitaines et du site public, une seule à la fois. Gardez la dernière saison en cours jusqu’au début de la prochaine. Archivée : lecture seule.',
+      noLive: 'Aucune saison en cours. Choisissez-en une dans Saisons (Statut : En cours).', liveHint: 'En préparation : une saison que vous préparez (équipes, joueurs, repêchage). Rien ne change sur le site public. En cours : la saison des capitaines et du site public, une seule à la fois. Gardez la dernière saison en cours jusqu’au début de la prochaine. Archivée : lecture seule.',
       leagueOn: 'Active cette saison', leagueOffNote: 'Ligue désactivée pour cette saison : elle n’apparaît plus dans les outils pour cette saison, et ne prend plus de remplacements. Ses données restent.',
       e_league_off: 'Cette ligue est désactivée pour cette saison.', e_season_league: 'Réglage invalide.',
       gameNew: 'Ajouter un match', gameEdit: 'Modifier le match', importGames: 'Importer le calendrier NBHPA', away: 'Visiteurs', home: 'Receveurs', venue: 'Lieu', court: 'Surface',
@@ -143,13 +138,13 @@
       confirmDelSignup: 'Retirer l’inscription de {n} ?',
       suChipPool: 'inscrit, sans équipe', suChipSub: 'Remplaçant', plSubs: 'Remplaçants',
       e_signup: 'Choisissez une personne de la liste.', e_signup_exists: 'Cette personne est déjà inscrite dans cette ligue.',
-      tabOverview: 'Aperçu', tabLgSetup: 'Réglages', tabDraft: 'Repêchage', importBtn: 'Importer une liste (Excel, formulaire)', draftGo: 'Repêchage →',
-      ftH: 'Fonctions', ftHint: 'Ce qui n’est pas utilisé reste caché des pages d’administration. Rien n’est supprimé : une fonction rallumée retrouve ses données.', ft_subs: 'Remplacements', ft_cal: 'Calendrier', ft_pay: 'Paiements', ft_captains: 'Capitaines (comptes et accès)', ftOn: 'Affiché', e_feature: 'Fonction inconnue.', ctxAll: 'Toute la LDHML', ctxLabel: 'Où vous êtes', navLabel: 'Pages',
-      todoMissRow: '{s} : {w}', todoNbhpaRow: 'Calendrier NBHPA : {a} nouveaux matchs, {u} changements (importer)', todoNeverRow: 'capitaine(s) jamais connecté(s)',
+      tabLgSetup: 'Réglages', tabDraft: 'Repêchage', importBtn: 'Importer une liste (Excel, formulaire)',
+      ftH: 'Fonctions', ftHint: 'Ce qui n’est pas utilisé reste caché des pages d’administration. Rien n’est supprimé : une fonction rallumée retrouve ses données.', ft_subs: 'Remplacements', ft_cal: 'Calendrier', ft_pay: 'Paiements', ft_captains: 'Capitaines (comptes et accès)', ftOn: 'Affiché', e_feature: 'Fonction inconnue.', ctxLabel: 'Où vous êtes', navLabel: 'Pages',
+      todoNbhpaRow: 'Calendrier NBHPA : {a} nouveaux matchs, {u} changements (importer)',
       colTeamsSeason: 'Équipes cette saison', colLogin: 'Dernière connexion', neverShort: 'Jamais', capSearch: 'Filtrer par nom ou courriel', noCapsMatch: 'Aucun capitaine ne correspond.',
-      cf_all: 'Tous', cf_noaccess: 'Sans équipe', cf_never: 'Jamais connectés', cf_off: 'Désactivés', nbhpaShort: 'No NBHPA', leagueOnShort: 'Active',
+      cf_all: 'Tous', cf_noaccess: 'Sans équipe', cf_never: 'Jamais connectés', cf_off: 'Désactivés', nbhpaShort: 'No NBHPA',
       capsHint: 'Un compte par personne : un capitaine peut avoir des équipes dans plusieurs ligues. Donner un accès ici ou depuis la carte d’une équipe.',
-      backCaps: '← Configuration · Capitaines', capNotFound: 'Ce capitaine n’existe plus.', loading: 'Chargement…', capAccount: 'Compte', capActive: 'Actif',
+      backCaps: '← Capitaines', capNotFound: 'Ce capitaine n’existe plus.', loading: 'Chargement…', capAccount: 'Compte', capActive: 'Actif',
       capAccess: 'Accès cette saison', accHistory: 'Tous les accès, toutes saisons ({n})', accGiven: 'Donné', accRevoked: 'Retiré', accOpen: 'en cours',
       capPlayer: 'Joueur (dans les outils)', capNoPerson: 'Aucun profil de joueur lié. « Modifier » pour le lier, si ce capitaine joue.', capPersonMissing: 'Le profil lié n’est pas encore dans les outils.',
       capNoList: 'Sur aucune liste de section.', capRequests: 'Remplacements déclarés', capNoRequests: 'Aucun remplacement déclaré.', capLines: '{n} joueur(s)',
@@ -165,7 +160,7 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       demoBanner: 'Démo · lecture seule : les changements sont refusés', demoDate: ' · date simulée : {d} (pour essayer les matchs à venir)', e_demo_readonly: 'Démo : les changements sont désactivés.', e_demo_key: 'Clé de démo invalide.',
       tabValider: 'À valider', pillValider: 'à valider', dayToday: 'ce soir', dayTomorrow: 'demain', dayPast: 'match passé',
       backValider: '← À valider', reqNotFound: 'Ce remplacement n’existe plus (annulé ou supprimé).', reqTitle: 'Remplacement no {n}', reqLeagueQueue: 'Remplacements · {l}',
-      rfH: 'Données du site public', rfOpen: 'Rafraîchir →', rfBack: '← Configuration',
+      rfH: 'Données du site public', rfOpen: 'Rafraîchir →',
       rfLede: 'Rafraîchit les statistiques du site public sans script sur un ordinateur : ce navigateur lit NBHPA (les mêmes étapes que npm run fetch:force), puis les données vérifiées sont publiées sur GitHub. Le site public se reconstruit en une minute environ.',
       rfSumHint: 'Lire NBHPA et publier les statistiques du site public (GitHub Pages), avec le journal de chaque étape.',
       rfLast: 'Dernière publication : {at}, par {by} ({lg}).', rfNever: 'Aucune publication depuis les outils.', rfLeagues: 'Ligues à lire', rfDataOf: 'données du {d}', rfNoData: 'pas de données',
@@ -176,9 +171,9 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       rf_notConfigured: 'Pas encore configuré : le Worker n’a pas le secret GITHUB_TOKEN (docs/tools.md).',
       rf_league: '{lg} : lecture de NBHPA…', rf_step_standings: 'classement', rf_step_players: 'statistiques des joueurs', rf_step_goalies: 'statistiques des gardiens', rf_step_schedule: 'calendrier',
       rf_step_po_standings: 'séries : classement', rf_step_po_players: 'séries : statistiques des joueurs', rf_step_po_goalies: 'séries : statistiques des gardiens', rf_step_po_schedule: 'séries : calendrier',
-      rf_poSeason: 'Séries : saison NBHPA no {no} (Configuration, la saison).', rf_poOff: 'Séries : plus de saison de séries (la saison NBHPA no {no} est retirée du site).',
+      rf_poSeason: 'Séries : saison NBHPA no {no} (Saisons).', rf_poOff: 'Séries : plus de saison de séries (la saison NBHPA no {no} est retirée du site).',
       rf_poOk: '{lg}, séries : {games} matchs, {box} sommaires.', rf_poKept: '{lg}, séries : non lues, les données en place restent.',
-      seOrder: 'Ordre', seOrderF: 'Numéro d’ordre', seOrderHint: 'L’année et un numéro (exemple : 2027-01). Il place les saisons l’une après l’autre ; le nom est libre. Vide = saison de pratique : elle ne compte pas dans l’ordre et personne n’y doit rien.',
+      seOrderF: 'Numéro d’ordre', seOrderHint: 'L’année et un numéro (exemple : 2027-01). Il place les saisons l’une après l’autre ; le nom est libre. Vide = saison de pratique : elle ne compte pas dans l’ordre et personne n’y doit rien.',
       seNewNote: 'La saison commence vide et « à venir ». Ensuite, dans la page Équipes de chaque ligue, vous reprenez ce que vous voulez de la dernière saison. Les numéros NBHPA s’ajoutent plus tard (Modifier).', seMade: 'Saison « {n} » créée. Ouvrez une ligue pour la préparer.',
       laH: 'Dernière saison', laBtn: 'Dernière saison : {n}', laTeam: 'Équipe', laAll: 'Toutes les équipes', laClose: 'Fermer le panneau',
       laIntroT: 'Reprenez une équipe entière, ou un joueur à la fois. Chacun revient avec son salaire. Rien n’est retiré de {n}.', laIntroD: '« Protéger » met le joueur dans son équipe. « Liste » le met dans la liste à repêcher. Chacun revient avec son salaire. Rien n’est retiré de {n}.',
@@ -187,7 +182,7 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       laStartH: 'Préparer cette ligue', laStart: 'Aucune équipe pour cette saison. {n} avait {t} équipes et {c} capitaines.', laTake: 'Reprendre les équipes et les capitaines', laZero: 'Partir de zéro', laNot: 'Pas jouée cette saison', laNoCaps: 'Aucun capitaine n’est marqué dans {n}. Vous pouvez en marquer un : page Équipes, Modifier, bouton C.', laNotPlayed: 'Cette ligue n’est pas jouée cette saison.', laPlayed: 'Elle est jouée, finalement',
       laDone: 'Repris : {x}.', laNothing: 'Rien à ajouter : tout est déjà là.', laSet: 'Voir les équipes et les joueurs de {n}, et en reprendre un.', la_teams: ['équipe', 'équipes'], la_caps: ['capitaine', 'capitaines'], la_players: ['joueur', 'joueurs'], capMark: 'Capitaine de l’équipe', capTag: 'C',
       e_season_seq: 'Numéro d’ordre invalide : l’année, un tiret, un numéro (exemple : 2027-01).', e_season_seq_used: 'Une autre saison a déjà ce numéro d’ordre.', e_carry_from: 'Aucune saison avant celle-ci dans l’ordre.', e_roster: 'Ce joueur n’est plus dans cette équipe.',
-      poId: 'No de saison NBHPA des séries', poIdHint: 'Facultatif. Les séries ont leur propre saison NBHPA (exemple : « LDHML AUTOMNE 2026 SÉRIES »). Le site public les montre avec cette saison après la prochaine mise à jour des données du site public.', poShort: 'séries {n}', e_season_po: 'Le no des séries doit être un nombre, et différent du no de la saison.',
+      poId: 'No de saison NBHPA des séries', poIdHint: 'Facultatif. Les séries ont leur propre saison NBHPA (exemple : « LDHML AUTOMNE 2026 SÉRIES »). Le site public les montre avec cette saison après la prochaine mise à jour des données du site public.', e_season_po: 'Le no des séries doit être un nombre, et différent du no de la saison.',
       rf_step_recaps: '{n} sommaires de match à lire (nouveaux matchs, et matchs lus moins de 6 h après leur début)', rf_step_recap: 'sommaire {i}/{n} : match {id} ({date})', rf_warn: '{msg}',
       rf_leagueOk: '{lg} : {teams} équipes, {games} matchs, {players} joueurs, {goalies} gardiens, {box} sommaires.',
       rf_refused: '{lg} : refusé, les données en place restent ({problems}).', rf_leagueErr: '{lg} : erreur ({msg}). Les données en place restent.',
@@ -202,23 +197,20 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       rfE_reload_page: 'cette page est une ancienne version : rechargez-la, puis relancez',
       rfE_too_soon: 'une publication a eu lieu il y a moins de 2 minutes', rfE_moved: 'le dépôt a changé pendant la lecture (relancez)', rfE_check: 'un fichier n’a pas passé les vérifications',
       rfE_not_configured: 'le secret GITHUB_TOKEN manque', rfE_github: 'GitHub a refusé', rfE_super_only: 'réservé aux super admins', rfE_demo_readonly: 'refusé par la démo',
-      cf_multi: 'Plusieurs équipes', noTeamShort: 'Aucune équipe', backConfig: '← Configuration', capsManage: 'Gérer les capitaines →', capsSumAll: 'capitaines',
+      cf_multi: 'Plusieurs équipes', noTeamShort: 'Aucune équipe', capsManage: 'Gérer les capitaines →', capsSumAll: 'capitaines',
       capsLede: 'Tous les comptes de capitaine. L’accès se donne depuis la carte d’une équipe ; tout le reste (accès, modifier, désactiver, supprimer) se fait sur la page du capitaine.', allLeaguesF: 'Toutes les ligues',
-      account: 'Compte', seasonNow: 'Saison : {n} · {st}', seasonBack: 'Revenir à la saison en cours ({n})', pLeagues: 'Les ligues', secPlayers: 'Joueurs de la section →', lcVal: 'à valider', lcNoVal: 'Rien à valider ✓', lcNoGames: 'Aucun match à venir', lcNoRules: 'Règles à définir', lgInactive: 'Inactive cette saison', lgNoCap: '{n} sans capitaine', ovAllCaps: 'toutes ont un capitaine', ovNoRules: 'aucune règle',
-      ovAges: 'âges {m} / {f} / {g}', ovSeeTeams: 'Voir les équipes →', payrollShort: 'Masse', accountsLink: 'Comptes des capitaines',
-      configLede: 'Ce qui vaut pour toute la LDHML : les saisons, les ligues actives de la saison et les comptes des capitaines.',
-      leaguesHint2: 'Une ligue inactive est cachée du travail courant. Ses règles et ses équipes se règlent dans ses Réglages.',
-      lgSetupLede: 'Ce qui se règle une fois par saison pour cette ligue : active ou non, ses règles et ses équipes (avec le lien vers NBHPA).',
+      account: 'Compte',
+      payrollShort: 'Masse',
       tabMore: 'Plus', langShort: 'EN', filters: 'Filtres',
-      tabHome: 'Accueil', homeTitle: 'Tableau de bord', kToValidate: 'À valider', kNextNight: 'Prochaine soirée', kNoCaptain: 'Équipes sans capitaine', kMissing: 'Données à compléter',
+      tabHome: 'Accueil', kNoCaptain: 'Équipes sans capitaine', kMissing: 'Données à compléter',
       kOfTeams: 'sur {n} équipes', kOnFile: '{n} remplacement(s) déclaré(s)', kMissSub: 'joueurs sans salaire · {b} sans naissance · {d} sans no NBHPA', kNothing: 'rien à valider', kAllComplete: 'tout est complet',
-      pToValidate: 'À valider', seeAllSubs: 'Voir tous les remplacements →', noPending: 'Rien à valider. ✓', pNights: 'Prochaines soirées', pTodo: 'À compléter',
+      pToValidate: 'À valider', noPending: 'Rien à valider. ✓', pNights: 'Prochaines soirées',
       todoNoCap: '{n} équipe(s) sans capitaine', todoRules: 'Ligues sans règles :', todoMiss: '{n} sans salaire · {b} sans naissance · {d} sans no NBHPA', todoNever: '{n} capitaine(s) jamais connecté(s)',
-      todoNone: 'Tout est complet. ✓', auditLink: 'Journal des actions →', nightGames: '{n} match(s)', nightSubs: '{v} validé(s) · {p} à valider', noNight: 'Aucun match à venir.',
+      todoNone: 'Tout est complet. ✓', noNight: 'Aucun match à venir.',
       sortDefault: 'Tri par défaut (hommes, femmes, gardiens ; salaire)', editOn: '✎ Modifier', editOff: 'Terminer les modifications', editMode: 'Mode modification',
-      tabCal: 'Calendrier', calLede: 'Les soirées de match de la ligue choisie : pour chaque équipe, ce qui change ce soir-là (remplaçants validés ✓ ou à valider !, absents), avec la masse salariale du soir.',
-      calNoData: 'Pas de calendrier pour cette saison dans les données.', calNone: 'Aucun match ce soir-là.', backCal: '← Calendrier',
-      tabSubs: 'Remplacements', subsLede: 'Les remplacements déclarés dans la ligue choisie, vérifiés avant d’arriver ici : vous les validez. Vous pouvez aussi en déclarer un pour un capitaine.',
+      tabCal: 'Matchs',
+      calNoData: 'Pas de calendrier pour cette saison dans les données.', calNone: 'Aucun match ce soir-là.', backCal: '← Matchs',
+      tabSubs: 'Remplacements',
       newSub: 'Déclarer un remplacement', backTeams: '← Équipes', backSubs: '← Remplacements', subForTeam: 'Remplacement', subTitle: 'Remplacement · {l}', subSaved: 'Remplacement déclaré.', noSubs: 'Aucun remplacement.',
       sf_pending: 'À valider', sf_approved: 'Validés', sf_refused: 'Refusés', sf_all: 'Tous',
       approve: 'Valider', refuse: 'Refuser', cancelReq: 'Annuler le remplacement', decisionNote: 'Note pour le capitaine (facultatif)',
@@ -247,20 +239,19 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       teamCaptains: 'Captains', noCaptainTeam: 'No captain.', addCaptainToTeam: 'Add a captain', withoutAccess: 'Captains without access in this league ({n})',
       giveAccess: 'Give access', accessTitle: 'Give access · {l}', captainField: 'Captain', chooseCaptain: 'Captain…', editCaptainTitle: 'Edit the captain',
       newPersonTitle: 'New person', addExisting: 'Add an existing person', editPersonTitle: 'Edit {n}', editTeamTitle: 'Edit the team', newTeamTitle: 'New team · {l}',
-      close: 'Close', plAll: 'Whole section', plIn: 'In this league', plFree: 'No team in this league', elsewhere: 'Elsewhere:',
+      close: 'Close', plAll: 'Whole section', plLeague: 'Whole league', plIn: 'In this league', plFree: 'No team in this league', elsewhere: 'Elsewhere:',
       noTeamsLeague: 'No team in this league for this season.',
-      tabSetup: 'Setup', setupLede: 'What you set once a season: the seasons, then for each league its rules and its teams (with the NBHPA link).',
+      setupLede: 'What you set once a season: the seasons, then for each league its rules and its teams (with the NBHPA link).',
       rulesH: 'Rules', teamsSetup: 'Teams', nTeamsLg: '{n} teams', playersShort: 'Players', importLeague: 'Import the teams from NBHPA',
-      setupLink: 'Teams are created and edited in',
       colS: 'S$', colG: 'G$', colSFull: 'Skater salary (millions)', colGFull: 'Goalie salary (millions)', fAll: 'All', fAllData: 'All data',
       fNoSal: 'No salary', fNoBirth: 'No birth date', fNoNid: 'No NBHPA no.', from: 'from', to: 'to',
       fAllPos: 'All positions', fSkaters: 'Skaters', fGoalies: 'Goalies', colPos: 'Salary', colPosFull: 'Salary at their position (G$ for a goalie, S$ otherwise), in millions',
       colNid: 'NBHPA', colNidFull: 'NBHPA player no. (required from 2027)', nidField: 'NBHPA no. (optional)',
       nidHint: 'The NBHPA player no. becomes required in 2027 (an NBHPA account for everyone). It links the person to the stats.',
       editSeason: 'Edit the season', confirmActivate: 'Make “{n}” the current season? Do this when that season starts: to prepare it, leave it “In preparation”. {o} will become Archived (read only).',
-      archivedBanner: 'Archived season: read only. To change it, change its status in Setup.', e_season_archived: 'This season is archived: read only.',
+      archivedBanner: 'Archived season: read only. To change it, change its status in Seasons.', e_season_archived: 'This season is archived: read only.',
       liveMismatch: 'The public site shows the {p} season (NBHPA no. {pn}); the tools’ current season is {t} (NBHPA no. {tn}). Change one of them (docs/operations.md, “New season”).',
-      noLive: 'No current season. Choose one in Setup (Edit, Status: Active).', liveHint: 'In preparation: a season that you prepare (teams, players, draft). Nothing changes on the public site. Active: the season of the captains and the public site, one at a time. Keep the last season active until the next one starts. Archived: read only.',
+      noLive: 'No current season. Choose one in Seasons (Status: Active).', liveHint: 'In preparation: a season that you prepare (teams, players, draft). Nothing changes on the public site. Active: the season of the captains and the public site, one at a time. Keep the last season active until the next one starts. Archived: read only.',
       leagueOn: 'Active this season', leagueOffNote: 'League switched off for this season: it no longer shows in the tools for this season and takes no replacement. Its data stays.',
       e_league_off: 'This league is switched off for this season.', e_season_league: 'Invalid setting.',
       gameNew: 'Add a game', gameEdit: 'Edit the game', importGames: 'Import the NBHPA schedule', away: 'Visitors', home: 'Home', venue: 'Venue', court: 'Court',
@@ -277,13 +268,13 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       confirmDelSignup: 'Remove the sign-up of {n}?',
       suChipPool: 'signed up, no team', suChipSub: 'Replacement', plSubs: 'Replacements',
       e_signup: 'Choose a person from the list.', e_signup_exists: 'This person is already signed up in this league.',
-      tabOverview: 'Overview', tabLgSetup: 'Settings', tabDraft: 'Draft', importBtn: 'Import a list (Excel, form)', draftGo: 'Draft →',
-      ftH: 'Features', ftHint: 'What is not used stays hidden from the admin pages. Nothing is deleted: a feature switched on again finds its data.', ft_subs: 'Replacements', ft_cal: 'Schedule', ft_pay: 'Payments', ft_captains: 'Captains (accounts and access)', ftOn: 'Shown', e_feature: 'Unknown feature.', ctxAll: 'All of LDHML', ctxLabel: 'Where you are', navLabel: 'Pages',
-      todoMissRow: '{s}: {w}', todoNbhpaRow: 'NBHPA schedule: {a} new games, {u} changes (import)', todoNeverRow: 'captain(s) never signed in',
+      tabLgSetup: 'Settings', tabDraft: 'Draft', importBtn: 'Import a list (Excel, form)',
+      ftH: 'Features', ftHint: 'What is not used stays hidden from the admin pages. Nothing is deleted: a feature switched on again finds its data.', ft_subs: 'Replacements', ft_cal: 'Schedule', ft_pay: 'Payments', ft_captains: 'Captains (accounts and access)', ftOn: 'Shown', e_feature: 'Unknown feature.', ctxLabel: 'Where you are', navLabel: 'Pages',
+      todoNbhpaRow: 'NBHPA schedule: {a} new games, {u} changes (import)',
       colTeamsSeason: 'Teams this season', colLogin: 'Last sign-in', neverShort: 'Never', capSearch: 'Filter by name or email', noCapsMatch: 'No captain matches.',
-      cf_all: 'All', cf_noaccess: 'No team', cf_never: 'Never signed in', cf_off: 'Disabled', nbhpaShort: 'NBHPA no.', leagueOnShort: 'On',
+      cf_all: 'All', cf_noaccess: 'No team', cf_never: 'Never signed in', cf_off: 'Disabled', nbhpaShort: 'NBHPA no.',
       capsHint: 'One account per person: a captain can have teams in several leagues. Give access here or from a team card.',
-      backCaps: '← Setup · Captains', capNotFound: 'This captain no longer exists.', loading: 'Loading…', capAccount: 'Account', capActive: 'Active',
+      backCaps: '← Captains', capNotFound: 'This captain no longer exists.', loading: 'Loading…', capAccount: 'Account', capActive: 'Active',
       capAccess: 'Access this season', accHistory: 'Every access, all seasons ({n})', accGiven: 'Given', accRevoked: 'Removed', accOpen: 'current',
       capPlayer: 'Player (in the tools)', capNoPerson: 'No player profile linked. “Edit” to link one, if this captain plays.', capPersonMissing: 'The linked profile is not in the tools yet.',
       capNoList: 'On no section list.', capRequests: 'Replacements declared', capNoRequests: 'No replacement declared.', capLines: '{n} player(s)',
@@ -299,7 +290,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       demoBanner: 'Demo · read only: changes are refused', demoDate: ' · simulated date: {d} (to try the upcoming games)', e_demo_readonly: 'Demo: changes are turned off.', e_demo_key: 'Invalid demo key.',
       tabValider: 'To validate', pillValider: 'to validate', dayToday: 'tonight', dayTomorrow: 'tomorrow', dayPast: 'game played',
       backValider: '← To validate', reqNotFound: 'This replacement no longer exists (cancelled or deleted).', reqTitle: 'Replacement no {n}', reqLeagueQueue: 'Replacements · {l}',
-      rfH: 'Public site data', rfOpen: 'Refresh →', rfBack: '← Setup',
+      rfH: 'Public site data', rfOpen: 'Refresh →',
       rfLede: 'Refreshes the public site stats without a script on a computer: this browser reads NBHPA (the same steps as npm run fetch:force), then the checked data is published to GitHub. The public site rebuilds in about a minute.',
       rfSumHint: 'Read NBHPA and publish the public site stats (GitHub Pages), with a log of each step.',
       rfLast: 'Last publish: {at}, by {by} ({lg}).', rfNever: 'No publish from the tools yet.', rfLeagues: 'Leagues to read', rfDataOf: 'data of {d}', rfNoData: 'no data',
@@ -310,9 +301,9 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       rf_notConfigured: 'Not set up yet: the Worker has no GITHUB_TOKEN secret (docs/tools.md).',
       rf_league: '{lg}: reading NBHPA…', rf_step_standings: 'standings', rf_step_players: 'player stats', rf_step_goalies: 'goalie stats', rf_step_schedule: 'schedule',
       rf_step_po_standings: 'playoffs: standings', rf_step_po_players: 'playoffs: player stats', rf_step_po_goalies: 'playoffs: goalie stats', rf_step_po_schedule: 'playoffs: schedule',
-      rf_poSeason: 'Playoffs: NBHPA season no. {no} (Setup, the season).', rf_poOff: 'Playoffs: no playoff season any more (NBHPA season no. {no} leaves the site).',
+      rf_poSeason: 'Playoffs: NBHPA season no. {no} (Seasons).', rf_poOff: 'Playoffs: no playoff season any more (NBHPA season no. {no} leaves the site).',
       rf_poOk: '{lg}, playoffs: {games} games, {box} box scores.', rf_poKept: '{lg}, playoffs: not read, the saved data stays.',
-      seOrder: 'Order', seOrderF: 'Order number', seOrderHint: 'The year and a number (for example 2027-01). It puts the seasons one after the other; the name is free. Empty = a practice season: it is outside the order and nobody owes anything there.',
+      seOrderF: 'Order number', seOrderHint: 'The year and a number (for example 2027-01). It puts the seasons one after the other; the name is free. Empty = a practice season: it is outside the order and nobody owes anything there.',
       seNewNote: 'The season starts empty and “upcoming”. Then, on the Teams page of each league, you take what you want from last season. The NBHPA numbers come later (Edit).', seMade: 'Season “{n}” created. Open a league to prepare it.',
       laH: 'Last season', laBtn: 'Last season: {n}', laTeam: 'Team', laAll: 'All the teams', laClose: 'Close the panel',
       laIntroT: 'Take a whole team, or one player at a time. Everybody comes back with their salary. Nothing is removed from {n}.', laIntroD: '“Protect” puts the player on their team. “List” puts them in the list to draft. Everybody comes back with their salary. Nothing is removed from {n}.',
@@ -321,7 +312,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       laStartH: 'Prepare this league', laStart: 'No team for this season. {n} had {t} teams and {c} captains.', laTake: 'Take the teams and the captains', laZero: 'Start from zero', laNot: 'Not played this season', laNoCaps: 'No captain is marked in {n}. You can mark one: Teams page, Edit, the C button.', laNotPlayed: 'This league is not played this season.', laPlayed: 'It is played after all',
       laDone: 'Taken: {x}.', laNothing: 'Nothing to add: everything is already here.', laSet: 'See the teams and the players of {n}, and take one.', la_teams: ['team', 'teams'], la_caps: ['captain', 'captains'], la_players: ['player', 'players'], capMark: 'Captain of the team', capTag: 'C',
       e_season_seq: 'Invalid order number: the year, a dash, a number (for example 2027-01).', e_season_seq_used: 'Another season already has this order number.', e_carry_from: 'No season before this one in the order.', e_roster: 'This player is not on this team any more.',
-      poId: 'NBHPA playoff season no.', poIdHint: 'Optional. The playoffs have their own NBHPA season (for example “LDHML AUTOMNE 2026 SÉRIES”). The public site shows them with this season after the next public site data refresh.', poShort: 'playoffs {n}', e_season_po: 'The playoff no. must be a number, and not the season no.',
+      poId: 'NBHPA playoff season no.', poIdHint: 'Optional. The playoffs have their own NBHPA season (for example “LDHML AUTOMNE 2026 SÉRIES”). The public site shows them with this season after the next public site data refresh.', e_season_po: 'The playoff no. must be a number, and not the season no.',
       rf_step_recaps: '{n} box scores to read (new games, and games read less than 6 h after their start)', rf_step_recap: 'box score {i}/{n}: game {id} ({date})', rf_warn: '{msg}',
       rf_leagueOk: '{lg}: {teams} teams, {games} games, {players} players, {goalies} goalies, {box} box scores.',
       rf_refused: '{lg}: refused, the current data stays ({problems}).', rf_leagueErr: '{lg}: error ({msg}). The current data stays.',
@@ -336,23 +327,20 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       rfE_reload_page: 'this page is an old version: reload it, then start again',
       rfE_too_soon: 'a publish ran less than 2 minutes ago', rfE_moved: 'the repository changed during the reading (start again)', rfE_check: 'a file failed the checks',
       rfE_not_configured: 'the GITHUB_TOKEN secret is missing', rfE_github: 'GitHub refused', rfE_super_only: 'super admins only', rfE_demo_readonly: 'refused by the demo',
-      cf_multi: 'Several teams', noTeamShort: 'No team', backConfig: '← Setup', capsManage: 'Manage the captains →', capsSumAll: 'captains',
+      cf_multi: 'Several teams', noTeamShort: 'No team', capsManage: 'Manage the captains →', capsSumAll: 'captains',
       capsLede: 'Every captain account. Access is given from a team card; everything else (access, edit, disable, delete) is on the captain’s page.', allLeaguesF: 'All leagues',
-      account: 'Account', seasonNow: 'Season: {n} · {st}', seasonBack: 'Back to the live season ({n})', pLeagues: 'The leagues', secPlayers: 'Section players →', lcVal: 'to validate', lcNoVal: 'Nothing to validate ✓', lcNoGames: 'No upcoming game', lcNoRules: 'Rules to set', lgInactive: 'Off this season', lgNoCap: '{n} without a captain', ovAllCaps: 'all have a captain', ovNoRules: 'no rules',
-      ovAges: 'ages {m} / {f} / {g}', ovSeeTeams: 'See the teams →', payrollShort: 'Payroll', accountsLink: 'Captain accounts',
-      configLede: 'What counts for all of LDHML: the seasons, the leagues active this season and the captain accounts.',
-      leaguesHint2: 'A league that is off is hidden from the daily work. Its rules and teams are set in its Settings.',
-      lgSetupLede: 'What you set once a season for this league: on or off, its rules and its teams (with the NBHPA link).',
+      account: 'Account',
+      payrollShort: 'Payroll',
       tabMore: 'More', langShort: 'FR', filters: 'Filters',
-      tabHome: 'Home', homeTitle: 'Dashboard', kToValidate: 'To validate', kNextNight: 'Next game night', kNoCaptain: 'Teams without a captain', kMissing: 'Data to complete',
+      tabHome: 'Home', kNoCaptain: 'Teams without a captain', kMissing: 'Data to complete',
       kOfTeams: 'of {n} teams', kOnFile: '{n} replacement(s) declared', kMissSub: 'players without a salary · {b} without birth date · {d} without NBHPA no.', kNothing: 'nothing to validate', kAllComplete: 'everything is complete',
-      pToValidate: 'To validate', seeAllSubs: 'See all the replacements →', noPending: 'Nothing to validate. ✓', pNights: 'Next game nights', pTodo: 'To complete',
+      pToValidate: 'To validate', noPending: 'Nothing to validate. ✓', pNights: 'Next game nights',
       todoNoCap: '{n} team(s) without a captain', todoRules: 'Leagues without rules:', todoMiss: '{n} without a salary · {b} without birth date · {d} without NBHPA no.', todoNever: '{n} captain(s) never signed in',
-      todoNone: 'Everything is complete. ✓', auditLink: 'Action log →', nightGames: '{n} game(s)', nightSubs: '{v} validated · {p} to validate', noNight: 'No upcoming game.',
+      todoNone: 'Everything is complete. ✓', noNight: 'No upcoming game.',
       sortDefault: 'Default order (men, women, goalies; salary)', editOn: '✎ Edit', editOff: 'Finish editing', editMode: 'Edit mode',
-      tabCal: 'Schedule', calLede: 'The game nights of the chosen league: for each team, what changes that night (replacements validated ✓ or to validate !, absent players), with the night’s payroll.',
-      calNoData: 'No schedule for this season in the data.', calNone: 'No game that night.', backCal: '← Schedule',
-      tabSubs: 'Replacements', subsLede: 'The replacements declared in the chosen league, checked before they get here: you validate them. You can also declare one for a captain.',
+      tabCal: 'Games',
+      calNoData: 'No schedule for this season in the data.', calNone: 'No game that night.', backCal: '← Games',
+      tabSubs: 'Replacements',
       newSub: 'Declare a replacement', backTeams: '← Teams', backSubs: '← Replacements', subForTeam: 'Replacement', subTitle: 'Replacement · {l}', subSaved: 'Replacement declared.', noSubs: 'No replacement.',
       sf_pending: 'To validate', sf_approved: 'Validated', sf_refused: 'Refused', sf_all: 'All',
       approve: 'Validate', refuse: 'Refuse', cancelReq: 'Cancel the replacement', decisionNote: 'Note for the captain (optional)',
@@ -380,21 +368,24 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   Object.keys(STR2).forEach(function (k) { Object.keys(STR2[k]).forEach(function (n) { STR[k][n] = STR2[k][n]; }); });
   var t = function (k, v) { var s = STR[lang][k] != null ? STR[lang][k] : k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; };
 
+  /* The frame (the two bars) and the pages of the season (Accueil, Ligues, Saisons, Gestion): admin/pages.js, made below. */
+  var P = null;
+
   /* ---------- state ----------
-   * The context comes first (owner, 2026-10-17): LDHML (home, configuration, log) > section (its player list) > league
-   * (overview, schedule, teams, replacements, settings). The route says where we are: #/, #/config, #/audit, #/<section>,
+   * The route says where we are: #/ (home), #/ligues, #/joueurs, #/saisons, #/gestion, #/audit; #/<section> (its players);
    * #/<section>/<league>[/<tab>]. The last league is remembered in this browser; old links (#teams, #cal…) land there. */
   var S = { me: null, step: 'email', email: '', devCode: '', msg: null, level: 'ldhml', tab: 'home', seasons: [], captains: [], audit: [], data: null, seasonId: null,
     section: null, league: null, plLeague: null, teams: [], rules: [], players: [], allPeople: [], pq: '', plf: '', pf: { pos: '', sex: '', miss: '', smin: '', smax: '' }, ps: { k: 'grp', d: 1 }, modal: null, accountsOpen: false,
-    subs: [], pending: {}, admins: [], sf: 'pending', sub: null, subFrom: '', flash: null, cal: null, calDate: null, dash: null, edit: false, features: {}, urls: {}, last: null, lastOpen: false, lastTeam: '' };
+    subs: [], pending: {}, admins: [], sf: 'pending', sub: null, subFrom: '', flash: null, cal: null, calDate: null, dash: null, counts: [], champs: null, night: '', ro: false, edit: false, features: {}, urls: {}, last: null, lastOpen: false, lastTeam: '' };
   /* A part of the tools that is switched off (src/features.js) is hidden: tabs, panels, counts. Its address still works. */
   var on = function (k) { return S.features[k] !== false; };
   var isDraft = function (l) { return !!l && l.section === 'draft'; };
-  var TOP_TABS = ['home', 'config', 'audit'], LEAGUE_TABS = ['overview', 'draft', 'cal', 'teams', 'subs', 'pay', 'setup', 'import'];
-  var LEGACY = { home: 'home', audit: 'audit', setup: 'config', seasons: 'config', captains: 'config', rules: 'setup', teams: 'teams', cal: 'cal', subs: 'subs', players: 'players' };
+  /* 'overview' = no tab asked: the league opens on what is useful now (P.firstTab). 'setup' is a window over it, not a page. */
+  var TOP_TABS = { home: 'home', ligues: 'leagues', saisons: 'seasons', gestion: 'config', config: 'config', audit: 'audit' }, LEAGUE_TABS = ['overview', 'draft', 'cal', 'teams', 'players', 'subs', 'pay', 'setup', 'import'];
+  var LEGACY = { home: 'home', audit: 'audit', setup: 'config', seasons: 'seasons', captains: 'config', rules: 'setup', teams: 'teams', cal: 'cal', subs: 'subs', players: 'players' };
   try { var sc = JSON.parse(localStorage.getItem('ldhml-admin-scope') || 'null'); if (sc) { S.section = sc.section || null; S.league = sc.league || null; } } catch (e) { /* storage can be blocked */ }
   /* The season being prepared stays open from one visit to the next, so nobody has to make it current to work in it (owner, 2026-12-26).
-   * Only an upcoming season is remembered; the chip at the top always says it and goes back to the current one. */
+   * Only an upcoming season is remembered; the bar at the top always says which season it is. */
   function seasonKept() { try { var id = Number(localStorage.getItem('ldhml-admin-season')); return S.seasons.filter(function (x) { return x.id === id && x.status === 'upcoming'; })[0]; } catch (e) { return null; } }
   function keepSeason() { var c = curSeason(); try { if (c && c.status === 'upcoming') localStorage.setItem('ldhml-admin-season', c.id); else localStorage.removeItem('ldhml-admin-season'); } catch (e) { /* ignore */ } }
   function saveScope() { try { localStorage.setItem('ldhml-admin-scope', JSON.stringify({ section: S.section, league: S.league })); } catch (e) { /* ignore */ } }
@@ -420,10 +411,9 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   var hrefP = function (id, sec) { return hrefS(sec || S.section) + '/players/' + id; };
   /* The page of the stats site, as an explicit secondary link (a new tab). */
   var pubLink = function (href) { return href ? '<a class="lnk ta-ext" href="' + esc(href) + '" target="_blank" rel="noopener">' + t('publicStats') + ' ↗</a>' : ''; };
-  var hrefTop = function (tab) { return '#/' + (tab && tab !== 'home' ? tab : ''); };
   var hrefS = function (key) { var x = secOf(key); return x ? '#/' + x.path : '#/'; };
   var hrefL = function (slug, tab) { var l = leagueOf(slug); return l ? '#/' + l.sectionPath + '/' + l.path + (tab && tab !== 'overview' ? '/' + tab : '') : '#/'; };
-  /* A league switched off for the chosen season (season_leagues.enabled = 0) is hidden from the working tabs; Configuration shows it. */
+  /* A league switched off for the chosen season (season_leagues.enabled = 0) is hidden from the daily work; Ligues shows it. */
   var leagueOff = function (slug) { return S.rules.some(function (r) { return r.league === slug && r.enabled === 0; }); };
   var sectionLeagues = function () { return S.data ? S.data.leagues.filter(function (l) { return l.section === S.section && !leagueOff(l.slug); }) : []; };
   var money = function (v) { return v == null ? '—' : (Math.round(v * 100) / 100) + 'M'; };   // salaries are in millions
@@ -444,10 +434,13 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   }
   var accessBadge = function (a) { return teamBadge(a.league, a.team_abb, a.team_name, a.team_ref); };
   var rosterBadge = function (r) { return teamBadge(r.league, r.abb, r.team_name, r.team_id); };
+  /** A team for its crest: its own logo, else the one of the stats data. */
+  function withLogo(tm) {
+    var dataTeam = ((leagueOf(tm.league) || {}).teams || []).filter(function (x) { return x.id === tm.nbhpa_team_id; })[0] || {};
+    return { abb: tm.abb, name: tm.name, logo: tm.logo || dataTeam.logo };
+  }
   function teamHead(tm) {
-    var l = leagueOf(tm.league) || { slug: tm.league, teams: [] };
-    var dataTeam = (l.teams || []).filter(function (x) { return x.id === tm.nbhpa_team_id; })[0] || {};
-    return '<span class="tcell">' + window.LDLook.crest({ abb: tm.abb, logo: tm.logo || dataTeam.logo }, tm.league, 'sm') +
+    return '<span class="tcell">' + window.LDLook.crest(withLogo(tm), tm.league, 'sm') +
       (tm.id ? '<a class="tl strong" href="' + hrefTeam(tm.league, tm.id) + '">' + esc(tm.name) + '</a>' : '<b>' + esc(tm.name) + '</b>') + '</span>';
   }
 
@@ -460,43 +453,15 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     if (!inSec.some(function (l) { return l.slug === S.league; })) S.league = (on[0] || inSec[0] || {}).slug || null;
     if (!inSec.some(function (l) { return l.slug === S.plLeague; })) S.plLeague = (on[0] || inSec[0] || {}).slug || null;
   }
-  function seasonSelect() {
-    if (!S.seasons.length) return '<p class="note">' + t('noSeason') + '</p>';
-    return '<label class="ta-inline">' + t('season') + ' <select class="ctl" id="ta-season">' + S.seasons.map(function (s) {
-      return '<option value="' + s.id + '"' + (s.id === S.seasonId ? ' selected' : '') + '>' + esc(s.name) + ' · ' + esc(t('st_' + s.status)) + '</option>';
-    }).join('') + '</select></label>';
-  }
   /* Équipes and Joueurs open in read mode; "Modifier" shows the controls that change things (they carry "ta-ed"). */
   var editToggle = function () {
     return '<span class="ta-edtog">' + (S.edit ? '<span class="ta-edbadge">' + t('editMode') + '</span><button type="button" class="ta-btn ta-btn-sm" data-act="edit-toggle" aria-pressed="true">' + t('editOff') + '</button>'
       : '<button type="button" class="ta-btn ta-btn-sm ta-ghost" data-act="edit-toggle" aria-pressed="false">' + t('editOn') + '</button>') + '</span>';
   };
-  /* A page's own tools (the edit toggle), under its title. The context and the season are in the context bar. */
-  function scopeBar(level, extra) { return extra ? '<div class="ta-toolbar">' + extra + '</div>' : ''; }
-  /* The context bar (top of every page): where we are (LDHML > section > league), a switcher to any other place
-   * (in a league, the switcher keeps the same tab), and the season. */
-  /* The season is chosen in the account menu (it rarely changes). When it is not the live one, a chip says so; a tap goes back. */
-  function seasonChip() {
-    var s = curSeason(), live = S.seasons.filter(function (x) { return x.status === 'active'; })[0];
-    if (!s || !live || s.id === live.id) return '';
-    return '<button type="button" class="ta-seasonchip" data-season-live="' + live.id + '" title="' + esc(t('seasonBack', { n: live.name })) + '">' + esc(t('seasonNow', { n: s.name, st: t('st_' + s.status) })) + ' <span aria-hidden="true">✕</span></button>';
-  }
-  function contextBar() {
-    if (!S.data) return '';
-    var sec = secOf(S.section), l = S.level === 'league' && leagueOf(S.league);
-    var keepTab = l && S.tab !== 'overview' && !S.sub ? S.tab : '';
-    var pop = '<div class="ta-ctx-pop"><a class="ta-ctx-all" href="#/"' + (S.level === 'ldhml' ? ' aria-current="page"' : '') + '>' + esc(t('ctxAll')) + '</a>' + (S.data.sections || []).map(function (x) {
-      return '<div class="ta-ctx-sec"><a class="ta-ctx-sname" href="' + hrefS(x.key) + '"' + (S.level === 'section' && S.section === x.key ? ' aria-current="page"' : '') + '>' + esc(nameOf(x)) + ' <span class="note">· ' + esc(t('tabPlayers')) + '</span></a><div class="ta-ctx-lgs">' +
-        S.data.leagues.filter(function (y) { return y.section === x.key; }).map(function (y) {
-          return '<a class="ta-ctx-lg' + (leagueOff(y.slug) ? ' ta-lgoff' : '') + '" href="' + hrefL(y.slug, keepTab) + '"' + (l && l.slug === y.slug ? ' aria-current="page"' : '') + ' title="' + esc(y.name) + '">' + leagueOnly(y, false) +
-            (S.pending[y.slug] ? '<span class="ta-cnt">' + S.pending[y.slug] + '</span>' : '') + '</a>';
-        }).join('') + '</div></div>';
-    }).join('') + '</div>';
-    var here = l ? leagueOnly(l, false) : S.level === 'section' && sec ? '<b>' + esc(nameOf(sec)) + '</b>' : '<b>' + esc(t('ctxAll')) + '</b>';
-    var crumbs = S.level === 'ldhml' ? '' : '<a class="ta-crumb" href="#/">LDHML</a><span class="ta-sep">›</span>' + (l && sec ? '<a class="ta-crumb" href="' + hrefS(sec.key) + '">' + esc(nameOf(sec)) + '</a><span class="ta-sep">›</span>' : '');
-    return '<div class="ta-ctxbar"><nav class="ta-crumbs" aria-label="' + esc(t('ctxLabel')) + '">' + crumbs + '<details class="ta-ctx" id="ta-ctx"><summary>' + here + '<span class="ta-caret" aria-hidden="true">▾</span></summary>' + pop + '</details></nav>' +
-      '<div class="ta-ctx-r">' + seasonChip() + '</div></div>';
-  }
+  /* A page's own tools (the edit toggle), beside its title. The context and the season are in the bar above. */
+  function scopeBar(extra) { return extra ? '<div class="ta-toolbar">' + extra + '</div>' : ''; }
+  /** The title of a page and its tools, on one line. */
+  function pageHead(title, extra) { return '<div class="wk-bar"><h1 class="ph">' + esc(title) + '</h1>' + scopeBar(extra) + '</div>'; }
 
   /* ---------- views ---------- */
   function viewLogin() {
@@ -545,8 +510,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     }).join('') + '</div>';
     var lgs = (S.data ? S.data.leagues : []).filter(function (l) { return !leagueOff(l.slug); });
     var lsel = '<select class="ctl" data-cqlg aria-label="' + esc(t('league')) + '"><option value="">' + esc(t('allLeaguesF')) + '</option>' + lgs.map(function (l) { return '<option value="' + esc(l.slug) + '"' + (lgf === l.slug ? ' selected' : '') + '>' + esc(l.short) + '</option>'; }).join('') + '</select>';
-    return '<p class="ta-back"><a class="lnk" href="#/config">' + t('backConfig') + '</a></p>' +
-      '<div class="sec-h ta-sec-h"><h1 class="ph">' + t('tabCaptains') + '</h1><button type="button" class="ta-btn ta-btn-sm" data-act="new-cap">+ ' + t('newCaptain') + '</button></div>' +
+    return '<div class="sec-h ta-sec-h"><h1 class="ph">' + t('tabCaptains') + '</h1><button type="button" class="ta-btn ta-btn-sm" data-act="new-cap">+ ' + t('newCaptain') + '</button></div>' +
       '<p class="lede">' + t('capsLede') + '</p>' +
       '<section class="sec" id="ta-accounts"><div class="controls"><input id="ta-cq" class="ctl" type="search" data-cq placeholder="' + esc(t('capSearch')) + '" value="' + esc(S.cq || '') + '" aria-label="' + esc(t('capSearch')) + '">' + lsel + '</div>' +
       '<div class="controls ta-capf">' + seg + '<span class="count">' + esc(t('nCaptains', { n: list.length })) + '</span></div>' +
@@ -569,7 +533,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     return '<li class="ta-rf-' + e.kind + (sub ? ' ta-rf-sub' : '') + '"><time>' + esc(e.time) + '</time><span>' + esc(t('rf_' + e.key, p)) + (e.key === 'live' || e.key === 'buildFail' || e.key === 'published' || e.key === 'build' ? ext(p.url) : '') + '</span></li>';
   }
   function viewRefresh() {
-    var head = '<p class="ta-back"><a class="lnk" href="#/config">' + t('rfBack') + '</a></p><h1 class="ph">' + t('rfH') + '</h1><p class="lede">' + t('rfLede') + '</p>';
+    var head = '<h1 class="ph">' + t('rfH') + '</h1><p class="lede">' + t('rfLede') + '</p>';
     if (!S.me || !S.me.super) return head + '<p class="empty">' + t('rfSuperOnly') + '</p>';
     var rf = S.rf, b = S.rfBase, run = !!(rf && rf.running), sel = S.rfSel || {};
     var last = !b ? '' : b.last ? '<p class="note">' + esc(t('rfLast', { at: fmt(b.last.at), by: b.last.by || '—', lg: (b.last.leagues || []).join(', ') })) + ext(b.last.url, 'GitHub') + '</p>' : '<p class="note">' + t('rfNever') + '</p>';
@@ -628,7 +592,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       return Promise.all(metas).then(function (list) { S.rfMeta = {}; list.forEach(function (x) { S.rfMeta[x[0]] = x[1]; }); });
     });
   }
-  /* Configuration: a short summary of the captains, each number opening the list with that filter. */
+  /* Gestion: a short summary of the captains, each number opening the list with that filter. */
   function captainsSummary() {
     var chip = function (k, label) { var n = S.captains.filter(capKeep(k)).length; return '<a class="ta-capsum-i" href="#/config/captains' + (k ? '/' + k : '') + '"><b>' + n + '</b> ' + esc(t(label)) + '</a>'; };
     return '<section class="sec" id="ta-capsum"><div class="sec-h ta-sec-h"><h2>' + t('tabCaptains') + '</h2><span class="ta-btns"><button type="button" class="ta-btn ta-btn-sm ta-ghost" data-act="new-cap">+ ' + t('newCaptain') + '</button>' +
@@ -671,9 +635,10 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     return chips.join('');
   };
   function viewPlayers() {
-    var head = '<h1 class="ph">' + t('tabPlayers') + '</h1><p class="lede">' + t('playersLede') + '</p>' + scopeBar('section', editToggle());
+    var head = pageHead(t('tabPlayers'), editToggle());
     if (!curSeason()) return head;
-    var q = S.pq.trim().toLowerCase(), lgs = sectionLeagues(), f = S.pf;
+    var q = S.pq.trim().toLowerCase(), lgs = sectionLeagues(), f = S.pf, one = S.level === 'league';   // the players of one league, or of the section
+    var here = function (p) { return p.rosters.concat(p.signups || []).some(function (r) { return r.league === S.league; }); };
     var inLg = function (p) { return p.rosters.some(function (r) { return r.league === S.plLeague; }); };
     var isSub = function (p) { return !(p.signups || []).length; };   // no sign-up: a replacement player
     var num = function (v) { return v === '' || v == null || isNaN(Number(String(v).replace(',', '.'))) ? null : Number(String(v).replace(',', '.')); };
@@ -684,7 +649,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     /* The salary the range filters: G$ for goalies, J$ for skaters; with both, each person's salary at their own position. */
     var salOf = function (p) { return f.pos === 'g' ? p.salary_g : f.pos === 's' ? p.salary_s : isG(p) && !plays(p, 's') ? p.salary_g : p.salary_s; };
     var list = S.players.filter(function (p) {
-      return (!q || p.name.toLowerCase().indexOf(q) >= 0) && (S.plf === 'in' ? inLg(p) : S.plf === 'free' ? !inLg(p) : S.plf === 'sub' ? isSub(p) : true) &&
+      return (!one || here(p)) && (!q || p.name.toLowerCase().indexOf(q) >= 0) && (S.plf === 'in' ? inLg(p) : S.plf === 'free' ? !inLg(p) : S.plf === 'sub' ? isSub(p) : true) &&
         (!f.sex || p.sex === f.sex) && (f.miss !== 'sal' || (p.salary_s == null && p.salary_g == null)) && (f.miss !== 'birth' || !p.birth_year) && (f.miss !== 'nid' || !p.nid) &&
         (f.pos !== 'g' || isG(p)) && (f.pos !== 's' || isS(p)) &&
         (smin == null || (salOf(p) != null && salOf(p) >= smin)) && (smax == null || (salOf(p) != null && salOf(p) <= smax));
@@ -701,7 +666,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     });
     var lgName = (leagueOf(S.plLeague) || {}).short || '';
     var seg = function (attr, cur, opts) { return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; };
-    var filters = seg('data-plf', S.plf, [['', t('plAll')], ['in', t('plIn')], ['free', t('plFree')], ['sub', t('plSubs')]]) + (S.plf && S.plf !== 'sub' && lgs.length > 1 ? '<div class="ta-lgpick">' + lgs.map(function (l) {
+    var filters = one ? seg('data-plf', S.plf, [['', t('plLeague')], ['free', t('wkNoTeam')]]) : seg('data-plf', S.plf, [['', t('plAll')], ['in', t('plIn')], ['free', t('plFree')], ['sub', t('plSubs')]]) + (S.plf && S.plf !== 'sub' && lgs.length > 1 ? '<div class="ta-lgpick">' + lgs.map(function (l) {
       return '<button type="button" class="ta-lgbtn" data-plg="' + esc(l.slug) + '" aria-pressed="' + (S.plLeague === l.slug) + '" title="' + esc(l.name) + '">' + leagueOnly(l, false) + '</button>';
     }).join('') + '</div>' : (S.plf && S.plf !== 'sub' ? '<span class="note">' + esc(lgName) + '</span>' : ''));
     var rl = f.pos === 'g' ? ['colG', 'colGFull'] : f.pos === 's' ? ['colS', 'colSFull'] : ['colPos', 'colPosFull'];
@@ -795,7 +760,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var onRoster = {}; S.teams.filter(function (x) { return x.league === l.slug; }).forEach(function (x) { x.roster.forEach(function (r) { onRoster[r.person_id] = 1; }); });
     var free = S.players.filter(function (p) { return !onRoster[p.id]; });
     var head = back + '<h1 class="ph ta-teamh">' + window.LDLook.crest({ abb: tm.abb, logo: tm.logo }, l.slug, '') + '<span>' + esc(tm.name) + '</span></h1>' +
-      '<p class="ta-subline">' + teamBadge(l.slug, tm.abb, tm.name, tm.id) + pubLink(tm.nbhpa_team_id && l.path ? leagueHome(l) + '#team-' + tm.nbhpa_team_id : '') + '</p>' + scopeBar('', lastBtn() + editToggle());
+      '<p class="ta-subline">' + teamBadge(l.slug, tm.abb, tm.name, tm.id) + pubLink(tm.nbhpa_team_id && l.path ? leagueHome(l) + '#team-' + tm.nbhpa_team_id : '') + '</p>' + scopeBar(lastBtn() + editToggle());
     var sched = (S.teamSched && S.teamSched.games) || [];
     var gameRow = function (x) {
       var txt = window.LDBuilder.gameText(ctx, { date: x.game.date, time: x.game.time, venue: x.game.venue, court: x.game.court, home: x.home, opp: x.opp });
@@ -826,20 +791,20 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   function viewTeams() {
     if (S.teamId) return viewTeam();
     var s = curSeason(), l = leagueOf(S.league);
-    var head = '<h1 class="ph">' + t('tabTeams') + '</h1><p class="lede">' + t('teamsLede') + '</p>' + scopeBar('league', (s && l ? lastBtn() + '<a class="ta-btn ta-btn-sm ta-ghost" href="' + hrefL(l.slug, 'import') + '">' + t('importBtn') + '</a>' : '') + editToggle());
+    var head = pageHead(t('tabTeams'), (s && l ? lastBtn() + '<a class="ta-btn ta-btn-sm ta-ghost" href="' + hrefL(l.slug, 'import') + '">' + t('importBtn') + '</a>' : '') + editToggle());
     if (!s || !l) return head;
     var rule = S.rules.filter(function (r) { return r.league === l.slug; })[0];
     var teams = S.teams.filter(function (x) { return x.league === l.slug; });
     if (!teams.length && s.status !== 'archived') { var st = startCard(l); if (st) return head + withLast(l, st); }
     var onRoster = {}; teams.forEach(function (x) { x.roster.forEach(function (r) { onRoster[r.person_id] = 1; }); });
     var free = S.players.filter(function (p) { return !onRoster[p.id]; });
-    return head + '<p class="note">' + t('setupLink') + ' <a class="lnk" href="' + hrefL(l.slug, 'setup') + '">' + t('tabLgSetup') + '</a>' + (on('captains') ? ' · <a class="lnk" href="#/config/captains">' + t('accountsLink') + '</a>' : '') + '</p>' + withLast(l, (l.section === 'draft' ? signupPanel(l) : '') +
+    return head + withLast(l, (l.section === 'draft' ? signupPanel(l) : '') +
       '<datalist id="ta-free">' + free.map(function (p) { return '<option value="' + esc(p.name + ' · #' + p.id) + '">'; }).join('') + '</datalist>' +
       (teams.length ? '<div class="ta-teams">' + teams.map(function (tm) { return teamCard(tm, l, rule); }).join('') + '</div>' : '<p class="note">' + t('noTeamsLeague') + '</p>'));
   }
 
-  /* ---------- Configuration: what is set once a season ----------
-   * Seasons; then, for the chosen season, one card per league: its rules (one row) and its team setup (NBHPA link). */
+  /* ---------- the settings of a league for the chosen season (a window over any page) ----------
+   * On or off, its rules, its champion, its prices, its teams (with the NBHPA link), last season. */
   function leagueSetup(l, s) {
     var val = function (v) { return v == null ? '' : esc(v); };
     var r = S.rules.filter(function (x) { return x.league === l.slug; })[0] || {};
@@ -850,7 +815,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       return '<tr><td class="ta-c-name">' + teamHead(tm) + '<span class="ta-m-only">' + esc(t('abb') + ' ' + tm.abb + ' · NBHPA ' + (tm.nbhpa_team_id || '—') + ' · ' + t('playersShort') + ' ' + tm.roster.length) + '</span></td><td class="ta-c-sm" data-label="' + esc(t('abb')) + '">' + esc(tm.abb) + '</td><td class="num ta-c-sm" data-label="NBHPA">' + esc(tm.nbhpa_team_id || '—') + '</td><td class="num ta-c-sm" data-label="' + esc(t('playersShort')) + '">' + tm.roster.length + '</td>' +
         '<td class="ta-acts ta-ar"><button type="button" class="lnk ta-linkbtn" data-edit-team-btn="' + tm.id + '">' + t('edit') + '</button><button type="button" class="ta-del" data-del-team="' + tm.id + '" data-name="' + esc(tm.name) + '">' + t('del') + '</button></td></tr>';
     }).join('');
-    var off = leagueOff(l.slug);
+    var off = leagueOff(l.slug), ch = P.champOf(s.id, l.slug), chs = ((S.champs && S.champs.options[s.id]) || {})[l.slug] || [], prev = s.status !== 'archived' && lastSeason();
     return '<article class="ta-lgset' + (off ? ' ta-lgoff' : '') + '" data-league-setup="' + esc(l.slug) + '"><div class="ta-lgset-h">' + leagueOnly(l) + '<span class="note">' + esc(t('nTeamsLg', { n: teams.length })) + '</span>' +
       '<label class="ta-switch ta-ar"><input type="checkbox" data-league-on="' + esc(l.slug) + '"' + (off ? '' : ' checked') + '> ' + t('leagueOn') + '</label></div>' +
       (off ? '<p class="note ta-offnote">' + t('leagueOffNote') + '</p>' : '') +
@@ -862,52 +827,19 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       (isDraft(l) ? '<label>' + t('teamM') + '<input class="ctl ta-sm" name="team_m" inputmode="numeric" value="' + val(r.team_m) + '"></label><label>' + t('teamF') + '<input class="ctl ta-sm" name="team_f" inputmode="numeric" value="' + val(r.team_f) + '"></label>' : '') +
       '<label>' + t('ageOn') + '<select class="ctl" name="age_on"><option value="game">' + t('ageOnGame') + '</option><option value="year"' + (r.age_on === 'year' ? ' selected' : '') + '>' + t('ageOnYear') + '</option></select></label>' +
       '<label class="ta-wide">' + t('notes') + '<input class="ctl" name="notes" maxlength="500" value="' + val(r.notes) + '"></label>' +
-      '<button class="ta-btn ta-btn-sm ta-ar" type="submit">' + t('save') + '</button></form>' + (isDraft(l) ? '<p class="note">' + t('teamMix') + '</p>' : '') + (on('pay') ? priceForm(l) : '') +
+      '<button class="ta-btn ta-btn-sm ta-ar" type="submit">' + t('save') + '</button></form>' + (isDraft(l) ? '<p class="note">' + t('teamMix') + '</p>' : '') +
+      (chs.length ? '<h3 class="ta-h3">' + t('wkChamp') + '</h3><p class="note">' + t('chWhat') + '</p><select class="ctl" data-champ="' + esc(l.slug) + '" aria-label="' + esc(t('wkChamp')) + '"><option value="">' + esc(t('chNone')) + '</option>' + chs.map(function (o) { return '<option value="' + esc(o.id) + '"' + (ch && String(ch.team_id) === o.id ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('') + '</select>' : '') + (on('pay') ? priceForm(l) : '') +
       '<h3 class="ta-h3">' + t('teamsSetup') + '</h3>' +
       (rows ? '<div class="tbl-wrap"><table class="tbl ta-tbl"><thead><tr><th>' + t('team') + '</th><th>' + t('abb') + '</th><th class="num">NBHPA</th><th class="num">' + t('playersShort') + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="note">' + t('noTeamsLeague') + '</p>') +
       '<p class="ta-btns ta-ar"><button type="button" class="ta-btn ta-btn-sm" data-team-new="' + esc(l.slug) + '">' + t('newTeam') + '</button>' +
-      (canImport ? '<button type="button" class="ta-btn ta-btn-sm" data-import-league="' + esc(l.slug) + '">' + t('importLeague') + '</button>' : '') + '</p></article>';
-  }
-  function viewConfig() {
-    var s = curSeason();
-    var seasonRows = S.seasons.map(function (x) { return '<tr' + (x.id === S.seasonId ? ' class="ta-cur"' : '') + '><td><b>' + esc(x.name) + '</b></td><td class="num" data-label="' + esc(t('seOrder')) + '">' + esc(seqText(x.seq)) + '</td><td class="num" data-label="' + esc(t('nbhpaId')) + '">' + esc(x.nbhpa_season_id || '—') + (x.nbhpa_playoff_season_id ? '<br><small>' + esc(t('poShort', { n: x.nbhpa_playoff_season_id })) + '</small>' : '') + '</td><td data-label="' + esc(t('status')) + '">' + esc(t('st_' + x.status)) + '</td>' +
-      '<td class="ta-acts"><button type="button" class="lnk ta-linkbtn" data-edit-season="' + x.id + '">' + t('edit') + '</button><button type="button" class="ta-del" data-delete-season="' + x.id + '" data-name="' + esc(x.name) + '">' + t('del') + '</button></td></tr>'; }).join('');
-    var seasons = '<section class="sec"><div class="sec-h ta-sec-h"><h2>' + t('seasons') + '</h2><button type="button" class="ta-btn ta-btn-sm" data-act="season-new">+ ' + t('newSeason') + '</button></div><p class="note">' + t('seasonHint') + '</p>' +
-      (S.seasons.length ? '<div class="tbl-wrap"><table class="tbl ta-tbl"><thead><tr><th>' + t('name') + '</th><th class="num">' + t('seOrder') + '</th><th class="num">' + t('nbhpaShort') + '</th><th>' + t('status') + '</th><th></th></tr></thead><tbody>' + seasonRows + '</tbody></table></div>' : '<p class="empty">' + t('noSeasons') + '</p>') + '</section>';
-    var head = '<h1 class="ph">' + t('tabSetup') + '</h1><p class="lede">' + t('configLede') + '</p>';
-    if (!s || !S.data) return head + seasons + championsPanel() + (on('captains') ? captainsSummary() : '') + featuresPanel() + refreshSummary();
-    /* the leagues of the season: on or off (a league off is hidden from the daily work); its rules and teams are in its settings */
-    var lgs = '<section class="sec"><div class="sec-h ta-sec-h"><h2>' + t('leaguesOfSeason') + '</h2></div><p class="note">' + t('leaguesHint2') + '</p>' + (S.data.sections || []).map(function (sec) {
-      return '<h3 class="ta-sec-sub">' + esc(nameOf(sec)) + '</h3><ul class="ta-lgrows">' + S.data.leagues.filter(function (l) { return l.section === sec.key; }).map(function (l) {
-        var off = leagueOff(l.slug), n = S.teams.filter(function (x) { return x.league === l.slug; }).length;
-        return '<li class="ta-lgrow' + (off ? ' ta-lgoff' : '') + '"><a href="' + hrefL(l.slug) + '">' + leagueOnly(l, false) + '</a><span class="note">' + esc(t('nTeamsLg', { n: n })) + '</span>' +
-          '<a class="lnk" href="' + hrefL(l.slug, 'setup') + '">' + t('tabLgSetup') + ' →</a>' +
-          '<label class="ta-switch ta-ar"><input type="checkbox" data-league-on="' + esc(l.slug) + '"' + (off ? '' : ' checked') + '> ' + t('leagueOnShort') + '</label></li>';
-      }).join('') + '</ul>';
-    }).join('') + '</section>';
-    return head + '<div class="ta-cfg-top">' + seasons + lgs + '</div>' + championsPanel() + (on('captains') ? captainsSummary() : '') + featuresPanel() + adminsPanel() + refreshSummary();
+      (canImport ? '<button type="button" class="ta-btn ta-btn-sm" data-import-league="' + esc(l.slug) + '">' + t('importLeague') + '</button>' : '') + '</p>' +
+      (prev ? '<h3 class="ta-h3">' + t('laH') + '</h3><p class="note">' + esc(t('laSet', { n: prev.name })) + '</p><p><button type="button" class="ta-btn ta-btn-sm ta-ghost" data-last-go="' + esc(l.slug) + '">' + esc(t('laBtn', { n: prev.name })) + '</button></p>' : '') + '</article>';
   }
   /* The parts of the tools, on or off (src/features.js). Super admins only: it changes the pages of every admin. */
   function featuresPanel() {
     if (!S.me || !S.me.super) return '';
     return '<section class="sec" id="ta-features"><div class="sec-h ta-sec-h"><h2>' + t('ftH') + '</h2></div><p class="note">' + t('ftHint') + '</p><ul class="ft-list">' + ['subs', 'cal', 'pay', 'captains'].map(function (k) {
       return '<li><label class="ta-switch"><input type="checkbox" data-feature="' + k + '"' + (on(k) ? ' checked' : '') + '> ' + esc(t('ft_' + k)) + '</label></li>'; }).join('') + '</ul></section>';
-  }
-  /* Champions (owner, 2026-12-17): the playoff winner of each league, for the season of the public site. NBHPA does not give it.
-   * A pick is saved, then written into leagues.json by the Worker (src/champions.js). Only a tools season with the NBHPA no. is needed. */
-  function championsPanel() {
-    var c = S.champs; if (!c || !S.data) return '';
-    var head = '<section class="sec" id="ta-champs"><div class="sec-h ta-sec-h"><h2>' + t('chH') + '</h2></div>';
-    if (!c.season) return head + '<p class="note">' + esc(t('chNoSeason', { n: c.seasonName, no: c.seasonId })) + '</p></section>';
-    var rows = (S.data.sections || []).map(function (sec) {
-      return '<h3 class="ta-sec-sub">' + esc(nameOf(sec)) + '</h3><ul class="ta-lgrows">' + S.data.leagues.filter(function (l) { return l.section === sec.key; }).map(function (l) {
-        var cur = c.champions[l.slug], pub = c.published ? c.published[l.slug] || '' : null, pending = pub != null && pub !== (cur ? String(cur.team_id) : '');
-        var opts = l.teams.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (tm) { return '<option value="' + esc(tm.id) + '"' + (cur && String(cur.team_id) === String(tm.id) ? ' selected' : '') + '>' + esc(tm.name + ' (' + tm.abb + ')') + '</option>'; }).join('');
-        return '<li class="ta-lgrow"><span>' + leagueOnly(l, false) + '</span><select class="ctl" data-champ="' + esc(l.slug) + '" aria-label="' + esc(t('chH') + ' ' + l.short) + '"><option value="">' + esc(t('chNone')) + '</option>' + opts + '</select>' +
-          (pending ? '<span class="note">' + esc(t('chPending')) + '</span>' : '') + '</li>';
-      }).join('') + '</ul>';
-    }).join('');
-    return head + '<p class="note">' + esc(t('chHint', { n: c.season.name })) + (c.configured ? '' : ' ' + esc(t('chNoToken'))) + '</p>' + rows + '</section>';
   }
   /* The admins (super admins only; a super admin is set in the SUPER_ADMINS secret and cannot be disabled or deleted here). */
   function adminsPanel() {
@@ -924,7 +856,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     return '<section class="sec" id="ta-admins"><div class="sec-h ta-sec-h"><h2>' + t('adminsH') + '</h2><button type="button" class="ta-btn ta-btn-sm" data-act="admin-new">+ ' + t('newAdmin') + '</button></div>' +
       '<p class="note">' + t('adminsHint') + '</p><div class="tbl-wrap"><table class="tbl ta-tbl ta-caps-t"><thead><tr><th>' + t('name') + '</th><th>' + t('email') + '</th><th>' + t('colLogin') + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
   }
-  /* ---------- One captain (from Configuration or a team card): everything about them ----------
+  /* ---------- One captain (from the list or a team card): everything about them ----------
    * The account and its actions; the access of every season (with the history); their player profile in the tools
    * (sex, birth, NBHPA no., lists and salaries, teams); the replacements they declared; the log of their account. */
   function viewCaptain() {
@@ -1074,14 +1006,6 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       '<label>' + t('pricePlanN') + '<input class="ctl ta-sm" name="plan_seasons" inputmode="numeric" value="' + esc(p.plan_seasons || 3) + '"></label>' +
       '<button class="ta-btn ta-btn-sm ta-ar" type="submit">' + t('save') + '</button></form><p class="note">' + t('priceNote') + '</p>';
   }
-  /* A league's settings for the chosen season: active or not, its rules, its teams (with the NBHPA link). */
-  function viewLgSetup() {
-    var s = curSeason(), l = leagueOf(S.league);
-    var head = '<h1 class="ph">' + t('tabLgSetup') + '</h1><p class="lede">' + t('lgSetupLede') + '</p>';
-    if (!s || !l || !S.data) return head;
-    var p = s.status !== 'archived' && lastSeason();
-    return head + '<div class="ta-lgsets ta-lgsets-1">' + leagueSetup(l, s) + '</div>' + (p ? '<section class="ta-panel"><h2 class="ta-ph">' + t('laH') + '</h2><p class="note">' + esc(t('laSet', { n: p.name })) + '</p><p><button type="button" class="ta-btn ta-btn-sm ta-ghost" data-last-go>' + esc(t('laBtn', { n: p.name })) + '</button></p></section>' : '');
-  }
   /* ---------- Replacements: the league's queue and history; admins can also build a request for a captain ---------- */
   var builderCtx = function () {
     return { lang: lang, data: S.data, api: api,
@@ -1108,65 +1032,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       '<h1 class="ph">' + t('newSub') + '</h1>' + (l ? '<p>' + leagueOnly(l) + '</p>' : '') + '<div class="bd-page" id="ta-builder"></div>';
   }
   var leagueTeams = function () { return S.teams.filter(function (x) { return x.league === S.league; }).map(function (x) { return { id: x.id, name: x.name, abb: x.abb }; }); };
-  /* ---------- Home: the dashboard (what needs the admins now) ----------
-   * Four key numbers; the replacements to validate (soonest game first, with Valider / Refuser); the next game night of each
-   * league; a to-do list where each item opens the place to fix it. The action log is a link at the bottom. */
   var torontoToday = function () { return S.sim || new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }); };
-  function viewHome() {
-    var live = S.seasons.filter(function (x) { return x.status === 'active'; })[0];
-    var warn = !S.seasons.length ? '' : !live ? '<p class="ta-msg ta-err" role="alert">' + esc(t('noLive')) + '</p>'
-      : S.data && live.nbhpa_season_id !== S.data.seasonId ? '<p class="ta-msg ta-err" role="alert">' + esc(t('liveMismatch', { p: S.data.seasonName, pn: S.data.seasonId, t: live.name, tn: live.nbhpa_season_id || '—' })) + '</p>' : '';
-    var head = '<h1 class="ph">' + t('homeTitle') + '</h1>' + warn;
-    var s = curSeason(), d = S.dash;
-    if (!s || !d || !S.data) return head + '<p class="ta-foot-link"><a class="lnk" href="#/audit">' + t('auditLink') + '</a></p>';
-    var ctx = builderCtx(), open = function (q) { return q.status === 'pending' || q.status === 'approved'; };
-    var pending = S.subs.filter(function (q) { return q.status === 'pending'; }).sort(function (a, b) { return (a.game_date + (a.game_time || '')).localeCompare(b.game_date + (b.game_time || '')); });
-    // the next game night of each league (the tools' own schedule), with the replacements on file for it
-    var nights = (d.nights || []).filter(function (n) { return leagueOf(n.league) && !leagueOff(n.league); }).map(function (n) {
-      var subs = S.subs.filter(function (q) { return q.league === n.league && q.game_date === n.date && open(q); });
-      return { l: leagueOf(n.league), date: n.date, games: n.games, v: subs.filter(function (q) { return q.status === 'approved'; }).length, p: subs.filter(function (q) { return q.status === 'pending'; }).length };
-    });
-    /* One card per league, by section (the first place to dive in, owner): what to do there, each item one click away.
-     * To validate (straight to the league's queue), the next game night (the schedule on that date), what is missing
-     * (rules, games), and the league's pages. */
-    var card = function (l) {
-      var off = leagueOff(l.slug), pend = S.pending[l.slug] || 0, n = nights.filter(function (x) { return x.l.slug === l.slug; })[0];
-      var head = '<a class="ta-lc-head" href="' + hrefL(l.slug) + '">' + leagueOnly(l, false) + '<span class="ta-lc-name">' + esc(l.name) + '</span></a>';
-      if (off) return '<li class="ta-lcard ta-lgoff">' + head + '<p class="note">' + esc(t('lgInactive')) + ' · <a class="lnk" href="' + hrefL(l.slug, 'setup') + '">' + t('tabLgSetup') + '</a></p></li>';
-      var val = pend ? '<a class="ta-lc-val ta-hot" href="' + hrefL(l.slug, 'subs') + '"><b>' + pend + '</b> ' + esc(t('lcVal')) + ' <span aria-hidden="true">→</span></a>'
-        : '<span class="ta-lc-val ta-calm">' + esc(t('lcNoVal')) + '</span>';
-      var night = n ? '<button type="button" class="ta-lc-night" data-home-cal="' + esc(l.slug) + ':' + n.date + '"><span class="ta-kl">' + esc(t('kNextNight')) + '</span>' +
-          '<span><b>' + esc(window.LDBuilder.day(ctx, n.date)) + '</b> · <span class="note">' + esc(t('nightGames', { n: n.games })) + '</span></span>' +
-          (n.v + n.p ? '<span class="ta-lc-subs">' + esc(t('nightSubs', { v: n.v, p: n.p })) + '</span>' : '') + '</button>'
-        : '<a class="ta-lc-night ta-lc-warn" href="' + hrefL(l.slug, 'cal') + '"><span class="ta-kl">' + esc(t('kNextNight')) + '</span>' + esc(t('lcNoGames')) + '</a>';
-      var warn = d.rulesLeagues.indexOf(l.slug) < 0 ? '<a class="ta-lc-warn" href="' + hrefL(l.slug, 'setup') + '">! ' + esc(t('lcNoRules')) + '</a>' : '';
-      var links = '<nav class="ta-lc-links" aria-label="' + esc(l.name) + '">' + (isDraft(l) ? '<a href="' + hrefL(l.slug, 'draft') + '">' + t('tabDraft') + '</a>' : '') + (on('cal') ? '<a href="' + hrefL(l.slug, 'cal') + '">' + t('tabCal') + '</a>' : '') + '<a href="' + hrefL(l.slug, 'teams') + '">' + t('tabTeams') + '</a>' + (on('subs') ? '<a href="' + hrefL(l.slug, 'subs') + '">' + t('tabSubs') + '</a>' : '') + '</nav>';
-      return '<li class="ta-lcard' + (pend ? ' ta-lc-hot' : '') + '">' + head + (on('subs') ? val : '') + (on('cal') ? night : '') + warn + links + '</li>';
-    };
-    var leaguesP = '<section class="ta-dive" aria-label="' + esc(t('pLeagues')) + '">' + (S.data.sections || []).map(function (sec) {
-      return '<div class="ta-dive-sec"><div class="ta-dive-h"><h2>' + esc(nameOf(sec)) + '</h2><a class="lnk" href="' + hrefS(sec.key) + '">' + t('secPlayers') + '</a></div><ul class="ta-lcards">' +
-        S.data.leagues.filter(function (l) { return l.section === sec.key; }).map(card).join('') + '</ul></div>';
-    }).join('') + '</section>';
-    // every replacement to validate, all leagues, soonest game first (the daily work: validate from here)
-    var val = !on('subs') ? '' : '<section class="ta-panel"><h2 class="ta-ph">' + t('pToValidate') + (pending.length ? ' <span class="ta-hcnt">' + pending.length + '</span>' : '') + '</h2>' +
-      (pending.length ? '<div class="bd-reqs">' + pending.map(function (q) { return window.LDBuilder.requestCard(q, ctx, subActions(q), { league: true }); }).join('') + '</div>' : '<p class="note">' + t('noPending') + '</p>') +
-      '</section>';
-    /* what is not tied to one league, one row per action (a count, what it is, one click to fix it); nothing at zero:
-     * data missing in a section list, the NBHPA schedule, captains who never signed in */
-    var row = function (attrs, n, label, tag) { return '<li><' + (tag || 'button type="button"') + ' class="ta-todo-i" ' + attrs + '><span class="ta-todo-n">' + n + '</span><span class="ta-todo-l">' + label + '</span><span class="ta-todo-go" aria-hidden="true">→</span></' + (tag ? 'a' : 'button') + '></li>'; };
-    var todo = [];
-    d.missing.forEach(function (m) {
-      var sec = (S.data.sections || []).filter(function (x) { return x.key === m.section; })[0], sn = esc(nameOf(sec) || m.section);
-      [['sal', m.no_salary, 'fNoSal'], ['birth', m.no_birth, 'fNoBirth'], ['nid', m.no_nid, 'fNoNid']].forEach(function (x) {
-        if (x[1]) todo.push(row('data-home-miss="' + esc(m.section) + ':' + x[0] + '"', x[1], esc(t('todoMissRow', { s: nameOf(sec) || m.section, w: t(x[2]).charAt(0).toLowerCase() + t(x[2]).slice(1) }))));
-      });
-    });
-    if (on('cal') && d.nbhpa && (d.nbhpa.add || d.nbhpa.update)) todo.push(row('data-games-import', d.nbhpa.add + d.nbhpa.update, esc(t('todoNbhpaRow', { a: d.nbhpa.add, u: d.nbhpa.update }))));
-    if (on('captains') && d.captainsNeverIn) todo.push(row('href="#/config/captains/never"', d.captainsNeverIn, esc(t('todoNeverRow')), 'a'));
-    var todoP = todo.length ? '<section class="ta-panel"><h2 class="ta-ph">' + t('pTodo') + '</h2><ul class="ta-todo2">' + todo.join('') + '</ul></section>' : '';
-    return head + leaguesP + (!val ? todoP : todoP ? '<div class="ta-grid2 ta-grid-wide"><div class="ta-col">' + val + '</div><div class="ta-col">' + todoP + '</div></div>' : val) +
-      '<p class="ta-foot-link"><a class="lnk" href="#/audit">' + t('auditLink') + '</a></p>';
-  }
   /* ---------- À valider (#/valider): every replacement to validate, all leagues, by game night, soonest first ----------
    * The phone page of an admin on short notice: one tap from the pill in the top bar, then Valider or Refuser. */
   function viewValider() {
@@ -1192,35 +1058,6 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     return back + '<h1 class="ph">' + esc(t('reqTitle', { n: q.id })) + '</h1>' + links +
       '<div class="bd-reqs">' + window.LDBuilder.requestCard(q, ctx, subActions(q), { league: true }) + '</div>';
   }
-  /* ---------- A league: its overview (what needs doing in this league now) ----------
-   * Four key numbers (to validate, next night, teams and captains, rules), the replacements to validate, the teams. */
-  function viewOverview() {
-    var s = curSeason(), l = leagueOf(S.league);
-    if (!s || !l) return '';
-    var ctx = builderCtx(), d = S.dash || {}, rule = S.rules.filter(function (r) { return r.league === l.slug; })[0] || {};
-    var tile = function (cls, label, value, sub, href) { return '<' + (href ? 'a href="' + href + '"' : 'div') + ' class="ta-kpi ' + cls + '"><span class="ta-kl">' + esc(label) + '</span><span class="ta-kv">' + value + '</span>' + (sub ? '<span class="ta-ks">' + sub + '</span>' : '') + '</' + (href ? 'a' : 'div') + '>'; };
-    var pending = S.subs.filter(function (q) { return q.league === l.slug && q.status === 'pending'; }).sort(function (a, b) { return (a.game_date + (a.game_time || '')).localeCompare(b.game_date + (b.game_time || '')); });
-    var night = (d.nights || []).filter(function (n) { return n.league === l.slug; })[0];
-    var teams = S.teams.filter(function (x) { return x.league === l.slug; });
-    var capsOf = function (tm) { return S.captains.filter(function (c) { return c.access.some(function (a) { return a.season_id === S.seasonId && a.team_ref === tm.id; }); }); };
-    var noCap = teams.filter(function (tm) { return !capsOf(tm).length; }).length;
-    var ages = [rule.min_age_m, rule.min_age_f, rule.min_age_g].some(function (v) { return v != null; }) ? t('ovAges', { m: rule.min_age_m == null ? '—' : rule.min_age_m, f: rule.min_age_f == null ? '—' : rule.min_age_f, g: rule.min_age_g == null ? '—' : rule.min_age_g }) : '';
-    var kpis = '<div class="ta-kpis">' + (on('subs') ? tile('ta-k-val' + (pending.length ? ' ta-k-hot' : ''), t('kToValidate'), String(pending.length), '', hrefL(l.slug, 'subs')) : '') +
-      (on('cal') ? tile('ta-k-night', t('kNextNight'), night ? esc(window.LDBuilder.day(ctx, night.date)) : '—', esc(night ? t('nightGames', { n: night.games }) : t('noNight')), hrefL(l.slug, 'cal')) : '') +
-      tile('ta-k-cap', t('tabTeams'), String(teams.length), !on('captains') ? '' : esc(noCap ? t('lgNoCap', { n: noCap }) : t('ovAllCaps')), hrefL(l.slug, 'teams')) +
-      tile('ta-k-miss', t('salaryCap'), esc(rule.salary_cap != null ? money(rule.salary_cap) : '—'), esc(ages || (rule.salary_cap == null ? t('ovNoRules') : '')), hrefL(l.slug, 'setup')) + '</div>';
-    var val = !on('subs') ? '' : '<section class="ta-panel"><h2 class="ta-ph">' + t('pToValidate') + '</h2>' +
-      (pending.length ? '<div class="bd-reqs">' + pending.map(function (q) { return window.LDBuilder.requestCard(q, ctx, subActions(q)); }).join('') + '</div>' : '<p class="note">' + t('noPending') + '</p>') +
-      '<p><a class="lnk" href="' + hrefL(l.slug, 'subs') + '">' + t('seeAllSubs') + '</a></p></section>';
-    var rows = teams.map(function (tm) {
-      var cs = capsOf(tm);
-      return '<tr><td class="ta-c-name">' + teamHead(tm) + (!on('captains') ? '' : '<span class="ta-ov-cap">' + (cs.length ? cs.map(function (c) { return '<a class="lnk" href="' + hrefCap(c.id) + '">' + esc(c.name) + '</a>'; }).join(', ') : esc(t('noCaptainTeam'))) + '</span>') + '</td></tr>';
-    }).join('');
-    var teamsP = '<section class="ta-panel"><h2 class="ta-ph">' + t('tabTeams') + '</h2>' + (rows ? '<div class="tbl-wrap"><table class="tbl ta-tbl ta-ovteams"><tbody>' + rows + '</tbody></table></div>' : '<p class="note">' + t('noTeamsLeague') + '</p>') +
-      '<p><a class="lnk" href="' + hrefL(l.slug, 'teams') + '">' + t('ovSeeTeams') + '</a></p></section>';
-    return '<h1 class="ph">' + esc(l.name) + '</h1>' + (leagueOff(l.slug) ? '<p class="note ta-offnote">' + t('leagueOffNote') + '</p>' : '') + (isDraft(l) ? '<p class="ta-btns"><a class="ta-btn" href="' + hrefL(l.slug, 'draft') + '">' + t('draftGo') + '</a></p>' : '') + kpis +
-      (val ? '<div class="ta-grid2"><div class="ta-col">' + val + '</div><div class="ta-col">' + teamsP + '</div></div>' : teamsP);
-  }
   /* ---------- The draft (admin/draft.js) and the import of a player list (admin/import.js), each a module mounted in the page ---------- */
   var draftCtx = function () {
     var l = leagueOf(S.league);
@@ -1231,7 +1068,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   function viewImport() { return curSeason() && leagueOf(S.league) ? '<div id="ta-import"></div>' : viewDraft(); }
   /* ---------- Calendar: the game nights of the league, each game with both teams' actual lineups ---------- */
   function viewCal() {
-    var head = '<h1 class="ph">' + t('tabCal') + '</h1><p class="lede">' + t('calLede') + '</p>' + scopeBar('league', editToggle()) +
+    var head = pageHead(t('tabCal'), editToggle()) +
       '<p class="ta-btns ta-ed"><button type="button" class="ta-btn ta-btn-sm" data-game-new>' + t('gameNew') + '</button><button type="button" class="ta-btn ta-btn-sm ta-ghost" data-games-import>' + t('importGames') + '</button></p>';
     var c = S.cal;
     if (!curSeason() || !leagueOf(S.league) || !c) return head;
@@ -1247,7 +1084,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   function viewSubs() {
     if (S.sub) return viewSubBuild();
     var s = curSeason(), l = leagueOf(S.league);
-    var head = '<h1 class="ph">' + t('tabSubs') + '</h1><p class="lede">' + t('subsLede') + '</p>' + scopeBar('league');
+    var head = pageHead(t('tabSubs'));
     if (!s || !l) return head;
     var mine = S.subs.filter(function (q) { return q.league === l.slug; });
     var list = mine.filter(function (q) { return !S.sf || q.status === S.sf; });
@@ -1259,10 +1096,11 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       '<section class="sec"><div class="controls">' + seg + '</div>' +
       (list.length ? '<div class="bd-reqs">' + list.map(function (q) { return window.LDBuilder.requestCard(q, builderCtx(), subActions(q)); }).join('') + '</div>' : '<p class="empty">' + t('noSubs') + '</p>') + '</section>';
   }
-  function viewAudit() {
-    var rows = S.audit.map(function (a) { return '<tr><td>' + esc(fmt(a.at)) + '</td><td>' + esc(a.actor_name || (a.actor_kind === 'system' ? t('system') : a.actor_kind + ':' + a.actor_id)) + '</td><td><code>' + esc(a.action) + '</code></td><td>' + esc(a.target || '') + '</td><td class="ta-detail">' + esc(a.detail || '') + '</td></tr>'; }).join('');
-    return '<h1 class="ph">' + t('audit') + '</h1><p class="lede">' + t('auditNote') + '</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + t('when') + '</th><th>' + t('who') + '</th><th>' + t('what') + '</th><th>' + t('target') + '</th><th>' + t('detail') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  function auditTable(list, short) {
+    return '<div class="tbl-wrap"><table class="tbl' + (short ? ' wk-t' : '') + '"><thead><tr><th>' + t('when') + '</th><th>' + t('who') + '</th><th>' + t('what') + '</th>' + (short ? '' : '<th>' + t('target') + '</th><th>' + t('detail') + '</th>') + '</tr></thead><tbody>' + list.map(function (a) {
+      return '<tr><td>' + esc(fmt(a.at)) + '</td><td>' + esc(a.actor_name || (a.actor_kind === 'system' ? t('system') : a.actor_kind + ':' + a.actor_id)) + '</td><td><code>' + esc(a.action) + '</code></td>' + (short ? '' : '<td>' + esc(a.target || '') + '</td><td class="ta-detail">' + esc(a.detail || '') + '</td>') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
+  function viewAudit() { return '<h1 class="ph">' + t('audit') + '</h1><p class="lede">' + t('auditNote') + '</p>' + auditTable(S.audit); }
 
   /* ---------- modals: every add and edit form ----------
    * S.modal = { kind, id?, team? }. One modal at a time; Escape, the backdrop or the close button closes it. */
@@ -1271,6 +1109,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   var btns = '<div class="ta-modal-f"><button type="button" class="lnk ta-linkbtn" data-act="close-modal">' + 'CANCEL' + '</button><button class="ta-btn" type="submit">' + 'SAVE' + '</button></div>';
   var footer = function (saveLabel) { return btns.replace('CANCEL', t('cancel')).replace('SAVE', saveLabel || t('save')); };
   function modalBody(m) {
+    var ml = m.kind === 'league' && leagueOf(m.league);
+    if (ml && curSeason()) return { title: t('tabLgSetup') + ' · ' + ml.short + ' · ' + curSeason().name, body: leagueSetup(ml, curSeason()), wide: true };
     var cap = m.id && S.captains.filter(function (c) { return c.id === m.id; })[0];
     var l = leagueOf(S.league);
     if (m.kind === 'cap-new') return { title: t('newCaptain'), body: '<form id="f-cap" class="ta-form ta-col">' +
@@ -1449,15 +1289,20 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   function modalHtml(msg) {
     var b = S.modal && modalBody(S.modal);
     if (!b) { S.modal = null; return ''; }
-    return '<div class="ta-modal-back" data-act="close-modal"></div><div class="ta-modal" role="dialog" aria-modal="true" aria-labelledby="ta-mt">' +
+    return '<div class="ta-modal-back" data-act="close-modal"></div><div class="ta-modal' + (b.wide ? ' wk-wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="ta-mt">' +
       '<div class="ta-modal-h"><h2 id="ta-mt">' + esc(b.title) + '</h2><button type="button" class="ta-x" data-act="close-modal" aria-label="' + esc(t('close')) + '">×</button></div>' + msg + b.body + '</div>';
   }
+  /* A form opened from the settings of a league goes back to them when it closes. */
   function openModal(m) {
+    if (S.modal && S.modal.kind === 'league') m.back = S.modal;
     S.modal = m; S.msg = null; render();
     var f = $('#modal .ta-modal input:not([type=hidden]), #modal .ta-modal select'); if (f) f.focus();
   }
 
-  /* The bottom tab bar (below 900 px, like the public site): five tabs and "Plus" (Configuration, the action log). */
+  function closeModal() { S.modal = (S.modal && S.modal.back) || null; S.msg = null; }
+  function openLeague(slug) { S.modal = { kind: 'league', league: slug }; S.msg = null; return refresh(); }
+
+  /* The bottom tab bar (below 900 px, like the public site): the five places of the global bar. */
   var TAB_ICONS = {
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     teams: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
@@ -1475,26 +1320,13 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   TAB_ICONS.pay = '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>';
   TAB_ICONS.valider = '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>';
   TAB_ICONS.lgsetup = '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>';
-  /* The tabs of the current level: in the top bar on a computer, in the bottom bar on a phone. */
-  var navTab = function () { return { captain: 'config', caps: 'config', refresh: 'config', person: 'players', req: 'valider', 'import': isDraft(leagueOf(S.league)) ? 'draft' : 'teams' }[S.tab] || S.tab; };
-  var pendAll = function () { return Object.keys(S.pending).reduce(function (a, k) { return a + S.pending[k]; }, 0); };
-  function levelTabs() {
-    var mk = function (k, label, href, icon, cnt) { return { k: k, label: t(label), href: href, icon: icon || k, cnt: cnt || 0 }; };
-    if (S.level === 'league') return [mk('overview', 'tabOverview', hrefL(S.league)), isDraft(leagueOf(S.league)) && mk('draft', 'tabDraft', hrefL(S.league, 'draft'), 'draft'), on('cal') && mk('cal', 'tabCal', hrefL(S.league, 'cal')),
-      mk('teams', 'tabTeams', hrefL(S.league, 'teams')), on('subs') && mk('subs', 'tabSubs', hrefL(S.league, 'subs'), 'subs', S.pending[S.league]), on('pay') && mk('pay', 'tabPay', hrefL(S.league, 'pay'), 'pay'), mk('setup', 'tabLgSetup', hrefL(S.league, 'setup'), 'lgsetup')].filter(Boolean);
-    if (S.level === 'section') return [mk('players', 'tabPlayers', hrefS(S.section))];
-    var pend = Object.keys(S.pending).reduce(function (a, k) { return a + S.pending[k]; }, 0);
-    return [mk('home', 'tabHome', hrefTop('home')), on('subs') && mk('valider', 'tabValider', '#/valider', 'valider', pend), mk('config', 'tabSetup', hrefTop('config'), 'config'), mk('audit', 'tabAudit', hrefTop('audit'), 'audit')].filter(Boolean);
-  }
-  function renderTabbar(tabs) {
+  /* The five places of the global bar, at the bottom of the screen on a phone. */
+  function renderTabbar() {
     var bar = $('#tabbar'), more = $('#more');
     if (!bar) return;
-    var on = !!S.me && tabs.length > 1;
-    document.documentElement.classList.toggle('ta-has-tabbar', on);
+    document.documentElement.classList.toggle('ta-has-tabbar', !!S.me);
     if (more) { more.innerHTML = ''; more.hidden = true; }
-    bar.innerHTML = on ? tabs.map(function (x) {
-      return '<a href="' + x.href + '"' + (navTab() === x.k ? ' aria-current="page"' : '') + '>' + tabIcon(x.icon) + '<span>' + esc(x.label) + '</span>' + (x.cnt ? '<b class="ta-tbcnt">' + x.cnt + '</b>' : '') + '</a>';
-    }).join('') : '';
+    bar.innerHTML = S.me ? P.navHtml(tabIcon) : '';
   }
   /* The online demo: a slim bar fixed at the bottom, always visible (before and after sign-in). */
   function demoBar(on) {
@@ -1508,7 +1340,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   var ACCT_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.8-3.8 3.6-5.8 7.2-5.8s6.4 2 7.2 5.8"/></svg>';
   function acctMenu(who) {
     return '<details class="ta-acct" id="ta-acct"><summary class="ta-acct-btn" aria-label="' + esc(t('account')) + '" title="' + esc(t('account')) + '">' + ACCT_ICON + '</summary><div class="ta-acct-pop">' +
-      (who ? '<p class="ta-acct-who">' + esc(who) + '</p>' : '') + (S.me && S.seasons.length ? '<div class="ta-acct-season">' + seasonSelect() + '</div>' : '') +
+      (who ? '<p class="ta-acct-who">' + esc(who) + '</p>' : '') +
       '<button type="button" class="ta-acct-i" data-act="lang">' + esc(t('lang')) + '</button>' +
       (S.me ? '<button type="button" class="ta-acct-i" data-act="logout">' + esc(t('signOut')) + '</button>' : '') + '</div></details>';
   }
@@ -1516,25 +1348,26 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   document.addEventListener('keydown', function (e) { var m = document.getElementById('ta-acct'); if (e.key === 'Escape' && m) m.open = false; });
   function render() {
     document.documentElement.lang = lang;
-    var tabs = S.me ? levelTabs() : [];
-    renderTabbar(tabs);
-    $('#top').innerHTML = '<div class="wrap top-in sec-top"><a class="brand" href="#/"><span><b>LDHML <i>Admin</i></b></span></a>' +
-      (S.me ? '<nav class="nav" aria-label="' + esc(t('navLabel')) + '">' + tabs.map(function (x) { return '<a href="' + x.href + '"' + (navTab() === x.k ? ' aria-current="page"' : '') + '>' + esc(x.label) + (x.cnt ? ' (' + x.cnt + ')' : '') + '</a>'; }).join('') + '</nav>' : '') +
-      '<div class="ta-tools">' + (S.me && pendAll() ? '<a class="ta-pill" href="#/valider" title="' + esc(t('tabValider')) + '"><b>' + pendAll() + '</b> <span class="ta-long">' + esc(t('pillValider')) + '</span><span class="ta-short">✓</span></a>' : '') +
-      acctMenu(S.me ? S.me.email : '') + '</div></div>';
+    renderTabbar();
+    S.ro = !!(curSeason() && curSeason().status === 'archived');
     var msg = S.msg ? '<p class="ta-msg ta-' + S.msg.kind + '" role="' + (S.msg.kind === 'err' ? 'alert' : 'status') + '">' + esc(S.msg.text) + '</p>' : '';
-    var views = { home: viewHome, valider: viewValider, req: viewReq, config: viewConfig, caps: viewCaps, refresh: viewRefresh, captain: viewCaptain, person: viewPerson, audit: viewAudit, players: viewPlayers, overview: viewOverview, cal: viewCal, subs: viewSubs, teams: viewTeams, pay: viewPay, setup: viewLgSetup, draft: viewDraft, 'import': viewImport };
+    var views = { home: P.home, leagues: P.leagues, seasons: P.seasons, config: P.manage, valider: viewValider, req: viewReq, caps: viewCaps, refresh: viewRefresh, captain: viewCaptain, person: viewPerson, audit: viewAudit, players: viewPlayers, cal: viewCal, subs: viewSubs, teams: viewTeams, pay: viewPay, draft: viewDraft, 'import': viewImport };
+    /* the bars change only when what they show changes: the search keeps its text and its focus */
+    var top = P.topHtml(acctMenu(S.me ? S.me.email : '')), ctx = P.ctxHtml();
+    if (barHtml[0] !== top) { $('#top').innerHTML = top; barHtml[0] = top; }
+    if (barHtml[1] !== ctx) { $('#ctx').innerHTML = ctx; barHtml[1] = ctx; }
     /* A message about a modal's form shows in the modal. */
     var lastY = $('.ta-last') ? $('.ta-last').scrollTop : 0, inPanel = S.lastOpen && S.last && S.tab === 'teams';   // its message shows in the panel
-    $('#main').innerHTML = (S.modal || inPanel ? '' : msg) + (!S.me ? viewLogin() : contextBar() + (views[S.tab] || viewHome)());
+    $('#main').innerHTML = (S.modal || inPanel ? '' : msg) + (!S.me ? viewLogin() : (views[S.tab] || P.home)());
     if ($('.ta-last')) $('.ta-last').scrollTop = lastY;
     document.documentElement.classList.toggle('ta-last-open', !!$('.ta-last'));   // a phone: the page behind does not move
     if (!S.booting) $('#main').setAttribute('data-ready', '1');   // shared/guard.js: the page started
-    var archived = !!(S.me && curSeason() && curSeason().status === 'archived' && S.tab !== 'audit');
+    var archived = !!(S.me && curSeason() && curSeason().status === 'archived' && ['audit', 'config', 'seasons', 'caps', 'captain', 'refresh'].indexOf(S.tab) < 0);
     $('#main').classList.toggle('ta-editing', !!(S.me && S.edit && !archived && ['teams', 'players', 'cal'].indexOf(S.tab) >= 0));
     $('#main').classList.toggle('ta-archived', archived);
     demoBar(S.demoMode || (S.me && S.me.demo));
     if (archived && !S.modal) $('#main').insertAdjacentHTML('afterbegin', '<p class="ta-msg ta-arch" role="status">' + esc(t('archivedBanner')) + '</p>');
+    $('#modal').classList.toggle('ta-archived', S.ro && !!S.modal && S.modal.kind === 'league');
     $('#modal').innerHTML = S.me && S.modal ? modalHtml(msg) : '';
     document.documentElement.classList.toggle('ta-modal-open', !!(S.me && S.modal));
     if (S.me && S.sub && S.tab === 'subs') window.LDBuilder.mount($('#ta-builder'), S.sub, builderCtx());
@@ -1543,11 +1376,12 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     if (S.me && $('#ta-import')) window.LDImport.mount($('#ta-import'), draftCtx());
     $('#foot').innerHTML = '<p>' + t('foot') + '</p>';
     document.title = 'LDHML | ' + t('title');
+    P.afterRender();
   }
 
   /* ---------- data ---------- */
   function load() {
-    return Promise.all([api('/seasons'), api('/captains'), S.tab === 'audit' ? api('/audit') : Promise.resolve(null), api('/features')]).then(function (rs) {
+    return Promise.all([api('/seasons'), api('/captains'), S.tab === 'audit' || S.tab === 'config' ? api('/audit') : Promise.resolve(null), api('/features')]).then(function (rs) {
       if (rs[0].status === 401) { S.me = null; S.step = 'email'; S.modal = null; say('err', t('e_session')); return; }
       S.seasons = rs[0].data.seasons || [];
       S.captains = rs[1].data.captains || [];
@@ -1560,22 +1394,24 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       }
       keepSeason();
       fixScope();
-      var more = [];
+      if (S.level === 'league' && S.tab === 'overview') S.tab = P.firstTab();
+      var more = [], set = !!(S.modal && (S.modal.kind === 'league' || S.modal.back));   // the settings of a league are open
       if (S.seasonId) more.push(api('/rules?season=' + S.seasonId).then(function (r) { S.rules = r.data.rules || []; }));
       if (S.seasonId) more.push(api('/replacements/pending?season=' + S.seasonId).then(function (r) { S.pending = on('subs') ? r.data.counts || {} : {}; }));
       if (S.seasonId && S.tab === 'cal' && S.league) more.push(api('/lineups?season=' + S.seasonId + '&league=' + encodeURIComponent(S.league) + (S.calDate ? '&date=' + S.calDate : '')).then(function (r) { S.cal = r.ok ? r.data : null; if (S.cal) S.calDate = S.cal.date; }));
-      if (S.seasonId && (S.tab === 'home' || S.tab === 'overview')) more.push(api('/dashboard?season=' + S.seasonId).then(function (r) { S.dash = r.ok ? r.data : null; }));
-      if (S.seasonId && (['subs', 'home', 'overview', 'valider'].indexOf(S.tab) >= 0 || (S.tab === 'teams' && S.teamId))) more.push(api('/replacements?season=' + S.seasonId).then(function (r) { S.subs = r.data.replacements || []; }));
+      if (S.seasonId && (S.tab === 'home' || S.tab === 'leagues')) more.push(api('/dashboard?season=' + S.seasonId).then(function (r) { S.dash = r.ok ? r.data : null; S.counts = r.ok ? r.data.counts : []; }));
+      if (S.seasonId && S.level === 'league') more.push(api('/dashboard?only=counts&season=' + S.seasonId).then(function (r) { S.counts = r.ok ? r.data.counts : []; }));
+      if (S.seasonId && (['subs', 'home', 'valider'].indexOf(S.tab) >= 0 || (S.tab === 'teams' && S.teamId))) more.push(api('/replacements?season=' + S.seasonId).then(function (r) { S.subs = r.data.replacements || []; }));
       if (S.tab === 'refresh' && S.me && S.me.super && !(S.rf && S.rf.running)) more.push(loadRefreshBase());
-      if (S.tab === 'config') more.push(api('/champions').then(function (r) { S.champs = r.ok ? r.data : null; }));
+      if (S.tab === 'leagues' || S.tab === 'seasons' || set) more.push(api('/champions').then(function (r) { S.champs = r.ok ? r.data : null; }));
       if (S.tab === 'config' && S.me && S.me.super) more.push(api('/admins').then(function (r) { S.admins = r.ok ? r.data.admins : []; }));
       if (S.tab === 'req' && S.reqId) more.push(api('/replacements?id=' + S.reqId).then(function (r) { S.req = r.ok ? (r.data.replacements || [])[0] || null : null; S.reqMissing = !S.req; }));
       if (S.tab === 'person' && S.personId) more.push(api('/people/' + S.personId).then(function (r) { S.person = r.ok ? r.data : null; S.personMissing = !r.ok; }));
       if (S.seasonId && S.tab === 'pay' && S.league) more.push(api('/payments?season=' + S.seasonId + '&league=' + encodeURIComponent(S.league)).then(function (r) { S.pay = r.ok ? r.data : null; }));
-      if (S.tab === 'setup' || S.tab === 'pay') more.push(api('/league-prices').then(function (r) { S.prices = r.ok ? r.data.prices : []; S.defaultPrice = r.ok ? r.data.default_price : null; }));
+      if (set || S.tab === 'pay') more.push(api('/league-prices').then(function (r) { S.prices = r.ok ? r.data.prices : []; S.defaultPrice = r.ok ? r.data.default_price : null; }));
       if (S.tab === 'teams' && S.teamId) more.push(api('/lineups?team=' + S.teamId).then(function (r) { S.teamSched = r.ok ? r.data : null; }));
       if (S.tab === 'captain' && S.capId) more.push(api('/captains/' + S.capId).then(function (r) { S.cap = r.ok ? r.data : null; S.capMissing = !r.ok; }));
-      if (S.seasonId && ['teams', 'setup', 'subs', 'cal', 'overview', 'config', 'captain'].indexOf(S.tab) >= 0) more.push(api('/teams?season=' + S.seasonId).then(function (r) { S.teams = r.data.teams || []; S.rules = r.data.rules || []; S.teamsLoaded = true; }));
+      if (S.seasonId && (set || ['teams', 'subs', 'cal', 'captain'].indexOf(S.tab) >= 0)) more.push(api('/teams?season=' + S.seasonId).then(function (r) { S.teams = r.data.teams || []; S.rules = r.data.rules || []; S.teamsLoaded = true; }));
       if (S.seasonId && S.section && ['players', 'teams', 'person'].indexOf(S.tab) >= 0) more.push(api('/people?season=' + S.seasonId + '&section=' + S.section).then(function (r) { S.players = r.data.players || []; }));
       var suLg = S.tab === 'teams' && S.league && leagueOf(S.league);
       if (S.seasonId && suLg && suLg.section === 'draft') more.push(api('/league-players?season=' + S.seasonId + '&league=' + encodeURIComponent(S.league)).then(function (r) { S.signups = r.ok ? Object.assign({ league: S.league }, r.data) : null; }));
@@ -1583,9 +1419,9 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       return Promise.all(more).then(loadLast);
     });
   }
-  var refresh = function () { return load().then(render); };
+  var refresh = function () { return load().then(function () { if (!P.hold()) render(); }); };   // a cell being edited is never taken away
   function done(r, okText) {
-    if (r.ok) { S.modal = null; say('ok', okText || t('saved')); return refresh(); }
+    if (r.ok) { if (!(S.modal && S.modal.kind === 'league')) closeModal(); say('ok', okText || t('saved')); S.find = null; return refresh(); }   // the settings of a league stay open
     if (r.status === 401) { S.me = null; S.step = 'email'; S.modal = null; }
     say('err', errMsg(r)); render();
   }
@@ -1686,7 +1522,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
         plan_price: numOrNull(v('plan_price')), plan_seasons: numOrNull(v('plan_seasons')) }).then(function (r) { done(r, r.ok && r.data.filled ? t('priceFilled', { n: r.data.filled }) : null); });
     } else if (f.hasAttribute('data-rules')) {
       api('/rules', 'POST', { season_id: S.seasonId, league: f.getAttribute('data-rules'), salary_cap: numOrNull(v('salary_cap')), min_age_m: numOrNull(v('min_age_m')),
-        min_age_f: numOrNull(v('min_age_f')), min_age_g: numOrNull(v('min_age_g')), team_m: numOrNull(v('team_m')), team_f: numOrNull(v('team_f')), age_on: v('age_on') || null, notes: v('notes') || null }).then(function (r) { done(r); });
+        min_age_f: numOrNull(v('min_age_f')), min_age_g: numOrNull(v('min_age_g')), team_m: numOrNull(v('team_m')), team_f: numOrNull(v('team_f')), age_on: v('age_on') || null, notes: v('notes') || null }).then(function (r) { if (r.ok) S.modal = null; done(r); });
     }
   });
   document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'ta-accounts') S.accountsOpen = e.target.open; if (e.target && e.target.id === 'ta-su') S.suOpen = e.target.open; if (e.target && e.target.classList && e.target.classList.contains('ta-filt')) S.filtOpen = e.target.open; }, true);
@@ -1705,12 +1541,14 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   document.addEventListener('change', function (e) {
     if (e.target.hasAttribute && e.target.hasAttribute('data-cqlg')) { S.cqLg = e.target.value; render(); return; }
     if (e.target.id === 'ta-last-team') { S.lastTeam = e.target.value; S.msg = null; render(); var lt = $('#ta-last-team'); if (lt) lt.focus(); return; }
-    if (e.target.id === 'ta-season') { S.seasonId = Number(e.target.value); S.msg = null; refresh(); }
     if (e.target.hasAttribute && e.target.hasAttribute('data-champ')) {
-      api('/champions', 'POST', { league: e.target.getAttribute('data-champ'), team_id: e.target.value }).then(function (r) { done(r, r.ok ? t(r.data.commit ? 'chPublished' : 'chSavedOnly') : null); });
+      P.saveChamp(S.seasonId, e.target.getAttribute('data-champ'), e.target.value).then(function (r) { done(r, r.text); });
     }
     if (e.target.hasAttribute && e.target.hasAttribute('data-league-on')) {
-      api('/season-leagues', 'POST', { season_id: S.seasonId, league: e.target.getAttribute('data-league-on'), enabled: e.target.checked }).then(function (r) { done(r); });
+      api('/season-leagues', 'POST', { season_id: S.seasonId, league: e.target.getAttribute('data-league-on'), enabled: e.target.checked }).then(function (r) {
+        if (S.modal || !r.ok) { done(r); return; }
+        P.toast(t('saved')); refresh();   // from the Ligues table: the page does not move
+      });
     }
   });
   document.addEventListener('click', function (e) { var mo = $('#more'); if (mo && !mo.hidden && !(e.target.closest && e.target.closest('#more,[data-act="more"]'))) { mo.hidden = true; var mb = document.querySelector('[data-act="more"]'); if (mb) mb.setAttribute('aria-expanded', 'false'); } }, true);
@@ -1729,11 +1567,10 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     api('/features', 'POST', { key: x.getAttribute('data-feature'), enabled: x.checked }).then(function (r) { done(r); });
   });
   window.addEventListener('beforeunload', function (e) { if (S.rf && S.rf.running) { e.preventDefault(); e.returnValue = ''; } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.modal) { S.modal = null; S.msg = null; render(); } if (e.key === 'Escape' && $('#ta-ctx')) $('#ta-ctx').open = false; });
-  document.addEventListener('click', function (e) { var c = $('#ta-ctx'); if (c && c.open && !(e.target.closest && e.target.closest('#ta-ctx'))) c.open = false; }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.modal) { closeModal(); render(); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-act],[data-last-open],[data-last-close],[data-last-go],[data-last-do],[data-lg-on],[data-roster-cap],[data-revoke],[data-disable],[data-enable],[data-delete-cap],[data-delete-season],[data-edit-cap],[data-access-cap],[data-access-team],' +
-      '[data-payf],[data-pay-add],[data-pay-open],[data-pay-del],[data-ins-plan],[data-ins-single],[data-plg],[data-plf],[data-cf],[data-season-live],[data-edit-person-btn],[data-del-list],[data-del-person],[data-roster-remove],[data-edit-team-btn],[data-del-team],[data-team-new],[data-import-league],[data-sub-team],[data-sf],[data-decide],[data-cancel-req],[data-psort],[data-pfsex],[data-pfmiss],[data-pfpos],[data-cal-date],[data-sub-game],[data-home-cal],[data-home-teams],[data-home-miss],[data-home-accounts],[data-edit-season],[data-games-import],[data-game-new],[data-game-edit],[data-game-del],[data-su-del],[data-adm-edit],[data-adm-disable],[data-adm-enable],[data-adm-del]');
+      '[data-payf],[data-pay-add],[data-pay-open],[data-pay-del],[data-ins-plan],[data-ins-single],[data-plg],[data-plf],[data-cf],[data-edit-person-btn],[data-del-list],[data-del-person],[data-roster-remove],[data-edit-team-btn],[data-del-team],[data-team-new],[data-import-league],[data-sub-team],[data-sf],[data-decide],[data-cancel-req],[data-psort],[data-pfsex],[data-pfmiss],[data-pfpos],[data-cal-date],[data-sub-game],[data-home-miss],[data-edit-season],[data-games-import],[data-game-new],[data-game-edit],[data-game-del],[data-su-del],[data-adm-edit],[data-adm-disable],[data-adm-enable],[data-adm-del]');
     if (!b) return;
     var act = b.getAttribute('data-act'), nm = b.getAttribute('data-name');
     var num = function (a) { return Number(b.getAttribute(a)); };
@@ -1741,17 +1578,12 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     if (act === 'lang') { lang = lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('ldhml-lang', lang); } catch (err) { /* ignore */ } render(); return; }
     if (act === 'other-email') { S.step = 'email'; S.devCode = ''; S.magic = ''; S.msg = null; render(); return; }
     if (act === 'logout') { api('/logout', 'POST', {}).then(function () { S.me = null; S.step = 'email'; S.msg = null; S.modal = null; render(); }); return; }
-    if (act === 'close-modal') { S.modal = null; S.msg = null; render(); return; }
+    if (act === 'close-modal') { closeModal(); render(); return; }
     if (act === 'edit-toggle') { S.edit = !S.edit; S.msg = null; render(); return; }
     /* home: each item opens the place to act, in the right scope */
-    var goScope = function (slug, tab) { location.hash = hrefL(slug, tab); };
-    if (b.hasAttribute('data-home-cal')) { var hc = b.getAttribute('data-home-cal').split(':'); location.hash = hrefL(hc[0], 'cal') + '/' + hc[1]; return; }
-    if (b.hasAttribute('data-home-teams')) { goScope(b.getAttribute('data-home-teams'), 'teams'); return; }
     if (b.hasAttribute('data-home-miss')) { var hm = b.getAttribute('data-home-miss').split(':'); S.plf = ''; S.pf.miss = hm[1]; location.hash = hrefS(hm[0]); return; }
-    if (b.hasAttribute('data-home-accounts')) { location.hash = '#/config/captains/never'; return; }
     /* scope */
     if (b.hasAttribute('data-cf')) { S.cf = b.getAttribute('data-cf'); render(); return; }
-    if (b.hasAttribute('data-season-live')) { S.seasonId = num('data-season-live'); S.msg = null; refresh(); return; }
     if (b.hasAttribute('data-plg')) { S.plLeague = b.getAttribute('data-plg'); render(); return; }
     if (b.hasAttribute('data-cal-date')) { location.hash = hrefL(S.league, 'cal') + '/' + b.getAttribute('data-cal-date'); return; }
     if (b.hasAttribute('data-sub-game')) { var sg = b.getAttribute('data-sub-game').split(':'); S.subFrom = location.hash; location.hash = hrefL(S.league, 'subs') + '/new/' + sg[0] + '/' + sg[1]; return; }
@@ -1782,7 +1614,11 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     if (b.hasAttribute('data-team-new')) { openModal({ kind: 'team-new', league: b.getAttribute('data-team-new') }); return; }
     if (b.hasAttribute('data-last-open')) { S.lastOpen = !S.lastOpen; S.edit = S.lastOpen || S.edit; S.msg = null; refresh(); return; }   // with the controls of the teams beside it
     if (b.hasAttribute('data-last-close')) { S.lastOpen = false; S.msg = null; refresh(); return; }
-    if (b.hasAttribute('data-last-go')) { S.lastNext = true; location.hash = hrefL(S.league, 'teams'); return; }
+    if (b.hasAttribute('data-last-go')) {
+      var lh = hrefL(b.getAttribute('data-last-go'), 'teams');
+      if (location.hash === lh) { S.modal = null; S.msg = null; S.lastOpen = S.edit = true; refresh(); } else { S.lastNext = true; location.hash = lh; }
+      return;
+    }
     if (b.hasAttribute('data-last-do')) { b.disabled = true; lastDo(b.getAttribute('data-last-do'), Number(b.getAttribute('data-id'))); return; }
     if (b.hasAttribute('data-lg-on')) { api('/season-leagues', 'POST', { season_id: S.seasonId, league: S.league, enabled: b.getAttribute('data-lg-on') === '1' }).then(function (r) { done(r); }); return; }
     if (b.hasAttribute('data-roster-cap')) { api('/rosters/' + b.getAttribute('data-roster-cap') + '/captain', 'POST', { on: b.getAttribute('aria-pressed') !== 'true' }).then(function (r) { done(r); }); return; }
@@ -1820,7 +1656,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     if (b.hasAttribute('data-roster-remove')) { if (window.confirm(t('confirmRemoveRoster', { n: nm }))) api('/rosters/' + b.getAttribute('data-roster-remove') + '/remove', 'POST', {}).then(function (r) { done(r); }); return; }
     if (b.hasAttribute('data-del-team')) { if (window.confirm(t('confirmDeleteTeam', { n: nm }))) api('/teams/' + b.getAttribute('data-del-team') + '/delete', 'POST', {}).then(function (r) { done(r, t('deleted')); }); return; }
   });
-  /* Routes (the context first): #/ (home), #/config, #/audit; #/<section> (its players); #/<section>/<league>[/<tab>];
+  /* Routes: #/ (home), #/ligues, #/joueurs, #/saisons, #/gestion, #/audit; #/<section> (its players); #/<section>/<league>[/<tab>]
+   * (no tab: what is useful now; /setup: the settings over it; /players/free: with no team);
    * #/<section>/<league>/subs/new[/<team id>[/<game id>]] for the builder page (a game from the calendar starts at step 2).
    * Old links (#teams, #cal, #subs/new/…, #players, #setup…) still work, in the remembered section or league. */
   function route() {
@@ -1833,22 +1670,26 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     else if (p0 === 'config' && parts[1] === 'refresh') { S.level = 'ldhml'; S.tab = 'refresh'; }
     else if (p0 === 'config' && parts[1] === 'captains') { S.level = 'ldhml'; S.tab = 'caps'; S.cf = CAP_FILTERS.some(function (x) { return x[0] === (parts[2] || ''); }) ? parts[2] || '' : ''; }
     else if (p0 === 'config' && parts[1] === 'captain') { S.level = 'ldhml'; S.tab = 'captain'; if (S.capId !== Number(parts[2])) S.cap = null; S.capId = Number(parts[2]) || 0; }
-    else if (TOP_TABS.indexOf(p0) >= 0) { S.level = 'ldhml'; S.tab = p0; }
+    else if (TOP_TABS[p0]) { S.level = 'ldhml'; S.tab = TOP_TABS[p0]; }
+    else if (p0 === 'joueurs') { S.level = 'section'; S.tab = 'players'; }
     else if (sec) {
       S.section = sec.key;
       var lg = parts[1] && S.data.leagues.filter(function (l) { return l.section === sec.key && (l.path === parts[1] || l.slug === parts[1]); })[0];
       if (!lg) { S.level = 'section'; S.tab = parts[1] === 'players' && Number(parts[2]) ? 'person' : 'players'; if (S.tab === 'person' && S.personId !== Number(parts[2])) { S.person = null; S.personId = Number(parts[2]); } }
       else {
         S.level = 'league'; S.league = lg.slug; S.tab = LEAGUE_TABS.indexOf(parts[2]) >= 0 && (parts[2] !== 'draft' || isDraft(lg)) ? parts[2] : 'overview';
+        if (S.tab === 'players') { S.plLeague = lg.slug; S.plf = parts[3] === 'free' ? 'free' : ''; }
         if (S.tab === 'subs' && parts[3] === 'new') sub = parts.slice(4);
         S.teamId = S.tab === 'teams' ? Number(parts[3]) || null : null;
         if (S.tab === 'cal' && parts[3] && parts[3].length === 10 && parts[3].charAt(4) === '-') S.calDate = parts[3];
       }
     } else if (LEGACY[p0]) {   // an old link: the same page, in the remembered context
-      S.tab = LEGACY[p0]; S.level = TOP_TABS.indexOf(S.tab) >= 0 ? 'ldhml' : S.tab === 'players' ? 'section' : 'league';
+      S.tab = LEGACY[p0]; S.level = ['home', 'audit', 'config', 'seasons'].indexOf(S.tab) >= 0 ? 'ldhml' : S.tab === 'players' ? 'section' : 'league';
       if (S.tab === 'subs' && parts[1] === 'new') sub = parts.slice(2);
     } else { S.level = 'ldhml'; S.tab = 'home'; }
     if (S.level + ':' + S.tab !== before) S.edit = false;   // edit mode never follows to another page
+    if (before === 'league:players' && S.level === 'section') S.plf = '';
+    if (S.level === 'league' && S.tab === 'setup') { S.wantSet = true; S.tab = 'overview'; }
     if (S.level === 'league') saveScope();
     if (sub) {
       var team = Number(sub[0]) || null, key = sub.join('/');
@@ -1856,14 +1697,27 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       S.sub.pick = !team;
     } else S.sub = null;
   }
+  /* An address that ends with /setup opens the settings of the league over its page; the address then becomes the page's. */
+  function wantSettings() {
+    if (!S.wantSet || !leagueOf(S.league)) return;
+    S.wantSet = false; S.modal = { kind: 'league', league: S.league };
+    history.replaceState(history.state, '', hrefL(S.league));
+  }
   window.addEventListener('hashchange', function () {
     var y = window.LDScroll.route();   // a new page at the top; Back returns to the place left (shared/scroll.js)
     if ($('#more')) $('#more').hidden = true;
     route();
-    S.msg = S.flash; S.flash = null; S.modal = null;
+    S.msg = S.flash; S.flash = null; S.modal = null; wantSettings();
     if (S.lastNext) { S.lastNext = false; S.lastOpen = S.edit = true; }   // from the league's settings
     if (S.me) refresh().then(function () { window.LDScroll.to(y); }); else { render(); window.LDScroll.to(y); }
   });
+
+  /* ---------- the frame and the pages of the season (admin/pages.js) ---------- */
+  var barHtml = [null, null];
+  P = window.LDPages({ S: S, t: t, esc: esc, lang: function () { return lang; }, strings: function (m) { Object.keys(m).forEach(function (k) { Object.keys(m[k]).forEach(function (n) { STR[k][n] = m[k][n]; }); }); },
+    api: api, errMsg: errMsg, on: on, isDraft: isDraft, season: curSeason, leagueOf: leagueOf, leagueOff: leagueOff, leagueOnly: leagueOnly, secOf: secOf, nameOf: nameOf, money: money, seqText: seqText, seqValue: seqValue,
+    hrefL: hrefL, hrefS: hrefS, hrefP: hrefP, hrefTeam: hrefTeam, builderCtx: builderCtx, withLogo: withLogo, auditTable: auditTable, openLeague: openLeague, render: render, refresh: refresh,
+    panels: { admins: adminsPanel, features: featuresPanel, refresh: refreshSummary, captains: captainsSummary } });
 
   /* ---------- start ---------- */
   /* The sign-in link of the email (#connexion=<code>-<email>, src/email.js): the form opens filled in, one click on
@@ -1879,7 +1733,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   Promise.all([fetch('/data/season.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), api('/me'),
     fetch('/api/public/season').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (rs) {
     S.booting = false; S.data = rs[0]; S.demoMode = !!(rs[2] && rs[2].demo); S.sim = rs[2] && rs[2].simulated || null; S.urls = rs[2] && rs[2].urls || {};   // the demo's simulated date (src/clock.js)
-    route(); fixScope();
+    route(); fixScope(); wantSettings();
     if (rs[1].ok) { S.me = rs[1].data.admin; return refresh(); }
     render();
   }).catch(function () { S.booting = false; say('err', t('e_net')); render(); });

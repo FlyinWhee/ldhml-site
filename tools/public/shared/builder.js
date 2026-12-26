@@ -41,7 +41,7 @@
       fits: 'admissible', noTeam: 'sans équipe', nAbsent: '{n} absent(s)', nSubs: '{n} remplaçant(s)', changeTeam: 'Changer d’équipe',
       sameSex: 'remplaçant du même sexe',
       ldAbsent: 'Absents', ldFor: 'remplace {n}', ldCounts: '{s} joueurs · {g} gardien(s)', ldPay: 'masse {a} / {c}', ldPayNoCap: 'masse {a}',
-      sxM: 'H', sxF: 'F', ldNone: 'Aucun remplacement.', ldMissing: 'Équipe pas encore dans les outils (Configuration).', ldFull: 'Alignement régulier, aucun absent.', ldG: 'G', ldGoalieTitle: 'Gardien',
+      sxM: 'H', sxF: 'F', ldNone: 'Aucun remplacement.', ldMissing: 'Équipe pas encore dans les outils (Réglages de la ligue).', ldFull: 'Alignement régulier, aucun absent.', ldG: 'G', ldGoalieTitle: 'Gardien',
       guestBtn: 'Joueur hors-ligue…', guestLegend: 'Joueur hors-ligue (pas sur la liste)', guestName: 'Nom', guestSex: 'Sexe', sexM: 'Homme', sexF: 'Femme',
       guestAge: 'Âge (facultatif)', guestNid: 'No NBHPA (facultatif)', guestUse: 'Utiliser ce joueur',
       guestHint: 'Un joueur hors-ligue rend le remplacement non conforme : une note est requise, l’administration décide. Même sexe que {a}.',
@@ -92,7 +92,7 @@
       fits: 'eligible', noTeam: 'no team', nAbsent: '{n} absent', nSubs: '{n} replacement(s)', changeTeam: 'Change team',
       sameSex: 'replacement of the same sex',
       ldAbsent: 'Absent', ldFor: 'replaces {n}', ldCounts: '{s} skaters · {g} goalie(s)', ldPay: 'payroll {a} / {c}', ldPayNoCap: 'payroll {a}',
-      sxM: 'M', sxF: 'W', ldNone: 'No replacement.', ldMissing: 'Team not in the tools yet (Setup).', ldFull: 'Regular roster, nobody absent.', ldG: 'G', ldGoalieTitle: 'Goalie',
+      sxM: 'M', sxF: 'W', ldNone: 'No replacement.', ldMissing: 'Team not in the tools yet (League settings).', ldFull: 'Regular roster, nobody absent.', ldG: 'G', ldGoalieTitle: 'Goalie',
       guestBtn: 'Player not on the list…', guestLegend: 'Player not on the list', guestName: 'Name', guestSex: 'Sex', sexM: 'Man', sexF: 'Woman',
       guestAge: 'Age (optional)', guestNid: 'NBHPA no. (optional)', guestUse: 'Use this player',
       guestHint: 'A player not on the list makes the replacement non-conforming: a note is required, the admins decide. Same sex as {a}.',
@@ -223,6 +223,12 @@
   /* ---------- a request: the same compact card in the queue, the history and the captain's list ----------
    * Header: (team) game, status (result). One line per replacement. Then only the problems, in words; every check in a fold. */
   var leagueTag = function (ctx, slug) { var l = leagueOf(ctx, slug); return l ? window.LDLook.leagueBadge({ slug: l.slug, short: l.short, name: l.name, logo: l.logo }, { href: ctx.leagueHref ? ctx.leagueHref(slug) : home(ctx, l), title: l.name, theme: l.theme }) : ''; };
+  /** What does not pass in a request, in words: [{ s: 'warn' | 'fail', text }] (the card, and the home page of the admins). */
+  function issuesOf(q, ctx) {
+    var names = q.lines.map(function (l) { return { a: l.absent_name, s: l.sub_name || t(ctx.lang, 'nobody') }; }), outSum = 0, inSum = 0;
+    q.lines.forEach(function (l) { outSum += l.absent_salary || 0; inSum += l.sub_salary || 0; });
+    return (q.checks || []).filter(function (c) { return c.s !== 'ok'; }).map(function (c) { return { s: c.s, text: c.k === 'cap' && q.payroll ? capText(ctx, q.payroll, outSum, inSum) : explain(ctx, c, names) }; });
+  }
   function requestCard(q, ctx, actions, o) {
     o = o || {};
     var L = ctx.lang;
@@ -232,13 +238,9 @@
       return '<li>' + person(ctx, q.league, l.absent_name, l.absent_site, l.absent_id) + ' <span class="bd-arrow" aria-hidden="true">→</span> <b>' + person(ctx, q.league, l.sub_name, l.sub_site, l.sub_id) + '</b>' + (l.guest ? ' ' + guestTag(ctx, l.guest) : '') +
         ' <span class="note">' + esc(posName(ctx, l.sub_pos)) + ' · ' + esc(money(l.absent_salary)) + ' → ' + esc(money(l.sub_salary)) + '</span></li>';
     }).join('');
-    var outSum = 0, inSum = 0; q.lines.forEach(function (l) { outSum += l.absent_salary || 0; inSum += l.sub_salary || 0; });
     var cs = q.checks || [], n = { ok: 0, warn: 0, fail: 0 };
     cs.forEach(function (c) { n[c.s]++; });
-    var issues = cs.filter(function (c) { return c.s !== 'ok'; }).map(function (c) {
-      var text = c.k === 'cap' && q.payroll ? capText(ctx, q.payroll, outSum, inSum) : explain(ctx, c, names);
-      return '<li class="bd-' + c.s + '"><i aria-hidden="true">' + ICON[c.s] + '</i> ' + esc(text) + '</li>';
-    }).join('');
+    var issues = issuesOf(q, ctx).map(function (c) { return '<li class="bd-' + c.s + '"><i aria-hidden="true">' + ICON[c.s] + '</i> ' + esc(c.text) + '</li>'; }).join('');
     var more = cs.length ? '<details class="bd-more"><summary>' + esc(n.warn || n.fail ? t(L, 'allChecks', n) : t(L, 'allOk', { n: cs.length })) + '</summary>' + checksHtml(ctx, cs, names, q.lines, q.payroll) + '</details>' : '';
     var who = q.created_kind === 'admin' ? t(L, 'byAdmin', { n: q.created_name || '—', d: stamp(ctx, q.created_at) }) : t(L, 'by', { n: q.created_name || '—', d: stamp(ctx, q.created_at) });
     var dec = q.decided_at ? t(L, 'decided', { s: t(L, 'st_' + q.status), n: q.decided_name || '—', d: stamp(ctx, q.decided_at) }) : '';
@@ -652,7 +654,7 @@
       return grp(a) - grp(b) || (y == null ? -1 : y) - (x == null ? -1 : x) || String(a.name).localeCompare(String(b.name), 'fr');
     });
   }
-  window.LDBuilder = { rosterOrder: rosterOrder, state: state, mount: mount, requestCard: requestCard, checksHtml: checksHtml, lineupHtml: lineupHtml, gameHtml: gameHtml,
+  window.LDBuilder = { rosterOrder: rosterOrder, state: state, mount: mount, requestCard: requestCard, issues: issuesOf, requestGame: requestGame, checksHtml: checksHtml, lineupHtml: lineupHtml, gameHtml: gameHtml,
     day: function (ctx, d) { return day(ctx, d); }, gameText: function (ctx, g) { return gameText(ctx, g, true); }, t: t, STR: STR,
     /* for the lineup page (shared/lineup.js): the same judging and words as the builder. b = { d, lines, ctx } */
     groups: groups, judge: judge, explain: explain, capText: capText, person: person, teamHead: teamHead, guestTag: guestTag, money: money, posName: posName, ICON: ICON, stamp: stamp };
