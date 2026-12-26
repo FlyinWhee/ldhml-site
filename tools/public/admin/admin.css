@@ -495,3 +495,35 @@ a.ta-btn.ta-ghost { color: var(--ink); }   /* a ghost button that is a link: the
 .ta-paylist .ta-del { margin-left: auto; }
 .ta-paysum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .ta-paytbl .ta-acts .ta-linkbtn { margin-left: 12px; }
+/* ---------- The vertical rhythm (owner, 2026-12-25: blocks touched each other) ----------
+ * site.css resets every margin, so two blocks have room between them only when a rule gives it. These rules give it to every
+ * block of a page, whatever it is: a new block needs no margin of its own. 16 px between blocks, 32 px between sections,
+ * 12 px inside a section or a card, 8 px between a title and its text. Check: no two boxes closer than 8 px. */
+main.ta-body > * + *, #ta-draft > * + *, #ta-import > * + * { margin-top: 16px; }
+main.ta-body > * + .sec:not(.ta-panel) { margin-top: 32px; }
+main.ta-body > .ph + .lede, main.ta-body > .ph + .note, main.ta-body > .ph + .ta-subline, #ta-draft > .ph + .lede, #ta-draft > .ph + .note, #ta-import > .ph + .lede, #ta-import > .ph + .note { margin-top: 10px; }
+main.ta-body > .ta-toolbar { align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 0; }
+.ta-toolbar .ta-edtog { margin-left: 0; }
+.sec:not(.ta-panel) > * + * { margin-top: 12px; }
+.ta-cfg-top { gap: 32px; margin-top: 24px; }
+.ta-cfg-top > .sec + .sec { margin-top: 0; }
+.ta-panel, .ta-lgset, .ta-lgsets { gap: 12px; }
+.ta-lgset > * + * { margin-top: 12px; }
+.ta-lgset > .ta-h3, main.ta-body > .ta-h3 { margin-top: 20px; }
+.ta-h3 + * , .ta-lgset > .ta-h3 + *, main.ta-body > .ta-h3 + * { margin-top: 10px; }
+.ta-panel > .ta-h3 { margin: 6px 0 0; }
+.ta-panel > .ta-h3 + *, .ta-team .ta-h3 + * { margin-top: 0; }
+.ta-dive { gap: 28px; } .ta-dive-h { margin-bottom: 12px; }
+.ta-rf-lgs legend { margin-bottom: 10px; }
+.ta-cap-who .note { margin: 0; }                                   /* the email right under the name */
+.ta-su-h { font: italic 900 15px/1 var(--f-display); text-transform: uppercase; letter-spacing: .04em; }   /* like the other card titles */
+.ta-su { gap: 0; } .ta-lgset-h .note { margin: 0; }
+.ta-su > * + *, .ta-su > .ta-h3 + * { margin-top: 12px; }   /* a <details> card is not a grid inside */
+.ld-team > .ld-h + * { margin-top: 8px; }
+.ta-btn-sm { padding-block: 8px; } a.ta-btn-sm { line-height: 1.15; }   /* a label on two lines keeps room above and below */
+/* the bottom bar: as many equal columns as tabs, always one line */
+@media (max-width: 899px) { .tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+@media (max-width: 899px) { .sec-top .nav:has(> a:only-child) { display: none; } }   /* a page with one tab (a section): the menu covered the name on a phone */
+main#main.ta-body { padding-block: 20px 36px; }                    /* site.css (hub part) sets 0 on main#main: cards touched the footer */
+main#main.ta-body:has(> .ta-ctxbar:first-child) { padding-top: 0; }   /* the context bar has its own room */
+.ta-subline .note { margin: 0; }

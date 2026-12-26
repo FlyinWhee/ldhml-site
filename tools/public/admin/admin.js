@@ -803,13 +803,13 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   function viewTeams() {
     if (S.teamId) return viewTeam();
     var s = curSeason(), l = leagueOf(S.league);
-    var head = '<h1 class="ph">' + t('tabTeams') + '</h1><p class="lede">' + t('teamsLede') + '</p>' + scopeBar('league', editToggle());
+    var head = '<h1 class="ph">' + t('tabTeams') + '</h1><p class="lede">' + t('teamsLede') + '</p>' + scopeBar('league', (s && l ? '<a class="ta-btn ta-btn-sm ta-ghost" href="' + hrefL(l.slug, 'import') + '">' + t('importBtn') + '</a>' : '') + editToggle());
     if (!s || !l) return head;
     var rule = S.rules.filter(function (r) { return r.league === l.slug; })[0];
     var teams = S.teams.filter(function (x) { return x.league === l.slug; });
     var onRoster = {}; teams.forEach(function (x) { x.roster.forEach(function (r) { onRoster[r.person_id] = 1; }); });
     var free = S.players.filter(function (p) { return !onRoster[p.id]; });
-    return head + '<p class="note">' + t('setupLink') + ' <a class="lnk" href="' + hrefL(l.slug, 'setup') + '">' + t('tabLgSetup') + '</a>' + (on('captains') ? ' · <a class="lnk" href="#/config/captains">' + t('accountsLink') + '</a>' : '') + '</p><p class="ta-btns"><a class="ta-btn ta-btn-sm ta-ghost" href="' + hrefL(l.slug, 'import') + '">' + t('importBtn') + '</a></p>' + (l.section === 'draft' ? signupPanel(l) : '') +
+    return head + '<p class="note">' + t('setupLink') + ' <a class="lnk" href="' + hrefL(l.slug, 'setup') + '">' + t('tabLgSetup') + '</a>' + (on('captains') ? ' · <a class="lnk" href="#/config/captains">' + t('accountsLink') + '</a>' : '') + '</p>' + (l.section === 'draft' ? signupPanel(l) : '') +
       '<datalist id="ta-free">' + free.map(function (p) { return '<option value="' + esc(p.name + ' · #' + p.id) + '">'; }).join('') + '</datalist>' +
       (teams.length ? '<div class="ta-teams">' + teams.map(function (tm) { return teamCard(tm, l, rule); }).join('') + '</div>' : '<p class="note">' + t('noTeamsLeague') + '</p>');
   }

@@ -57,3 +57,5 @@
 @media (max-width: 900px) { .dr-live { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .im-cols li { grid-template-columns: minmax(0, 1fr) auto; } .im-cols .im-colh { display: none; } .im-cols li > :nth-child(2) { color: var(--muted); font-size: 14px; text-align: right; } .im-cols li > :nth-child(3) { grid-column: 1 / -1; } .im-cols code { grid-column: 1 / -1; } }
 @media (max-width: 600px) { .dr-lines .dr-ev-x { flex-wrap: wrap; } .dr-ev-x .dr-tacts { flex: 1 0 100%; display: flex; justify-content: flex-end; gap: 16px; } .dr-dir { flex-basis: 100%; } .dr-gen .ta-inline { flex-wrap: wrap; max-width: 100%; } .dr-tcols { gap: 10px; } .dr-slot > * { width: calc(50vw - 32px); } .dr-pool { max-height: none; } .dr-go .ta-del { margin-left: 0; } .dr-now-t strong { font-size: 21px; } }
+/* the rhythm of admin.css, inside the draft and import cards */
+.ta-panel .dr-ofile > * + *, .dr-step > div:not([class]) > * + .ta-btn { margin-top: 10px; } .dr-ofile-in { gap: 12px; } .ta-panel .dr-round > .ta-h3 + * { margin-top: 10px; } .dr-round + .dr-round { margin-top: 8px; }

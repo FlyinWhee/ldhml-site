@@ -79,3 +79,6 @@ In tools/wrangler.jsonc, "routes" is inherited by env.demo. With the real custom
 The admin refresh of 7 December saved no playoffs, although the playoff steps were online since 25 November. The leagues were saved 6 to 10 seconds apart; with the playoffs the pauses alone take 12 seconds, so the run used the old steps: most likely a tab opened before 25 November (a page keeps its scripts until it is reloaded). Two protections:
 - Each run loads `parsers.js`, `refresh.js` and `refresh-run.js` again first (`rfLatest` in `tools/public/admin/admin.js`). If they do not load, nothing is read.
 - The publish sends `steps`. The Worker refuses a number under `STEPS` (`tools/src/publish.js`) with `reload_page`. Raise both numbers when the steps read something new that old pages would miss.
+
+## Tools pages: blocks that touch each other (2026-12-25)
+`tools/site-classic.css` resets every margin, and its hub part sets `main#main { padding-block: 0 }`. So a new block in the admin had no room unless its own class gave it. The rules are now in one place, at the end of `tools/public/admin/admin.css` ("The vertical rhythm"): do not add margins block by block. A rule of one class loses to them on purpose (`main.ta-body > * + *`).
