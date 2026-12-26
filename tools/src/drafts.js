@@ -143,6 +143,10 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   const bump = (set = '', ...v) => DB.prepare(`UPDATE drafts SET rev = rev + 1${set ? ', ' + set : ''} WHERE id = ?`).bind(...v, id);
   const CLOCK = 'reveal_pick = NULL, clock_at = ?, clock_left = NULL';   // the team on the clock, with a full clock
 
+  // Once the draft has started, its order is locked (owner, 2026-12-26): only a trade changes who has a pick. Another round only
+  // when every pick is made and players are left. "Retour à la préparation" (no pick made yet) and "Recommencer à zéro" open the order again.
+  if (d.status !== 'setup' && (['order', 'slot', 'slot-add', 'slot-del'].includes(act) || (act === 'round-add' && (d.status === 'done' || current)))) return fail(409, 'draft_locked');
+
   if (act === 'options') {
     const sec = b.pick_seconds === null || b.pick_seconds === '' ? null : Number(b.pick_seconds);
     if (sec !== null && !(Number.isInteger(sec) && sec >= 10 && sec <= 3600)) return fail(400, 'draft_clock');
@@ -151,7 +155,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     await audit('draft.options', 'draft:' + id, { pick_seconds: sec, show_salary: !!b.show_salary });
     return answer(id);
   }
-  // The whole order at once (made on the page, or read from a file). Only before the first pick: after that, slot by slot.
+  // The whole order at once (made on the page, or read from a file).
   if (act === 'order') {
     if (picks.some(used)) return fail(409, 'draft_started');
     const list = Array.isArray(b.picks) ? b.picks : null;
@@ -189,13 +193,13 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     await audit('draft.delete', 'draft:' + id);
     return json({ ok: true, state: null });
   }
-  // ---- the slots, one by one, at any time: a traded slot, one more, one less ----
+  // ---- the slots, one by one, while preparing: another team, one more, one less ----
   if (act === 'slot') {
     const k = slot();
     if (!k || k.person_id || !await teamOk(b.team_id)) return fail(400, 'draft_slot');   // a pick already made: "fix"
     const to = Number(b.team_id), first = k.orig_team || k.team_id;
-    // a change while preparing is a correction, unless the pick was traded; once the draft is live it is a trade (the first owner is kept)
-    await DB.batch([DB.prepare('UPDATE draft_picks SET team_id = ?, orig_team = ? WHERE id = ?').bind(to, (d.status === 'setup' && !k.orig_team) || first === to ? null : first, k.id), bump()]);
+    // a correction; a pick that was traded keeps its first owner
+    await DB.batch([DB.prepare('UPDATE draft_picks SET team_id = ?, orig_team = ? WHERE id = ?').bind(to, !k.orig_team || first === to ? null : first, k.id), bump()]);
     await audit('draft.slot', 'draft:' + id, { no: k.no, from: k.team_id, to });
     return answer(id);
   }
@@ -207,14 +211,14 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     if (!Number.isInteger(round) || round < 1 || round > 99 || picks.length >= MAX_SLOTS || !await teamOk(b.team_id)) return fail(400, 'draft_slot');
     const no = at ? at.no : picks.filter((k) => k.round <= round).reduce((a, k) => Math.max(a, k.no), 0) + 1;
     await DB.batch([DB.prepare('UPDATE draft_picks SET no = no + 1 WHERE draft_id = ? AND no >= ?').bind(id, no),
-      DB.prepare('INSERT INTO draft_picks (draft_id, no, round, team_id) VALUES (?, ?, ?, ?)').bind(id, no, round, Number(b.team_id)), bumpFor(!current || no <= current.no)]);
+      DB.prepare('INSERT INTO draft_picks (draft_id, no, round, team_id) VALUES (?, ?, ?, ?)').bind(id, no, round, Number(b.team_id)), bump()]);
     await audit('draft.slot-add', 'draft:' + id, { no, round, team: Number(b.team_id) });
     return answer(id);
   }
   if (act === 'slot-del') {
     const k = slot();
     if (!k || k.person_id) return fail(400, 'draft_slot');
-    await DB.batch([DB.prepare('DELETE FROM draft_picks WHERE id = ?').bind(k.id), DB.prepare('UPDATE draft_picks SET no = no - 1 WHERE draft_id = ? AND no > ?').bind(id, k.no), bumpFor(k === current)]);
+    await DB.batch([DB.prepare('DELETE FROM draft_picks WHERE id = ?').bind(k.id), DB.prepare('UPDATE draft_picks SET no = no - 1 WHERE draft_id = ? AND no > ?').bind(id, k.no), bump()]);
     await audit('draft.slot-del', 'draft:' + id, { no: k.no });
     return answer(id);
   }
@@ -388,13 +392,12 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     await audit('draft.pick', 'draft:' + id, { no: k.no, team: k.team_id, person: pid });
     return answer(id);
   }
-  // Correct a pick already made: another player (the wrong name was typed), another team, or both. Nothing else moves: not the
+  // Correct a pick already made: another player (the wrong name was typed). The team never changes here (a trade does that). Nothing else moves: not the
   // clock, not the team on the clock. A player who was traded since: the right one takes their place, on the new team too.
   if (act === 'fix') {
     const k = slot();
     if (!k || !k.person_id) return fail(400, 'draft_slot');
-    const pid = Number(b.person_id) || k.person_id, to = Number(b.team_id) || k.team_id, was = k.person_id;
-    if (!await teamOk(to)) return fail(400, 'draft_slot');
+    const pid = Number(b.person_id) || k.person_id, to = k.team_id, was = k.person_id;
     const u = await DB.prepare('SELECT pos FROM league_players WHERE season_id = ? AND league = ? AND person_id = ?').bind(d.season_id, d.league, pid).first();
     if (!u) return fail(400, 'draft_not_in_pool');
     const r = await DB.prepare('SELECT id, team_id FROM rosters WHERE id = ? AND removed_at IS NULL').bind(k.roster_id || 0).first();

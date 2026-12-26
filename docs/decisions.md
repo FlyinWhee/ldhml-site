@@ -145,7 +145,7 @@ Details: `docs/draft.md`.
 - **Two pages by private link: a second exception to "never public".** The projector page must open on any computer and on the players' phones with no sign-in. It is read only, with names, positions and picks. The captains' view (with the salaries) uses its own key, because captain accounts are not in use yet.
 - **A pick writes the roster at once.** No second step to create the teams after the draft.
 - **Trades are their own record, not edits of the picks,** so that the history is right and a trade can be undone.
-- **Never stuck during the draft** (owner): every pick, player, team and trade can be corrected at any time, in one or two taps. The list of situations is in `docs/draft.md`.
+- **Never stuck during the draft** (owner): every pick, player and trade can be corrected at any time, in one or two taps. **Except the order: locked once the draft has started** (owner, 2026-12-26): only trades move a pick. It keeps the night clear and the code simple. The list of situations is in `docs/draft.md`.
 - **Captains and protected players are the same thing in the data:** on a team without a pick, with a reason (`hold`). So the protected players of the next seasons need a page for the captains, not a new model.
 - **The captain is the owner of the team** (owner, 2026-12-25): flagged on every draft page. The players added after them are protected players.
 - **The big screen shows what each team costs so far** (owner, 2026-12-25), also when the salary of each player is hidden.

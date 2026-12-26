@@ -34,12 +34,11 @@ The rule (owner, 2026-12-25): "we need to be able to react to any weird situatio
 | Situation | What to do | API |
 |---|---|---|
 | Wrong player confirmed just now | "Annuler ce choix" | `undo` |
-| Wrong player or team on an older pick | "Modifier" in Historique, or touch the pick in Rondes: change the player, the team, or both. The clock and the team on the clock do not move. If the player was traded since, the right one takes their place on the new team | `fix` |
+| Wrong player on an older pick | "Modifier" in Historique, or touch the pick in Rondes: choose the right player. The team of a pick does not change here: that is a trade. The clock and the team on the clock do not move. If the player was traded since, the right one takes their place on the new team | `fix` |
 | A pick to take back later in the draft | Undo it: that turn is then the current one. "Passer ce tour" to fill it later | `undo`, `pass` |
 | A team picks out of turn, or a turn was passed | Touch the pick, "Choisir maintenant" | `pick` + `pick_id` |
-| One more pick, anywhere (compensation, a forgotten pick) | Touch the next pick, "Insérer un choix avant" | `slot-add` + `before` |
-| A pick too many, or a wrong team in the order | Touch the pick: remove it, or change its team | `slot-del`, `slot` |
-| Players left after the last round | "+ Ajouter une ronde" | `round-add` |
+| The order is wrong, or a pick is missing or too many | Before the draft: Rondes. After "Démarrer" **the order is locked**: make a trade. No pick made yet: Plus → "Retour à la préparation" | `trade`, `status` |
+| Players left after the last round | "+ Ajouter une ronde" (only when every pick is made) | `round-add` |
 | A late player, or one missing from the list | Joueurs → "+ Ajouter" (known people are recognized) | `import/players` |
 | A wrong salary, sex or position | Touch the player, "Modifier ou retirer ce joueur" | `import/players` |
 | A player does not come any more | The same, "Retirer de la ligue" (drafted: undo the pick first) | `leave` |
@@ -64,6 +63,7 @@ Not covered in one step: a trade between three teams (make two trades).
 - **On a team without a pick:** `league_players.hold` says why: `captain` or `protected` (shown "Capitaine" and "Protégé", or C and P where there is little room), NULL = by hand. Out of the pool, in the payroll.
 - **A trade is announced** on every draft page for 12 seconds (`drafts.announce_trade`, `announce_at`), then stays in the trades list.
 - **A trade** (`draft_trades`) moves drafted players and picks not used yet, between two teams, in one step. Undo works while everything it moved is still in place (else `draft_trade_moved`). `draft_picks.orig_team` keeps the first owner of a pick. A pick keeps the team that drafted the player.
+- **The order is locked once the draft has started** (owner, 2026-12-26: "we can only do trades"): no new order, no pick added, removed, moved or given to another team by hand. The server refuses (`draft_locked`) and the page does not show the controls. A correction of a made pick changes the player only.
 - **Trades are open before the draft too** (owner, 2026-12-26: captains use picks and players as bargaining chips). When the order is made again, a traded pick stays with its new team: `order` keeps the row of a pick that is in the new order too (by its `id`, else by its round and first owner). The confirmation says how many traded picks are not in the new order. A trade whose pick was removed can still be undone. The player list cannot be emptied while a trade exists (`draft_has_trades`).
 - A player taken off a team on the Équipes page during the draft goes back to the pool, and the pick opens again.
 - Every step writes an `audit` row. An archived season is read only.

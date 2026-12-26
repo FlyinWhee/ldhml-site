@@ -157,7 +157,7 @@ assert.equal((await D('pick', { person_id: alice })).data.error, 'already_on_ros
 await D('next'); assert.equal(s.draft.reveal, null); assert.equal(s.draft.current, s.picks[1].id);
 await D('undo'); assert.equal(await team(alice), undefined, 'undo: back to the pool'); assert.equal(s.draft.current, s.picks[0].id);
 await D('pick', { person_id: alice }); await D('next'); await D('pick', { person_id: luc }); await D('next');
-assert.equal((await D('order', { picks: [] })).data.error, 'draft_started');
+assert.equal((await D('order', { picks: [] })).data.error, 'draft_locked');
 await D('options', { pick_seconds: null }); assert.equal((await D('clock', { do: 'pause' })).data.error, 'draft_clock', 'no clock'); await D('options', { pick_seconds: 60 }); assert.ok(s.now - s.draft.clock_at < 5, 'switched on: a full clock'); assert.ok(s.picks[0].at && !s.picks[4].at);
 await D('clock', { do: 'pause' }); assert.ok(s.draft.clock_left > 0 && s.draft.clock_at === null); await D('clock', { do: 'resume' }); assert.ok(s.draft.clock_at);
 
@@ -173,7 +173,9 @@ await D('undo', { pick_id: s.picks[0].id }); assert.equal(await team(alice), und
 assert.equal((await D('trade-undo', { trade_id: s.trades[0].id })).data.error, 'draft_trade_moved');
 await D('pick', { person_id: alice, pick_id: s.picks[0].id }); await D('next');
 await D('pass'); const passed = s.picks.find((k) => k.passed); assert.ok(passed); await D('pick', { person_id: zoe, pick_id: passed.id }); assert.ok(!s.picks.find((k) => k.id === passed.id).passed, 'a passed turn can be used later');
-await D('slot-add', { round: 3, team_id: HIB }); assert.deepEqual(s.picks.at(-1).no, 6); await D('slot-del', { pick_id: s.picks.at(-1).id }); assert.equal(s.picks.length, 5);
+// the draft has started: the order is locked, only trades (owner, 2026-12-26)
+{ const was = s.picks.map((k) => [k.id, k.no, k.round, k.team_id]), c = s.draft.current; for (const [a, b] of [['order', { picks: s.picks.map((k) => ({ round: k.round, team_id: k.team_id, id: k.id })).reverse() }], ['slot', { pick_id: c, team_id: CAS }], ['slot-add', { before: c, team_id: CAS }], ['slot-del', { pick_id: c }], ['round-add', { teams: [CAS, HIB, LYN] }]]) { const x = await A('/drafts/' + did + '/' + a, b); assert.deepEqual([x.status, x.data.error], [409, 'draft_locked'], a); }
+  s = (await A('/drafts?season=' + sid + '&league=retro')).data.state; assert.deepEqual(s.picks.map((k) => [k.id, k.no, k.round, k.team_id]), was); }
 // off the team from the Équipes page while the draft runs: the slot opens again
 const ro = await one('SELECT id FROM rosters WHERE person_id = ? AND season_id = ? AND removed_at IS NULL', zoe, sid); await A('/rosters/' + ro.id + '/remove', {}); s = (await A('/drafts?season=' + sid + '&league=retro')).data.state; assert.equal(s.picks.find((k) => k.id === passed.id).person_id, null);
 
@@ -183,17 +185,15 @@ const ro = await one('SELECT id FROM rosters WHERE person_id = ? AND season_id =
   await st(); const before = s.picks.map((k) => [k.id, k.team_id]);
   // the wrong name was typed: another player on the same pick, the first one is back in the pool; nothing else moves
   const k = slotOf(alice), cur = s.draft.current; await D('fix', { pick_id: k.id, person_id: zoe }); assert.deepEqual([await team(zoe), await team(alice), slotOf(zoe).id, s.draft.current], [LYN, undefined, k.id, cur]);
-  // the wrong team: the pick and the player move together, with no trade
-  await D('fix', { pick_id: k.id, team_id: CAS }); assert.deepEqual([await team(zoe), slotOf(zoe).team_id, slotOf(zoe).orig_team], [CAS, CAS, null]); await D('fix', { pick_id: k.id, team_id: LYN, person_id: alice }); assert.deepEqual([await team(alice), await team(zoe)], [LYN, undefined]);
+  // the team of a pick never changes in a correction: that is a trade
+  await D('fix', { pick_id: k.id, team_id: CAS }); assert.deepEqual([await team(zoe), slotOf(zoe).team_id, slotOf(zoe).orig_team], [LYN, LYN, null]); await D('fix', { pick_id: k.id, person_id: alice }); assert.deepEqual([await team(alice), await team(zoe)], [LYN, undefined]);
   assert.equal((await D('fix', { pick_id: k.id, person_id: luc })).data.error, 'already_on_roster'); assert.equal((await D('fix', { pick_id: cur, person_id: zoe })).data.error, 'draft_slot');
   // the player was traded since: the right one takes their place on the new team, and in the trade
   await D('trade', { a: LYN, b: HIB, a_players: [alice] }); const tr = s.trades.at(-1); await D('fix', { pick_id: k.id, person_id: zoe }); assert.deepEqual([await team(zoe), await team(alice), s.trades.at(-1).a_players], [HIB, undefined, [zoe]]);
   assert.equal(s.draft.announce.trade, tr.id, 'a trade is announced'); await D('announce', { trade_id: tr.id }); assert.equal(s.draft.announce.trade, tr.id); assert.equal((await D('announce', { trade_id: 999 })).status, 404);
   await D('trade-undo', { trade_id: tr.id }); assert.equal(s.draft.announce, null); assert.equal(await team(zoe), LYN); await D('fix', { pick_id: k.id, person_id: alice });
-  // a pick out of turn, one more pick in the middle, one more round
+  // a pick out of turn
   const later = s.picks.at(-1); await D('pick', { pick_id: later.id, person_id: zoe }); await D('next'); assert.equal(s.draft.current, cur, 'the team on the clock keeps its turn'); await D('undo', { pick_id: later.id });
-  await D('slot-add', { before: cur, team_id: CAS }); assert.equal(K0(s).team_id, CAS, 'a pick before the current one goes first'); assert.deepEqual(s.picks.map((x) => x.no), s.picks.map((x, i) => i + 1)); await D('slot-del', { pick_id: s.draft.current }); assert.equal(s.draft.current, cur);
-  const n = s.picks.length; await D('round-add', { teams: [CAS, HIB, LYN] }); assert.deepEqual(s.picks.slice(n).map((x) => [x.no, x.round, x.team_id]), [[n + 1, 4, CAS], [n + 2, 4, HIB], [n + 3, 4, LYN]]); for (const x of s.picks.slice(n)) await D('slot-del', { pick_id: x.id });
   // a late player, then the captain without a pick, then out of the league
   await imp([{ name: 'Éric Retardataire', sex: 'm', pos: 's', salary: 8 }]); const eric = await id('Éric Retardataire'); await D('place', { person_id: eric, team_id: CAS, hold: 'captain' });
   assert.deepEqual([await team(eric), P(eric).hold, P(eric).salary], [CAS, 'captain', 8], 'the captain is on the team and their salary counts'); assert.equal((await D('leave', { person_id: eric })).data.error, 'already_on_roster');
@@ -264,7 +264,9 @@ await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'O
   // correct an old pick from the board, add a late player from the page (somebody known is asked about, never made twice), the captain, announce again
   const set = (sel, v) => { const n = q.$(sel); n.value = String(v); assert.equal(n.value, String(v), sel); }, api = async () => (await A('/drafts?season=' + sid + '&league=retro')).data.state;
   let now0 = await api(); const pk = now0.picks.find((k) => k.person_id), free = now0.players.find((x) => !x.team_id);
-  q.tab('rounds'); q.$('.dr-board [data-dr="slot"][data-id="' + pk.id + '"]').click(); set('[data-dr-slot-p]', free.id); q.$('[data-dr="slot-save"]').click(); await wait(() => !q.$('.ta-modal'), 'the corrected pick'); now0 = await api(); assert.equal(now0.picks.find((k) => k.id === pk.id).person_id, free.id);
+  q.tab('rounds'); assert.ok(!q.$('[data-dr="slot-new"]') && !q.$('[data-dr="round-rev"]') && !q.$('.dr-board [data-dg]') && !q.$('[data-dr="ord-file"]') && !q.$('[data-dr-grip]'), 'the order is locked');
+  q.$('.dr-board [data-dr="slot"][data-id="' + now0.draft.current + '"]').click(); assert.ok(q.$('.ta-modal [data-dr="trade-new"]') && !q.$('[data-dr-slot-team]') && !q.$('[data-dr="slot-del"]') && !q.$('[data-dr="slot-before"]') && !q.$('[data-dr="slot-save"]'), 'a coming pick: only its trade'); q.$('[data-dr="close"]').click();
+  q.$('.dr-board [data-dr="slot"][data-id="' + pk.id + '"]').click(); set('[data-dr-slot-p]', free.id); q.$('[data-dr="slot-save"]').click(); await wait(() => !q.$('.ta-modal'), 'the corrected pick'); now0 = await api(); assert.equal(now0.picks.find((k) => k.id === pk.id).person_id, free.id);
   q.tab('rounds'); q.$('.dr-board [data-dr="slot"][data-id="' + pk.id + '"]').click(); set('[data-dr-slot-p]', pk.person_id); q.$('[data-dr="slot-save"]').click(); await wait(() => !q.$('.ta-modal'), 'the pick as it was');
   const people0 = (await one('SELECT COUNT(*) AS n FROM people')).n;
   q.tab('players'); q.$('[data-dr="player-new"]').click(); q.$('[data-dr="player-save"]').click(); assert.match(q.txt('.ta-modal .ta-err'), /nom/); set('[data-dr-p="name"]', 'Tardif Inventé'); set('[data-dr-p="sex"]', 'm'); set('[data-dr-p="pos"]', 's'); set('[data-dr-p="sal"]', '5,5'); q.$('[data-dr="player-save"]').click();
@@ -289,6 +291,8 @@ await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'O
 {
   const D2 = async (a, b = {}) => (await A('/drafts/' + did + '/' + a, b)).data.state || {}; let q = (await A('/drafts?season=' + sid + '&league=retro')).data.state;
   const cap = q.players.find((p) => !p.team_id && p.id !== alice); q = await D2('place', { person_id: cap.id, team_id: LYN, hold: 'captain' }); await D2('trade', { a: LYN, b: CAS, a_players: [cap.id] });
+  // every pick is made and players are left: another round, at the end
+  for (q = await D2('next'); q.draft.current;) q = await D2('pass'); { const n = q.picks.length; q = await D2('round-add', { teams: [CAS, HIB, LYN] }); assert.deepEqual(q.picks.slice(n).map((k) => [k.no, k.team_id]), [[n + 1, CAS], [n + 2, HIB], [n + 3, LYN]]); }
   await D2('status', { status: 'done' }); assert.equal((await A('/drafts/' + did + '/reset', {})).status, 409, 'a finished draft is never reset by mistake');
   const hand = q.players.filter((p) => p.team_id && !q.picks.some((k) => k.person_id === p.id)).map((p) => p.id); q = await D2('reset', { done: true });
   assert.deepEqual([q.draft.status, q.trades.length, q.picks.filter((k) => k.person_id || k.passed || k.orig_team).length, q.picks.length > 4], ['setup', 0, 0, true]);
