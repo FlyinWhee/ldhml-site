@@ -35,6 +35,8 @@ body { margin: 0; }
 .dn-lines li > span:not(.crest), .dn-counts li > span:not(.crest), .dn-order li > span:not(.crest) { flex: 1; min-width: 0; line-height: 1.2; }
 .dn-lines li b, .dn-counts li b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .dn-lines li > em, .dn-counts li > em { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the turns to come: two columns, read down then across */
+.dn-up { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--r), auto); grid-auto-columns: minmax(0, 1fr); column-gap: 14px; } .dn-up li:last-child { border-bottom: 1px solid var(--line); }
 /* a trade in the history: one line per side */
 .dn-ev-x > i { color: var(--mark-b) !important; font-weight: 700; } .dn-ev-s { display: block; } .dn-lines .dn-ev-s b { display: inline; color: var(--tc); filter: brightness(1.5); }
 /* the hero: the team on the clock, the pick, a trade, the wait */
@@ -77,6 +79,7 @@ body { margin: 0; }
 .dn-grid, .dn-side, .dn-final { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dn-grid, .dn-final { padding: 12px; }
 @media (max-width: 899px) {
+  .dn-up { column-gap: 12px; } .dn-up li { gap: 6px; font-size: 13.5px; } .dn-lines.dn-up li > i { width: 1.4em; } .dn-up .crest { width: 20px; height: 20px; font-size: 8px; }
   .dn-screen .dn-top { flex-wrap: wrap; row-gap: 8px; } .dn-screen .dn-poolk { display: none; } .dn-pos { order: 5; width: 100%; margin: 0; justify-content: space-between; } .dn-tools { margin-left: auto; }
   .dn-hero .crest-lg { width: 64px; height: 64px; font-size: 22px; } .dn-is-clock .dn-name { font-size: 28px; }
 }
@@ -88,16 +91,15 @@ body { margin: 0; }
   .dn-screen .dn-ttl b { font-size: calc(var(--u) * 2.3); } .dn-screen .dn-ttl span { font-size: calc(var(--u) * 1.1); }
   .dn-screen .dn-pos { font-size: calc(var(--u) * 1.5); gap: calc(var(--u) * 2.4); }
   .dn-screen .dn-poolk { font-size: calc(var(--u) * .9); gap: calc(var(--u) * 1.4); } .dn-screen .dn-poolk b { font-size: calc(var(--u) * 1.8); }
-  .dn-screen .dn-grid { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6); min-height: 0; }
-  .dn-screen .dn-side { grid-template-rows: minmax(0, .82fr) minmax(0, 1.5fr) minmax(0, 1.1fr); gap: calc(var(--u) * 1); min-height: 0; }
-  .dn-screen.dn-st-setup .dn-side { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .dn-screen .dn-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6); min-height: 0; }
+  .dn-screen .dn-side { grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(var(--u) * 1); min-height: 0; }
+  .dn-screen.dn-st-setup .dn-side { grid-template-rows: none; align-content: start; } .dn-screen.dn-st-setup .dn-panel { height: auto; }
   .dn-screen .dn-panel { overflow: hidden; padding: calc(var(--u) * .8) calc(var(--u) * 1.1); height: 100%; }
   .dn-screen .dn-panel h2 { font-size: calc(var(--u) * 1.15); margin-bottom: calc(var(--u) * .4); }
   .dn-screen .dn-lines li, .dn-screen .dn-counts li { padding: calc(var(--u) * .16) 0; font-size: calc(var(--u) * 1.1); gap: calc(var(--u) * .7); }
   .dn-screen .dn-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * .9); } .dn-screen .dn-counts li { gap: calc(var(--u) * .35); font-size: calc(var(--u) * .95); } .dn-screen .dn-counts .dn-tpay { min-width: 3.6em; }   /* room for the full team name */
   .dn-screen .dn-lines li small { display: inline; margin-left: .5em; } .dn-screen .dn-lines li b { display: inline; } .dn-screen .dn-lines li > span:not(.crest) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dn-screen .dn-ev-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dn-screen .dn-turn { min-height: 0; }
   .dn-screen .crest-sm { width: calc(var(--u) * 1.7); height: calc(var(--u) * 1.7); font-size: calc(var(--u) * .72); }
   .dn-screen .dn-hero { display: flex; flex-direction: column; justify-content: center; padding: calc(var(--u) * 2) calc(var(--u) * 3); border-left-width: calc(var(--u) * 1.2); }
   .dn-screen .dn-hero .crest-lg { width: calc(var(--u) * 13); height: calc(var(--u) * 13); font-size: calc(var(--u) * 4.4); }
@@ -105,8 +107,8 @@ body { margin: 0; }
   .dn-screen .dn-k { font-size: calc(var(--u) * 1.9); } .dn-screen .dn-t { font-size: calc(var(--u) * 5); }
   .dn-screen .dn-who { font-size: calc(var(--u) * 2.2); gap: calc(var(--u) * 1.4); margin: calc(var(--u) * 1.4) 0; }
   .dn-screen .dn-is-pick .dn-name { font-size: calc(var(--u) * 5); }
-  .dn-screen .dn-is-pick .dn-name strong { font-size: min(calc(var(--u) * 9.5), calc(var(--u) * 78 / var(--n))); }   /* a long name gets smaller, it never wraps */
-  .dn-screen .dn-is-clock .dn-name strong { font-size: min(calc(var(--u) * 6.4), calc(var(--u) * 56 / var(--n))); }
+  .dn-screen .dn-is-pick .dn-name strong { font-size: min(calc(var(--u) * 9.5), calc(var(--u) * 72 / var(--n))); }   /* a long name gets smaller, it never wraps */
+  .dn-screen .dn-is-clock .dn-name strong { font-size: min(calc(var(--u) * 6.4), calc(var(--u) * 51 / var(--n))); }
   .dn-screen .dn-on { gap: calc(var(--u) * 2.4); margin: calc(var(--u) * 1.6) 0; }
   .dn-screen .dn-kind { font-size: calc(var(--u) * 2); } .dn-screen .dn-note { font-size: calc(var(--u) * 1); }
   .dn-screen .dn-hero .dn-clock { font-size: calc(var(--u) * 9); }

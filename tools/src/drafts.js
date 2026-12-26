@@ -158,9 +158,15 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     if (!list || list.length > MAX_SLOTS || !list.every((k) => Number.isInteger(k.round) && k.round >= 1 && k.round <= 99 && Number.isInteger(k.team_id))) return fail(400, 'draft_order');
     const ids = new Set((await DB.prepare('SELECT id FROM teams WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).all()).results.map((t) => t.id));
     if (!list.every((k) => ids.has(k.team_id))) return fail(400, 'draft_order');
-    const rows = list.map((k, i) => ({ r: k.round, t: k.team_id, i })).sort((p, q) => p.r - q.r || p.i - q.i).map((k, i) => ({ no: i + 1, r: k.r, t: k.t }));
-    await DB.batch([DB.prepare('DELETE FROM draft_picks WHERE draft_id = ?').bind(id),
-      DB.prepare(`INSERT INTO draft_picks (draft_id, no, round, team_id) SELECT ?, j.value ->> 'no', j.value ->> 'r', j.value ->> 't' FROM json_each(?) j`).bind(id, JSON.stringify(rows)), bump()]);
+    const rows = list.map((k, i) => ({ r: k.round, t: k.team_id, id: Number(k.id) || 0, i })).sort((p, q) => p.r - q.r || p.i - q.i).map((k, i) => ({ no: i + 1, r: k.r, t: k.t, id: k.id, k: null }));
+    // A pick that is in the new order too stays the same row, with the team that got it in a trade (trades are possible before the
+    // draft; owner, 2026-12-26): the one the page names (id), else the pick of that round that this team had first.
+    const free = new Set(picks), take = (w, k) => { if (k) { w.k = k.id; free.delete(k); } };
+    for (const w of rows) if (w.id) take(w, [...free].find((k) => k.id === w.id));
+    for (const w of rows) if (!w.k) take(w, [...free].find((k) => k.round === w.r && (k.orig_team || k.team_id) === w.t));
+    await DB.batch([DB.prepare('DELETE FROM draft_picks WHERE draft_id = ? AND id IN (SELECT value FROM json_each(?))').bind(id, JSON.stringify([...free].map((k) => k.id))),
+      DB.prepare(`UPDATE draft_picks SET no = j.value ->> 'no', round = j.value ->> 'r' FROM json_each(?) j WHERE draft_picks.id = j.value ->> 'k'`).bind(JSON.stringify(rows.filter((w) => w.k))),
+      DB.prepare(`INSERT INTO draft_picks (draft_id, no, round, team_id) SELECT ?, j.value ->> 'no', j.value ->> 'r', j.value ->> 't' FROM json_each(?) j`).bind(id, JSON.stringify(rows.filter((w) => !w.k))), bump()]);
     await audit('draft.order', 'draft:' + id, { slots: rows.length });
     return answer(id);
   }
@@ -188,8 +194,8 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const k = slot();
     if (!k || k.person_id || !await teamOk(b.team_id)) return fail(400, 'draft_slot');   // a pick already made: "fix"
     const to = Number(b.team_id), first = k.orig_team || k.team_id;
-    // a change while preparing is a correction; once the draft is live it is a trade (the first owner is kept)
-    await DB.batch([DB.prepare('UPDATE draft_picks SET team_id = ?, orig_team = ? WHERE id = ?').bind(to, d.status === 'setup' || first === to ? null : first, k.id), bump()]);
+    // a change while preparing is a correction, unless the pick was traded; once the draft is live it is a trade (the first owner is kept)
+    await DB.batch([DB.prepare('UPDATE draft_picks SET team_id = ?, orig_team = ? WHERE id = ?').bind(to, (d.status === 'setup' && !k.orig_team) || first === to ? null : first, k.id), bump()]);
     await audit('draft.slot', 'draft:' + id, { no: k.no, from: k.team_id, to });
     return answer(id);
   }
@@ -273,6 +279,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   // pick made: everybody leaves the league (the captains too). The people themselves, and money received, stay.
   if (act === 'players-clear') {
     if (d.status !== 'setup' || picks.some(used)) return fail(409, 'draft_started');
+    if (await DB.prepare('SELECT 1 FROM draft_trades WHERE draft_id = ?').bind(id).first()) return fail(409, 'draft_has_trades');
     if (await DB.prepare('SELECT status FROM seasons WHERE id = ?').bind(d.season_id).first('status') !== 'upcoming') return fail(409, 'draft_not_upcoming');
     const sec = (leagueOf(d.league) || {}).section || '', at3 = [d.season_id, d.league];
     const n = await DB.prepare('SELECT COUNT(*) AS n FROM league_players WHERE season_id = ? AND league = ?').bind(...at3).first('n');
@@ -307,8 +314,9 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     return answer(id);
   }
 
-  // ---- the draft runs ----
-  if (d.status !== 'live') return fail(409, 'draft_not_live');
+  // ---- trades: while preparing and while it runs (owner, 2026-12-26: captains trade picks before the night) ----
+  // ---- the rest: the draft runs ----
+  if (d.status !== 'live' && !(d.status === 'setup' && ['trade', 'trade-undo', 'announce'].includes(act))) return fail(409, 'draft_not_live');
   // A trade: players (drafted, or on the team before) and open slots, both ways, in one transaction. The rosters change at once;
   // a pick keeps the team that drafted the player. trade-undo puts everything back when nothing moved since.
   if (act === 'trade' || act === 'trade-undo') {
@@ -327,7 +335,8 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const at = now(), moves = [], slots = [];
     for (const [side, from, to] of [['a', a, bb], ['b', bb, a]]) {
       for (const pid of det[side + '_players']) { const r = on.find((x2) => x2.person_id === pid && x2.team_id === from); if (!r) return fail(409, 'draft_trade_moved'); moves.push({ r: r.id, p: pid, t: to }); }
-      for (const kid of det[side + '_slots']) { const k = picks.find((x2) => x2.id === kid && x2.team_id === from && !used(x2)); if (!k) return fail(409, 'draft_trade_moved'); const first = k.orig_team || k.team_id; slots.push({ k: kid, t: to, o: first === to ? null : first }); }
+      for (const kid of det[side + '_slots']) { if (old && !picks.some((x2) => x2.id === kid)) continue;   // the pick was removed from the order since
+        const k = picks.find((x2) => x2.id === kid && x2.team_id === from && !used(x2)); if (!k) return fail(409, 'draft_trade_moved'); const first = k.orig_team || k.team_id; slots.push({ k: kid, t: to, o: first === to ? null : first }); }
     }
     for (const x2 of [a, bb]) await freezePast(DB, x2);
     const J = JSON.stringify(moves), stmts = [];

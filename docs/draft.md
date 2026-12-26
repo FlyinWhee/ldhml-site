@@ -44,7 +44,7 @@ The rule (owner, 2026-12-25): "we need to be able to react to any weird situatio
 | A wrong salary, sex or position | Touch the player, "Modifier ou retirer ce joueur" | `import/players` |
 | A player does not come any more | The same, "Retirer de la ligue" (drafted: undo the pick first) | `leave` |
 | A player goes to a team without a pick | The same, "Placer dans une équipe sans choix" | `place` |
-| A trade | "Échange": players, coming picks, or both. Announced on the pages | `trade` |
+| A trade, before the draft or during it | Rondes: touch the pick, "Échanger ce choix". Équipes: open the team, "Échanger" on a player or a pick. Or "Échange" in the bar, Plus → "Faire un échange". Players, coming picks, or both; any pick, not only the next one. Announced on the pages | `trade` |
 | People missed the trade | Historique → "Annoncer de nouveau" | `announce` |
 | A trade was wrong | Historique → "Annuler" on the trade. If something of it moved since: make the opposite trade | `trade-undo` |
 | The clock is a problem | Pause and restart in the bar; Plus → "Affichage, horloge et liens": the seconds, or no clock at all | `clock`, `options` |
@@ -64,6 +64,7 @@ Not covered in one step: a trade between three teams (make two trades).
 - **On a team without a pick:** `league_players.hold` says why: `captain` or `protected` (shown "Capitaine" and "Protégé", or C and P where there is little room), NULL = by hand. Out of the pool, in the payroll.
 - **A trade is announced** on every draft page for 12 seconds (`drafts.announce_trade`, `announce_at`), then stays in the trades list.
 - **A trade** (`draft_trades`) moves drafted players and picks not used yet, between two teams, in one step. Undo works while everything it moved is still in place (else `draft_trade_moved`). `draft_picks.orig_team` keeps the first owner of a pick. A pick keeps the team that drafted the player.
+- **Trades are open before the draft too** (owner, 2026-12-26: captains use picks and players as bargaining chips). When the order is made again, a traded pick stays with its new team: `order` keeps the row of a pick that is in the new order too (by its `id`, else by its round and first owner). The confirmation says how many traded picks are not in the new order. A trade whose pick was removed can still be undone. The player list cannot be emptied while a trade exists (`draft_has_trades`).
 - A player taken off a team on the Équipes page during the draft goes back to the pool, and the pick opens again.
 - Every step writes an `audit` row. An archived season is read only.
 - A team in a draft cannot be deleted (`team_in_use`). A season goes with its draft only when no player is on a team.
@@ -71,7 +72,7 @@ Not covered in one step: a trade between three teams (make two trades).
 
 ## Public page and captains' view: `/draft/#<key>`
 - Read only, by **private link** (two random keys per draft). Anyone with the link can open it. "Nouveaux liens" stops the old ones. No link on the public site, no sign-in.
-- **Public page:** the team on the clock, the pick, the next turns, the last events (picks and trades together), a panel that turns (best available, goalies, teams: players and payroll so far), then the final board. Names, sex, position, last season's numbers. The payroll of each team always shows (`teams[].pay`, owner, 2026-12-25); the salary of each player and the cap only when the option is on. Known effect: the payroll goes up by the salary of the player just picked, so somebody who follows can work it out.
+- **Public page:** the team on the clock, the pick, the next ten turns in two columns, the last events (picks and trades together), every team with its players and payroll so far, then the final board. Nothing turns any more, and there is no list of the best players or goalies left (owner, 2026-12-26: always the same names, not relevant during the draft; the captains' view has them). Names, sex, position, last season's numbers. The payroll of each team always shows (`teams[].pay`, owner, 2026-12-25); the salary of each player and the cap only when the option is on. Known effect: the payroll goes up by the salary of the player just picked, so somebody who follows can work it out.
 - **Captains' view:** every player with salary, NBHPA rank and last season's numbers; filters (men, women, goalies, salary range, search), every team at a glance (payroll, room under the cap, men and women against the rule, picks to come) with its roster, the history, trades, and "Mon équipe" (cap left, next turn). Useful before the draft too.
 - Never sent to either page: birth dates, emails, NBHPA numbers, admin names, the other key. A test checks it.
 - **Polling of our own server** (never NBHPA): live 3 s on a big screen, 5 s on a phone or in the captains' view; 15 s before and after; nothing while the page is hidden. `&rev=` answers "same" when nothing changed.

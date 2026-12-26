@@ -8,19 +8,19 @@
   var STR = {
     fr: { draft: 'Repêchage', bad: 'Ce lien ne fonctionne pas (ou plus). Demandez le nouveau lien à un administrateur de la ligue.', loading: 'Chargement…', offline: 'Connexion perdue. La page se remettra à jour seule.',
       soon: 'Le repêchage va bientôt commencer', order1: 'Ordre de la ronde 1', noOrder: 'L’ordre sera annoncé bientôt.', inPool: 'joueurs disponibles', round: 'Ronde', pick: 'Choix', of: 'sur {n}', onClock: 'Au tour de', over: 'Temps écoulé', paused: 'Pause', theyHave: 'Déjà dans l’équipe', first: 'Premier choix de l’équipe', selects: 'choisit',
-      m: 'Hommes', f: 'Femmes', g: 'Gardiens', m1: 'Homme', f1: 'Femme', g1: 'Gardien', s1: 'Joueur', next: 'À venir', last: 'Derniers événements', best: 'Meilleurs pointeurs disponibles', goalies: 'Gardiens disponibles', teams: 'Équipes', trades: 'Échanges', trade: 'Échange', gives: 'donne', nothing: 'rien', via: 'de {t}', passed: 'passe son tour', noneYet: 'Rien pour l’instant.', slot: 'R{r} · choix {n}',
+      m: 'Hommes', f: 'Femmes', g: 'Gardiens', m1: 'Homme', f1: 'Femme', g1: 'Gardien', s1: 'Joueur', next: 'À venir', last: 'Derniers événements', teams: 'Équipes', trades: 'Échanges', trade: 'Échange', gives: 'donne', nothing: 'rien', via: 'de {t}', passed: 'passe son tour', noneYet: 'Rien pour l’instant.', slot: 'R{r} · choix {n}',
       GP: 'PJ', G: 'B', A2: 'P', P: 'PTS', W: 'V', Lo: 'D', SV: '% arr.', SO: 'BL', rank: 'Rang', lastS: 'Statistiques {s}', rookie: 'Pas de statistiques {s}', done: 'Repêchage terminé', allMade: 'Tous les choix sont faits', full: 'Plein écran', players: 'joueurs', sal: 'Salaire',
       captain: 'Vue des capitaines', pool: 'Joueurs', picks: 'Historique', search: 'Chercher un joueur', all: 'Tous', min: 'Salaire min', max: 'max', sort: 'Trier', by_salary: 'Salaire', by_name: 'Nom', by_pts: 'Points', by_rank: 'Rang', showTaken: 'Montrer aussi les joueurs déjà choisis', none: 'Aucun joueur avec ces filtres.', reset: 'Effacer les filtres', count: '{n} joueurs', myTeam: 'Mon équipe', choose: 'Choisir…', payroll: 'Masse salariale', cap: 'plafond {c}', left: 'reste {v}', overBy: 'dépasse de {v}', yourTurn: 'C’est à vous !', inN: 'Votre tour dans {n} choix', noMore: 'Aucun autre choix', noSal: '{n} sans salaire', mine: 'Mes choix', room: 'Reste', toCome: 'Choix à venir', perTeam: 'Règle : {r} par équipe, sans compter le gardien.', capAll: 'Plafond : {c} par équipe.', h_captain: 'Capitaine', h_protected: 'Protégé', teamsPay: 'Équipes : joueurs et masse salariale', live: 'En direct', setup: 'En préparation' },
     en: { draft: 'Draft', bad: 'This link does not work (any more). Ask a league admin for the new link.', loading: 'Loading…', offline: 'Connection lost. The page will update by itself.',
       soon: 'The draft starts soon', order1: 'Order of round 1', noOrder: 'The order will be announced soon.', inPool: 'players available', round: 'Round', pick: 'Pick', of: 'of {n}', onClock: 'On the clock', over: 'Time over', paused: 'Paused', theyHave: 'Already on the team', first: 'First pick of the team', selects: 'selects',
-      m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', s1: 'Player', next: 'Coming up', last: 'Latest events', best: 'Top scorers available', goalies: 'Goalies available', teams: 'Teams', trades: 'Trades', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'Nothing yet.', slot: 'R{r} · pick {n}',
+      m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', s1: 'Player', next: 'Coming up', last: 'Latest events', teams: 'Teams', trades: 'Trades', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'Nothing yet.', slot: 'R{r} · pick {n}',
       GP: 'GP', G: 'G', A2: 'A', P: 'PTS', W: 'W', Lo: 'L', SV: 'SV%', SO: 'SO', rank: 'Rank', lastS: '{s} stats', rookie: 'No stats for {s}', done: 'Draft complete', allMade: 'Every pick is made', full: 'Full screen', players: 'players', sal: 'Salary',
       captain: 'Captains’ view', pool: 'Players', picks: 'History', search: 'Search a player', all: 'All', min: 'Salary min', max: 'max', sort: 'Sort', by_salary: 'Salary', by_name: 'Name', by_pts: 'Points', by_rank: 'Rank', showTaken: 'Also show the players already picked', none: 'No player with these filters.', reset: 'Clear the filters', count: '{n} players', myTeam: 'My team', choose: 'Choose…', payroll: 'Payroll', cap: 'cap {c}', left: '{v} left', overBy: '{v} over', yourTurn: 'It is your turn!', inN: 'Your turn in {n} picks', noMore: 'No more picks', noSal: '{n} with no salary', mine: 'My picks', room: 'Room left', toCome: 'Picks to come', perTeam: 'Rule: {r} per team, the goalie not counted.', capAll: 'Cap: {c} per team.', h_captain: 'Captain', h_protected: 'Protected', teamsPay: 'Teams: players and payroll', live: 'Live', setup: 'In preparation' }
   };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* storage can be blocked */ } return null; };
   var lang = store('ldhml-lang') === 'en' ? 'en' : 'fr';
   var t = function (k, v) { var s = STR[lang][k] || STR.fr[k] || k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n] == null ? '' : v[n]); }); return s; };
-  var key = location.hash.slice(1), s = null, got = 0, off = false, bad = false, flash = null, queue = [], seen = null, heard = null, flashEnd = 0, rot = 0, beats = 0, busy = false;
+  var key = location.hash.slice(1), s = null, got = 0, off = false, bad = false, flash = null, queue = [], seen = null, heard = null, flashEnd = 0, beats = 0, busy = false;
   var V = { tab: 'pool', q: '', grp: '', min: '', max: '', sort: 'salary', taken: false, team: 0, open: {} };
   var money = function (v) { return v == null ? '—' : (Math.round(v * 100) / 100) + 'M'; };
   var pc = function (x) { return x == null ? '—' : (Math.round(x * 1000) / 10).toFixed(1); };
@@ -83,23 +83,22 @@
     }
     return '<section class="dn-hero dn-is-wait"><p class="dn-t">' + esc(t('allMade')) + '</p></section>';
   }
-  /* The panel that turns on the big screen: the best scorers left, the goalies left, the teams. All shown on a phone. */
-  function turning() {
-    var pool = K.pool(s), pts = pool.filter(function (p) { return K.points(p) > 0; }).sort(function (a, b) { return K.points(b) - K.points(a); }).slice(0, 8), gl = pool.filter(function (p) { return p.pos === 'g'; }).slice(0, 8), out = [];
-    var li = function (p, v) { return '<li><span><b>' + esc(p.name) + '</b><small>' + esc(kind(p)) + '</small></span><em>' + esc(v) + '</em></li>'; };
-    if (pts.length) out.push(panel(t('best'), '<ol class="dn-lines">' + pts.map(function (p) { return li(p, K.points(p) + ' ' + t('P')); }).join('') + '</ol>'));
-    if (gl.length) out.push(panel(t('goalies'), '<ol class="dn-lines">' + gl.map(function (p) { return li(p, p.last ? pc(K.pct(p.last)) + ' %' : '—'); }).join('') + '</ol>'));
-    out.push(panel(t('teamsPay'), '<ul class="dn-counts">' + s.teams.map(function (tm) { var n = K.count(K.roster(s, tm.id)); return '<li' + tc(tm) + '>' + crest(tm, 'sm') + '<span><b>' + esc(tm.name) + '</b></span><em>' + (n.m + n.f + n.g) + '</em><em class="dn-tpay">' + esc(paid(tm)) + '</em></li>'; }).join('') + '</ul>'));
-    return out;
+  /* The turns to come, in two columns like the teams (owner, 2026-12-26: more of them): a full round of ten teams. Read down, then across. */
+  function comingUp(up) {
+    var list = up.slice(0, 10), li = function (k) { var tm = K.team(s, k.team_id); return '<li' + tc(tm) + '><i>' + k.no + '</i>' + crest(tm, 'sm') + '<span><b>' + esc(tm.name) + '</b>' + (k.orig_team ? '<small>' + esc(t('via', { t: K.team(s, k.orig_team).abb })) + '</small>' : '') + '</span></li>'; };
+    return panel(t('next'), list.length ? '<ol class="dn-lines dn-up" style="--r:' + Math.ceil(list.length / 2) + '">' + list.map(li).join('') + '</ol>' : '<p class="dn-note">' + esc(t('allMade')) + '</p>');
+  }
+  /* Every team: its players and payroll. Always there: it does not turn with other panels any more (owner, 2026-12-26). */
+  function teamsPanel() {
+    return panel(t('teamsPay'), '<ul class="dn-counts">' + s.teams.map(function (tm) { var n = K.count(K.roster(s, tm.id)); return '<li' + tc(tm) + '>' + crest(tm, 'sm') + '<span><b>' + esc(tm.name) + '</b></span><em>' + (n.m + n.f + n.g) + '</em><em class="dn-tpay">' + esc(paid(tm)) + '</em></li>'; }).join('') + '</ul>');
   }
   function screen() {
-    var d = s.draft, cur = K.current(s) || K.pick(s, d.reveal), now = K.pick(s, d.reveal) || cur, rounds = s.picks.reduce(function (a, k) { return Math.max(a, k.round); }, 0), n = K.count(K.pool(s)), used = s.picks.filter(K.used).length, turn = turning();
+    var d = s.draft, cur = K.current(s) || K.pick(s, d.reveal), now = K.pick(s, d.reveal) || cur, rounds = s.picks.reduce(function (a, k) { return Math.max(a, k.round); }, 0), n = K.count(K.pool(s)), used = s.picks.filter(K.used).length;
     var bar = '<header class="dn-top">' + logo() + '<div class="dn-ttl"><b>' + esc(t('draft')) + '</b><span>' + esc(s.league.name + ' · ' + s.season.name) + '</span></div>' + (now && d.status === 'live' ? '<div class="dn-pos"><span>' + esc(t('round')) + ' <b>' + now.round + '</b><i>/' + rounds + '</i></span><span>' + esc(t('pick')) + ' <b>' + now.no + '</b><i>/' + s.picks.length + '</i></span></div>' : '') +
       '<div class="dn-poolk"><span><b>' + n.m + '</b>' + esc(t('m')) + '</span><span><b>' + n.f + '</b>' + esc(t('f')) + '</span><span><b>' + n.g + '</b>' + esc(t('g')) + '</span></div>' + tools() + '<i class="dn-prog" style="--p:' + (s.picks.length ? used / s.picks.length : 0) + '"></i></header>';
     if (d.status === 'done' && !flash) return bar + '<div class="dn-final"><p class="dn-t">' + esc(t('done')) + '</p>' + rosters() + '</div>' + (small() && s.trades.length ? panel(t('trades'), tradesHtml(99)) : '');
     var up = K.upcoming(s);
-    return bar + '<div class="dn-grid">' + hero() + '<div class="dn-side">' + (d.status === 'live' ? panel(t('next'), '<ol class="dn-lines">' + up.slice(0, small() ? 5 : 4).map(slotLi).join('') + '</ol>') + panel(t('last'), eventsHtml(small() ? 999 : 9), 'dn-ev') : '') +
-      (small() ? turn.join('') + rosters() : d.status === 'setup' ? turn.slice(0, 2).join('') : '<div class="dn-turn" data-turn>' + turn[rot % turn.length] + '</div>') + '</div></div>';
+    return bar + '<div class="dn-grid">' + hero() + '<div class="dn-side">' + (d.status === 'live' ? comingUp(up) + panel(t('last'), eventsHtml(small() ? 999 : 7), 'dn-ev') : s.trades.length ? panel(t('last'), eventsHtml(small() ? 999 : 12), 'dn-ev') : '') + teamsPanel() + (small() ? rosters() : '') + '</div></div>';
   }
   var tools = function () { return '<div class="dn-tools"><button type="button" data-a="lang">' + (lang === 'fr' ? 'EN' : 'FR') + '</button>' + (document.documentElement.requestFullscreen && !small() ? '<button type="button" data-a="full" title="' + esc(t('full')) + '" aria-label="' + esc(t('full')) + '">⛶</button>' : '') + '</div>'; };
 
@@ -213,7 +212,6 @@
     var every = !s || s.draft.status === 'live' ? (s && (s.view === 'captain' || small()) ? 5000 : 3000) : 15000;
     if (Date.now() - due >= every) { due = Date.now(); load(); }
   }, 500);
-  setInterval(function () { var b = s && main.querySelector('[data-turn]'); if (!b || document.hidden) return; rot++; var x = turning(); b.innerHTML = x[rot % x.length]; }, 12000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { due = Date.now(); load(); wake(); } });
   var lock = function () { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () { /* the screen may sleep: nothing breaks */ }); };
   var wake = function () { if (s && s.view === 'screen' && !small()) lock(); };
