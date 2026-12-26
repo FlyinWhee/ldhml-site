@@ -20,6 +20,7 @@ Status as of 2026-10-15.
 Goal: create a season in the admin, type its NBHPA numbers, and the public site follows. No hand edit of `leagues.json`.
 **Already there:** champions of the current season and the NBHPA playoff number (admin → one commit in `leagues.json`).
 **How:** the database holds the information; the admin writes `leagues.json` from it with the same GitHub commit (`tools/src/publish.js`). The site keeps its speed and still works when the tools are down.
+**Rule** (owner, 2026-12-26): the public site shows the season "en cours" of the tools. An upcoming season never changes it, so the last season's stats stay online while the next one is prepared.
 1. **Season switch** (first: Hiver 2027 needs it): the NBHPA category id of each league and season (`season_leagues`), a check of each number from the admin's browser before saving, then "Mettre cette saison sur le site": moves the old data to `data/archive/<seasonId>/`, writes `leagues.json`, starts the data refresh.
 2. **Leagues in the database:** names, short names, section, address, colour theme, on or off, order. Today the tools read them from the snapshot of their last deploy (`/data/season.json`), so a new league needs a deploy: remove that dependency here.
 3. **Champions of every season:** the table is already per season; the page only offers the season on the site. Show the past champions on the site (with "Past seasons" below).
@@ -27,7 +28,7 @@ Goal: create a season in the admin, type its NBHPA numbers, and the public site 
 
 ## A new season from the last one (owner, 2026-12-25; plan approved "as a very good starting point", built the same day)
 How it works: `docs/tools.md` "A new season". Why: `docs/decisions.md`. Next:
-- **The owner reviews the whole season and configuration workflow of the admin** (his next step), and the navigation, "a little tricky in spots".
+- **The owner reviews the whole workflow of the admin** (his next step; "still a little contrived", 2026-12-26), and the navigation, "a little tricky in spots". The draft page was redone first (2026-12-26): lists and tables, `tools/CLAUDE.md` rule 19. The other pages follow after his notes.
 - **Captains in the league's Excel file:** the Inscription workbook marks the captain of each team with a **yellow name cell** (all six leagues, no column says it). The import does not read it yet: captains are marked by hand (the C button). To propose: the import reads the yellow cell, the export writes it.
 - Small defect: the ratings export writes a goalie who has no rating as a player.
 

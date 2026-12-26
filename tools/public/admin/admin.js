@@ -123,10 +123,10 @@
       fAllPos: 'Toutes positions', fSkaters: 'Joueurs', fGoalies: 'Gardiens', colPos: 'Salaire', colPosFull: 'Salaire à sa position (G$ pour un gardien, J$ sinon), en millions',
       colNid: 'NBHPA', colNidFull: 'No de joueur NBHPA (obligatoire à partir de 2027)', nidField: 'No NBHPA (facultatif)',
       nidHint: 'Le no de joueur NBHPA deviendra obligatoire en 2027 (compte NBHPA requis pour tous). Il lie la personne aux statistiques.',
-      editSeason: 'Modifier la saison', confirmActivate: 'Mettre « {n} » en cours ? {o} passera en Archivée (lecture seule).',
+      editSeason: 'Modifier la saison', confirmActivate: 'Mettre « {n} » en cours ? À faire quand cette saison commence : pour la préparer, laissez-la « À venir ». {o} passera en Archivée (lecture seule).',
       archivedBanner: 'Saison archivée : lecture seule. Pour la modifier, changez son statut dans Configuration.', e_season_archived: 'Cette saison est archivée : lecture seule.',
       liveMismatch: 'Le site public montre la saison {p} (no NBHPA {pn}) ; la saison en cours des outils est {t} (no NBHPA {tn}). Changez l’une des deux (docs/operations.md, « Nouvelle saison »).',
-      noLive: 'Aucune saison en cours. Choisissez-en une dans Configuration (Modifier, Statut : En cours).', liveHint: 'Une seule saison est en cours : c’est la référence des outils (capitaines, accueil) et du site public. Une saison archivée est en lecture seule.',
+      noLive: 'Aucune saison en cours. Choisissez-en une dans Configuration (Modifier, Statut : En cours).', liveHint: 'À venir : une saison que vous préparez (équipes, joueurs, repêchage). Rien ne change sur le site public. En cours : la saison des capitaines et du site public, une seule à la fois. Gardez la dernière saison en cours jusqu’au début de la prochaine. Archivée : lecture seule.',
       leagueOn: 'Active cette saison', leagueOffNote: 'Ligue désactivée pour cette saison : elle n’apparaît plus dans les outils pour cette saison, et ne prend plus de remplacements. Ses données restent.',
       e_league_off: 'Cette ligue est désactivée pour cette saison.', e_season_league: 'Réglage invalide.',
       gameNew: 'Ajouter un match', gameEdit: 'Modifier le match', importGames: 'Importer le calendrier NBHPA', away: 'Visiteurs', home: 'Receveurs', venue: 'Lieu', court: 'Surface',
@@ -257,10 +257,10 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       fAllPos: 'All positions', fSkaters: 'Skaters', fGoalies: 'Goalies', colPos: 'Salary', colPosFull: 'Salary at their position (G$ for a goalie, S$ otherwise), in millions',
       colNid: 'NBHPA', colNidFull: 'NBHPA player no. (required from 2027)', nidField: 'NBHPA no. (optional)',
       nidHint: 'The NBHPA player no. becomes required in 2027 (an NBHPA account for everyone). It links the person to the stats.',
-      editSeason: 'Edit the season', confirmActivate: 'Make “{n}” the current season? {o} will become Archived (read only).',
+      editSeason: 'Edit the season', confirmActivate: 'Make “{n}” the current season? Do this when that season starts: to prepare it, leave it “Upcoming”. {o} will become Archived (read only).',
       archivedBanner: 'Archived season: read only. To change it, change its status in Setup.', e_season_archived: 'This season is archived: read only.',
       liveMismatch: 'The public site shows the {p} season (NBHPA no. {pn}); the tools’ current season is {t} (NBHPA no. {tn}). Change one of them (docs/operations.md, “New season”).',
-      noLive: 'No current season. Choose one in Setup (Edit, Status: Active).', liveHint: 'One season is current: it is the reference for the tools (captains, home) and the public site. An archived season is read only.',
+      noLive: 'No current season. Choose one in Setup (Edit, Status: Active).', liveHint: 'Upcoming: a season that you prepare (teams, players, draft). Nothing changes on the public site. Active: the season of the captains and the public site, one at a time. Keep the last season active until the next one starts. Archived: read only.',
       leagueOn: 'Active this season', leagueOffNote: 'League switched off for this season: it no longer shows in the tools for this season and takes no replacement. Its data stays.',
       e_league_off: 'This league is switched off for this season.', e_season_league: 'Invalid setting.',
       gameNew: 'Add a game', gameEdit: 'Edit the game', importGames: 'Import the NBHPA schedule', away: 'Visitors', home: 'Home', venue: 'Venue', court: 'Court',
@@ -393,6 +393,10 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   var TOP_TABS = ['home', 'config', 'audit'], LEAGUE_TABS = ['overview', 'draft', 'cal', 'teams', 'subs', 'pay', 'setup', 'import'];
   var LEGACY = { home: 'home', audit: 'audit', setup: 'config', seasons: 'config', captains: 'config', rules: 'setup', teams: 'teams', cal: 'cal', subs: 'subs', players: 'players' };
   try { var sc = JSON.parse(localStorage.getItem('ldhml-admin-scope') || 'null'); if (sc) { S.section = sc.section || null; S.league = sc.league || null; } } catch (e) { /* storage can be blocked */ }
+  /* The season being prepared stays open from one visit to the next, so nobody has to make it current to work in it (owner, 2026-12-26).
+   * Only an upcoming season is remembered; the chip at the top always says it and goes back to the current one. */
+  function seasonKept() { try { var id = Number(localStorage.getItem('ldhml-admin-season')); return S.seasons.filter(function (x) { return x.id === id && x.status === 'upcoming'; })[0]; } catch (e) { return null; } }
+  function keepSeason() { var c = curSeason(); try { if (c && c.status === 'upcoming') localStorage.setItem('ldhml-admin-season', c.id); else localStorage.removeItem('ldhml-admin-season'); } catch (e) { /* ignore */ } }
   function saveScope() { try { localStorage.setItem('ldhml-admin-scope', JSON.stringify({ section: S.section, league: S.league })); } catch (e) { /* ignore */ } }
 
   function api(path, method, body) {
@@ -1551,9 +1555,10 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       if (rs[3].ok) S.features = rs[3].data.features || {};
       if (S.tab === 'pay' && !on('pay')) S.tab = 'overview';   // payments switched off: an old link opens the league
       if (!S.seasons.some(function (s) { return s.id === S.seasonId; })) {
-        var cur = S.seasons.filter(function (s) { return s.status === 'active'; })[0] || S.seasons.filter(function (s) { return S.data && s.nbhpa_season_id === S.data.seasonId; })[0] || S.seasons[0];
+        var cur = seasonKept() || S.seasons.filter(function (s) { return s.status === 'active'; })[0] || S.seasons.filter(function (s) { return S.data && s.nbhpa_season_id === S.data.seasonId; })[0] || S.seasons[0];
         S.seasonId = cur ? cur.id : null;
       }
+      keepSeason();
       fixScope();
       var more = [];
       if (S.seasonId) more.push(api('/rules?season=' + S.seasonId).then(function (r) { S.rules = r.data.rules || []; }));

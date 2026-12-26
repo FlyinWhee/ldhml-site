@@ -88,10 +88,11 @@ assert.equal((await A('/seasons/' + old + '/carry', { from: sid, teams: true }))
 const wait = async (f, what) => { for (let i = 0; i < 200; i++) { if (f()) return; await new Promise((x) => setTimeout(x, 20)); } throw new Error('timeout: ' + what); };
 const html = readFileSync(path.join(root, 'dist-tools/admin/index.html'), 'utf8').replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + readFileSync(path.join(root, 'dist-tools', x), 'utf8').replace(/<\/script/g, '<\\/script') + '</script>');
 const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', (e) => { if (!/Not implemented/.test(e.message)) errors.push(e.message); });
-const w = new JSDOM(html, { runScripts: 'dangerously', url: ORIGIN + '/admin/#/config', virtualConsole: vc, pretendToBeVisual: true, beforeParse(x) {
+const page = (kept) => new JSDOM(html, { runScripts: 'dangerously', url: ORIGIN + '/admin/#/config', virtualConsole: vc, pretendToBeVisual: true, beforeParse(x) {
+  if (kept) x.localStorage.setItem('ldhml-admin-season', String(kept));
   x.confirm = () => true; x.scrollTo = () => {}; x.matchMedia = x.matchMedia || (() => ({ matches: false, addEventListener() {} }));
   x.fetch = async (u, o = {}) => worker.fetch(new Request(new URL(u, ORIGIN), { method: o.method || 'GET', body: o.body, headers: { ...(o.headers || {}), Origin: ORIGIN, Cookie: jar, 'CF-Connecting-IP': '203.0.113.7' } }), env);
-} }).window, d = w.document, $ = (q) => d.querySelector(q), ev = (el, k) => el.dispatchEvent(new w.Event(k, { bubbles: true, cancelable: true }));
+} }).window, w = page(), d = w.document, $ = (q) => d.querySelector(q), ev = (el, k) => el.dispatchEvent(new w.Event(k, { bubbles: true, cancelable: true }));
 await wait(() => $('[data-act="season-new"]'), 'Configuration'); assert.match(d.body.textContent, /2026-03/);
 $('[data-act="season-new"]').click(); const f = $('#f-season').elements;
 assert.deepEqual([f.name.value, f.seq.value, d.querySelectorAll('#f-season input, #f-season select').length], ['', '2028-01', 2], 'a name and an order number, nothing else');
@@ -119,6 +120,9 @@ await go('#/draft/retro/teams', '.ta-start', 'the draft league'); assert.ok($('.
 await click('.ta-start [data-last-do="teams"]', () => !$('.ta-start'), 'its teams'); assert.equal($('[data-last-do="whole"]'), null, 'never a whole team in a draft league');
 await click('[data-last-do="protect"][data-id="' + l1 + '"]', () => !$('[data-last-do="protect"][data-id="' + l1 + '"]'), 'protected'); assert.equal((await one('SELECT hold FROM league_players WHERE season_id = ? AND person_id = ?', L, l1)).hold, 'protected');
 await click('[data-last-do="rest"]', () => !$('[data-last-do="rest"]'), 'the others'); assert.equal(await ros(h1, L), null); assert.ok(await one('SELECT 1 AS x FROM league_players WHERE season_id = ? AND person_id = ?', L, h1));
+// the season being prepared opens again at the next visit, with its chip; a season that is not upcoming is not remembered
+assert.equal(w.localStorage.getItem('ldhml-admin-season'), String(L)); { const act = await one("SELECT id FROM seasons WHERE status = 'active'"); if (!act) await A('/seasons/' + sid, { name: 'Hiver 2027', status: 'active' }); }
+for (const [kept, chip] of [[L, true], [old, false]]) { const p = page(kept); await wait(() => p.document.querySelector('[data-act="season-new"]'), 'a new visit'); assert.equal(!!p.document.querySelector('.ta-seasonchip'), chip); assert.equal(p.localStorage.getItem('ldhml-admin-season'), chip ? String(L) : null); p.close(); }
 // the season is active: the button leaves the Teams page and stays in the league's settings
 await A('/seasons/' + L, { name: 'La grosse saison', status: 'active' });
 await go('#/draft/retro/setup', '[data-last-go]', 'the settings'); await go('#/draft/retro/teams', '.ta-teams', 'the teams'); assert.equal($('[data-last-open]'), null); assert.equal($('.ta-last'), null);

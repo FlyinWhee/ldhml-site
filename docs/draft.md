@@ -4,19 +4,22 @@ Built 2026-12-25 (owner: "the strict requirement is making the draft possible").
 projector and the phones, and a captains' view. The result is the team rosters.
 
 ## How to use it (admin)
-League page of a draft league → **Repêchage**. The page is a list of steps; each one shows if it is ready.
+League page of a draft league → **Repêchage**. One work page, the same frame before, during and after the draft (owner, 2026-12-26: "a better tool first than a good-looking one"):
+- **Top bar:** the season, the state, the big screen, the captains' view, **Plus** (everything used now and then) and one main button.
+- **Left:** a list. Before: the order of the teams. During: the coming turns.
+- **Right, in tabs:** Rondes (one row per round), Joueurs, Équipes, Historique. On a phone everything is a tab.
 
-1. **Season.** Pick or create the season to prepare ("Hiver 2027"). It does not have to exist in NBHPA. The current season stays the current one.
-2. **Teams.** Copy the teams of a past season, or add them on the Équipes page.
-3. **Team rules.** The salary cap, and the number of men and women per team, the goalie not counted (Réglages of the league; they come with the copied teams). Empty = no check.
-4. **Players.** Import the sign-ups (below). Do it again each time people sign up. The **pool** is everybody signed up in the league with no team. Or "Reprendre les joueurs de": the players of a past season of the tools, with their salaries.
-5. **Captains and protected players.** The captain is the owner of the team (owner, 2026-12-25): always flagged "Capitaine", first in the list. From the import (EQUIPE and CAPITAINE columns), or "+ Capitaine". Once a team has its captain, the button is "+ Joueur protégé". Both are on the team from the start: not in the pool, and their salary counts.
-6. **Order.** The teams of round 1 (arrows, or at random), the number of rounds, the direction of the rounds. A preview shows every pick before it is saved. Directions: always top to bottom (the default), round 2 bottom to top and the others top to bottom, every other round bottom to top, or round by round (tap a round of the preview). After "Créer l'ordre", tap any pick to change its team, swap it with another pick, insert or remove one; a saved round can be reversed. Or import the whole order from a file (the page gives a template).
-7. **Options.** A clock per pick (**off by default**; it can be switched on or off during the draft: "Horloge…"), the salary of each player on the public page (off by default; the payroll of each team always shows).
-8. **Links.** One for the public page, one for the captains' view.
-9. **Start.** Choose a player, confirm. The public page shows the pick. "Prochain choix" shows the next team.
+**To prepare** (any order; the line under the title says what is there and what is missing, and each warning opens its list):
+1. **Season.** Choose the season to prepare. Leave it "À venir": it does not have to be the current one, nor exist in NBHPA. Its teams come from the Équipes page ("Dernière saison").
+2. **Team rules.** The salary cap, and the number of men and women per team, the goalie not counted ("Modifier" opens the league's settings). Empty = no check.
+3. **Joueurs.** "Importer" the sign-ups (below), again each time people sign up; "+ Ajouter" for one person. The **pool** ("À repêcher") is everybody signed up in the league with no team. Search, filter (men, women, goalies, no salary, no sex), sort by a header; touch a line to correct it. Plus → "Reprendre les joueurs d'une saison": the players of a past season, with their salaries.
+4. **Équipes.** One line per team: captain, protected players, men, women, goalies, payroll, room left. The captain is the owner of the team (owner, 2026-12-25). "+ Capitaine", then "+" for a protected player; or from the import (EQUIPE and CAPITAINE columns). Both are on the team from the start: not in the pool, and their salary counts. The arrow opens the players of a team.
+5. **Ordre.** Drag the teams (mouse: anywhere on the line; finger: the grip; keyboard: up and down on the grip), or at random; the number of rounds and their direction. Rondes shows the preview, nothing is saved before "Créer l'ordre" or "Remplacer l'ordre"; tap a round to turn it. Directions: always top to bottom (the default), round 2 bottom to top and the others top to bottom, every other round bottom to top, or round by round. In the saved order, tap a pick to change its team, swap, insert or remove it, or drag it with the mouse. Plus → "Importer un ordre" reads a file (template given).
+6. **Plus → Affichage, horloge et liens.** A clock per pick (**off by default**), the salary of each player on the public page (off by default; the payroll of each team always shows), the two links.
 
-At the end: "Terminer". The rosters are normal rosters: change them on the Équipes page. "Rouvrir" puts the draft back live. The list downloads as CSV.
+**The night:** "Démarrer". Touch a player, confirm. The public page shows the pick. "Prochain choix" shows the next team. At the end: "Terminer". The rosters are normal rosters: change them on the Équipes page. Plus → "Rouvrir" puts the draft back live. The list downloads as CSV.
+
+**Start over: Plus → "Recommencer à zéro", in every state.** With picks or trades made (also in a finished draft, with a stronger warning): all of them are taken back, the players return to the pool, the teams, captains, players and the first order stay. Before any pick: the order is cleared.
 
 ## A mock draft with real players
 Do it in the season to come, before the real list is ready:
@@ -31,24 +34,24 @@ The rule (owner, 2026-12-25): "we need to be able to react to any weird situatio
 | Situation | What to do | API |
 |---|---|---|
 | Wrong player confirmed just now | "Annuler ce choix" | `undo` |
-| Wrong player or team on an older pick | "Modifier" in the last picks, or touch the pick in "Tous les choix": change the player, the team, or both. The clock and the team on the clock do not move. If the player was traded since, the right one takes their place on the new team | `fix` |
+| Wrong player or team on an older pick | "Modifier" in Historique, or touch the pick in Rondes: change the player, the team, or both. The clock and the team on the clock do not move. If the player was traded since, the right one takes their place on the new team | `fix` |
 | A pick to take back later in the draft | Undo it: that turn is then the current one. "Passer ce tour" to fill it later | `undo`, `pass` |
 | A team picks out of turn, or a turn was passed | Touch the pick, "Choisir maintenant" | `pick` + `pick_id` |
 | One more pick, anywhere (compensation, a forgotten pick) | Touch the next pick, "Insérer un choix avant" | `slot-add` + `before` |
 | A pick too many, or a wrong team in the order | Touch the pick: remove it, or change its team | `slot-del`, `slot` |
 | Players left after the last round | "+ Ajouter une ronde" | `round-add` |
-| A late player, or one missing from the list | "+ Ajouter un joueur" (known people are recognized) | `import/players` |
+| A late player, or one missing from the list | Joueurs → "+ Ajouter" (known people are recognized) | `import/players` |
 | A wrong salary, sex or position | Touch the player, "Modifier ou retirer ce joueur" | `import/players` |
 | A player does not come any more | The same, "Retirer de la ligue" (drafted: undo the pick first) | `leave` |
 | A player goes to a team without a pick | The same, "Placer dans une équipe sans choix" | `place` |
-| A trade | "Faire un échange": players, coming picks, or both. Announced on the pages | `trade` |
-| People missed the trade | "Annoncer de nouveau" | `announce` |
-| A trade was wrong | "Annuler" on the trade. If something of it moved since: make the opposite trade | `trade-undo` |
-| The clock is a problem | "Horloge…": pause, restart, change the seconds, or no clock at all | `clock`, `options` |
+| A trade | "Échange": players, coming picks, or both. Announced on the pages | `trade` |
+| People missed the trade | Historique → "Annoncer de nouveau" | `announce` |
+| A trade was wrong | Historique → "Annuler" on the trade. If something of it moved since: make the opposite trade | `trade-undo` |
+| The clock is a problem | Pause and restart in the bar; Plus → "Affichage, horloge et liens": the seconds, or no clock at all | `clock`, `options` |
 | The computer or browser of the admin fails | Open the page on another device: everything is on the server. Two admins can work at the same time | |
 | No internet | Write the picks on paper and enter them after. The big screen keeps its last state | |
-| Ended too early | "Rouvrir" | `status` |
-| A rehearsal, or start again | "Recommencer à zéro" (all picks and trades; captains, players and order stay). Not on a finished draft: open it again first | `reset` |
+| Ended too early | Plus → "Rouvrir" | `status` |
+| A rehearsal, or start again | Plus → "Recommencer à zéro" (all picks and trades; captains, players and order stay). The server resets a finished draft only with `done: true` | `reset` |
 
 Not covered in one step: a trade between three teams (make two trades).
 

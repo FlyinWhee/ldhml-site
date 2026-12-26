@@ -291,7 +291,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   // Start over, for example after a rehearsal: every pick and trade is taken back, the drafted players return to the pool, the
   // order is as before the trades. The captains and the players placed by hand stay on (or return to) their team.
   if (act === 'reset') {
-    if (d.status === 'done') return fail(409, 'draft_not_live');   // open it again first: a finished draft is not wiped by one click
+    if (d.status === 'done' && b.done !== true) return fail(409, 'draft_not_live');   // a finished draft: only when the page says so, after its own warning
     const picked = new Set(picks.filter((k) => k.person_id).map((k) => k.person_id)), home = new Map();
     for (const x2 of (await DB.prepare('SELECT team_a, team_b, detail FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(id).all()).results) {
       const o = JSON.parse(x2.detail);
