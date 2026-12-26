@@ -7,6 +7,7 @@
 import { json, fail, readJson, now } from './http.js';
 import { isArchived } from './seasons.js';
 import { freezePast } from './lineups.js';
+import { copyTeams } from './carry.js';
 import { dropInscription, ensureInscriptions } from './payments.js';
 
 const MAX_SLOTS = 600;
@@ -104,15 +105,9 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const b = await readJson(req) || {}, to = Number(b.season_id) || 0, from = Number(b.from_season) || 0;
     if (!to || !from || to === from || !data.leagues.some((l) => l.slug === b.league) || !await DB.prepare('SELECT 1 FROM seasons WHERE id = ?').bind(to).first()) return fail(400, 'season');
     if (await isArchived(DB, to)) return fail(409, 'season_archived');
-    const r = await DB.prepare(`INSERT INTO teams (season_id, league, name, abb, logo, created_at, created_by)
-      SELECT ?, t.league, t.name, t.abb, t.logo, ?, ? FROM teams t WHERE t.season_id = ? AND t.league = ?
-      AND NOT EXISTS (SELECT 1 FROM teams x WHERE x.season_id = ? AND x.league = t.league AND x.abb = t.abb) ORDER BY t.id`).bind(to, now(), admin.id, from, b.league, to).run();
-    // the league rules come with the teams, where the new season has none yet (a rule already set stays)
-    const RULES = ['salary_cap', 'min_age_m', 'min_age_f', 'min_age_g', 'age_on', 'team_m', 'team_f'];
-    await DB.prepare(`INSERT INTO season_leagues (season_id, league, ${RULES}, updated_at, updated_by) SELECT ?, league, ${RULES}, ?, ? FROM season_leagues WHERE season_id = ? AND league = ?
-      ON CONFLICT (season_id, league) DO UPDATE SET ${RULES.map((c) => `${c} = COALESCE(${c}, excluded.${c})`)}`).bind(to, now(), admin.id, from, b.league).run();
-    await audit('team.copy', 'season:' + to, { from, league: b.league, added: r.meta.changes });
-    return json({ ok: true, added: r.meta.changes });
+    const added = await copyTeams(DB, { from, to, league: b.league }, admin.id);   // with the league's settings (carry.js)
+    await audit('team.copy', 'season:' + to, { from, league: b.league, added });
+    return json({ ok: true, added });
   }
 
   if (m === 'GET' && path === '/drafts') {

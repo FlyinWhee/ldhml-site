@@ -5,7 +5,8 @@ import { sendCode, signInLink } from './email.js';
 import { rosterApi } from './roster-api.js';
 import { replacementApi } from './replacements.js';
 import { lineupApi } from './lineups.js';
-import { isArchived, archiveOthers } from './seasons.js';
+import { isArchived, archiveOthers, seqOf } from './seasons.js';
+import { carryApi } from './carry.js';
 import { gamesApi, nbhpaPlan } from './games.js';
 import { adminsApi, ensureSuperAdmin, isSuper } from './admins.js';
 import { isDemo, demoAdminLogin } from './demo.js';
@@ -79,7 +80,7 @@ export async function adminApi(req, env, url) {
 
   const ctx = { req, env, url, path, m, admin, audit: (action, target, detail) => audit(env, admin, action, target, detail), seasonData: () => seasonData(env, url) };
   // ---- what the admin pages show (features.js), the draft night (drafts.js), player lists from the league's file (import.js) ----
-  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx);
+  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx) || await carryApi(ctx);
   if (extra) return extra;
 
   // ---- seasons ----
@@ -87,7 +88,7 @@ export async function adminApi(req, env, url) {
   // season (owner, 2026-11-25): nbhpa_playoff_season_id, optional; the stats site shows those games with this season.
   const nbNo = (v) => { if (v === '' || v == null) return null; const n = Number(v); return Number.isInteger(n) && n > 0 ? n : false; };
   if (m === 'GET' && path === '/seasons') {
-    const { results } = await env.DB.prepare('SELECT id, key, name, nbhpa_season_id, nbhpa_playoff_season_id, status, created_at FROM seasons ORDER BY created_at DESC, id DESC').all();
+    const { results } = await env.DB.prepare('SELECT id, key, name, seq, nbhpa_season_id, nbhpa_playoff_season_id, status, created_at FROM seasons ORDER BY seq IS NULL, seq DESC, id DESC').all();
     return json({ seasons: results });
   }
   if (m === 'POST' && path === '/seasons') {
@@ -98,11 +99,14 @@ export async function adminApi(req, env, url) {
     const status = ['upcoming', 'active', 'archived'].includes(body.status) ? body.status : hasLive ? 'upcoming' : 'active';
     if (!name || !seasonKey(name) || nb === false || po === false || (po !== null && po === nb)) return fail(400, 'season');
     if (await env.DB.prepare('SELECT 1 FROM seasons WHERE key = ?').bind(seasonKey(name)).first()) return fail(409, 'season_exists');
-    const r = await env.DB.prepare('INSERT INTO seasons (key, name, nbhpa_season_id, nbhpa_playoff_season_id, status, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(seasonKey(name), name, nb, po, status, now(), admin.id).run();
+    const seq = seqOf(body.seq, seasonKey(name));
+    if (seq === false) return fail(400, 'season_seq');
+    if (seq && await env.DB.prepare('SELECT 1 FROM seasons WHERE seq = ?').bind(seq).first()) return fail(409, 'season_seq_used');
+    const r = await env.DB.prepare('INSERT INTO seasons (key, name, seq, nbhpa_season_id, nbhpa_playoff_season_id, status, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(seasonKey(name), name, seq, nb, po, status, now(), admin.id).run();
     if (status === 'active') await archiveOthers(env.DB, r.meta.last_row_id).run();   // one active season at a time
-    await audit(env, admin, 'season.create', 'season:' + r.meta.last_row_id, { name, nbhpa_season_id: nb, nbhpa_playoff_season_id: po, status });
-    return json({ ok: true, id: r.meta.last_row_id }, 201);
+    await audit(env, admin, 'season.create', 'season:' + r.meta.last_row_id, { name, seq, nbhpa_season_id: nb, nbhpa_playoff_season_id: po, status });
+    return json({ ok: true, id: r.meta.last_row_id }, 201);   // empty on purpose: each league takes what it wants from last season (carry.js)
   }
   // Edit a season: name, NBHPA no., status. Making it active archives the active one (one active season at a time).
   let xs = path.match(/^\/seasons\/(\d+)$/);
@@ -116,13 +120,16 @@ export async function adminApi(req, env, url) {
     const status = ['upcoming', 'active', 'archived'].includes(body.status) ? body.status : null;
     if (!name || !seasonKey(name) || !status || nb === false || po === false || (po !== null && po === nb)) return fail(400, 'season');
     if (seasonKey(name) !== cur.key && await env.DB.prepare('SELECT 1 FROM seasons WHERE key = ? AND id <> ?').bind(seasonKey(name), id).first()) return fail(409, 'season_exists');
+    const seq = 'seq' in body ? seqOf(body.seq, '') : cur.seq;   // kept when the form does not send it
+    if (seq === false) return fail(400, 'season_seq');
+    if (seq && await env.DB.prepare('SELECT 1 FROM seasons WHERE seq = ? AND id <> ?').bind(seq, id).first()) return fail(409, 'season_seq_used');
     const archived = status === 'active' && cur.status !== 'active'
       ? (await env.DB.prepare("SELECT id FROM seasons WHERE status = 'active' AND id <> ?").bind(id).all()).results.map((r) => r.id) : [];
     await env.DB.batch([
       ...(archived.length ? [archiveOthers(env.DB, id)] : []),
-      env.DB.prepare('UPDATE seasons SET key = ?, name = ?, nbhpa_season_id = ?, nbhpa_playoff_season_id = ?, status = ? WHERE id = ?').bind(seasonKey(name), name, nb, po, status, id)
+      env.DB.prepare('UPDATE seasons SET key = ?, name = ?, seq = ?, nbhpa_season_id = ?, nbhpa_playoff_season_id = ?, status = ? WHERE id = ?').bind(seasonKey(name), name, seq, nb, po, status, id)
     ]);
-    await audit(env, admin, 'season.update', 'season:' + id, { name, nbhpa_season_id: nb, nbhpa_playoff_season_id: po, status, was: cur.status, archived });
+    await audit(env, admin, 'season.update', 'season:' + id, { name, seq, nbhpa_season_id: nb, nbhpa_playoff_season_id: po, status, was: cur.status, archived });
     return json({ ok: true, archived });
   }
 
@@ -130,7 +137,7 @@ export async function adminApi(req, env, url) {
   if (m === 'GET' && path === '/captains') {
     const { results: caps } = await env.DB.prepare('SELECT id, email, name, person_id, created_at, last_login_at, disabled_at FROM captains ORDER BY name COLLATE NOCASE').all();
     const { results: acc } = await env.DB.prepare(`SELECT a.id, a.captain_id, a.season_id, s.name AS season_name, a.league, a.team_id, a.team_abb, a.team_name, a.team_ref, a.created_at
-      FROM captain_access a JOIN seasons s ON s.id = a.season_id WHERE a.revoked_at IS NULL ORDER BY s.created_at DESC, a.league, a.team_name`).all();
+      FROM captain_access a JOIN seasons s ON s.id = a.season_id WHERE a.revoked_at IS NULL ORDER BY s.seq IS NULL, s.seq DESC, s.id DESC, a.league, a.team_name`).all();
     return json({ captains: caps.map((c) => ({ ...c, access: acc.filter((a) => a.captain_id === c.id) })) });
   }
   if (m === 'POST' && path === '/captains') {

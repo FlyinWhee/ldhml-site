@@ -676,7 +676,7 @@ assert.equal((await call('/api/admin/me', { cookie: cookie2 })).status, 401, 'a 
   await P('/league-prices', { league: 'retro', season_price: 250, plan_on: true, plan_price: 600, plan_seasons: 3 });
   row = await rowOf(seasonId, payer);
   assert.deepEqual([row.ins.amount, row.ins.seasons, row.ins.k, row.ins.balance], [54000, 3, 1, 44000], 'the plan: 3 seasons, its price; a later price change does not touch it');
-  const nextId = (await P('/seasons', { name: 'Hiver paiements', status: 'upcoming' })).data.id;
+  const nextId = (await P('/seasons', { name: 'Hiver paiements', status: 'upcoming', seq: 209901 })).data.id;
   // the next season: the plan covers it, no new inscription; partial payments still go against the one amount
   { const rr = await P('/league-players', { season_id: nextId, league: 'retro', person_id: payer, pos: 's' }); assert.equal(rr.status, 201, JSON.stringify(rr.data) + ' ' + JSON.stringify(await DB.prepare('SELECT id, status FROM seasons').all())); }
   assert.equal(await DB.prepare("SELECT COUNT(*) AS n FROM inscriptions WHERE person_id = ? AND league = 'retro'").bind(payer).first('n'), 1, 'covered by the plan: nothing new');
@@ -1400,7 +1400,7 @@ d.querySelector('#modal [data-act="close-modal"]').click(); await wait(20);
 w.location.hash = '#/config'; await wait(200);
 d.querySelector('[data-act="season-new"]').click(); await wait(20);
 assert.ok(d.querySelector('#modal #f-season'), 'new season: modal');
-assert.equal(d.querySelector('#modal #f-season [name=status]').value, 'upcoming', 'new season: upcoming by default (a season is live)');
+assert.deepEqual([d.querySelector('#modal #f-season [name=status]'), !!d.querySelector('#modal #f-season [name=seq]')], [null, true], 'new season: a name and an order number; upcoming, as a season is live');
 d.querySelector('#modal [data-act="close-modal"]').click(); await wait(20);
 d.querySelector('[data-edit-season]').click(); await wait(20);
 assert.ok(d.querySelector('#modal [data-edit-season-f] [name=status]'), 'a season can be edited (name, NBHPA no., status)');

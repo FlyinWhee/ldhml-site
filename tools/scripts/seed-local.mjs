@@ -9,6 +9,7 @@ import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { seqOfKey } from '../src/seasons.js';
 
 const WRANGLER = 'wrangler@4.165.0'; // same version as the npm scripts (package.json)
 const sq = (v) => (v == null ? 'NULL' : typeof v === 'number' ? String(v) : "'" + String(v).replace(/'/g, "''") + "'");
@@ -19,7 +20,7 @@ export function seedSql(data, reg, now = Math.floor(Date.now() / 1000)) {
   const nid = new Map((reg.people || []).map((p) => [p.id, p.nid]));
   const S = `(SELECT id FROM seasons WHERE nbhpa_season_id = ${data.seasonId} ORDER BY id LIMIT 1)`;
   const out = [];
-  out.push(`INSERT INTO seasons (key, name, nbhpa_season_id, status, created_at) SELECT ${sq(seasonKey(data.seasonName))}, ${sq(data.seasonName)}, ${data.seasonId}, 'active', ${now}
+  out.push(`INSERT INTO seasons (key, name, seq, nbhpa_season_id, status, created_at) SELECT ${sq(seasonKey(data.seasonName))}, ${sq(data.seasonName)}, ${sq(seqOfKey(seasonKey(data.seasonName)))}, ${data.seasonId}, 'active', ${now}
     WHERE NOT EXISTS (SELECT 1 FROM seasons WHERE nbhpa_season_id = ${data.seasonId}) AND NOT EXISTS (SELECT 1 FROM seasons WHERE key = ${sq(seasonKey(data.seasonName))});`);
   for (const l of data.leagues) for (const t of l.teams)
     out.push(`INSERT OR IGNORE INTO teams (season_id, league, name, abb, nbhpa_team_id, logo, created_at) VALUES (${S}, ${sq(l.slug)}, ${sq(t.name)}, ${sq(t.abb)}, ${sq(t.id)}, ${sq(t.logo || null)}, ${now});`);

@@ -25,14 +25,11 @@ Goal: create a season in the admin, type its NBHPA numbers, and the public site 
 3. **Champions of every season:** the table is already per season; the page only offers the season on the site. Show the past champions on the site (with "Past seasons" below).
 4. **League logos uploaded from the admin:** the browser makes the sizes (page, tab icon, app icons), the Worker commits them to `assets/`.
 
-## A new season from the last one (owner, 2026-12-25; plan, waiting for the owner's go)
-Principle (owner): the admins only enter what changes. Most teams and captains stay; nothing is typed again. The tools for this are at hand during the setup and out of the way during the season. **No list of options when a season is created or activated. Per league.**
-1. Create: a free name and an order number (year and number, for example 2027-01; proposed, editable, no meaning tied to winter or fall). It says which season is "the last one". A practice season has no number.
-2. A league with no teams in the new season offers: take the teams and captains of last season, start from zero, or not played this season.
-3. A side panel "Last season", opened from the league's Teams page and from a team: each team as it was, next to the team now. Copy a whole team, some players, or the captain. Draft leagues: a copied player is a protected player of that team; the others go to the draft list.
-4. The panel shows while the season is "upcoming", and is hidden once the season is active (still reachable from the league settings).
-A first version is on the local branch `new-season` (not approved, not pushed): its server part (order, copy) can be reused; its choices in the "new season" form are dropped.
-Later, another conversation: the navigation of the admin is a little tricky in places (owner).
+## A new season from the last one (owner, 2026-12-25; plan approved "as a very good starting point", built the same day)
+How it works: `docs/tools.md` "A new season". Why: `docs/decisions.md`. Next:
+- **The owner reviews the whole season and configuration workflow of the admin** (his next step), and the navigation, "a little tricky in spots".
+- **Captains in the league's Excel file:** the Inscription workbook marks the captain of each team with a **yellow name cell** (all six leagues, no column says it). The import does not read it yet: captains are marked by hand (the C button). To propose: the import reads the yellow cell, the export writes it.
+- Small defect: the ratings export writes a goalie who has no rating as a player.
 
 ## Redesign (December 2026)
 - **Admin refresh and the playoffs:** fixed and deployed (2026-12-15; cause in `docs/gotchas.md`, "An admin tab keeps old scripts"). Deployed from `main` plus this fix only; the fix is committed on `redesign`, so **do not deploy the tools from `main` before the merge**. Still to see: a real refresh from the admin that saves the playoffs.

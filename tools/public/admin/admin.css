@@ -527,3 +527,30 @@ main.ta-body > .ta-toolbar { align-items: center; flex-wrap: wrap; gap: 8px; mar
 main#main.ta-body { padding-block: 20px 36px; }                    /* site.css (hub part) sets 0 on main#main: cards touched the footer */
 main#main.ta-body:has(> .ta-ctxbar:first-child) { padding-top: 0; }   /* the context bar has its own room */
 .ta-subline .note { margin: 0; }
+/* The captain of a team on its roster */
+.ta-captag { display: inline-block; padding: 1px 5px; border: 1px solid #FFC24D; background: #FFC24D; color: #14100A; font: 700 11px/1.2 var(--f-text); }
+.ta-capx { font: 700 13px/1 var(--f-text); } .ta-capx[aria-pressed="true"] { background: #FFC24D; border-color: #FFC24D; color: #14100A; }
+/* "Dernière saison": the panel beside the teams (a full page on a phone), and the start of a league with no team */
+.ta-start p { margin: 0; } .ta-start .ta-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ta-lastmain { min-width: 0; } .ta-lastmain > * + * { margin-top: 16px; }
+.ta-last { border: 1px solid var(--line); border-radius: 3px; background: var(--surface); padding: 0 14px 14px; min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ta-last > * + * { margin-top: 12px; } .ta-last .note, .ta-last .ta-msg { margin-bottom: 0; }
+.ta-last-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 2; background: var(--surface); padding: 12px 0 8px; }
+.ta-last-h h2 { font: italic 900 18px/1.1 var(--f-display); text-transform: uppercase; } .ta-last-h small { font: 400 14px/1.2 var(--f-text); text-transform: none; color: var(--muted); }
+.ta-lpick { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; } .ta-lpick select { flex: 1; min-width: 0; }
+.ta-last .ta-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0; }
+.ta-lteam { border-top: 1px solid var(--line); padding-top: 12px; }
+.ta-lteam-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; } .ta-lteam-h .crest { display: inline-grid; }
+.ta-lrows { list-style: none; margin: 6px 0 0; padding: 0; }
+.ta-lrow { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 3px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.ta-lrow:first-child { border-top: 0; } .ta-lhere .ta-lname { color: var(--muted); }
+.ta-lname { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ta-linfo { color: var(--muted); font-size: 13px; white-space: nowrap; } .ta-lsal { min-width: 22px; text-align: right; font-variant-numeric: tabular-nums; }
+.ta-lacts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; } .ta-lrow .ta-lacts { min-width: 86px; } .ta-okmark { color: var(--ok, #5BD08A); font-weight: 700; white-space: nowrap; }
+@media (min-width: 1000px) {
+  .ta-withlast { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 20px; align-items: start; }
+  .ta-last { position: sticky; top: 72px; max-height: calc(100vh - 88px); }
+}
+@media (max-width: 999px) { .ta-last { position: fixed; inset: 0; z-index: 70; border: 0; border-radius: 0; background: var(--bg); padding-bottom: 32px; } .ta-last-h { background: var(--bg); } .ta-lrow { min-height: 46px; } html.ta-last-open, html.ta-last-open body { overflow: hidden; } }
+.ta-withlast .ta-teams { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }   /* beside the panel: names stay on one line */
+.ta-editing .ta-roster .ta-captag { display: none; }   /* the C button of the row says it */
+.ta-form .note { margin: 0; }

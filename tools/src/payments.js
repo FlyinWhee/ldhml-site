@@ -11,17 +11,19 @@ export const DEFAULT_PRICE = 20000;
 const NO_ROW = (league) => ({ league, season_price: DEFAULT_PRICE, plan_on: 0, plan_price: null, plan_seasons: 3, is_default: true });
 const cents = (v) => (v === '' || v == null ? null : Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100000 ? Math.round(Number(v) * 100) : NaN);
 
-/** The seasons in order (oldest first), with the leagues switched off in each. */
+/** The seasons in the order of the calendar (oldest first; seasons.seq), with the leagues switched off in each. A season outside
+ *  the calendar (a practice) comes first and alone: a plan never counts it, and signing up there owes nothing. */
 async function seasonLine(DB) {
-  const { results: seasons } = await DB.prepare('SELECT id, name, status FROM seasons ORDER BY id').all();
+  const { results: seasons } = await DB.prepare('SELECT id, name, seq, status FROM seasons ORDER BY seq IS NOT NULL, seq, id').all();
   const { results: off } = await DB.prepare('SELECT season_id, league FROM season_leagues WHERE enabled = 0').all();
   return { seasons, off: new Set(off.map((o) => o.season_id + ':' + o.league)) };
 }
 /** Which seasons an inscription covers: its first season, then the next ones where the league is on, N in all. */
 function covered(line, ins) {
-  const out = [];
-  for (const s of line.seasons) {
-    if (s.id < ins.season_id || out.length >= ins.seasons) continue;
+  const out = [], start = line.seasons.findIndex((s) => s.id === ins.season_id);
+  if (start >= 0 && !line.seasons[start].seq) return [ins.season_id];
+  for (const s of line.seasons.slice(Math.max(start, 0))) {
+    if (out.length >= ins.seasons) break;
     if (s.id !== ins.season_id && line.off.has(s.id + ':' + ins.league)) continue;
     out.push(s.id);
   }
@@ -29,17 +31,21 @@ function covered(line, ins) {
 }
 /** The inscription of a person in a league that covers a season (the newest first), with its place: { ins, k, n } or null. */
 async function covering(DB, line, personId, league, seasonId) {
-  const { results } = await DB.prepare('SELECT * FROM inscriptions WHERE person_id = ? AND league = ? AND season_id <= ? ORDER BY season_id DESC, id DESC')
-    .bind(personId, league, seasonId).all();
+  const { results } = await DB.prepare('SELECT * FROM inscriptions WHERE person_id = ? AND league = ? ORDER BY id DESC').bind(personId, league).all();
+  const at = (ins) => line.seasons.findIndex((s) => s.id === ins.season_id);
+  results.sort((a, b) => at(b) - at(a) || b.id - a.id);
   for (const ins of results) { const c = covered(line, ins), k = c.indexOf(seasonId); if (k >= 0) return { ins, k: k + 1, n: ins.seasons }; }
   return null;
 }
 const statusOf = (amount, paid) => (amount == null ? 'noprice' : paid >= amount ? 'paid' : paid > 0 ? 'partial' : 'due');
 
+/** A season outside the calendar (a practice): nobody owes anything there. */
+const outside = (line, id) => !(line.seasons.find((s) => s.id === id) || {}).seq;
+
 /** A player was added to a league for a season: their inscription, unless one (a plan) already covers that season. */
 export async function ensureInscription(DB, { season_id, league, person_id }, by) {
   const line = await seasonLine(DB);
-  if (await covering(DB, line, person_id, league, season_id)) return;
+  if (outside(line, season_id) || await covering(DB, line, person_id, league, season_id)) return;
   const row = await DB.prepare('SELECT season_price FROM league_prices WHERE league = ?').bind(league).first();
   const price = row ? row.season_price : DEFAULT_PRICE;   // a league with no price set: the default
   await DB.prepare('INSERT INTO inscriptions (season_id, league, person_id, seasons, amount, created_at, created_by) VALUES (?, ?, ?, 1, ?, ?, ?)')
@@ -48,7 +54,8 @@ export async function ensureInscription(DB, { season_id, league, person_id }, by
 /** The same for many players at once (an import): one INSERT statement, or null when nobody needs one. */
 export async function ensureInscriptions(DB, { season_id, league, person_ids }, by) {
   const line = await seasonLine(DB), row = await DB.prepare('SELECT season_price FROM league_prices WHERE league = ?').bind(league).first();
-  const { results } = await DB.prepare('SELECT * FROM inscriptions WHERE league = ? AND season_id <= ?').bind(league, season_id).all();
+  if (outside(line, season_id)) return null;
+  const { results } = await DB.prepare('SELECT * FROM inscriptions WHERE league = ?').bind(league).all();
   const has = new Set(results.filter((ins) => covered(line, ins).includes(season_id)).map((ins) => ins.person_id));
   const need = person_ids.filter((id) => !has.has(id));
   return need.length ? DB.prepare(`INSERT INTO inscriptions (season_id, league, person_id, seasons, amount, created_at, created_by) SELECT ?, ?, j.value, 1, ?, ?, ? FROM json_each(?) j`)
@@ -113,7 +120,7 @@ export async function paymentApi({ req, env, url, path, m, admin, audit, seasonD
     }
     // left the league with money received: the inscription stays (the record of what was paid)
     const { results: kept } = await DB.prepare(`SELECT DISTINCT i.person_id, p.name, p.sex FROM inscriptions i JOIN people p ON p.id = i.person_id
-      WHERE i.league = ? AND i.season_id <= ? AND EXISTS (SELECT 1 FROM payments y WHERE y.inscription_id = i.id)`).bind(league, sid).all();
+      WHERE i.league = ? AND EXISTS (SELECT 1 FROM payments y WHERE y.inscription_id = i.id)`).bind(league).all();
     for (const p of kept) {
       if (seen.has(p.person_id)) continue;
       const c = await covering(DB, line, p.person_id, league, sid);

@@ -17,3 +17,12 @@ export const playoffsOf = (s) => s && s.nbhpa_playoff_season_id ? { seasonId: s.
 
 /** Statements that archive every other active season (one active season at a time). */
 export const archiveOthers = (DB, id) => DB.prepare("UPDATE seasons SET status = 'archived' WHERE status = 'active' AND id <> ?").bind(id);
+
+/* ---------- the order of the seasons (owner, 2026-12-25): seq = year * 100 + a free number in the year (202603 = 2026-03) ---------- */
+const IN_YEAR = [[/^(hiver|winter)-/, 1], [/^(printemps|ete|spring|summer)-/, 2], [/^(automne|fall|autumn)-/, 3]];
+/** The order read from a season key ("hiver-2027" -> 202701), or null. */
+export const seqOfKey = (key) => { const y = /-(20\d\d)$/.exec(key || ''), n = IN_YEAR.find(([re]) => re.test(key || '')); return y && n ? Number(y[1]) * 100 + n[1] : null; };
+/** What the form sends: undefined = read it from the name; '' or null = no order (a practice season); false = not valid. */
+export const seqOf = (v, key) => { if (v === undefined) return seqOfKey(key); if (v === '' || v === null) return null; const n = Number(v); return Number.isInteger(n) && n >= 200001 && n <= 209999 && n % 100 >= 1 ? n : false; };
+/** The season just before another in the order. For a season with no order: the latest one that has an order. */
+export const seasonBefore = (DB, s) => DB.prepare('SELECT id, name, seq, status FROM seasons WHERE seq IS NOT NULL AND id <> ? AND seq < ? ORDER BY seq DESC LIMIT 1').bind(s.id, s.seq ?? 999999).first();

@@ -22,6 +22,8 @@ import { freezePast } from './lineups.js';
 import { ensureInscriptions } from './payments.js';
 
 const MAX_ROWS = 600, MAX_RATINGS = 3000;
+// a season o before the one of section_players, in the calendar (seasons.seq); a practice season is never "last season"
+const BEFORE = '(SELECT z.seq FROM seasons z WHERE z.id = o.season_id) < COALESCE((SELECT z.seq FROM seasons z WHERE z.id = section_players.season_id), 999999)';
 const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();   // as LDFile.fold
 const blank = (v) => v === '' || v == null;
 const inInt = (v, lo, hi) => (blank(v) ? null : Number.isInteger(Number(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : NaN);
@@ -134,10 +136,10 @@ export async function importApi({ req, env, url, path, m, admin, audit, seasonDa
         AND EXISTS (SELECT 1 FROM ratings q WHERE q.person_id = section_players.person_id AND q.salary IS NOT NULL AND ((q.pos = 's' AND section_players.salary_s IS NULL) OR (q.pos = 'g' AND section_players.salary_g IS NULL)))`).bind(sid, lg.section, pids));
     const carryAt = stmts.length;
     if (b.carry) stmts.push(DB.prepare(`UPDATE section_players SET
-        salary_s = COALESCE(salary_s, (SELECT o.salary_s FROM section_players o WHERE o.section = section_players.section AND o.person_id = section_players.person_id AND o.season_id < section_players.season_id AND o.salary_s IS NOT NULL ORDER BY o.season_id DESC LIMIT 1)),
-        salary_g = COALESCE(salary_g, (SELECT o.salary_g FROM section_players o WHERE o.section = section_players.section AND o.person_id = section_players.person_id AND o.season_id < section_players.season_id AND o.salary_g IS NOT NULL ORDER BY o.season_id DESC LIMIT 1))
+        salary_s = COALESCE(salary_s, (SELECT o.salary_s FROM section_players o WHERE o.section = section_players.section AND o.person_id = section_players.person_id AND ${BEFORE} AND o.salary_s IS NOT NULL ORDER BY (SELECT z.seq FROM seasons z WHERE z.id = o.season_id) DESC LIMIT 1)),
+        salary_g = COALESCE(salary_g, (SELECT o.salary_g FROM section_players o WHERE o.section = section_players.section AND o.person_id = section_players.person_id AND ${BEFORE} AND o.salary_g IS NOT NULL ORDER BY (SELECT z.seq FROM seasons z WHERE z.id = o.season_id) DESC LIMIT 1))
       WHERE season_id = ? AND section = ? AND salary_s IS NULL AND salary_g IS NULL AND person_id IN (SELECT value FROM json_each(?))
-        AND EXISTS (SELECT 1 FROM section_players o WHERE o.section = section_players.section AND o.person_id = section_players.person_id AND o.season_id < section_players.season_id AND (o.salary_s IS NOT NULL OR o.salary_g IS NOT NULL))`)
+        AND EXISTS (SELECT 1 FROM section_players o WHERE o.section = section_players.section AND o.person_id = section_players.person_id AND ${BEFORE} AND (o.salary_s IS NOT NULL OR o.salary_g IS NOT NULL))`)
       .bind(sid, lg.section, pids));
     if (ins.length) stmts.push(DB.prepare(`INSERT INTO league_players (season_id, league, person_id, pos, created_at, created_by)
       SELECT ?1, ?2, j.value ->> 'p', COALESCE(j.value ->> 'pos', (SELECT u.pos FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = j.value ->> 'p'), 's'), ?3, ?4 FROM json_each(?5) j WHERE true
