@@ -246,8 +246,9 @@
       var stop = n + 1 < heads.length ? heads[n + 1].r : grid.length;
       // the title: just above the header (a blank row between is fine), and not the last player of the list above
       var titleRow = at(H.r - 1, H.blocks[0].c) || !empty(H.r - 1) ? H.r - 1 : H.r - 2;
-      var titleOf = function (c) { var s = at(titleRow, c); return titleLike(s) && (n === 0 || titleRow > heads[n - 1].r) && !at(titleRow - 1, c) ? s : ''; };
-      var titles = H.blocks.map(function (b) { return titleOf(b.c); });
+      var rated = function (c, to) { return (grid[titleRow] || []).slice(c + 1, to + 1).some(function (x) { return x && /^[HW]\d{1,2}[A-C]$/i.test(x); }); };   // a rating beside the name: a player on the last line of the list above
+      var titleOf = function (b) { var c = b.c, s = at(titleRow, c); return titleLike(s) && (n === 0 || titleRow > heads[n - 1].r) && !at(titleRow - 1, c) && !rated(c, b.to) ? s : ''; };
+      var titles = H.blocks.map(titleOf);
       titles = titles.map(function (s, i) { var n = titles.slice(0, i).filter(function (x) { return x && x === s; }).length; return n ? s + ' (' + (n + 1) + ')' : s; });   // two versions of a team side by side: two lists
       // one title alone on its row, after a blank row, in another column than the names ("HIBOUX" above "#")
       var alone = (grid[titleRow] || []).filter(Boolean);
@@ -255,6 +256,8 @@
       var any = titles.filter(Boolean)[0] || '';
       var label = any || (n === 0 && grid[titleRow] ? grid[titleRow].filter(titleLike)[0] || '' : '');
       H.titleRow = any ? titleRow : -1;
+      // the same lists again under a "TOTAL" line, with no title (Hiver 2027: last season's players who have not signed up): another list
+      if (!label && n > 0 && lastRow && grid.slice(heads[n - 1].r + 1, H.r).some(function (row) { return row && /^total\b/.test(fold(row.filter(Boolean)[0])); })) label = lastRow.replace(/ \(2\)$/, '') + ' (2)';
       if (!label && empty(H.r - 2) && !empty(H.r - 1) && grid[H.r - 1].filter(Boolean).every(isNum)) { last = {}; lastRow = ''; }   // a numbered place with no team name: not the team above
       H.blocks.forEach(function (b, i) {
         // titles above some lists of the row: they all belong to it; none at all: still the team of the list above

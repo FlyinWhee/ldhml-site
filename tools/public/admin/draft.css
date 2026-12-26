@@ -57,6 +57,8 @@
 .dr-wide { width: min(820px, calc(100vw - 24px)); } .dr-tcols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .dr-tside { min-width: 0; } .dr-tside .ctl { width: 100%; } .dr-tk { display: flex; align-items: center; gap: 8px; min-height: 34px; border-bottom: 1px solid var(--line); cursor: pointer; } .dr-tk span:not(.num) { flex: 1; min-width: 0; } .dr-tk input { width: 18px; height: 18px; }
 .dr-wide .ta-modal-f { position: sticky; bottom: -16px; background: var(--bg); padding-bottom: 12px; }
 .dr-tag { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font: 700 11px/1.2 var(--f-text); color: #FFC24D; } .dr-tag-captain, .dr-chip i.dr-tag-captain { background: #FFC24D; border-color: #FFC24D; color: #14100A; } .dr-chip i.dr-tag-protected { color: #FFC24D; } .dr-chip-cap { border-color: #FFC24D; } .dr-tacts { flex: none; display: grid; justify-items: end; gap: 4px; }
+/* a trade on the screens: the draft waits for the admin */
+.dr-hold { display: grid; gap: 8px; margin-bottom: 10px; } .dr-hold .dr-conf strong { font-size: 21px; } .dr-heldbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border-color: #FFC24D; } .dr-heldbar .dr-acts { margin-left: auto; }
 /* a rule of the league is broken: a warning, never a block */
 .dr-warn { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #FFC24D; border-left-width: 6px; background: rgba(255, 194, 77, .09); } .dr-warn b { color: #FFC24D; } .dr-warn ul { margin: 2px 0 6px; padding-left: 20px; }
 /* import: the guide */

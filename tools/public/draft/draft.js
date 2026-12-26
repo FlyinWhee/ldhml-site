@@ -180,11 +180,13 @@
     var x = K.clock(s, got); if (x == null) return;
     n.textContent = K.mmss(x); n.classList.toggle('dn-late', x < 0); n.classList.toggle('dn-soon', x >= 0 && x <= 15); n.classList.toggle('dn-paused', !s.draft.clock_at);
   }
-  /* The next trade to announce: 12 seconds, or 7 when another one waits. */
+  /* The next trade to announce. The one the admin holds stays until they go on (owner, 2026-12-26). Else 12 seconds, 7 when another
+   * one waits, 5 when the draft already goes on. */
+  var heldId = function () { var a = s.draft.announce; return a && a.hold ? a.trade : null; };
   function showTrade() {
     clearTimeout(flashEnd); flash = null;
     while (queue.length && !flash) flash = K.one(s.trades, queue.shift());
-    if (flash) flashEnd = setTimeout(function () { showTrade(); draw(); }, queue.length ? 7000 : 12000);
+    if (flash && (queue.length || flash.id !== heldId())) flashEnd = setTimeout(function () { showTrade(); draw(); }, queue.length ? 7000 : s.draft.status === 'live' && !s.draft.announce ? 5000 : 12000);
   }
   function load() {
     if (busy || bad) return; busy = true; beats++;
@@ -193,13 +195,13 @@
       if (d.gone) { bad = true; draw(); return; }
       if (d.same) { if (was) draw(); return; }
       var strip = function (x) { return x && JSON.stringify(x, function (k, v) { return k === 'now' ? 0 : v; }); }, changed = strip(s) !== strip(d);
-      s = d; got = Date.now();
+      var wasHeld = s && heldId(); s = d; got = Date.now();
       // a trade just made, or announced again by an admin: shown for a while on every draft page. Two or three in a row wait for their turn.
       var an = s.draft.announce, at = an ? an.at : 0, fresh = seen ? s.trades.filter(function (x) { return !seen[x.id]; }).map(function (x) { return x.id; }) : [];
-      if (an && (heard === null ? s.now - at < 12 : at !== heard) && fresh.indexOf(an.trade) < 0) fresh.push(an.trade);
+      if (an && (an.hold ? !flash || flash.id !== an.trade : heard === null ? s.now - at < 12 : at !== heard) && fresh.indexOf(an.trade) < 0) fresh.push(an.trade);
       seen = {}; s.trades.forEach(function (x) { seen[x.id] = 1; });
       fresh.forEach(function (id) { if (queue.indexOf(id) < 0) queue.push(id); });
-      if (flash) { flash = K.one(s.trades, flash.id); changed = true; }   // undone, or corrected
+      if (flash) { flash = K.one(s.trades, flash.id); if (flash && wasHeld === flash.id && heldId() !== flash.id) { clearTimeout(flashEnd); if (queue.length) flashEnd = setTimeout(function () { showTrade(); draw(); }, 7000); else flash = null; } changed = true; }   // undone, corrected, or the admin went on
       if (!flash && queue.length) { showTrade(); changed = true; }
       heard = at;
       if (changed || was) draw();

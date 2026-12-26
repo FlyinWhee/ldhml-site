@@ -60,7 +60,7 @@ async function stateOf(env, url, data, d, { salary = true } = {}) {
   const cur = picks.find((k) => !k.person_id && !k.passed_at);
   const { results: trades } = await DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d.id).all();
   return {
-    draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at } : null, current: cur ? cur.id : null },
+    draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at, hold: !d.announce_at } : null, current: cur ? cur.id : null },
     now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
     league: { slug: lg.slug, name: lg.name, short: lg.short, theme: lg.theme, logo: lg.logo }, teams, players,
     picks: picks.map((k) => ({ id: k.id, no: k.no, round: k.round, team_id: k.team_id, orig_team: k.orig_team, person_id: k.person_id, passed: !!k.passed_at, at: k.picked_at || k.passed_at || null })),
@@ -141,7 +141,11 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   const slot = () => (b.pick_id ? picks.find((k) => k.id === Number(b.pick_id)) : null);
   const teamOk = async (t) => !!await DB.prepare('SELECT 1 FROM teams WHERE id = ? AND season_id = ? AND league = ?').bind(Number(t) || 0, d.season_id, d.league).first();
   const bump = (set = '', ...v) => DB.prepare(`UPDATE drafts SET rev = rev + 1${set ? ', ' + set : ''} WHERE id = ?`).bind(...v, id);
-  const CLOCK = 'reveal_pick = NULL, clock_at = ?, clock_left = NULL';   // the team on the clock, with a full clock
+  // A trade made during the draft holds everything (owner, 2026-12-26): it stays on the screens and the clock is stopped until an admin
+  // clicks to go on ("continue"). announce_trade with no announce_at = on hold. A step of the draft (pick, next, pass, undo) ends the hold too.
+  const held = !!d.announce_trade && !d.announce_at, UNHOLD = 'announce_trade = CASE WHEN announce_at IS NULL THEN NULL ELSE announce_trade END';
+  const CLOCK = 'reveal_pick = NULL, clock_at = ?, clock_left = NULL, ' + UNHOLD;   // the team on the clock, with a full clock
+  const left = () => (d.clock_at ? Math.max(0, d.pick_seconds - (now() - d.clock_at)) : d.clock_left);   // seconds left; null: a full clock that has not started
 
   // Once the draft has started, its order is locked (owner, 2026-12-26): only a trade changes who has a pick. Another round only
   // when every pick is made and players are left. "Retour à la préparation" (no pick made yet) and "Recommencer à zéro" open the order again.
@@ -150,7 +154,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   if (act === 'options') {
     const sec = b.pick_seconds === null || b.pick_seconds === '' ? null : Number(b.pick_seconds);
     if (sec !== null && !(Number.isInteger(sec) && sec >= 10 && sec <= 3600)) return fail(400, 'draft_clock');
-    const on = sec && !d.pick_seconds && d.status === 'live' && !d.reveal_pick;   // a clock switched on during the draft: the team on the clock gets a full one
+    const on = sec && !d.pick_seconds && d.status === 'live' && !d.reveal_pick && !held;   // a clock switched on during the draft: the team on the clock gets a full one
     await bump('pick_seconds = ?, show_salary = ?' + (on ? ', clock_at = ?, clock_left = NULL' : ''), sec, b.show_salary ? 1 : 0, ...(on ? [now()] : [])).run();
     await audit('draft.options', 'draft:' + id, { pick_seconds: sec, show_salary: !!b.show_salary });
     return answer(id);
@@ -353,16 +357,24 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     if (slots.length) stmts.push(DB.prepare(`UPDATE draft_picks SET team_id = j.value ->> 't', orig_team = j.value ->> 'o' FROM json_each(?) j WHERE draft_picks.id = j.value ->> 'k'`).bind(JSON.stringify(slots)));
     stmts.push(old ? DB.prepare('DELETE FROM draft_trades WHERE id = ?').bind(old.id)
       : DB.prepare('INSERT INTO draft_trades (draft_id, team_a, team_b, detail, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a, bb, JSON.stringify(det), at, admin.id));
-    // the slot on the clock changed hands: the new team gets a full clock
-    const clockToo = current && !d.reveal_pick && slots.some((k) => k.k === current.id);
-    // the draft pages announce it ("announce" below does it again); an undone trade is not announced any more
-    const tell = old ? 'announce_trade = NULL, announce_at = NULL' : 'announce_trade = (SELECT MAX(t.id) FROM draft_trades t WHERE t.draft_id = drafts.id), announce_at = ?', told = old ? [] : [at];
-    stmts.push(clockToo ? bump(CLOCK + ', ' + tell, at, ...told) : bump(tell, ...told));
+    // The clock never goes on, and never starts again, by itself after a trade (owner, 2026-12-26). A new trade stops it. A trade taken
+    // back stops it when the pick on the clock changes hands. An admin starts it again.
+    const live = d.status === 'live', stop = live && d.pick_seconds && !d.reveal_pick && current && (!old || slots.some((k) => k.k === current.id));
+    // the draft pages show it: until "continue" during the draft, for a while before it; an undone trade is not announced any more
+    const tell = old ? 'announce_trade = NULL, announce_at = NULL' : 'announce_trade = (SELECT MAX(t.id) FROM draft_trades t WHERE t.draft_id = drafts.id), announce_at = ?', told = old ? [] : [live ? null : at];
+    stmts.push(stop ? bump('clock_at = NULL, clock_left = ?, ' + tell, left(), ...told) : bump(tell, ...told));
     await DB.batch(stmts);
     await audit(old ? 'draft.trade-undo' : 'draft.trade', 'draft:' + id, { a: old ? old.team_a : a, b: old ? old.team_b : bb, ...det });
     return answer(id);
   }
-  if (act === 'announce') {   // show a trade again on the draft pages
+  // The trade on the screens is over: the draft goes on. clock: 'full' (the time starts again) or what was left. Two admins: the second click changes nothing.
+  if (act === 'continue') {
+    if (!held) return answer(id);
+    const go = d.pick_seconds && !d.reveal_pick && current, was = left();
+    await (go ? bump('announce_trade = NULL, clock_at = ?, clock_left = NULL', now() - (b.clock === 'full' || was === null ? 0 : d.pick_seconds - was)) : bump('announce_trade = NULL')).run();
+    return answer(id);
+  }
+  if (act === 'announce') {   // show a trade again on the draft pages, for a while; the clock does not change
     if (!await DB.prepare('SELECT 1 FROM draft_trades WHERE id = ? AND draft_id = ?').bind(Number(b.trade_id) || 0, id).first()) return fail(404, 'draft_trade');
     await bump('announce_trade = ?, announce_at = ?', Number(b.trade_id), now()).run();
     return answer(id);
@@ -386,7 +398,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
           SELECT ?, ?, team_id, person_id, ?, ?, ? FROM draft_picks WHERE id = ? AND person_id = ? AND roster_id IS NULL`).bind(d.season_id, d.league, u.pos, at, admin.id, k.id, pid),
         DB.prepare(`UPDATE draft_picks SET roster_id = (SELECT r.id FROM rosters r WHERE r.season_id = ? AND r.league = ? AND r.person_id = ? AND r.removed_at IS NULL) WHERE id = ? AND person_id = ?`).bind(d.season_id, d.league, pid, k.id, pid),
         DB.prepare('UPDATE league_players SET hold = NULL WHERE season_id = ? AND league = ? AND person_id = ?').bind(d.season_id, d.league, pid),
-        bump('reveal_pick = ?, clock_at = NULL, clock_left = NULL', k.id)]);
+        bump('reveal_pick = ?, clock_at = NULL, clock_left = NULL, ' + UNHOLD, k.id)]);
     } catch { return fail(409, 'draft_slot_used'); }
     if (!res[0].meta.changes) return fail(409, 'draft_slot_used');
     await audit('draft.pick', 'draft:' + id, { no: k.no, team: k.team_id, person: pid });
@@ -438,9 +450,13 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   }
   if (act === 'clock') {
     if (!d.pick_seconds || d.reveal_pick) return fail(409, 'draft_clock');
-    if (b.do === 'pause' && d.clock_at) await bump('clock_left = ?, clock_at = NULL', Math.max(0, d.pick_seconds - (now() - d.clock_at))).run();
+    if (b.do === 'pause' && d.clock_at) await bump('clock_left = ?, clock_at = NULL', left()).run();
     else if (b.do === 'resume' && !d.clock_at) await bump('clock_at = ?, clock_left = NULL', now() - (d.pick_seconds - (d.clock_left ?? d.pick_seconds))).run();
     else if (b.do === 'reset') await bump('clock_at = ?, clock_left = NULL', now()).run();
+    else if (b.do === 'add') {   // one more minute, running or paused; from zero when the time is over
+      const more = Math.min(3600, (left() ?? d.pick_seconds) + 60);
+      await (d.clock_at ? bump('clock_at = ?', now() - d.pick_seconds + more) : bump('clock_left = ?', more)).run();
+    }
     return answer(id);
   }
   return null;

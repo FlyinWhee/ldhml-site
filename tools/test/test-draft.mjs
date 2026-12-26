@@ -161,6 +161,19 @@ await D('pick', { person_id: alice }); await D('next'); await D('pick', { person
 assert.equal((await D('order', { picks: [] })).data.error, 'draft_locked');
 await D('options', { pick_seconds: null }); assert.equal((await D('clock', { do: 'pause' })).data.error, 'draft_clock', 'no clock'); await D('options', { pick_seconds: 60 }); assert.ok(s.now - s.draft.clock_at < 5, 'switched on: a full clock'); assert.ok(s.picks[0].at && !s.picks[4].at);
 await D('clock', { do: 'pause' }); assert.ok(s.draft.clock_left > 0 && s.draft.clock_at === null); await D('clock', { do: 'resume' }); assert.ok(s.draft.clock_at);
+{ // one more minute: running, paused, and from zero when the time is over
+  const C = globalThis.LDDraftCore, left = () => C.clock(s, Date.now()), set = (a, l) => DB.prepare('UPDATE drafts SET clock_at = ?, clock_left = ? WHERE id = ?').bind(a, l, did).run(), t0 = () => Math.floor(Date.now() / 1000), near = (x, y, m) => assert.ok(Math.abs(x - y) <= 2, m + ': ' + x);
+  await set(t0() - 20, null); await D('clock', { do: 'add' }); near(left(), 100, 'running'); assert.ok(s.draft.clock_at); await set(t0() - 500, null); await D('clock', { do: 'add' }); near(left(), 60, 'time over'); await set(null, 12); await D('clock', { do: 'add' }); assert.deepEqual([s.draft.clock_at, s.draft.clock_left], [null, 72], 'paused: stays paused');
+  // a trade holds the draft (owner, 2026-12-26): the clock stops and the trade stays on the screens until an admin goes on
+  await set(t0() - 20, null); await D('trade', { a: LYN, b: HIB, a_players: [alice] }); assert.deepEqual([s.draft.announce.hold, s.draft.announce.trade, s.draft.clock_at], [true, s.trades[0].id, null]); near(s.draft.clock_left, 40, 'stopped where it was');
+  await D('continue', { clock: 'left' }); assert.equal(s.draft.announce, null); near(left(), 40, 'the time that was left'); assert.ok(s.draft.clock_at); const at0 = s.draft.clock_at; await D('continue', { clock: 'full' }); assert.equal(s.draft.clock_at, at0, 'a second click changes nothing');
+  // the pick on the clock is traded: no new clock by itself; the same when that trade is taken back
+  const cur = s.picks.find((k) => k.id === s.draft.current), to = [LYN, HIB, CAS].find((x) => x !== cur.team_id); await D('trade', { a: cur.team_id, b: to, a_slots: [cur.id] }); assert.deepEqual([s.draft.clock_at, s.picks.find((k) => k.id === cur.id).team_id], [null, to]); await D('continue', { clock: 'full' }); near(left(), 60, 'a full clock, when asked');
+  await D('trade-undo', { trade_id: s.trades.at(-1).id }); assert.deepEqual([s.draft.clock_at, s.draft.announce, s.picks.find((k) => k.id === cur.id).team_id], [null, null, cur.team_id]); await D('clock', { do: 'resume' });
+  await D('trade-undo', { trade_id: s.trades[0].id }); assert.ok(s.draft.clock_at, 'a trade taken back that does not touch the pick on the clock: the clock goes on');
+  // a step of the draft ends the hold too; an announcement asked again does not stop the clock
+  await D('trade', { a: LYN, b: HIB, a_players: [alice] }); const x = s.trades[0].id; await D('pass'); assert.equal(s.draft.announce, null); assert.ok(s.draft.clock_at); await D('announce', { trade_id: x }); assert.equal(s.draft.announce.hold, false); assert.ok(s.draft.clock_at); await D('undo'); await D('trade-undo', { trade_id: x });
+}
 
 // a trade: a drafted player for a drafted player and a slot; both rosters change; the pick keeps who drafted the player
 assert.equal((await D('trade', { a: LYN, b: LYN, a_players: [alice] })).data.error, 'draft_trade'); assert.equal((await D('trade', { a: LYN, b: HIB })).data.error, 'draft_trade');
@@ -283,6 +296,11 @@ await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'O
   q.$('[data-im-paste]').value = 'NOM\tSEXE\tSALAIRE\nLucas Inventer\tH\t7\nAlice Exemple\tF\t3\nNora Toute-Neuve\tF\t2'; q.$('[data-im="paste"]').click(); await wait(() => q.$('[data-im="compare"]'), 'the lists'); q.$('[data-im="compare"]').click();
   assert.ok(q.$('[data-im="send"]').disabled, 'a doubtful name blocks the import until the admin decides'); q.$('[data-im="accept"]').click(); assert.ok(!q.$('[data-im="send"]').disabled); q.$('[data-im="send"]').click(); await wait(() => /Import terminé/.test(q.txt('#ta-import')), 'the import');
   assert.ok(await id('Nora Toute-Neuve')); assert.equal(await id('Lucas Inventer'), luc, 'the name of the file wins'); assert.deepEqual(q.errors, []); q.w.close();
+  // one workbook for three draft leagues, with tabs that do not have the names of ours (Hiver 2027): the title inside the sheet says which one
+  { const x = await open('admin/index.html', '#/draft/retro/import', jar); await wait(() => x.$('[data-im-paste]'), 'the import page'); const head = ['#', 'JOUEUSE(S)', 'SALAIRE'], sh = (name, title, who) => ({ name, rows: [[title], head, ...who.map((w, i) => [i + 1, w, 3])], widths: [5, 30, 8] });
+    const bytes = F.xlsx([sh('D3C LISTE', 'LIGUE DRAFT - SAISON #18 - HIVER 2027', ['ANNE UN', 'BÉA DEUX', 'CAM TROIS', 'DIA QUATRE']), sh('D3R LISTE', 'LIGUE DRAFT RÉCRÉ - SAISON #1 - HIVER 2027', ['EVA CINQ', 'FLO SIX', 'GIA SEPT', 'HUA HUIT']), sh('D4R LISTE', 'LIGUE DRAFT RÉTRO - SAISON #6 - HIVER 2027', ['IDA NEUF', 'JADE DIX', 'KIM ONZE', 'LEA DOUZE'])]);
+    const inp = x.$('input[type="file"]'); Object.defineProperty(inp, 'files', { value: [{ name: 'x.xlsx', arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) }] }); inp.dispatchEvent(new x.w.Event('change', { bubbles: true })); await wait(() => x.$('[data-im="compare"]'), 'the sheets');
+    assert.match(x.txt('.im-lists'), /RÉTRO/); assert.ok(!/RÉCRÉ|#18/.test(x.txt('.im-lists'))); assert.deepEqual(x.errors, []); x.w.close(); }
   // one form for two leagues: only the list of this league is chosen
   const f = await open('admin/index.html', '#/draft/retro/import', jar); await wait(() => f.$('[data-im-paste]'), 'the import page');
   f.$('[data-im-paste]').value = 'Horodatage\tPrénom et nom\tSexe\tLigue\n2026-12-01 10:00:00\tZacharie Fictif\tHomme\tDraft\n2026-12-01 11:00:00\tMia Inventée\tFemme\tRétro\n2026-12-01 12:00:00\tNoé Fictif\tHomme\tDraft, Rétro'; f.$('[data-im="paste"]').click(); await wait(() => f.$('[data-im="compare"]'), 'the lists of the form');
@@ -352,7 +370,12 @@ const one0 = one;
   const D3 = async (a, b = {}) => (await A('/drafts/' + did + '/' + a, b)).data.state; await D3('status', { status: 'live' }); const x = await open('draft/index.html', '#' + k2.screen, ''); await wait(() => x.$('.dn-hero'), 'the screen'); assert.ok(!x.$('.dn-is-trade'));
   await D3('trade', { a: LYN, b: HIB, a_players: [luc] }); await D3('trade', { a: HIB, b: CAS, a_players: [luc] }); x.d.dispatchEvent(new x.w.Event('visibilitychange'));
   await wait(() => x.$('.dn-is-trade'), 'the first trade'); assert.match(x.txt('.dn-is-trade'), /Lynx donne/); assert.equal(x.d.querySelectorAll('.dn-ev .dn-ev-x').length, 2, 'both are in the history'); assert.deepEqual(x.errors, []);
-  await new Promise((z) => setTimeout(z, 7300)); assert.match(x.txt('.dn-is-trade'), /Hiboux donne.*Castors donne/, 'then the second one'); x.w.close();
+  await new Promise((z) => setTimeout(z, 7300)); assert.match(x.txt('.dn-is-trade'), /Hiboux donne.*Castors donne/, 'then the second one');
+  // the admin: the trade in a window; closed, its buttons are in the action bar; going on takes it off the big screen
+  await A('/drafts/' + did + '/options', { pick_seconds: 90 }); const p = await open('admin/index.html', '#/draft/retro/draft', jar); await wait(() => p.$('.dr-hold'), 'the window of the trade'); assert.match(p.txt('.dr-hold'), /Hiboux donne.*Castors donne/); assert.ok(p.$('.ta-modal [data-dr="go-on"]') && p.$('.ta-modal [data-dr="trade-undo"]'));
+  p.$('.ta-modal .ta-x').click(); assert.ok(!p.$('.ta-modal') && p.$('.dr-heldbar [data-dr="go-on"]') && !p.$('[data-dr="clock"]'), 'the window is closed: the draft still waits'); p.$('.dr-heldbar [data-dr="go-on"][data-clock="full"]').click(); await wait(() => !p.$('.dr-heldbar'), 'gone on');
+  assert.deepEqual([...p.d.querySelectorAll('[data-dr="clock"]')].map((b) => b.getAttribute('data-do')), ['pause', 'add', 'reset']); p.$('[data-do="add"]').click(); await wait(() => /2:(30|29|28)/.test(p.txt('[data-dr-clock]')), 'one more minute'); assert.deepEqual(p.errors, []); p.w.close();
+  x.d.dispatchEvent(new x.w.Event('visibilitychange')); await wait(() => !x.$('.dn-is-trade'), 'off the big screen'); assert.deepEqual(x.errors, []); x.w.close();
 }
 // a season with players on teams is not wiped by mistake; once they are off, it goes with its draft and trades
 assert.equal((await A('/seasons/' + sid + '/delete', {})).data.error, 'season_in_use');
@@ -366,6 +389,12 @@ for (const tb of ['drafts', 'draft_picks', 'draft_trades']) assert.equal((await 
   const H = (x) => '#\t' + x + '\t# NBHPA\tCOTE\tSALAIRE\tDÉPÔT\t$ DÛ\tTOTAL', tab = F.lists(F.paste(['1\tLYNX', H('HOMMES'), '1\tMARC UN\t7001\tH9A\t12\t100\t80\t180', '2\tLUC DEUX\t0\tH10B\t8', H('FEMMES'), '3\tÈVE TROIS\t7003\tW7A\t6', '4\t\t0\t0\t0', H('GARDIEN'), 'G\tPAUL QUATRE - G\t7004\tH11C\t4', 'DIV\tTEST\t\tTOTAL\t30', '', '',
     '2\tHIBOUX\t\t\t\t\t\t\t\t2\tHIBOUX', H('HOMMES') + '\t\t' + H('HOMMES'), '1\tJEAN CINQ\t0\tH11A\t6\t\t\t\t\t1\tJEAN SIX\t0\tH11B\t5', 'DIV\tTEST\t\tTOTAL\t6'].join('\n')));
   assert.deepEqual(tab.map((l) => [l.title, l.team, l.people.map((x) => x.name + ' ' + (x.cote || x.cote_g) + ' ' + (x.salary ?? x.salary_g))]), [['LYNX', true, ['Marc Un H9A 12', 'Luc Deux H10B 8', 'Ève Trois W7A 6', 'Paul Quatre H11C 4']], ['HIBOUX', true, ['Jean Cinq H11A 6']], ['HIBOUX (2)', true, ['Jean Six H11B 5']]]);
+  // a full second version whose last woman is just above the goalie: she is a player, not the name of a team (Hiver 2027)
+  const two = F.lists(F.paste(['1\tLYNX\t\t\t\t\t1\tLYNX', H('FEMMES').split('\t').slice(0, 5).join('\t') + '\t\t' + H('FEMMES').split('\t').slice(0, 5).join('\t'), '1\tANNE UN\t\tW7A\t6\t\t1\tANNE UN\t\tW7A\t6', '\t\t\t\t\t\t2', '\t\t\t\t\t\t3\tBÉA DEUX\t\tW7B\t5', H('GARDIEN').split('\t').slice(0, 5).join('\t') + '\t\t' + H('GARDIEN').split('\t').slice(0, 5).join('\t'), 'G\tCAM TROIS - G\t\tH11A\t6\t\tG\tDAN QUATRE - G\t\tH11B\t5', 'DIV\tTEST'].join('\n')));
+  assert.deepEqual(two.map((l) => [l.title, l.people.map((x) => x.name)]), [['LYNX', ['Anne Un', 'Cam Trois']], ['LYNX (2)', ['Anne Un', 'Béa Deux', 'Dan Quatre']]]);
+  // the draft list, then, under the totals, last season's players who have not signed up: another list, not chosen
+  const h3 = '#\tJOUEUSE(S)\tCOTE\tSALAIRE\t#\tJOUEUR(S)\tCOTE\tSALAIRE', low = F.lists(F.paste(['LIGUE TEST - HIVER', h3, '1\tANNE UN\tW7A\t6\t1\tBOB DEUX\tH9A\t12', 'TOTAL FEMME\t\t\t6\tTOTAL HOMME\t\t\t12', '', 'MASSE SALARIALE\t18', '', h3, '1\tCAM TROIS\tW7B\t5\t1\tDAN QUATRE\tH9B\t11', 'TOTAL FEMME\t\t\t5'].join('\n')));
+  assert.deepEqual(low.map((l) => [l.title, l.team, l.people.map((x) => x.name)]), [['LIGUE TEST - HIVER', false, ['Anne Un', 'Bob Deux']], ['LIGUE TEST - HIVER (2)', false, ['Cam Trois', 'Dan Quatre']]]);
   // the evaluation list: ratings and salaries, nobody signed up; the same request again (a lost connection) adds nobody twice
   const ev = F.merge(F.lists(F.paste('NOM\tCOTE\tSALAIRE\t# NBHPA\tPOSITION\tDATE DE NAISSANCE\tSEXE\tSTATUT\nROSE COTÉE\tW6C\t7\t8001\t\t\t\t\nGUY COTÉ\tH10B\t8\t\t\t\t\t\nGUY COTÉ - G\tH11C\t4\t\tG\t\t\t'))[0].people);
   assert.deepEqual(ev.map((x) => [x.name, x.sex, x.cote, x.salary, x.cote_g, x.salary_g]), [['Rose Cotée', 'f', 'W6C', 7, null, null], ['Guy Coté', 'm', 'H10B', 8, 'H11C', 4]]);

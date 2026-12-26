@@ -90,13 +90,14 @@
     var o = F.order([[title]], S.base.teams);
     return o.picks[0] && o.picks[0].team ? String(o.picks[0].team) : 'new';
   }
-  /* The sheet to open first: the one named like the league, a "liste" before the rest. */
+  /* The sheet to open first: the one named like the league, or whose title names it ("LIGUE DRAFT RÉTRO - SAISON #6": the tab names change from
+   * season to season), a "liste" before the rest. */
   function bestSheet() {
     var lg = F.fold(C.league.short), tab = lg.replace(/^(\d)v\d (\w)$/, '$1$2'), best = 0, top = -1;   // "3v3 B": the league's tab is "3B"
     S.sheets.forEach(function (s, i) {
-      var n = F.lists(s.grid).reduce(function (a, L) { return a + L.people.length; }, 0), k = F.fold(s.name);
+      var ls = F.lists(s.grid), n = ls.reduce(function (a, L) { return a + L.people.length; }, 0), k = F.fold(s.name), own = ls.some(function (L) { return (' ' + F.fold(L.title)).replace(/^ ligue( draft(?= \w+ saison))? /, ' ').indexOf(' ' + lg + ' saison ') === 0; });
       s.n = n;
-      var score = !n ? -1 : (n > 3 ? 1 : 0) + (k.indexOf(lg) >= 0 || k === tab ? 4 : 0) + (/list/.test(k) ? 2 : 0);
+      var score = !n ? -1 : (n > 3 ? 1 : 0) + (k.indexOf(lg) >= 0 || k === tab || own ? 4 : 0) + (/list/.test(k) ? 2 : 0);
       if (score > top) { top = score; best = i; }
     });
     return best;

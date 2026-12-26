@@ -35,6 +35,14 @@ Goal: create a season in the admin, type its NBHPA numbers, and the public site 
 The rules are in `tools/CLAUDE.md` rule 7. **Built:** the two bars, Accueil with the game nights, Ligues, Saisons, Gestion, settings in a window, champions per season; then the teams (table, or all rosters side by side), the team page, the players of a league, the player panel. **No page for a game** (owner, 2026-12-26: "the current workflow should suffice"): the night, "Alignements", then the guided replacement. **Step 3:** payments in one table with "+ Paiement", and one player list with the salaries of both sections. **Later:** the same pass on the captain site. Also left: the NBHPA number of each league in Ligues ("The admin feeds the public site", 1).
 Mockup (private to the owner): https://claude.ai/artifact/MU3dChYQn1mwKScDhiS71J
 
+## Hiver 2027: the two drafts, then the leagues (owner, 2026-12-26)
+The owner gave the Inscription workbook of the season (`private/league-files/2027-hiver/`). **The drafts of Rétro (4 against 4) and Draft (3 against 3, "compétition") are on the next Sunday.** Both lists were rehearsed on a local copy of the live database: they load cleanly. How the file is read: `docs/draft.md` "The league's own files".
+- **Rétro is complete:** 40 men, 40 women, 10 goalies for 10 teams, and every captain has signed up.
+- **Draft is not:** 40 sign-ups (23 men, 11 women, 6 goalies). That is nearly 6 teams of 7, not the 8 of last season. To decide by the league: the number of teams and their captains.
+- **The cap in their file is a formula:** the sum of all salaries / the number of teams, + 1 (Rétro: rounded down). The protection list is 60 % of it. It moves with each sign-up, so set it the day of the draft. Idea: show this suggested cap on the draft page.
+- **Draft Récré is a new league, not ready:** 19 sign-ups, no team, no NBHPA category yet. A league of the tools comes from `leagues.json` today, and a league without NBHPA data breaks the public build. So it needs "Leagues in the database" (above, point 2) first. Which league leaves is the league's decision.
+- **The other leagues:** the file says who is back by the colour of the team name (green yes, yellow to confirm, red no). Set up later from the season page; the team tabs are not final.
+
 ## A new season from the last one (owner, 2026-12-25; plan approved "as a very good starting point", built the same day)
 How it works: `docs/tools.md` "A new season". Why: `docs/decisions.md`. Next:
 - **The owner reviews the whole workflow of the admin** (his next step; "still a little contrived", 2026-12-26), and the navigation, "a little tricky in spots". The draft page was redone first (2026-12-26): lists and tables, `tools/CLAUDE.md` rule 19. The other pages follow after his notes.
