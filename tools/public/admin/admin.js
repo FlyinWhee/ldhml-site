@@ -1451,6 +1451,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       S.captains = rs[1].data.captains || [];
       if (rs[2]) S.audit = rs[2].data.audit || [];
       if (rs[3].ok) S.features = rs[3].data.features || {};
+      if (S.tab === 'pay' && !on('pay')) S.tab = 'overview';   // payments switched off: an old link opens the league
       if (!S.seasons.some(function (s) { return s.id === S.seasonId; })) {
         var cur = S.seasons.filter(function (s) { return s.status === 'active'; })[0] || S.seasons.filter(function (s) { return S.data && s.nbhpa_season_id === S.data.seasonId; })[0] || S.seasons[0];
         S.seasonId = cur ? cur.id : null;

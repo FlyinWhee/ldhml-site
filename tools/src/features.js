@@ -7,6 +7,9 @@ import { isDemo } from './demo.js';
 
 export const FEATURES = ['subs', 'cal', 'pay', 'captains'];
 
+/** Is a part switched on? (the demo shows everything) */
+export const isOn = async (env, key) => isDemo(env) || !!(await env.DB.prepare('SELECT enabled FROM features WHERE key = ?').bind(key).first('enabled'));
+
 export async function featuresApi({ req, env, path, m, admin, audit }) {
   if (path !== '/features') return null;
   if (m === 'GET') {

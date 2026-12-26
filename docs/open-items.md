@@ -25,6 +25,15 @@ Goal: create a season in the admin, type its NBHPA numbers, and the public site 
 3. **Champions of every season:** the table is already per season; the page only offers the season on the site. Show the past champions on the site (with "Past seasons" below).
 4. **League logos uploaded from the admin:** the browser makes the sizes (page, tab icon, app icons), the Worker commits them to `assets/`.
 
+## A new season from the last one (owner, 2026-12-25; plan, waiting for the owner's go)
+Principle (owner): the admins only enter what changes. Most teams and captains stay; nothing is typed again. The tools for this are at hand during the setup and out of the way during the season. **No list of options when a season is created or activated. Per league.**
+1. Create: a free name and an order number (year and number, for example 2027-01; proposed, editable, no meaning tied to winter or fall). It says which season is "the last one". A practice season has no number.
+2. A league with no teams in the new season offers: take the teams and captains of last season, start from zero, or not played this season.
+3. A side panel "Last season", opened from the league's Teams page and from a team: each team as it was, next to the team now. Copy a whole team, some players, or the captain. Draft leagues: a copied player is a protected player of that team; the others go to the draft list.
+4. The panel shows while the season is "upcoming", and is hidden once the season is active (still reachable from the league settings).
+A first version is on the local branch `new-season` (not approved, not pushed): its server part (order, copy) can be reused; its choices in the "new season" form are dropped.
+Later, another conversation: the navigation of the admin is a little tricky in places (owner).
+
 ## Redesign (December 2026)
 - **Admin refresh and the playoffs:** fixed and deployed (2026-12-15; cause in `docs/gotchas.md`, "An admin tab keeps old scripts"). Deployed from `main` plus this fix only; the fix is committed on `redesign`, so **do not deploy the tools from `main` before the merge**. Still to see: a real refresh from the admin that saves the playoffs.
 - **The public site refresh runs only from admin.ldhml.com (2026-12-17).** The demo published the 17 December refresh with its old steps (no playoffs; only the dates changed). The demo can no longer publish (code on `redesign`; its `GITHUB_TOKEN` secret must be deleted). The real tools need their own `GITHUB_TOKEN` (the owner sets it; see `operations.md`).

@@ -931,6 +931,13 @@ assert.ok(d.querySelector('.ta-crumbs a[href="' + hS(lg.section) + '"]'), 'the s
   w.location.hash = hL(lg, 'setup'); await wait(300);
   assert.ok(d.querySelector('[data-price="' + lg.slug + '"] [name=season_price]'), 'Réglages: the league price');
 }
+{ // payments switched off (owner, 2026-12-25): no tab, no price, and an old link opens the league
+  DB.raw.exec("UPDATE features SET enabled = 0 WHERE key = 'pay'");
+  w.location.hash = hL(lg, 'pay'); await wait(300);
+  assert.ok(!d.querySelector('.ta-paytbl') && d.querySelector('.ta-ovteams') && !/Paiement/.test(['top', 'main', 'tabbar'].map((x) => d.getElementById(x).textContent).join(' ')), 'admin: nothing about payments');
+  w.location.hash = hL(lg, 'setup'); await wait(300); assert.ok(d.querySelector('[data-rules]') && !d.querySelector('[data-price]') && !/Paiement/.test(['top', 'main', 'tabbar'].map((x) => d.getElementById(x).textContent).join(' ')), 'Réglages: no price');
+  DB.raw.exec("UPDATE features SET enabled = 1 WHERE key = 'pay'");
+}
 w.location.hash = hL(lg, 'teams'); await wait(200);
 assert.ok(!d.getElementById('main').classList.contains('ta-editing') && d.querySelector('.ta-team .ta-ed'), 'Équipes opens in read mode: the controls that change things are hidden');
 assert.ok(d.querySelector('.ta-team [data-sub-team]:not(.ta-ed)'), '"Remplacement…" stays (daily work, not editing)');
@@ -1461,6 +1468,12 @@ assert.ok(cd.querySelector('.cp-roster .cp-owesum').hidden, 'the total line is c
   ic.click(); assert.ok(!cd.querySelector('.cp-paydet'), 'a second tap closes them');
   cd.querySelector('[data-paysum]').click(); assert.ok(!cd.querySelector('.cp-roster .cp-owesum').hidden, 'the chip opens the total line'); cd.querySelector('[data-paysum]').click(); }
 assert.equal(cd.querySelectorAll('.cp-roster [data-payi]').length, (await DB.prepare("SELECT COUNT(*) AS n FROM rosters r JOIN inscriptions i ON i.person_id = r.person_id AND i.league = r.league AND i.season_id = r.season_id WHERE r.team_id = ? AND r.removed_at IS NULL AND i.amount > (SELECT COALESCE(SUM(y.amount), 0) FROM payments y WHERE y.inscription_id = i.id)").bind(teamA).first('n')), 'an icon only for who still owes (nothing once paid)');
+{ // payments switched off: the captain's page gets no payment data at all
+  const roster = async () => (await (await cw.fetch('/api/captain/teams')).json()).teams[0].roster;
+  assert.ok((await roster()).some((x) => x.pay), 'on: the amounts are there');
+  DB.raw.exec("UPDATE features SET enabled = 0 WHERE key = 'pay'"); assert.ok((await roster()).length && (await roster()).every((x) => x.pay === null), 'off: nothing is sent');
+  DB.raw.exec("UPDATE features SET enabled = 1 WHERE key = 'pay'");
+}
 assert.equal(cd.querySelectorAll('.bd-req').length, (await DB.prepare('SELECT COUNT(*) AS n FROM replacements WHERE team_id = ? AND captain_hidden_at IS NULL').bind(teamA).first('n')), 'their team’s requests (not the hidden ones)');
 assert.equal(cd.querySelectorAll('.cp-game .bd-req').length, cd.querySelectorAll('.bd-req').length, 'every request is under its game (the timeline)');
 assert.ok(!cd.querySelector('.cp-game .bd-req b.bd-game'), 'under a game, the card does not repeat the game');
