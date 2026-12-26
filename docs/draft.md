@@ -10,7 +10,7 @@ League page of a draft league → **Repêchage**. One work page, the same frame 
 - **Right, in tabs:** Rondes (one row per round), Joueurs, Équipes, Historique. On a phone everything is a tab.
 
 **To prepare** (any order; the line under the title says what is there and what is missing, and each warning opens its list):
-1. **Season.** Choose the season to prepare. Leave it "À venir": it does not have to be the current one, nor exist in NBHPA. Its teams come from the Équipes page ("Dernière saison").
+1. **Season.** Choose the season to prepare. Leave it "En préparation": it does not have to be the current one, nor exist in NBHPA. Its teams come from the Équipes page ("Dernière saison").
 2. **Team rules.** The salary cap, and the number of men and women per team, the goalie not counted ("Modifier" opens the league's settings). Empty = no check.
 3. **Joueurs.** "Importer" the sign-ups (below), again each time people sign up; "+ Ajouter" for one person. The **pool** ("À repêcher") is everybody signed up in the league with no team. Search, filter (men, women, goalies, no salary, no sex), sort by a header; touch a line to correct it. Plus → "Reprendre les joueurs d'une saison": the players of a past season, with their salaries.
 4. **Équipes.** One line per team: captain, protected players, men, women, goalies, payroll, room left. The captain is the owner of the team (owner, 2026-12-25). "+ Capitaine", then "+" for a protected player; or from the import (EQUIPE and CAPITAINE columns). Both are on the team from the start: not in the pool, and their salary counts. The arrow opens the players of a team.
