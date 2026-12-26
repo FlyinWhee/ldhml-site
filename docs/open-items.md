@@ -13,7 +13,7 @@ Status as of 2026-10-15.
 - **To confirm with the league:** the Maniacs line-up (the left one was used), Barbares (3v3 B), the players with no salary, and a few people with several rows or two NBHPA numbers (the owner has the list; no names here, the repo is public).
 - **New data to come from the owner:** Hiver 2027 with NBHPA nos. and birth years; leagues that change identity and new leagues.
 - **Next seasons:** protected players flagged by the captains, and the expansion team rules (`docs/draft.md` "Next seasons"): write the rules with the owner first.
-- **To confirm with the league:** number of rounds, order (this season: probably top to bottom every round), clock or not, men and women per team and the cap for each league (Retro: 4 and 4, cap 41, confirmed), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
+- **To confirm with the league:** number of rounds, order (this season: probably top to bottom every round), clock or not, men and women per team and the cap for each league (Retro: 4 and 4; cap below), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
 - **Later:** ratings on the draft pages, our own sign-up form.
 
 ## The admin feeds the public site (owner, 2026-12-25: "very soon"; plan, not built)
@@ -36,14 +36,14 @@ The rules are in `tools/CLAUDE.md` rule 7. **Built:** the two bars, Accueil with
 Mockup (private to the owner): https://claude.ai/artifact/MU3dChYQn1mwKScDhiS71J
 
 ## Hiver 2027: the two drafts, then the leagues (owner, 2026-12-26)
-The owner gave the Inscription workbook of the season (`private/league-files/2027-hiver/`). **The drafts of Rétro (4 against 4) and Draft (3 against 3, "compétition") are on the next Sunday.** Both lists were rehearsed on a local copy of the live database: they load cleanly. How the file is read: `docs/draft.md` "The league's own files".
+The owner gave the Inscription workbook of the season (`private/league-files/2027-hiver/`). **The drafts of Rétro (4 against 4) and Draft (3 against 3, "compétition") are on the next Sunday.** **Both lists are in the live season "Hiver 2027"** (2026-12-26): Rétro 90, Compé 40, both drafts in setup. Still to fill in: the teams, captains and cap of Compé, two salaries (the page shows who), the order of both drafts. The same workbook can be imported again when it changes. How the file is read: `docs/draft.md` "The league's own files".
 - **Rétro is complete:** 40 men, 40 women, 10 goalies for 10 teams, and every captain has signed up.
 - **The leagues of the season** (from the league's posters, given by the owner; the names there are the ones to use):
 
   | League | Ours today | Night | Cap |
   |---|---|---|---|
   | Draft Compé 3x3 (`D3C`) | `draft` | Sunday | to confirm |
-  | Draft Rétro 4x4 (`D4R`) | `retro` | Wednesday | 41 for now, to confirm |
+  | Draft Rétro 4x4 (`D4R`) | `retro` | Wednesday | 40 (owner, 2026-12-26), to validate |
   | Draft Récré 3x3 (`D3R`), men, a development league, salaries 1M to 6M | new | Sunday | to confirm |
   | Division 3x3 (A) | `3v3-a` | Sunday | 50 |
   | Division 3x3 (B) | `3v3-b` | Sunday | 40 |
