@@ -16,6 +16,15 @@ Status as of 2026-10-15.
 - **To confirm with the league:** number of rounds, order (this season: probably top to bottom every round), clock or not, men and women per team and the cap for each league (Retro: 4 and 4, cap 41, confirmed), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
 - **Later:** ratings on the draft pages, our own sign-up form.
 
+## The admin feeds the public site (owner, 2026-12-25: "very soon"; plan, not built)
+Goal: create a season in the admin, type its NBHPA numbers, and the public site follows. No hand edit of `leagues.json`.
+**Already there:** champions of the current season and the NBHPA playoff number (admin → one commit in `leagues.json`).
+**How:** the database holds the information; the admin writes `leagues.json` from it with the same GitHub commit (`tools/src/publish.js`). The site keeps its speed and still works when the tools are down.
+1. **Season switch** (first: Hiver 2027 needs it): the NBHPA category id of each league and season (`season_leagues`), a check of each number from the admin's browser before saving, then "Mettre cette saison sur le site": moves the old data to `data/archive/<seasonId>/`, writes `leagues.json`, starts the data refresh.
+2. **Leagues in the database:** names, short names, section, address, colour theme, on or off, order. Today the tools read them from the snapshot of their last deploy (`/data/season.json`), so a new league needs a deploy: remove that dependency here.
+3. **Champions of every season:** the table is already per season; the page only offers the season on the site. Show the past champions on the site (with "Past seasons" below).
+4. **League logos uploaded from the admin:** the browser makes the sizes (page, tab icon, app icons), the Worker commits them to `assets/`.
+
 ## Redesign (December 2026)
 - **Admin refresh and the playoffs:** fixed and deployed (2026-12-15; cause in `docs/gotchas.md`, "An admin tab keeps old scripts"). Deployed from `main` plus this fix only; the fix is committed on `redesign`, so **do not deploy the tools from `main` before the merge**. Still to see: a real refresh from the admin that saves the playoffs.
 - **The public site refresh runs only from admin.ldhml.com (2026-12-17).** The demo published the 17 December refresh with its old steps (no playoffs; only the dates changed). The demo can no longer publish (code on `redesign`; its `GITHUB_TOKEN` secret must be deleted). The real tools need their own `GITHUB_TOKEN` (the owner sets it; see `operations.md`).
