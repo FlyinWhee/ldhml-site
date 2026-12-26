@@ -7,12 +7,14 @@ Status as of 2026-10-15.
 - **Unraid refresh.** Not set up. The owner is new to Unraid: walk step by step (see `operations.md`).
 - **Owner cleanup:** delete the Worker in the Cloudflare account and the GitHub variable `LDHML_API` (the repo no longer uses them). Keep the rest as is.
 
-## Draft night (2026-12-25, branch `draft-night`)
-- **To do before the night:** merge, apply migrations 0015, 0016 and 0017 to the real database, deploy the tools, then a full rehearsal with the real list on the real projector.
-- **First real file:** the owner provides it and checks it on the approval step (formats: `docs/draft.md`).
+## Draft night (2026-12-25)
+- **Online since 2026-12-25** (admin.ldhml.com, migrations 0015 to 0018, deployed from `draft-night`, merged into `main` the same day). To do before the night: the admins' accounts, a mock draft, then a rehearsal with the real list on the real projector.
+- **The live database was filled on 2026-12-25** from the league's files (Automne 2026: six leagues with teams, rosters and salaries; the ratings list; no payments). Season "Pratique" (Retro, captains placed) is for mock drafts: when done, "Recommencer à zéro", "Vider la liste des joueurs", then delete it in Configuration.
+- **To confirm with the league:** the Maniacs line-up (the left one was used), Barbares (3v3 B), the players with no salary, and a few people with several rows or two NBHPA numbers (the owner has the list; no names here, the repo is public).
+- **New data to come from the owner:** Hiver 2027 with NBHPA nos. and birth years; leagues that change identity and new leagues.
 - **Next seasons:** protected players flagged by the captains, and the expansion team rules (`docs/draft.md` "Next seasons"): write the rules with the owner first.
-- **To confirm with the league:** number of rounds, order (this season: probably top to bottom every round), clock or not, men and women per team for each league (an exact number or a minimum? the tools warn above it), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
-- **Later:** ratings, our own sign-up form, a clean format for the league files.
+- **To confirm with the league:** number of rounds, order (this season: probably top to bottom every round), clock or not, men and women per team and the cap for each league (Retro: 4 and 4, cap 41, confirmed), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
+- **Later:** ratings on the draft pages, our own sign-up form.
 
 ## Redesign (December 2026)
 - **Admin refresh and the playoffs:** fixed and deployed (2026-12-15; cause in `docs/gotchas.md`, "An admin tab keeps old scripts"). Deployed from `main` plus this fix only; the fix is committed on `redesign`, so **do not deploy the tools from `main` before the merge**. Still to see: a real refresh from the admin that saves the playoffs.
