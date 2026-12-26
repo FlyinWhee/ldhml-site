@@ -859,6 +859,8 @@ const outside = async (u, init) => {
   }
   return nbhpa(u, init);
 };
+let inFlight = 0;   // requests of the pages not answered yet (see `wait`)
+const busy = async (p) => { inFlight++; try { return await p; } finally { inFlight--; } };
 const dom = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>' + scripts[src] + '</script>'), {
   runScripts: 'dangerously', url: ORIGIN + '/admin/', virtualConsole: vc,
   beforeParse(w) {
@@ -881,7 +883,7 @@ const dom = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, src)
       if (/^https:\/\/(admin\.nbhpa\.com|raw\.githubusercontent\.com)\//.test(String(u))) return outside(String(u), init);
       const headers = { ...(init.headers || {}), Origin: ORIGIN, 'CF-Connecting-IP': '198.51.100.9' };
       if (jar.c) headers.Cookie = jar.c;
-      const res = await worker.fetch(new Request(new URL(u, ORIGIN), { method: init.method || 'GET', headers, body: init.body }), env);
+      const res = await busy(worker.fetch(new Request(new URL(u, ORIGIN), { method: init.method || 'GET', headers, body: init.body }), env));
       const sc = res.headers.get('Set-Cookie'); if (sc) jar.c = /Max-Age=0/.test(sc) ? '' : sc.split(';')[0];
       const text = await res.text();
       return { ok: res.ok, status: res.status, json: async () => JSON.parse(text) };
@@ -889,7 +891,12 @@ const dom = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, src)
   }
 });
 const w = dom.window, d = w.document;
-const wait = (ms = 30) => new Promise((ok) => setTimeout(ok, ms));
+// A pause of `ms`, then until the requests of the page are answered (10 s at most): a fixed pause alone fails on a busy computer.
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const wait = async (ms = 30) => {
+  await sleep(ms);
+  for (let quiet = 0, end = Date.now() + 10000; quiet < 2 && Date.now() < end;) { quiet = inFlight ? 0 : quiet + 1; await sleep(5); }
+};
 // wait until the page shows a selector (a busy machine renders later than a fixed wait); gives up after `ms`
 const waitSel = async (doc, sel, ms = 3000) => { for (let t = 0; t < ms && !doc.querySelector(sel); t += 25) await wait(25); };
 const submit = async (sel) => { d.querySelector(sel).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(80); };
@@ -1527,7 +1534,7 @@ const openCaptainPage = async (hash = '') => {
       cw.fetch = async (u, init = {}) => {
         const headers = { ...(init.headers || {}), Origin: ORIGIN, 'CF-Connecting-IP': '198.51.100.10' };
         if (cjar.c) headers.Cookie = cjar.c;
-        const res = await worker.fetch(new Request(new URL(u, ORIGIN), { method: init.method || 'GET', headers, body: init.body }), env);
+        const res = await busy(worker.fetch(new Request(new URL(u, ORIGIN), { method: init.method || 'GET', headers, body: init.body }), env));
         const sc = res.headers.get('Set-Cookie'); if (sc) cjar.c = /Max-Age=0/.test(sc) ? '' : sc.split(';')[0];
         const text = await res.text();
         return { ok: res.ok, status: res.status, json: async () => JSON.parse(text) };
