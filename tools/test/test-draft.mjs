@@ -82,6 +82,7 @@ const quiet = console.log;
   assert.deepEqual(K.after(s, { 4: 1 }, {}, 12), [], 'the woman who was missing'); assert.deepEqual(K.after(s, { 5: 1 }, {}, 12)[0].issues.map((x) => x.k), ['short'], 'a goalie is not a man of the team');
   assert.deepEqual(K.after(s, { 7: 1 }, {}).length, 0, 'sex not known: not counted'); assert.deepEqual(K.after(s, {}, { 12: 2 }).map((x) => [x.team.id, x.issues.map((y) => y.k)]), [[1, ['short']]], 'a pick given away');
   assert.deepEqual(K.after({ ...s, cap: null, rules: { m: null, f: null } }, { 3: 1 }, {}, 12), [], 'no rule, no warning');
+  assert.deepEqual([K.gaa({ gp: 4, ga: 10, sa: 10, sv: 0 }), K.gaa({ gp: 0, ga: 0 }), K.pct], [2.5, null, undefined], 'a goalie: goals against per game, never a save percentage');
   assert.deepEqual(K.events(s).map((e) => (e.trade ? 't' + e.trade.id : 'p' + e.pick.no)), ['t2', 'p3', 't1', 'p1'], 'picks, passed turns and trades in the order they happened');
 }
 

@@ -68,7 +68,7 @@
       return { team: team(s, id), issues: issues(s, list, s.picks.length ? left : null) };
     }).filter(function (x) { return x.issues.length; });
   };
-  var pct = function (x) { return x.sa ? x.sv / x.sa : null; };
+  var gaa = function (x) { return x.gp ? x.ga / x.gp : null; };   // goals against per game; never a save percentage: the shots are not recorded well (owner, 2026-12-26)
   root.LDDraftCore = { one: one, team: team, player: player, pick: pick, current: current, used: used, upcoming: upcoming, made: made, pool: pool, group: group, count: count, byName: byName, bySalary: bySalary,
-    roster: roster, payroll: payroll, points: points, clock: clock, mmss: mmss, turnIn: turnIn, trade: trade, events: events, issues: issues, after: after, pct: pct };
+    roster: roster, payroll: payroll, points: points, clock: clock, mmss: mmss, turnIn: turnIn, trade: trade, events: events, issues: issues, after: after, gaa: gaa };
 })(typeof window !== 'undefined' ? window : globalThis);

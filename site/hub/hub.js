@@ -29,7 +29,7 @@ var STR = {
     snapNote: 'Chiffres du {t}. Les pages des ligues ont les chiffres en direct.', ownRanks: 'Cotes de la section',
     allSex: 'Tous', women: 'Femmes', men: 'Hommes', allRoles: 'Tous les rôles', skaters: 'Joueurs', goalies: 'Gardiens', sortRank: 'Cliquez pour trier : la plus forte d’abord, puis la plus faible.', filters: 'Filtres', close: 'Fermer', sexLabel: 'Sexe', roleLabel: 'Rôle', showN: 'Voir {n} joueurs', rankFrom: 'De…', rankTo: 'À…', otherRanks: 'Autres', rankOrder: 'Plus le chiffre est petit, plus la cote est forte : H8 est plus forte que H12. W7+ est entre W6 et W7. H, W et J sont des échelles séparées.', noRank: 'Sans cote', allLeaguesF: 'Toutes les ligues', clearFilters: 'Effacer les filtres',
     inLeague: '{p} : statistiques dans {l}', mainTag: 'Équipe principale', subShort: 'SUB:', subFor: 'Remplaçant pour', leaguesTeams: 'Ligues et équipes',
-    cG: 'B', cA: 'A', cP: 'PTS', cPim: 'PUN', cW: 'V', cL: 'D', cT: 'N', cSv: '%ARR'
+    cG: 'B', cA: 'A', cP: 'PTS', cPim: 'PUN', cW: 'V', cL: 'D', cT: 'N', cGaa: 'MOY'
   },
   en: {
     leagues: 'Leagues', teams: 'teams', games: 'games', played: 'games played', pts: 'PTS',
@@ -45,7 +45,7 @@ var STR = {
     snapNote: 'Numbers of {t}. The league pages have the live numbers.', ownRanks: 'Section ratings',
     allSex: 'All', women: 'Women', men: 'Men', allRoles: 'All roles', skaters: 'Players', goalies: 'Goalies', sortRank: 'Click to sort: strongest first, then weakest first.', filters: 'Filters', close: 'Close', sexLabel: 'Sex', roleLabel: 'Role', showN: 'Show {n} players', rankFrom: 'From…', rankTo: 'To…', otherRanks: 'Other', rankOrder: 'A lower number is a stronger rating: H8 is stronger than H12. W7+ is between W6 and W7. H, W and J are separate scales.', noRank: 'No rating', allLeaguesF: 'All leagues', clearFilters: 'Clear filters',
     inLeague: '{p}: stats in {l}', mainTag: 'Main team', subShort: 'SUB:', subFor: 'Subbed for', leaguesTeams: 'Leagues and teams',
-    cG: 'G', cA: 'A', cP: 'PTS', cPim: 'PIM', cW: 'W', cL: 'L', cT: 'T', cSv: 'SV%'
+    cG: 'G', cA: 'A', cP: 'PTS', cPim: 'PIM', cW: 'W', cL: 'L', cT: 'T', cGaa: 'GAA'
   }
 };
 var t = function (k, v) { var s = (STR[lang][k] != null ? STR[lang][k] : k); Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; };
@@ -178,7 +178,6 @@ var PEOPLE = {};
 var leagueBy = {};
 (H.leagues || []).forEach(function (l) { leagueBy[l.slug] = l; });
 var mins = function (sec) { return Math.round((sec || 0) / 60); };
-var pct3 = function (n) { return Number(n).toFixed(3).replace(/^0/, ''); };
 var playedIn = function (p) { return (H.leagues || []).filter(function (l) { return p.lg[l.slug]; }); };
 var rankTxt = function (v) { return v ? esc(v) : '-'; };
 
@@ -332,7 +331,7 @@ function viewPlayer(r) {
     };
     var teams = '<ul class="pl-teams">' + (m.main ? teamLi(m.main) + '<li class="also" title="' + esc(t('subFor')) + '">' + t('subShort') + '</li>' + m.teams.slice(1).map(teamLi).join('') : m.teams.map(teamLi).join('')) + '</ul>';
     if (m.s) out += lineTable([t('skater'), t('gp'), t('cG'), t('cA'), t('cP'), t('cPim')], [teamChips(l, m.teams), m.s.gp, m.s.g, m.s.a, m.s.g + m.s.a, mins(m.s.pim)]);
-    if (m.g) out += lineTable([t('goalie'), t('gp'), t('cW'), t('cL'), t('cT'), t('cSv')], [teamChips(l, m.teams), m.g.gp, m.g.w, m.g.l, m.g.t, m.g.sa ? pct3(m.g.sv / m.g.sa) : '-']);
+    if (m.g) out += lineTable([t('goalie'), t('gp'), t('cW'), t('cL'), t('cT'), t('cGaa')], [teamChips(l, m.teams), m.g.gp, m.g.w, m.g.l, m.g.t, m.g.gp ? (m.g.ga / m.g.gp).toFixed(2) : '-']);
     return '<section class="sec pl-lg" data-t="' + esc(l.theme) + '"><h2 class="pl-lg-h">' + personBadge(p, l, 'lg') + '</h2>' + teams + out + '</section>';
   }).join('');
   var other = (p.xs || []).map(function (k) {

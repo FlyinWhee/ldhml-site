@@ -58,6 +58,7 @@ Not covered in one step: a trade between three teams (make two trades).
 - **A pick writes the roster at once** (`rosters`). There is no "publish the result" step, so nothing can be lost.
 - **Never a block** (rule 15 of `tools/CLAUDE.md`): out of time or against a rule is shown, never refused.
 - **The rules of a team** (owner, 2026-12-25): the cap, and the men and women per team (`season_leagues.team_m`, `team_f`). A pick, a trade, a correction or a player placed by hand that breaks one opens a warning in its dialog, for each team it touches, and the button reads "Confirmer quand même". Three checks: over the cap, one man or woman too many, not enough picks left for the missing ones. A goalie counts as neither. A player with no known sex is not counted. Code: `LDDraftCore.after`.
+- **A goalie's numbers are games, wins, losses, goals against per game and shutouts** (owner, 2026-12-26): never a save percentage, the shots are not recorded well.
 - **Players and goalies, nothing else** (owner, 2026-12-25): no forward, no defence, anywhere. A file that says "Attaque" or "Défense" gives a player.
 - **One history** (owner, 2026-12-25): picks, passed turns and trades in one list, newest first, on every page (`LDDraftCore.events`). Trades made one after the other are announced one after the other (7 seconds each while another waits).
 - **On a team without a pick:** `league_players.hold` says why: `captain` or `protected` (shown "Capitaine" and "Protégé", or C and P where there is little room), NULL = by hand. Out of the pool, in the payroll.

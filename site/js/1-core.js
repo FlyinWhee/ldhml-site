@@ -51,7 +51,7 @@
       notFound: 'Page not found', notFoundText: 'This page does not exist in the current snapshot.', backHome: 'Back to the home page',
       noPlayers: 'No players match these filters.', noData: 'No data yet.',
       chW: 'W', chL: 'L', chT: 'T', wonOver: 'Won {a}-{b} against {o}', lostTo: 'Lost {a}-{b} to {o}', tiedWith: 'Tied {a}-{b} with {o}',
-      min2: 'min. 2 GP', ptsPerGame: 'Points per game', penMin: 'Penalty minutes', saves: 'Save %', gaaFull: 'Goals against average',
+      min2: 'min. 2 GP', ptsPerGame: 'Points per game', penMin: 'Penalty minutes', gaaFull: 'Goals against per game',
       wins: 'Wins', shutouts: 'Shutouts', points: 'Points', goals: 'Goals', assists: 'Assists',
       boxScore: 'Box score', total: 'Total', gameLog: 'Game log', date: 'Date', opp: 'Opponent', result: 'Result',
       penalties: 'Penalties', noPens: 'No penalties', teamGoal: 'Team goal (scorer not recorded)', shots: 'Shots', officialFeed: 'Official NBHPA live feed', doneGames: 'Finished games ({n})', liveBox: 'Live box score →', boxLoading: 'Loading {n} game(s) from the league…', noBox: 'The box score for this game is not available yet.',
@@ -94,7 +94,7 @@
       notFound: 'Page introuvable', notFoundText: 'Cette page n’existe pas dans les données actuelles.', backHome: 'Retour à l’accueil',
       noPlayers: 'Aucun joueur ne correspond à ces filtres.', noData: 'Aucune donnée pour le moment.',
       chW: 'V', chL: 'D', chT: 'N', wonOver: 'Victoire {a}-{b} contre {o}', lostTo: 'Défaite {a}-{b} contre {o}', tiedWith: 'Nulle {a}-{b} avec {o}',
-      min2: '2 MJ min.', ptsPerGame: 'Points par match', penMin: 'Minutes de pénalité', saves: '% d’arrêt', gaaFull: 'Moyenne de buts alloués',
+      min2: '2 MJ min.', ptsPerGame: 'Points par match', penMin: 'Minutes de pénalité', gaaFull: 'Buts contre par match',
       wins: 'Victoires', shutouts: 'Blanchissages', points: 'Points', goals: 'Buts', assists: 'Aides',
       boxScore: 'Feuille de match', total: 'Total', gameLog: 'Journal des matchs', date: 'Date', opp: 'Adversaire', result: 'Résultat',
       penalties: 'Pénalités', noPens: 'Aucune pénalité', teamGoal: 'But d’équipe (marqueur non inscrit)', shots: 'Tirs', officialFeed: 'Flux officiel NBHPA en direct', doneGames: 'Matchs terminés ({n})', liveBox: 'Feuille de match en direct →', boxLoading: 'Chargement de {n} match(s) depuis la ligue…', noBox: 'La feuille de match n’est pas encore disponible.',
@@ -127,8 +127,8 @@
     }
   };
   var COLS = {
-    en: { gp: ['GP', 'Games played'], w: ['W', 'Wins'], l: ['L', 'Losses'], t: ['T', 'Ties'], otl: ['OTL', 'Overtime losses'], pts: ['PTS', 'Points'], gf: ['GF', 'Goals for'], ga: ['GA', 'Goals against'], diff: ['DIFF', 'Goal difference'], ppg: ['PTS/GP', 'Points per game'], l5: ['L5', 'Last 5 games'], strk: ['STRK', 'Current streak'], g: ['G', 'Goals'], a: ['A', 'Assists'], pim: ['PIM', 'Penalty minutes'], gwg: ['GWG', 'Game-winning goals'], ppgl: ['PPG', 'Power-play goals'], ppp: ['PPP', 'Power-play points'], shg: ['SHG', 'Short-handed goals'], shp: ['SHP', 'Short-handed points'], otg: ['OTG', 'Overtime goals'], sa: ['SA', 'Shots against'], sv: ['SV', 'Saves'], svp: ['SV%', 'Save percentage'], gaa: ['GAA', 'Goals against average'], so: ['SO', 'Shutouts'], min: ['MIN', 'Minutes played'], pgp: ['PTS/GP', 'Points per game'], rating: ['Rating', 'League rating code'] },
-    fr: { gp: ['MJ', 'Matchs joués'], w: ['V', 'Victoires'], l: ['D', 'Défaites'], t: ['N', 'Nulles'], otl: ['DP', 'Défaites en prolongation'], pts: ['PTS', 'Points'], gf: ['BP', 'Buts pour'], ga: ['BC', 'Buts contre'], diff: ['DIFF', 'Différentiel de buts'], ppg: ['PTS/MJ', 'Points par match'], l5: ['5D', '5 derniers matchs'], strk: ['SÉQ', 'Séquence actuelle'], g: ['B', 'Buts'], a: ['A', 'Aides'], pim: ['PUN', 'Minutes de pénalité'], gwg: ['BG', 'Buts gagnants'], ppgl: ['BAN', 'Buts en avantage numérique'], ppp: ['PAN', 'Points en avantage numérique'], shg: ['BIN', 'Buts en infériorité numérique'], shp: ['PIN', 'Points en infériorité numérique'], otg: ['BP', 'Buts en prolongation'], sa: ['TC', 'Tirs contre'], sv: ['ARR', 'Arrêts'], svp: ['%ARR', 'Pourcentage d’arrêt'], gaa: ['MOY', 'Moyenne de buts alloués'], so: ['BL', 'Blanchissages'], min: ['MIN', 'Minutes jouées'], pgp: ['PTS/MJ', 'Points par match'], rating: ['Cote', 'Code de cote de la ligue'] }
+    en: { gp: ['GP', 'Games played'], w: ['W', 'Wins'], l: ['L', 'Losses'], t: ['T', 'Ties'], otl: ['OTL', 'Overtime losses'], pts: ['PTS', 'Points'], gf: ['GF', 'Goals for'], ga: ['GA', 'Goals against'], diff: ['DIFF', 'Goal difference'], ppg: ['PTS/GP', 'Points per game'], l5: ['L5', 'Last 5 games'], strk: ['STRK', 'Current streak'], g: ['G', 'Goals'], a: ['A', 'Assists'], pim: ['PIM', 'Penalty minutes'], gwg: ['GWG', 'Game-winning goals'], ppgl: ['PPG', 'Power-play goals'], ppp: ['PPP', 'Power-play points'], shg: ['SHG', 'Short-handed goals'], shp: ['SHP', 'Short-handed points'], otg: ['OTG', 'Overtime goals'], sa: ['SA', 'Shots against'], sv: ['SV', 'Saves'], gaa: ['GAA', 'Goals against per game'], so: ['SO', 'Shutouts'], min: ['MIN', 'Minutes played'], pgp: ['PTS/GP', 'Points per game'], rating: ['Rating', 'League rating code'] },
+    fr: { gp: ['MJ', 'Matchs joués'], w: ['V', 'Victoires'], l: ['D', 'Défaites'], t: ['N', 'Nulles'], otl: ['DP', 'Défaites en prolongation'], pts: ['PTS', 'Points'], gf: ['BP', 'Buts pour'], ga: ['BC', 'Buts contre'], diff: ['DIFF', 'Différentiel de buts'], ppg: ['PTS/MJ', 'Points par match'], l5: ['5D', '5 derniers matchs'], strk: ['SÉQ', 'Séquence actuelle'], g: ['B', 'Buts'], a: ['A', 'Aides'], pim: ['PUN', 'Minutes de pénalité'], gwg: ['BG', 'Buts gagnants'], ppgl: ['BAN', 'Buts en avantage numérique'], ppp: ['PAN', 'Points en avantage numérique'], shg: ['BIN', 'Buts en infériorité numérique'], shp: ['PIN', 'Points en infériorité numérique'], otg: ['BP', 'Buts en prolongation'], sa: ['TC', 'Tirs contre'], sv: ['ARR', 'Arrêts'], gaa: ['MOY', 'Buts contre par match'], so: ['BL', 'Blanchissages'], min: ['MIN', 'Minutes jouées'], pgp: ['PTS/MJ', 'Points par match'], rating: ['Cote', 'Code de cote de la ligue'] }
   };
   var lang = 'fr';   // French is the default. The visitor's choice is saved in the browser.
   try { var saved = localStorage.getItem('ldhml-lang'); if (saved === 'fr' || saved === 'en') lang = saved; } catch (e) { /* storage can be blocked */ }
@@ -146,7 +146,6 @@
   /* Game time as people write it: 18h45 in French, 18:45 in English. */
   var fTime = function (s) { return lang === 'fr' ? String(s || '').replace(':', 'h') : String(s || ''); };
   var f2 = function (n) { return Number(n).toFixed(2); };
-  var pct = function (n) { return Number(n).toFixed(3).replace(/^0/, ''); };
   var mins = function (sec) { return Math.round(sec / 60); };
   var ord = function (n) {
     if (lang === 'fr') return n === 1 ? '1er' : n + 'e';
@@ -207,7 +206,6 @@
         r.teams.forEach(function (a) { if (o.teams.indexOf(a) < 0) o.teams.push(a); });
         if (goalie) ['gaa', 'gaat'].forEach(function (k) { o[k] = ((o[k] || 0) * o.gp + (r[k] || 0) * r.gp) / ((o.gp + r.gp) || 1); });
         keys.forEach(function (k) { o[k] = (o[k] || 0) + (r[k] || 0); });
-        if (goalie) o.pct = o.sa ? o.sv / o.sa : 0;
         if (!o.rank) o.rank = r.rank;
       });
       return out;
@@ -288,7 +286,7 @@
     goalieFor = function (p, abb) {
       var s = (splitG[p.id] || {})[abb] || { gp: 0, w: 0, l: 0, t: 0, sa: 0, sv: 0, ga: 0, so: 0 };
       return Object.assign({}, p, { teams: [abb].concat(p.teams.filter(function (a) { return a !== abb; })), also: p.teams.filter(function (a) { return a !== abb; }), all: p,
-        gp: s.gp, w: s.w, l: s.l, t: s.t, sa: s.sa, sv: s.sv, ga: s.ga, so: s.so, pct: s.sa ? s.sv / s.sa : 0, gaa: s.gp ? s.ga / s.gp : 0, mp: s.gp * (p.mpp || 12) * (p.ppg_ || 3) * 60 });
+        gp: s.gp, w: s.w, l: s.l, t: s.t, sa: s.sa, sv: s.sv, ga: s.ga, so: s.so, gaa: s.gp ? s.ga / s.gp : 0, mp: s.gp * (p.mpp || 12) * (p.ppg_ || 3) * 60 });
     };
     var scoped = function (p, make, splits) {
       var m = mainTeam(p);
@@ -422,7 +420,7 @@
     };
     PO.skaters = Object.keys(PO.sk).map(function (k) { var o = PO.sk[k]; named(o).poS = o; return o; });
     PO.goalies = Object.keys(PO.gk).map(function (k) {
-      var o = PO.gk[k]; o.pct = o.sa ? o.sv / o.sa : 0; o.gaa = o.gp ? o.ga / o.gp : 0; o.pim = 0; o.mp = 0;
+      var o = PO.gk[k]; o.gaa = o.gp ? o.ga / o.gp : 0; o.pim = 0; o.mp = 0;
       named(o).poG = o; return o;
     });
   }
@@ -433,7 +431,7 @@
     var o = Object.assign({}, p, { teams: [abb], also: [], gp: log.length });
     if (pos === 'g') {
       o.w = s('w'); o.l = s('l'); o.t = s('t'); o.sa = s('sa'); o.sv = s('sv'); o.ga = s('ga'); o.so = s('so');
-      o.pct = o.sa ? o.sv / o.sa : 0; o.gaa = o.gp ? o.ga / o.gp : 0;
+      o.gaa = o.gp ? o.ga / o.gp : 0;
     } else {
       o.g = s('g'); o.a = s('a'); o.p = o.g + o.a; o.pim = s('pim') * 60; ['ppg', 'ppp', 'shg', 'shp', 'gwg', 'otg'].forEach(function (k) { o[k] = s(k); });
     }
@@ -444,7 +442,7 @@
     if (!a || !b) return a || b || null;
     var o = Object.assign({}, a);
     (pos === 'g' ? ['gp', 'w', 'l', 't', 'sa', 'sv', 'ga', 'so'] : ['gp', 'g', 'a', 'p', 'pim', 'ppg', 'ppp', 'shg', 'shp', 'gwg', 'otg']).forEach(function (k) { o[k] = (a[k] || 0) + (b[k] || 0); });
-    if (pos === 'g') { o.pct = o.sa ? o.sv / o.sa : 0; o.gaa = o.gp ? o.ga / o.gp : 0; }
+    if (pos === 'g') o.gaa = o.gp ? o.ga / o.gp : 0;
     return o;
   }
   /* A person's playoff line under the same rule as the season line (SCOPE): the main team only, or every team. */
@@ -666,8 +664,7 @@
       cols.push(numCol('sv', 'sv', function (p) { return p.sv; }));
       cols.push(numCol('ga', 'ga', function (p) { return p.ga; }, { dir: 'asc' }));
     }
-    cols.push(numCol('svp', 'svp', function (p) { return p.pct; }, { key: true, html: function (p) { return pct(p.pct); } }));
-    cols.push(numCol('gaa', 'gaa', function (p) { return p.gaa; }, { dir: 'asc', html: function (p) { return f2(p.gaa); } }));
+    cols.push(numCol('gaa', 'gaa', function (p) { return p.gaa; }, { key: true, dir: 'asc', html: function (p) { return f2(p.gaa); } }));
     cols.push(numCol('so', 'so', function (p) { return p.so; }));
     if (!opts.compact) {
       cols.push(numCol('min', 'min', function (p) { return p.mp; }, { html: function (p) { return mins(p.mp); } }));

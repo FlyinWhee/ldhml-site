@@ -91,7 +91,8 @@
 
   /* ================= leaders ================= */
   var q2 = function (p) { return p.gp >= 2; };
-  /* sk, gk: the lists (default: the season). min: games needed for the per-game and goalie leaders (default 2). */
+  /* No save percentage anywhere: the shots are not recorded well (owner, 2026-12-26). A goalie is read by goals against per game (gaa).
+   * sk, gk: the lists (default: the season). min: games needed for the per-game and goalie leaders (default 2). */
   function leaderDefs(sk, gk, min) {
     var skaters = sk || skatersNow(), goalies = gk || goaliesNow();
     var q2 = function (p) { return p.gp >= (min || 2); };
@@ -102,7 +103,6 @@
       { id: 'ptsf', col: 'p', title: t('womenPts'), list: skaters.filter(function (p) { return p.sex === 'f'; }), val: function (p) { return p.p; }, fmt: function (v) { return v; }, dir: 'desc', min0: true },
       { id: 'ppg', col: 'pgp', title: t('ptsPerGame'), note: t('min2'), list: skaters.filter(q2), val: function (p) { return p.p / p.gp; }, fmt: f2, dir: 'desc', min0: true },
       { id: 'pim', title: t('penMin'), list: skaters, val: function (p) { return mins(p.pim); }, fmt: function (v) { return v; }, dir: 'desc', min0: true },
-      { id: 'svp', title: t('saves'), note: t('min2'), list: goalies.filter(q2), val: function (p) { return p.pct; }, fmt: pct, dir: 'desc', goalie: true },
       { id: 'gaa', title: t('gaaFull'), note: t('min2'), list: goalies.filter(q2), val: function (p) { return p.gaa; }, fmt: f2, dir: 'asc', goalie: true },
       { id: 'w', title: t('wins'), list: goalies, val: function (p) { return p.w; }, fmt: function (v) { return v; }, dir: 'desc', goalie: true, min0: true },
       { id: 'so', title: t('shutouts'), list: goalies, val: function (p) { return p.so; }, fmt: function (v) { return v; }, dir: 'desc', goalie: true, min0: true }
@@ -183,8 +183,8 @@
   /* The four key numbers of a person in the scope shown. A person with more goalie games than skater games is a goalie first. */
   var goalieFirst = function (p) { return p.goalie && (!p.skater || p.goalie.gp > p.skater.gp) ? true : !p.skater && !p.goalie && !!p.poG; };
   var skTiles = function (s) { return tiles([[L('gp')[0], s.gp, L('gp')[1]], [L('g')[0], s.g, L('g')[1]], [L('a')[0], s.a, L('a')[1]], [L('pts')[0], s.p, L('pts')[1]]]); };
-  var gkTiles = function (s) { return tiles([[L('gp')[0], s.gp, L('gp')[1]], [L('w')[0], s.w, L('w')[1]], [L('svp')[0], s.sa ? pct(s.pct) : '-', L('svp')[1]], [L('gaa')[0], f2(s.gaa), L('gaa')[1]]]); };
-  var numsLine = function (s, g) { return g ? s.gp + ' ' + L('gp')[0] + ' · ' + s.w + ' ' + L('w')[0] + ' · ' + (s.sa ? pct(s.sv / s.sa) : '-') : s.gp + ' ' + L('gp')[0] + ' · ' + s.g + ' ' + L('g')[0] + ' · ' + s.a + ' ' + L('a')[0]; };
+  var gkTiles = function (s) { return tiles([[L('gp')[0], s.gp, L('gp')[1]], [L('w')[0], s.w, L('w')[1]], [L('l')[0], s.l, L('l')[1]], [L('gaa')[0], f2(s.gaa), L('gaa')[1]]]); };
+  var numsLine = function (s, g) { return g ? s.gp + ' ' + L('gp')[0] + ' · ' + s.w + ' ' + L('w')[0] + ' · ' + (s.gp ? f2(s.ga / s.gp) : '-') + ' ' + L('gaa')[0] : s.gp + ' ' + L('gp')[0] + ' · ' + s.g + ' ' + L('g')[0] + ' · ' + s.a + ' ' + L('a')[0]; };
   /* list: the lines of everybody for the same choice (linesOf). No link for the total: no table shows it. */
   function skRanks(p, list, link) {
     return [['points', 'p'], ['goals', 'g'], ['assists', 'a']].map(function (k) {
@@ -196,14 +196,14 @@
   function mySeasonHtml(p, tm) {
     var gk = goalieFirst(p), s = gk ? p.goalie : p.skater, ps = poPart(p.id, gk ? 'g' : 's'), tl = gk ? gkTiles : skTiles; if (!s && !ps) return '';
     /* Season and playoffs (owner, 2026-12-17): two wide cells side by side, four small numbers each, on every screen. */
-    var four = function (x) { return gk ? [[L('gp')[0], x.gp, L('gp')[1]], [L('w')[0], x.w, L('w')[1]], [L('svp')[0], x.sa ? pct(x.pct) : '-', L('svp')[1]], [L('gaa')[0], f2(x.gaa), L('gaa')[1]]]
+    var four = function (x) { return gk ? [[L('gp')[0], x.gp, L('gp')[1]], [L('w')[0], x.w, L('w')[1]], [L('l')[0], x.l, L('l')[1]], [L('gaa')[0], f2(x.gaa), L('gaa')[1]]]
       : [[L('gp')[0], x.gp, L('gp')[1]], [L('g')[0], x.g, L('g')[1]], [L('a')[0], x.a, L('a')[1]], [L('pts')[0], x.p, L('pts')[1]]]; };
     var cell = function (lab, x) { return '<div class="myse-c"><span class="lab">' + esc(lab) + '</span><dl class="mini">' + four(x).map(function (k) { return '<div><dt title="' + esc(k[2]) + '">' + esc(k[0]) + '</dt><dd>' + led(k[1], '', 20) + '</dd></div>'; }).join('') + '</dl></div>'; };
     var nums = s && ps ? '<div class="myse-b">' + cell(t('seasonCol'), s) + cell(t('poCol'), ps) + '</div>' : s ? tl(s) : '<div class="myse-b">' + cell(t('poCol'), ps) + '</div>';
     var x = (gk ? (PO.logG[p.id] || []).concat(logG[p.id] || []) : (PO.logS[p.id] || []).concat(logS[p.id] || [])).slice().sort(byDateDesc)[0];
     return '<article class="box myse"><div class="lc-h"><h3>' + t('yourSeason') + '</h3><a href="#me">' + t('yourPage') + ' →</a></div>' + nums +
       (tm ? '<div class="kv"><a class="tl" href="#team-' + tm.id + '">' + esc(tm.name) + ' · ' + ord(tm.pos) + ' · ' + recOf(tm.id) + '</a>' + formHtml(tm.id) + '</div>' : '') +
-      (x ? kv(t('lastGame') + ' · ' + esc(fmtShort(x.game.date)) + ' ' + t('vsS') + ' ' + esc(abbOfTeam(x.opp)), gk ? x.sv + '/' + x.sa : x.g + ' ' + L('g')[0] + ' · ' + x.a + ' ' + L('a')[0], '#game-' + x.game.id) : '') + '</article>';
+      (x ? kv(t('lastGame') + ' · ' + esc(fmtShort(x.game.date)) + ' ' + t('vsS') + ' ' + esc(abbOfTeam(x.opp)), gk ? x.ga + ' ' + L('ga')[0] : x.g + ' ' + L('g')[0] + ' · ' + x.a + ' ' + L('a')[0], '#game-' + x.game.id) : '') + '</article>';
   }
   /* While a game is live, the season stays out of the way: your game, then tonight. */
   function meHtml() {
@@ -262,7 +262,7 @@
     if (!PO.skaters.length && !PO.goalies.length) return head + '<div class="two"><div>' + gamesHtml + '</div><div>' + rec + '</div></div>';
     var defs = leaderDefs(PO.skaters, PO.goalies, 1), pick = function (id) { return defs.filter(function (d) { return d.id === id; })[0]; };
     return head + '<div class="two"><div>' + gamesHtml + '</div><div>' + rec +
-      '<section class="sec">' + secH(t('poLeaders')) + '<div class="lg one">' + ['pts', 'g', 'svp'].map(function (k) { return leaderCard(pick(k), 5, true); }).join('') + '</div><p class="note"><a class="lnk" href="#players" data-sortgo="players|p|desc" data-comp="po">' + t('poAllStats') + ' →</a></p></section></div></div>';
+      '<section class="sec">' + secH(t('poLeaders')) + '<div class="lg one">' + ['pts', 'g', 'gaa'].map(function (k) { return leaderCard(pick(k), 5, true); }).join('') + '</div><p class="note"><a class="lnk" href="#players" data-sortgo="players|p|desc" data-comp="po">' + t('poAllStats') + ' →</a></p></section></div></div>';
   }
   var teamRow = function (x) { return x.abb && x.abb === myTeam() || T[x.id] && T[x.id].abb === myTeam() ? 'me' : ''; };
 
@@ -403,7 +403,7 @@
     var rosterHtml = group + (subs ? '<p class="note">' + t('subsNote') + '</p>' : '') +
       (sk.length ? dataTable('team-skaters', skaterCols({ team: tm.abb, rows: sk }), sk, { k: 'p', dir: 'desc' }, me) : gk.length ? '' : '<p class="empty">' + t(mode === 'po' ? 'poNoStats' : 'noData') + '</p>') +
       (gk.length ? (sk.length ? '<div class="box-sub"></div>' : '') + dataTable('team-goalies', goalieCols({ team: tm.abb, compact: true }), gk, { k: 'gaa', dir: 'asc' }, me) : '');
-    var defs = leaderDefs(allS, allG, 1), lead = '<div class="lg one">' + ['pts', 'g', 'a', 'svp'].map(function (k) { return leaderCard(defs.filter(function (d) { return d.id === k; })[0], 3); }).join('') + '</div>';
+    var defs = leaderDefs(allS, allG, 1), lead = '<div class="lg one">' + ['pts', 'g', 'a', 'gaa'].map(function (k) { return leaderCard(defs.filter(function (d) { return d.id === k; })[0], 3); }).join('') + '</div>';
     return head + seg + '<div class="tabs3">' + pane('games', t('tabGames'), teamGamesHtml(tm, mode)) + pane('roster', t('tabRoster'), rosterHtml) + pane('leaders', t('leaders'), lead) + '</div>';
   }
 
@@ -443,8 +443,7 @@
       { label: t('result'), title: t('result'), html: function (x) { return chip(x.r, '') + ' <a class="tl" href="#game-' + x.game.id + '">' + x.gf + '-' + x.ga + '</a>'; } },
       { label: L('sa')[0], title: L('sa')[1], num: true, html: function (x) { return x.sa; }, foot: function (rows) { return sum(rows, function (x) { return x.sa; }); } },
       { label: L('sv')[0], title: L('sv')[1], num: true, html: function (x) { return x.sv; }, foot: function (rows) { return sum(rows, function (x) { return x.sv; }); } },
-      { label: L('ga')[0], title: L('ga')[1], num: true, html: function (x) { return x.ga; }, foot: function (rows) { return sum(rows, function (x) { return x.sa - x.sv; }); } },
-      { label: L('svp')[0], title: L('svp')[1], num: true, key: true, html: function (x) { return x.sa ? pct(x.sv / x.sa) : '-'; }, foot: function (rows) { var s = sum(rows, function (x) { return x.sa; }); return s ? pct(sum(rows, function (x) { return x.sv; }) / s) : '-'; } }
+      { label: L('ga')[0], title: L('ga')[1], num: true, key: true, html: function (x) { return x.ga; }, foot: function (rows) { return sum(rows, function (x) { return x.ga; }); } }
     ];
     if (showTeam) cols.splice(1, 0, teamLogCol());
     return simpleTable(cols, log, footL);
@@ -473,8 +472,8 @@
       var gn = function (k, f) { return { label: L(k)[0], title: L(k)[1], num: true, html: function (r) { return f(r.s); }, foot: function (rs) { return sum(rs, function (r) { return f(r.s); }); } }; };
       out += (out ? '<div class="box-sub"></div>' : '') + simpleTable([
         { label: t('teamCol'), title: t('teamCol'), html: function (r) { return teamCell2(r.a); }, foot: function () { return esc(t('all')); } },
-        gn('gp', function (s) { return s.gp; }), gn('w', function (s) { return s.w; }), gn('l', function (s) { return s.l; }), gn('sa', function (s) { return s.sa; }), gn('sv', function (s) { return s.sv; }),
-        { label: L('svp')[0], title: L('svp')[1], num: true, key: true, html: function (r) { return r.s.sa ? pct(r.s.sv / r.s.sa) : '-'; }, foot: function (rs) { var a = sum(rs, function (r) { return r.s.sa; }); return a ? pct(sum(rs, function (r) { return r.s.sv; }) / a) : '-'; } }
+        gn('gp', function (s) { return s.gp; }), gn('w', function (s) { return s.w; }), gn('l', function (s) { return s.l; }), gn('sa', function (s) { return s.sa; }), gn('sv', function (s) { return s.sv; }), gn('ga', function (s) { return s.ga; }),
+        { label: L('gaa')[0], title: L('gaa')[1], num: true, key: true, html: function (r) { return r.s.gp ? f2(r.s.ga / r.s.gp) : '-'; }, foot: function (rs) { var n = sum(rs, function (r) { return r.s.gp; }); return n ? f2(sum(rs, function (r) { return r.s.ga; }) / n) : '-'; } }
       ], grows, t('all'));
     }
     return out ? '<section class="sec">' + secH(t('byTeam')) + out + '</section>' : '';
@@ -517,7 +516,7 @@
       var c = gl || zg, d = pgl || zg, grows = [{ l: t('seasonCol'), s: c, href: '#goalies' }, { l: t('poCol'), s: d, href: '#playoffs' }, { l: t('totalCol'), s: tot(c, d, ['gp', 'w', 'l', 't', 'sa', 'sv', 'ga', 'so']) }];
       var m = function (k, f, key) { return { label: L(k)[0], title: L(k)[1], num: true, key: key, html: function (x) { return f(x.s); } }; };
       out += (out ? '<div class="box-sub"></div>' : '') + simpleTable([lbl, m('gp', function (s) { return s.gp; }), m('w', function (s) { return s.w; }), m('l', function (s) { return s.l; }),
-        m('sa', function (s) { return s.sa; }), m('sv', function (s) { return s.sv; }), m('svp', function (s) { return s.sa ? pct(s.sv / s.sa) : '-'; }, true), m('gaa', function (s) { return s.gp ? f2(s.ga / s.gp) : '-'; }), m('so', function (s) { return s.so; })], grows);
+        m('sa', function (s) { return s.sa; }), m('sv', function (s) { return s.sv; }), m('ga', function (s) { return s.ga; }), m('gaa', function (s) { return s.gp ? f2(s.ga / s.gp) : '-'; }, true), m('so', function (s) { return s.so; })], grows);
     }
     return '<section class="sec">' + secH(t('seasonAndPo')) + out + '</section>';
   }
@@ -546,7 +545,7 @@
     var block = function (title, tl, rows) { return '<div class="pnum">' + (title ? '<h3 class="lab tt">' + title + '</h3>' : '') + tl + (rows ? '<div class="box kvs">' + rows + '</div>' : '') + '</div>'; };
     var bs = sk ? block(gl ? t('skaterStats') : '', skTiles(sk), skRanks(sk, linesOf(mode, 's'), mode !== 'all') + kv(t('ptsPerGame'), sk.gp ? f2(sk.p / sk.gp) : '0.00') + kv(L('pim')[1], mins(sk.pim)) + (rk.s ? kv(t('ratingS'), esc(rk.s)) : '')) : '';
     var q = linesOf(mode, 'g').filter(function (y) { return y.gp >= (mode === 'po' ? 1 : 2); });
-    var bg = gl ? block(sk ? t('goalieStats') : '', gkTiles(gl), (rankIn(q, function (y) { return y.pct; }, gl.id) ? kv(t('saves'), rankIn(q, function (y) { return y.pct; }, gl.id), mode === 'all' ? '' : '#goalies') : '') +
+    var bg = gl ? block(sk ? t('goalieStats') : '', gkTiles(gl), (rankIn(q, function (y) { return -y.gaa; }, gl.id) ? kv(t('gaaFull'), rankIn(q, function (y) { return -y.gaa; }, gl.id), mode === 'all' ? '' : '#goalies') : '') +
       kv(t('record'), gl.w + '-' + gl.l + '-' + gl.t) + kv(L('so')[1], gl.so) + (rk.g ? kv(t('ratingG'), esc(rk.g)) : '')) : '';
     var side = '<div class="pnums">' + (gf ? bg + bs : bs + bg) + '</div>' + (pp.sex === 'f' && sk && dblGoals() ? '<p class="note">' + t('womanNote') + '</p>' : '') + (mode === 'all' ? seasonPoHtml(pp.skater, pS, pp.goalie, pG) : '') + crossLinks(pp);
     var inScope = function (x) { return !multi || !pp.main || SCOPE === 'all' || abbOfTeam(x.team) === pp.main; };
@@ -636,8 +635,7 @@
       { label: t('goalie'), title: t('goalie'), html: function (r) { return pLink(r[0], BOX.names[r[0]]); } },
       { label: L('sa')[0], title: L('sa')[1], num: true, html: function (r) { return r[4]; } },
       { label: L('sv')[0], title: L('sv')[1], num: true, html: function (r) { return r[5]; } },
-      { label: L('ga')[0], title: L('ga')[1], num: true, html: function (r) { return r[6]; } },
-      { label: L('svp')[0], title: L('svp')[1], num: true, key: true, html: function (r) { return r[4] ? pct(r[5] / r[4]) : '-'; } }
+      { label: L('ga')[0], title: L('ga')[1], num: true, key: true, html: function (r) { return r[6]; } }
     ];
     return '<section><div class="box-h" style="--tc:' + colorOf(tm.abb) + '">' + tchip(tm.abb, true) + '<a href="#team-' + tm.id + '">' + esc(tm.name) + '</a></div>' +
       simpleTable(cols, sk, t('total')) +

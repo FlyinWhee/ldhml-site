@@ -418,6 +418,11 @@ if (multi) {
     assert.ok(/Remplaçants|Substitutes/.test(w.document.getElementById('main').textContent), 'substitutes section');
   }
 }
+// goalies: goals against per game, never a save percentage (owner, 2026-12-26: the shots are not recorded well)
+for (const h of ['#goalies', '#leaders', '#player-' + uidOf(data.goalies[0]), '#team-' + data.teams.find((x) => data.goalies.some((g) => g.teams.includes(x.abb))).id, ...Object.keys(data.box.games).slice(-3).map((i) => '#game-' + i)]) {
+  await go(h); assert.ok(!/%ARR|SV%|d’arrêt|Save %/.test(main()), h + ': no save percentage');
+  if (!h.startsWith('#game-')) assert.match(main(), /MOY|Buts contre par match|GAA|Goals against per game/, h + ': goals against per game');
+}
 // goalie who played for several teams: all-scope games equal the league total
 const gm = data.goalies.filter((x) => x.teams.length > 1)[0];
 if (gm) {
