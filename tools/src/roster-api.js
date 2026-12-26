@@ -117,6 +117,7 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
       DB.prepare('DELETE FROM league_players WHERE person_id = ?').bind(id),
       ...deleteFor(DB, 'person_id = ?', id),
       DB.prepare('DELETE FROM section_players WHERE person_id = ?').bind(id),
+      DB.prepare('DELETE FROM ratings WHERE person_id = ?').bind(id),
       DB.prepare('UPDATE audit SET detail = NULL WHERE target = ?').bind('person:' + id),
       DB.prepare('DELETE FROM people WHERE id = ?').bind(id)
     ]);

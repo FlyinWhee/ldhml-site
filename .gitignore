@@ -7,3 +7,9 @@ tools/.wrangler/
 .wrangler/
 dist-live/
 live/.wrangler/
+
+# League files with personal data (names, emails, birth dates): never in git (owner, 2026-12-25)
+private/
+*.xlsx
+*.xls
+*.csv

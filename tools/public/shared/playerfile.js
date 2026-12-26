@@ -6,7 +6,8 @@
  *   LDFile.lists(grid)              -> [{ title, team, people: [...] }]   team: the title is a team name
  *   LDFile.merge(people)            -> one row per person
  *   LDFile.match(row, index)        -> { how, to, options }            index = LDFile.index(candidates)
- *   LDFile.xlsx(sheets)             -> Uint8Array: a small workbook (the templates); sheets = [{ name, rows, widths, choices: { column index: [values] } }]
+ *   LDFile.xlsx(sheets)             -> Uint8Array: a small workbook (the templates); sheets = [{ name, rows, widths, choices: { column index: [values] }, bold: [row indexes] (default: the first row, which stays in view) }]
+ *   LDFile.evaluation(rows), LDFile.teamSheet(…) -> a sheet in the league's own layout, for xlsx()
  *   LDFile.order(grid, teams)       -> { picks: [{ round, name, team }], unknown: [names] }                                */
 (function (root) {
   'use strict';
@@ -140,9 +141,9 @@
     files['xl/styles.xml'] = head + '<styleSheet xmlns="' + M + '"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>';
     sheets.forEach(function (s, i) {
       var ch = s.choices || {}, keys = Object.keys(ch);
-      files['xl/worksheets/sheet' + (i + 1) + '.xml'] = head + '<worksheet xmlns="' + M + '"><sheetViews><sheetView workbookViewId="0"' + (i ? '' : ' tabSelected="1"') + '><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      files['xl/worksheets/sheet' + (i + 1) + '.xml'] = head + '<worksheet xmlns="' + M + '"><sheetViews><sheetView workbookViewId="0"' + (i ? '' : ' tabSelected="1"') + '>' + (s.bold ? '' : '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>') + '</sheetView></sheetViews>' +
         '<cols>' + s.widths.map(function (w, c) { return '<col min="' + (c + 1) + '" max="' + (c + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + s.rows.map(function (r, n) {
-          return '<row r="' + (n + 1) + '">' + r.map(function (v, c) { return v === '' || v == null ? '' : typeof v === 'number' ? '<c r="' + col(c) + (n + 1) + '"><v>' + v + '</v></c>' : '<c r="' + col(c) + (n + 1) + '" t="inlineStr" s="' + (n ? 2 : 1) + '"><is><t xml:space="preserve">' + x(v) + '</t></is></c>'; }).join('') + '</row>';
+          return '<row r="' + (n + 1) + '">' + r.map(function (v, c) { return v === '' || v == null ? '' : typeof v === 'number' ? '<c r="' + col(c) + (n + 1) + '"><v>' + v + '</v></c>' : '<c r="' + col(c) + (n + 1) + '" t="inlineStr" s="' + ((s.bold ? s.bold.indexOf(n) >= 0 : !n) ? 1 : 2) + '"><is><t xml:space="preserve">' + x(v) + '</t></is></c>'; }).join('') + '</row>';
         }).join('') + '</sheetData>' + (keys.length ? '<dataValidations count="' + keys.length + '">' + keys.map(function (c) { return '<dataValidation type="list" allowBlank="1" errorStyle="warning" showErrorMessage="1" sqref="' + col(Number(c)) + '2:' + col(Number(c)) + '400"><formula1>' + x('"' + ch[c].join(',') + '"') + '</formula1></dataValidation>'; }).join('') + '</dataValidations>' : '') + '</worksheet>';
     });
     return zip(files);
@@ -190,8 +191,9 @@
     var nid = v('nid').replace(/\.0+$/, '').replace(/\s/g, ''), sal = v('salary').replace(',', '.').replace(/[^\d.]/g, ''), cote = v('cote').toUpperCase(), sx = fold(v('sex')), bd = birthOf(v('birth'));
     var p = { row: line, raw: raw, name: nice(unComma(raw.replace(GOALIE, ''))), pos: goalie ? 'g' : 's', sure: goalie || !!sex || !!v('role'),   // sure: the file really says the position (a player or a goalie, nothing else: "attaque" and "défense" are players)
       sex: sex || (/^(f|femme|w|une femme)/.test(sx) ? 'f' : /^(m|h|homme|un homme)/.test(sx) ? 'm' : /^W\d/.test(cote) ? 'f' : /^H\d/.test(cote) && !goalie ? 'm' : null),
-      nid: /^[1-9]\d{2,11}$/.test(nid) ? nid : null, salary: null, salary_g: null, birth_year: bd ? bd.y : null, birth_month: bd ? bd.m : null };
+      nid: /^[1-9]\d{2,11}$/.test(nid) ? nid : null, cote: null, cote_g: null, salary: null, salary_g: null, birth_year: bd ? bd.y : null, birth_month: bd ? bd.m : null };
     if (sal !== '' && Number(sal) > 0 && Number(sal) < 100) p[goalie ? 'salary_g' : 'salary'] = Number(sal);   // 0 = not rated in the league's file
+    if (/^[HW]\d{1,2}[A-C]?$/.test(cote)) p[goalie ? 'cote_g' : 'cote'] = cote;
     var tm = v('team'); if (nameLike(tm)) p.team = tm;
     if (/^(x|o|oui|y|yes|1|c|vrai|true|capitaine|captain)$/.test(fold(v('cap')))) p.cap = true;
     return p;
@@ -246,6 +248,7 @@
       var titleRow = at(H.r - 1, H.blocks[0].c) || !empty(H.r - 1) ? H.r - 1 : H.r - 2;
       var titleOf = function (c) { var s = at(titleRow, c); return titleLike(s) && (n === 0 || titleRow > heads[n - 1].r) && !at(titleRow - 1, c) ? s : ''; };
       var titles = H.blocks.map(function (b) { return titleOf(b.c); });
+      titles = titles.map(function (s, i) { var n = titles.slice(0, i).filter(function (x) { return x && x === s; }).length; return n ? s + ' (' + (n + 1) + ')' : s; });   // two versions of a team side by side: two lists
       // one title alone on its row, after a blank row, in another column than the names ("HIBOUX" above "#")
       var alone = (grid[titleRow] || []).filter(Boolean);
       if (H.blocks.length === 1 && !titles[0] && alone.length === 1 && titleLike(alone[0]) && empty(titleRow - 1) && (n === 0 || titleRow > heads[n - 1].r)) titles[0] = alone[0];
@@ -310,7 +313,7 @@
       var had = (p.nid && by['#' + p.nid]) || by[fold(p.name)];
       if (had && had.nid && p.nid && had.nid !== p.nid) had = null;   // two people with the same name
       if (!had) { had = Object.assign({}, p); out.push(had); }
-      else { ['nid', 'sex', 'salary', 'salary_g', 'birth_year', 'birth_month', 'team_id', 'cap'].forEach(function (k) { if (had[k] == null && p[k] != null) had[k] = p[k]; }); if (!had.sure && p.sure) { had.pos = p.pos; had.sure = true; } had.twice = true; }
+      else { ['nid', 'sex', 'cote', 'cote_g', 'salary', 'salary_g', 'birth_year', 'birth_month', 'team_id', 'cap'].forEach(function (k) { if (had[k] == null && p[k] != null) had[k] = p[k]; }); if (!had.sure && p.sure) { had.pos = p.pos; had.sure = true; } had.twice = true; }
       if (had.nid) by['#' + had.nid] = by['#' + had.nid] || had;
       by[fold(p.name)] = by[fold(p.name)] || had;
     });
@@ -414,5 +417,39 @@
     return { picks: picks, unknown: unknown };
   }
 
-  root.LDFile = { read: read, paste: paste, xlsx: xlsx, known: known, lists: lists, merge: merge, index: index, match: match, likeness: likeness, order: order, fold: fold, nice: nice };
+  /* ---------- the league's own layouts, written back (owner, 2026-12-25: their files must keep working) ----------
+   * evaluation(rows): the sheet "Liste de joueurs" of the Évaluation file, one row per person and position, "NOM - G" for a goalie.
+   * teamSheet(...): one tab of the Inscription file, one block per team. The deposits are not in the tools: the columns stay, empty.
+   * lists() reads both back (tested). */
+  var EVAL = ['NOM', 'COTE', 'SALAIRE', '# NBHPA', 'POSITION', 'DATE DE NAISSANCE', 'SEXE', 'STATUT'], TEAM = ['# NBHPA', 'COTE', 'SALAIRE', 'DÉPÔT', '$ DÛ', 'TOTAL'];
+  var upper = function (r) { return String(r.name).toUpperCase() + (r.pos === 'g' ? ' - G' : ''); };
+  var number = function (n) { return n ? Number(n) : ''; }, byName = function (a, b) { return upper(a).localeCompare(upper(b), 'fr'); };
+  function evaluation(rows) {
+    return { name: 'Liste de joueurs', widths: [32, 8, 10, 12, 10, 20, 8, 12], rows: [EVAL].concat(rows.slice().sort(byName).map(function (r) {
+      var born = r.birth_year ? r.birth_month ? r.birth_year + '-' + ('0' + r.birth_month).slice(-2) : String(r.birth_year) : '';
+      return [upper(r), r.cote || '', r.salary == null ? '' : r.salary, number(r.nid), r.pos === 'g' ? 'G' : '', born, r.sex === 'f' ? 'F' : r.sex === 'm' ? 'H' : '', ''];
+    })) };
+  }
+  function teamSheet(name, league, teams, rows, men, women) {
+    var out = [], bold = [];
+    teams.forEach(function (tm, i) {
+      var mine = rows.filter(function (r) { return r.team_id === tm.id; }).sort(byName), n = 0, total = 0;
+      var part = function (title, list, places) {
+        bold.push(out.length); out.push(['#', title].concat(TEAM));
+        for (var k = 0; k < Math.max(places, list.length); k++) {
+          var r = list[k]; if (r) total += Number(r.salary) || 0;
+          out.push([title === 'GARDIEN' ? 'G' : ++n].concat(r ? [upper(r), number(r.nid), r.cote || '', r.salary == null ? '' : r.salary] : []));
+        }
+      };
+      if (i) out.push([], []);
+      bold.push(out.length); out.push([i + 1, tm.name.toUpperCase()]);
+      part('HOMMES', mine.filter(function (r) { return r.pos !== 'g' && r.sex !== 'f'; }), men);
+      part('FEMMES', mine.filter(function (r) { return r.pos !== 'g' && r.sex === 'f'; }), women);
+      part('GARDIEN', mine.filter(function (r) { return r.pos === 'g'; }), 1);
+      bold.push(out.length); out.push(['DIV', league, '', 'TOTAL', total]);
+    });
+    return { name: name, widths: [6, 34, 12, 8, 10, 10, 10, 10], rows: out, bold: bold };
+  }
+
+  root.LDFile = { evaluation: evaluation, teamSheet: teamSheet, read: read, paste: paste, xlsx: xlsx, known: known, lists: lists, merge: merge, index: index, match: match, likeness: likeness, order: order, fold: fold, nice: nice };
 })(typeof window !== 'undefined' ? window : globalThis);

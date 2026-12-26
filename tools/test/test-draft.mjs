@@ -227,7 +227,7 @@ const open = async (file, hash, cookie) => {
   const html = await readFile(path.join(root, 'dist-tools', file), 'utf8'), src = {}; for (const m of html.matchAll(/<script src="([^"]+)"/g)) src[m[1]] = await readFile(path.join(root, 'dist-tools' + m[1]), 'utf8');
   const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', (e) => { if (!/Not implemented/.test(String(e))) errors.push(String(e.stack || e)); });
   const dom = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + src[x] + '</script>'), { runScripts: 'dangerously', url: ORIGIN + '/' + file.replace('index.html', '') + hash, virtualConsole: vc, pretendToBeVisual: true, beforeParse(w) {
-    w.confirm = () => true; w.scrollTo = () => {}; w.Response = Response; w.Blob = Blob; w.TextEncoder = TextEncoder;
+    w.confirm = () => true; w.scrollTo = () => {}; w.Response = Response; w.Blob = Blob; w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder; w.DecompressionStream = DecompressionStream;
     w.fetch = async (u, o = {}) => { const res = await worker.fetch(new Request(new URL(u, ORIGIN), { method: o.method || 'GET', body: o.body, headers: { ...(o.headers || {}), Origin: ORIGIN, Cookie: cookie, 'CF-Connecting-IP': '203.0.113.7' } }), env); return { ok: res.ok, status: res.status, json: () => res.json() }; };
   } });
   return { w: dom.window, d: dom.window.document, errors, $: (q) => dom.window.document.querySelector(q), txt: (q) => (dom.window.document.querySelector(q) || {}).textContent || '' };
@@ -329,5 +329,43 @@ assert.equal((await A('/seasons/' + sid + '/delete', {})).data.error, 'season_in
 await DB.prepare('UPDATE rosters SET removed_at = 1 WHERE season_id = ? AND removed_at IS NULL').bind(sid).run();
 r = await A('/seasons/' + sid + '/delete', {}); assert.equal(r.status, 200, JSON.stringify(r.data));
 for (const tb of ['drafts', 'draft_picks', 'draft_trades']) assert.equal((await one('SELECT COUNT(*) AS n FROM ' + tb)).n, 0, tb);
+// ---------- the league's own files, in and out (owner, 2026-12-25: their Excel files must keep working) ----------
+{
+  const sid = (await A('/seasons', { name: 'Hiver 2028', status: 'upcoming' })).data.id; await A('/teams', { season_id: sid, league: 'retro', name: 'Lynx', abb: 'LYN' });
+  // a tab of the Inscription file: numbered teams, HOMMES / FEMMES / GARDIEN, a second version of a team beside the first, an extra list
+  const H = (x) => '#\t' + x + '\t# NBHPA\tCOTE\tSALAIRE\tDÉPÔT\t$ DÛ\tTOTAL', tab = F.lists(F.paste(['1\tLYNX', H('HOMMES'), '1\tMARC UN\t7001\tH9A\t12\t100\t80\t180', '2\tLUC DEUX\t0\tH10B\t8', H('FEMMES'), '3\tÈVE TROIS\t7003\tW7A\t6', '4\t\t0\t0\t0', H('GARDIEN'), 'G\tPAUL QUATRE - G\t7004\tH11C\t4', 'DIV\tTEST\t\tTOTAL\t30', '', '',
+    '2\tHIBOUX\t\t\t\t\t\t\t\t2\tHIBOUX', H('HOMMES') + '\t\t' + H('HOMMES'), '1\tJEAN CINQ\t0\tH11A\t6\t\t\t\t\t1\tJEAN SIX\t0\tH11B\t5', 'DIV\tTEST\t\tTOTAL\t6'].join('\n')));
+  assert.deepEqual(tab.map((l) => [l.title, l.team, l.people.map((x) => x.name + ' ' + (x.cote || x.cote_g) + ' ' + (x.salary ?? x.salary_g))]), [['LYNX', true, ['Marc Un H9A 12', 'Luc Deux H10B 8', 'Ève Trois W7A 6', 'Paul Quatre H11C 4']], ['HIBOUX', true, ['Jean Cinq H11A 6']], ['HIBOUX (2)', true, ['Jean Six H11B 5']]]);
+  // the evaluation list: ratings and salaries, nobody signed up; the same request again (a lost connection) adds nobody twice
+  const ev = F.merge(F.lists(F.paste('NOM\tCOTE\tSALAIRE\t# NBHPA\tPOSITION\tDATE DE NAISSANCE\tSEXE\tSTATUT\nROSE COTÉE\tW6C\t7\t8001\t\t\t\t\nGUY COTÉ\tH10B\t8\t\t\t\t\t\nGUY COTÉ - G\tH11C\t4\t\tG\t\t\t'))[0].people);
+  assert.deepEqual(ev.map((x) => [x.name, x.sex, x.cote, x.salary, x.cote_g, x.salary_g]), [['Rose Cotée', 'f', 'W6C', 7, null, null], ['Guy Coté', 'm', 'H10B', 8, 'H11C', 4]]);
+  const n0 = (await one('SELECT COUNT(*) AS n FROM league_players')).n, rate = () => A('/import/ratings', { source: 'test', rows: ev });
+  r = await rate(); assert.deepEqual([r.status, r.data.created, r.data.ratings], [200, 2, 3]); r = await rate(); assert.deepEqual([r.data.created, r.data.matched, r.data.ratings], [0, 2, 0], 'the same list twice');
+  assert.equal((await one('SELECT COUNT(*) AS n FROM league_players')).n, n0, 'the evaluation list signs nobody up'); assert.equal((await call('/api/admin/import/ratings', { rows: ev }, '')).status, 401);
+  // a sign-up with no salary takes it from the list, before last season's; the salary of the file wins
+  r = await A('/import/players', { season_id: sid, league: 'draft', carry: true, rows: [{ name: 'Rose Cotée', sex: 'f', pos: 's' }, { name: 'Guy Coté', pos: 's', salary: 9 }] }); assert.deepEqual([r.status, r.data.created, r.data.matched], [200, 0, 2]);
+  const sal = async (n) => { const x = await one("SELECT sp.salary_s FROM section_players sp JOIN people p ON p.id = sp.person_id WHERE p.name = ? AND sp.season_id = ? AND sp.section = 'draft'", n, sid); return x.salary_s; };
+  assert.deepEqual([await sal('Rose Cotée'), await sal('Guy Coté')], [7, 9]);
+  // the same name, and the admin says it is somebody else: a new person; then the name alone is not enough any more
+  r = await A('/import/ratings', { rows: [{ name: 'Guy Coté', cote: 'H12A', salary: 3, namesake: true }] }); assert.equal(r.data.created, 1);
+  r = await A('/import/ratings', { rows: [{ name: 'Guy Coté', cote: 'H12A', salary: 3 }] }); assert.deepEqual([r.status, r.data.error], [409, 'import_stale']);
+  // out, and back in: nothing changes
+  const out = (await A('/export/ratings')).data.rows, back = F.lists((await F.read(F.xlsx([F.evaluation(out)]).buffer, 'e.xlsx'))[0].grid)[0].people; assert.equal(back.length, out.length); assert.deepEqual(back.filter((x) => x.name === 'Rose Cotée').map((x) => [x.cote, x.salary, x.nid, x.sex]), [['W6C', 7, '8001', 'f']]);
+  const T3 = [{ id: 1, name: 'Lynx' }, { id: 2, name: 'Hiboux' }], who = [['Marc Un', 1, 's', 'm', 'H9A', 12], ['Ève Trois', 1, 's', 'f', 'W7A', 6], ['Paul Quatre', 1, 'g', null, 'H11C', 4], ['Jean Cinq', 2, 's', 'm', 'H11A', 6]].map((x) => ({ name: x[0], team_id: x[1], pos: x[2], sex: x[3], cote: x[4], salary: x[5], nid: null }));
+  const sheet = await F.read(F.xlsx([F.teamSheet('DR4', 'RETRO', T3, who, 4, 4)]).buffer, 't.xlsx'); assert.deepEqual([sheet[0].name, sheet[0].grid[1].slice(0, 8)], ['DR4', ['#', 'HOMMES', '# NBHPA', 'COTE', 'SALAIRE', 'DÉPÔT', '$ DÛ', 'TOTAL']], 'the columns of the league’s file');
+  assert.deepEqual(F.lists(sheet[0].grid).map((l) => [l.title, l.team, l.people.map((x) => x.name)]), [['LYNX', true, ['Marc Un', 'Ève Trois', 'Paul Quatre']], ['HIBOUX', true, ['Jean Cinq']]]);
+  await A('/import/players', { season_id: sid, league: 'retro', carry: true, rows: [{ name: 'Rose Cotée', pos: 's', team_id: (await A('/import/base?season=' + sid + '&league=retro')).data.teams[0].id }] });
+  r = await A('/export/teams?season=' + sid + '&league=retro'); assert.deepEqual(r.data.rows.map((x) => [x.name, x.nid, x.cote, x.salary]), [['Rose Cotée', '8001', 'W6C', 7]]); assert.equal((await A('/export/teams?season=999&league=retro')).status, 400); assert.equal((await call('/api/admin/export/ratings', undefined, '')).status, 401, 'admins only');
+  // the page: the list is recognized, goes alone, and signs nobody up; the export buttons give a file
+  const p = await open('admin/index.html', '#/draft/retro/import', jar); await wait(() => p.$('[data-im="x-rate"]'), 'the export buttons');
+  let file = null; p.w.URL.createObjectURL = (b) => { file = b; return 'blob:x'; }; p.w.URL.revokeObjectURL = () => {}; p.$('[data-im="x-rate"]').click(); await wait(() => file, 'the exported list');
+  const buf = await file.arrayBuffer(), inp = p.$('[data-im-file]'); Object.defineProperty(inp, 'files', { value: [{ name: 'Évaluation.xlsx', arrayBuffer: async () => buf }] }); inp.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+  await wait(() => p.$('[data-im="compare"]'), 'the list'); assert.equal(p.$('[data-im-use]').value, 'rate'); assert.match(p.txt('.im-lists + .note'), /Évaluation/); p.$('[data-im="compare"]').click(); assert.ok(!p.$('[data-im-opt="carry"]'));
+  while (p.$('.im-ask select')) { const x = p.$('.im-ask select'); x.value = 'skip'; x.dispatchEvent(new p.w.Event('change', { bubbles: true })); }
+  p.$('[data-im="send"]').click(); await wait(() => /Import terminé/.test(p.txt('#ta-import')), 'the ratings import'); assert.match(p.txt('#ta-import'), /Personne n’a été inscrit/); assert.deepEqual(p.errors, []); p.w.close();
+  // deleting the person takes the ratings with them
+  assert.equal((await A('/people/' + (await one("SELECT id FROM people WHERE name = 'Rose Cotée'")).id + '/delete', {})).status, 200);
+}
+
 console.log('Draft test passed: file reader, import, draft engine, trades, public pages, admin pages.');
 process.exit(0);

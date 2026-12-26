@@ -80,7 +80,8 @@ Admin page `#/<section>/<league>/import` (button on Repêchage and Équipes). Th
 - **The league's file is the truth** (owner). Its name, sex, birth, position, salary and team replace ours. An empty cell (or a salary of 0) changes nothing. The NBHPA no. only fills a blank.
 - **Import the same list again and again.** Nobody is added twice. Nobody is taken out: the page lists who is signed up but not in the file.
 - **Matching:** NBHPA no. first, then the exact name (accents, case and order of the words do not matter), then similar names, which the admin must approve. The candidates are the tools' people and the people of the stats site (`dist-tools/data/people.json`, made by the build).
-- No salary in the file: last season's salary is kept (a checkbox).
+- No salary in the file: the one of the ratings list, else of last season (a checkbox).
+- **A second try adds nobody twice:** a new person whose exact name we already have is that person, unless the admin said it is somebody else (`namesake`).
 - A drafted player never moves team by import.
 - The file is read in the browser. It is never uploaded; only the approved rows are sent.
 
@@ -89,7 +90,17 @@ Admin page `#/<section>/<league>/import` (button on Repêchage and Équipes). Th
 - **Lists with a header row.** A name column (NOM, JOUEUR, JOUEUSE, GARDIEN...) and at least one of: NBHPA, SALAIRE, POSITION, SEXE, NAISSANCE, PRENOM, EQUIPE. Several lists side by side or one under the other are fine. A title above a list is its name (a team, or "Remplaçants").
 - **Answers of a Google Form.** Recognized by "Horodateur" (or "Timestamp"). The last answer of a person counts. Emails, phones and free comments are not read. The answers are grouped by the "league" question; only the lists that name this league are chosen, and the admin can change it.
 
-Both were tested with **invented data only**. The first real file must be checked by the owner on the approval step.
+### The league's own files stay the format (owner, 2026-12-25)
+"I want to make sure they maintain compatibility with their existing tools in case something goes wrong." The admins keep their Excel files as they are: we read them, and we write the same layouts back. Do not ask for another format. The real files of Automne 2026 were read with this code (kept in `private/`, git-ignored; **never in git**).
+
+| Their file | What we do with it |
+|---|---|
+| **Évaluation**, sheet "Liste de joueurs" (`NOM, COTE, SALAIRE, # NBHPA, POSITION, DATE DE NAISSANCE, SEXE, STATUT`; "NOM - G" = goalie, a person can have two rows) | Import → use "Liste des cotes" (chosen by itself): `POST /import/ratings`, table `ratings` (rating and salary per position). Signs nobody up. Their other sheets look the salary up in it by name; so do the tools |
+| **Inscription**, one tab per league (`3A 3B 4B D3 DR4 Vintage`): numbered team blocks, HOMMES / FEMMES / GARDIEN | Import in that league, with "Placer les joueurs dans leurs équipes". "LISTE EXPANSION" and a second version of a team beside the first ("MANIACS (2)") are not chosen by default. Deposits are not read |
+| **Inscription**, "RÉTRO LISTE", "DRAFT LISTE" (women, men, goalies side by side) | Import in that league: the draft pool. "AGENTS LIBRE" is not chosen by default |
+| **Alignement** (game sheets to print) | Not needed: the names come from Inscription |
+
+**Back to Excel:** the import page gives both layouts (`LDFile.evaluation`, `LDFile.teamSheet`; `GET /export/ratings`, `/export/teams`). A test reads them back.
 
 ### The template
 `NO NBHPA | PRENOM | NOM | SEXE | NAISSANCE | POSITION | SALAIRE | EQUIPE | CAPITAINE`, one file (or sheet) per league. POSITION is "Joueur" or "Gardien". EQUIPE and CAPITAINE (`x`) only for the players already on a team: the others go to the pool. A LIGUE column is not read (only the league question of a form is).
@@ -105,6 +116,7 @@ This season is a reset: nobody is protected, each captain is on their own team.
 | `tools/migrations/0015_draft.sql` | `drafts`, `draft_picks`, `draft_trades`, `features` |
 | `tools/migrations/0016_draft_hold.sql` | `league_players.hold` (captain, protected), the announced trade |
 | `tools/migrations/0017_team_balance.sql` | men and women per team; no more forward / defence |
+| `tools/migrations/0018_ratings.sql` | `ratings`: the league's evaluation list |
 | `tools/src/drafts.js` | the draft API and the public answer |
 | `tools/src/import.js` | writes an approved import, in one transaction |
 | `tools/src/features.js` | the switches of the unused parts |
@@ -114,7 +126,7 @@ This season is a reset: nobody is protected, each captain is on their own team.
 | `tools/test/test-draft.mjs` | all of it (part of `npm test`) |
 
 ## Not done
-- Player ratings ("cotes") are not stored; the salary is.
+- Player ratings ("cotes", table `ratings`) are not shown on the draft pages; the salary is.
 - No page where the captains flag their protected players (next seasons).
 - Captains cannot send a pick or a trade: they announce, an admin enters it (owner, 2026-12-25; see `decisions.md`).
 - No sign-up form of our own: Google Forms, then import.
