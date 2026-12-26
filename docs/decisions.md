@@ -170,3 +170,5 @@ Owner: "it's too happy with big cards", "a more CRM-like layout would give us be
 - **The game night first.** Replacing players for a night is the most frequent work, then the payments. So Accueil shows them with their buttons, and a league opens on its games during the season.
 - **Cells edited in place, saved at once, with "Annuler".** No edit mode on these tables: a mistake is undone in one click.
 - **Champions: a pick never removes another one.** The first version wrote the list of the tools over the list of the site. The database had none, so one pick would have removed five champions. The six of Automne 2026 were copied into the database, and the write now merges.
+- **No page for a game** (owner, 2026-12-26). It was in the mockup; the night, "Alignements" and the guided replacement already do the work.
+- **Names in white in the tables.** With thirty names on a page, a pink link on each one hides what matters (orange = missing, red = over).

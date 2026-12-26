@@ -33,7 +33,7 @@
 .wk-pop small { color: var(--muted); }
 .wk-pop h3 { margin: 8px 9px 3px; font: 600 12px/1 var(--f-text); color: var(--muted); }
 .wk-pop .wk-n { margin: 8px; }
-.wk-tabs { display: flex; align-self: stretch; }
+.wk-tabs { position: relative; display: flex; align-self: stretch; }
 .wk-tabs a { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-block: 3px solid transparent; color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .wk-tabs a:hover { color: var(--ink); }
 .wk-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ball); }
@@ -134,6 +134,10 @@ select.wk-in { min-width: 170px; text-align: left; }
   .wk-crumbs .wk-pop .wk-st { display: inline; }
   .wk-crumb > b, .wk-dd > summary > b { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .wk-crumb > .wk-lg { max-width: 34vw; overflow: hidden; }
+  .wk-ctx { flex-wrap: wrap; }
+  .wk-crumbs { flex: 1 1 0; }
+  .wk-crumb:has(.wk-lgs), .wk-crumb:has(.wk-lgs) + .ta-sep, .wk-lbl, .wk-crumbs:has(#wk-dteam) .wk-lg b { display: none; }   /* the bottom bar has Ligues; with a team, the logo of the league is enough */
+  .wk-dd > summary { padding: 0 4px; }
   .wk-pop { position: fixed; left: 10px; right: 10px; top: 92px; }
   /* a request or a game: a block of short lines, its buttons in reach of the thumb */
   .wk-wait thead, .wk-games thead, .wk-prog thead { display: none; }
@@ -155,3 +159,75 @@ select.wk-in { min-width: 170px; text-align: left; }
   .wk-games .wk-tm { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .wk-tm small { margin: 0; }
 }
+
+/* ---------- the teams and the players (admin/teams.js) ---------- */
+.wk-barc { align-items: center; }
+.wk-barc .wk-r { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.wk-barc .ctl { height: 34px; padding-block: 0; font-size: 14px; }
+.wk-barc .count { margin-left: 0; font-size: 14px; color: var(--muted); }
+.wk-q2 { width: 200px; }
+.wk-kpis { margin: 0 0 10px; }
+.wk-t .tl, .wk-t .tcell { white-space: nowrap; }
+.wk-ed .tcell { display: inline-flex; vertical-align: middle; }
+.wk-xp { width: 34px; padding: 0 2px !important; box-shadow: inset 4px 0 0 var(--tc); }
+.wk-x { width: 30px; height: 34px; border: 0; background: none; color: var(--muted); font-size: 15px; cursor: pointer; }
+.wk-x:hover { color: var(--ink); }
+.wk-x:focus-visible, .wk-side a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.wk-teams td small { font-size: 12px; }
+.wk-meter { display: inline-block; vertical-align: middle; width: 60px; height: 5px; margin-left: 9px; border-radius: 3px; background: #2A2E52; overflow: hidden; }
+.wk-meter > i { display: block; height: 100%; background: var(--good); }
+.wk-meter.wk-over > i { background: var(--bad); }
+.wk-t .wk-sub > td { height: auto; padding: 4px 12px 14px 46px; background: #0C0E1E; }
+.wk-sub .ta-roster { width: auto; min-width: min(100%, 620px); }
+.wk-t.ta-roster td { padding: 0 10px; height: 34px; }
+.wk-t.ta-roster td.wk-ed > button { min-height: 33px; }
+.wk-t tfoot td { background: var(--panel-2); font-weight: 600; }
+.wk-addp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.wk-addp .ctl { height: 34px; padding-block: 0; font-size: 14px; }
+.wk-addp input.ctl { flex: 0 1 260px; min-width: 0; }
+/* the rosters side by side */
+.wk-side { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr)); gap: 10px; align-items: start; }
+.wk-side section { min-width: 0; padding-bottom: 8px; border: 1px solid var(--line); border-top: 4px solid var(--tc); background: var(--surface); }
+.wk-side header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; padding: 7px 10px; background: var(--panel-2); }
+.wk-side header a { font-weight: 700; text-decoration: none; min-width: 0; }
+.wk-side header small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.wk-side h3 { margin: 8px 10px 2px; font: 600 12px/1.3 var(--f-text); color: var(--muted); }
+.wk-side h3 span { font-weight: 400; }
+.wk-side ul { list-style: none; margin: 0; padding: 0; }
+.wk-side li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3px 10px; font-size: 14px; }
+.wk-side li:hover { background: var(--hover); }
+.wk-side li > span { min-width: 0; overflow-wrap: anywhere; }
+.wk-side li a { text-decoration: none; }
+.wk-side em { flex: none; font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wk-side p { margin: 0 10px; }
+/* one team */
+.wk-tname { display: inline-flex; align-items: center; gap: 10px; }
+.wk-tname .crest { width: 38px; height: 38px; }
+.wk-tcols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 22px; align-items: start; }
+@media (min-width: 1101px) { .wk-tcols > div > .wk-h2:first-child { margin-top: 0; } }
+.wk-gls { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.wk-gls li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.wk-gl { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
+/* a panel beside the page: one player */
+.ta-modal.wk-panel { left: auto; right: 0; top: 0; transform: none; width: min(420px, 100vw); height: 100vh; height: 100dvh; max-height: none; border-width: 0 0 0 1px; border-radius: 0; }
+.wk-pfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+@media (max-width: 1100px) { .wk-tcols { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1000px) { .ta-withlast .wk-hp { display: none; } }   /* beside "Dernière saison": the main columns only */
+@media (max-width: 700px) {
+  .wk-barc .wk-r { margin-left: 0; width: 100%; justify-content: flex-start; }
+  .wk-q2 { flex: 1 1 100%; }
+  .wk-teams .wk-meter, .wk-teams .wk-n { display: none; }
+  .wk-payc small { display: block; }
+  .wk-t .wk-sub > td { padding: 2px 4px 10px; }
+  .wk-side { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wk-side li { padding: 4px 7px; font-size: 13px; }
+  .wk-side header { padding: 6px 7px; }
+  .wk-people .wk-ed, .ta-roster .wk-ed { min-width: 44px; }
+  .wk-people td:first-child { white-space: normal; }
+  .wk-addp input.ctl { flex: 1 1 100%; }
+  .wk-t.ta-roster td { height: 42px; padding: 0 6px; }
+}
+.wk-t a[data-open-p], .wk-side a[data-open-p] { color: var(--ink); font-weight: 500; }   /* a dense list of names: the colour is for what matters */
+.wk-t a[data-open-p]:hover, .wk-side a[data-open-p]:hover { color: var(--ball); text-decoration: underline; }
+.wk-side header small { flex: 0 0 100%; display: flex; align-items: center; }
+.wk-panel .ta-h3 { margin: 22px 0 8px; }

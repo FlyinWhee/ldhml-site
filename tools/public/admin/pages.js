@@ -103,14 +103,14 @@ window.LDPages = function (x) {
       return '<button type="button" data-go-season="' + s.id + '"' + (s.id === cur.id ? ' aria-current="true"' : '') + '><span>' + esc(s.name) + '</span>' + stBadge(s) + '</button>'; }).join('') + '<a href="#/saisons">' + esc(t('wkAllSeasons')) + '</a>') : '<a href="#/saisons">' + esc(t('noSeason')) + '</a>');
     if (S.level === 'league') {
       var l = x.leagueOf(S.league), keep = S.sub ? 'subs' : S.tab === 'import' ? 'teams' : S.tab;
-      parts.push('<a href="#/ligues">' + esc(t('wkLeagues')) + '</a>');
+      parts.push('<a class="wk-lgs" href="#/ligues">' + esc(t('wkLeagues')) + '</a>');
       parts.push('<a class="wk-lg" href="' + x.hrefL(l.slug) + '">' + x.leagueOnly(l, false) + '</a>' + drop('wk-dleague', t('wkSwLeague'), '', bySection(function (y) {
         return '<a data-ctx-lg href="' + x.hrefL(y.slug, keep === 'draft' && !x.isDraft(y) ? '' : keep) + '"' + (y.slug === l.slug ? ' aria-current="true"' : '') + (x.leagueOff(y.slug) ? ' class="ta-lgoff"' : '') + '>' + x.leagueOnly(y, false) + (S.pending[y.slug] ? '<span class="ta-hcnt">' + S.pending[y.slug] + '</span>' : '') + '</a>';
       }).map(function (g) { return '<h3>' + esc(x.nameOf(g.sec)) + '</h3>' + g.rows.join(''); }).join('')));
       var tm = S.tab === 'teams' && S.teamId && S.teams.filter(function (y) { return y.id === S.teamId; })[0];
       if (tm) parts.push('<b>' + esc(tm.name) + '</b>' + drop('wk-dteam', t('wkSwTeam'), '', S.teams.filter(function (y) { return y.league === tm.league; }).map(function (y) {
         return '<a href="' + x.hrefTeam(y.league, y.id) + '"' + (y.id === tm.id ? ' aria-current="true"' : '') + '>' + window.LDLook.crest(x.withLogo(y), y.league, 'sm') + '<span>' + esc(y.name) + '</span></a>'; }).join('')));
-      tabs = leagueTabs(); right = '<button type="button" class="wk-b" data-lg-set="' + esc(l.slug) + '"><span aria-hidden="true">⚙</span> ' + esc(t('wkSettings')) + '</button>';
+      tabs = leagueTabs(); right = '<button type="button" class="wk-b" data-lg-set="' + esc(l.slug) + '"><span aria-hidden="true">⚙</span> <span class="wk-lbl">' + esc(t('wkSettings')) + '</span></button>';
     } else if (S.level === 'section') {
       parts.push(S.tab === 'person' ? '<a href="' + x.hrefS(S.section) + '">' + esc(t('tabPlayers')) + '</a>' : '<b>' + esc(t('tabPlayers')) + '</b>');
       if (S.tab === 'person') { parts.push('<a href="' + x.hrefS(S.section) + '">' + esc(x.nameOf(x.secOf(S.section))) + '</a>'); if (S.person) parts.push('<b>' + esc(S.person.person.name) + '</b>'); }
@@ -131,7 +131,7 @@ window.LDPages = function (x) {
   function cell(key, shown, d, cls) {
     if (!d || S.ro) return '<td class="' + (cls || '') + '">' + shown + '</td>';
     CELLS[key] = d;
-    return '<td class="wk-ed ' + (cls || '') + '"><button type="button" data-cell="' + esc(key) + '" aria-label="' + esc(d.label) + '" title="' + esc(d.label) + '">' + shown + '</button></td>';
+    return '<td class="wk-ed ' + (cls || '') + '"><button type="button" data-cell="' + esc(key) + '" title="' + esc(d.label) + '">' + shown + '</button></td>';
   }
   function openCell(b) {
     var key = b.getAttribute('data-cell'), d = CELLS[key]; if (!d) return;
@@ -165,6 +165,8 @@ window.LDPages = function (x) {
   function hold() { if (!ed) return false; held = true; return true; }
   function afterRender() {
     ed = null;
+    var tabs = document.querySelector('.wk-tabs'), cur = tabs && tabs.querySelector('[aria-current]');   // a phone: the current tab is in sight
+    if (cur && cur.offsetLeft + cur.offsetWidth > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = cur.offsetLeft + cur.offsetWidth - tabs.clientWidth + 24;
     if (back) { var b = document.querySelector('[data-cell="' + back + '"]'), a = document.activeElement; if (b && (!a || a === document.body)) { b.focus(); back = ''; } }
   }
   var timer = 0;
@@ -404,6 +406,6 @@ window.LDPages = function (x) {
     if ((b = near(e, 'tr[data-go]')) && !near(e, 'a, button')) location.hash = b.getAttribute('data-go');
   });
 
-  return { topHtml: topHtml, ctxHtml: ctxHtml, navHtml: navHtml, firstTab: firstTab, hold: hold, afterRender: afterRender, toast: toast, saveChamp: saveChamp, champOf: champOf,
+  return { cell: cell, EMPTY: EMPTY, num: num, topHtml: topHtml, ctxHtml: ctxHtml, navHtml: navHtml, firstTab: firstTab, hold: hold, afterRender: afterRender, toast: toast, saveChamp: saveChamp, champOf: champOf,
     home: viewHome, leagues: viewLeagues, seasons: viewSeasons, manage: viewManage };
 };

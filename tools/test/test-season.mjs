@@ -126,7 +126,7 @@ for (const [kept, chip] of [[L, true], [old, false]]) { const p = page(kept); aw
 // the season is active: the button leaves the Teams page and stays in the league's settings
 await A('/seasons/' + L, { name: 'La grosse saison', status: 'active' });
 if ($('[data-last-close]')) $('[data-last-close]').click();
-await go('#/audit', 'code', 'the log'); await go('#/draft/retro/setup', '[data-last-go]', 'the settings'); await go('#/draft/retro/teams', '.ta-teams', 'the teams'); await wait(() => !$('.ta-modal'), 'the settings closed'); assert.equal($('[data-last-open]'), null); assert.equal($('.ta-last'), null);
+await go('#/audit', 'code', 'the log'); await go('#/draft/retro/setup', '[data-last-go]', 'the settings'); await go('#/draft/retro/teams', '.wk-teams', 'the teams'); await wait(() => !$('.ta-modal'), 'the settings closed'); assert.equal($('[data-last-open]'), null); assert.equal($('.ta-last'), null);
 await go('#/draft/retro/setup', '[data-last-go]', 'the settings'); $('[data-last-go]').click(); await wait(() => $('.ta-last'), 'the panel from the settings');
 assert.deepEqual(errors, []); w.close();
 console.log('Season test passed: the order of the seasons, an empty new season, the teams and captains, a whole team, one player, protected players, a practice season, the admin pages.');

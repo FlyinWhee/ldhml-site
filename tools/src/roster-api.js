@@ -29,6 +29,8 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
   const season = async (id) => DB.prepare('SELECT id, nbhpa_season_id FROM seasons WHERE id = ?').bind(Number(id)).first();
   const q = url.searchParams;
   let x;
+  /** The draft pages of this league read again (they follow the number `rev`). */
+  const draftChanged = (seasonId, league) => DB.prepare('UPDATE drafts SET rev = rev + 1 WHERE season_id = ? AND league = ?').bind(seasonId, league);
   /** A league's sign-ups for a season (simple: signed up or not; no places, no waiting list):
    *  { signups (no team yet first), counts (men, women, goalies), pool (no team yet) }. */
   const signupsOf = async (seasonId, lg) => {
@@ -59,9 +61,9 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
       FROM section_players sp JOIN people p ON p.id = sp.person_id WHERE sp.season_id = ? AND sp.section = ? ORDER BY p.name COLLATE NOCASE`).bind(s.id, section).all();
     const { results: ros } = await DB.prepare(`SELECT r.id, r.person_id, r.league, r.pos, t.id AS team_id, t.name AS team_name, t.abb, t.nbhpa_team_id
       FROM rosters r JOIN teams t ON t.id = r.team_id WHERE r.season_id = ? AND r.removed_at IS NULL`).bind(s.id).all();
-    const { results: ups } = await DB.prepare('SELECT person_id, league, pos FROM league_players WHERE season_id = ?').bind(s.id).all();
+    const { results: ups } = await DB.prepare('SELECT id, person_id, league, pos, hold FROM league_players WHERE season_id = ?').bind(s.id).all();
     return json({ players: list.map((p) => ({ ...p, rosters: ros.filter((r) => r.person_id === p.id && leagues.includes(r.league)),
-      signups: ups.filter((u) => u.person_id === p.id && leagues.includes(u.league)).map((u) => ({ league: u.league, pos: u.pos })) })) });
+      signups: ups.filter((u) => u.person_id === p.id && leagues.includes(u.league)).map((u) => ({ id: u.id, league: u.league, pos: u.pos, hold: u.hold })) })) });
   }
   if (m === 'POST' && path === '/people') {
     const b = await readJson(req) || {}, f = personFields(b);
@@ -94,8 +96,9 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     return json({ person: p, lists, rosters, signups, captain: captain || null, lines, inscriptions: await personPayments(DB, id) });
   }
   if (m === 'POST' && x) {
-    const id = Number(x[1]), b = await readJson(req) || {}, f = personFields(b);
-    if (!await DB.prepare('SELECT 1 FROM people WHERE id = ?').bind(id).first()) return fail(404, 'person');
+    const id = Number(x[1]), b0 = await readJson(req) || {}, cur = await DB.prepare('SELECT site_id, nid, name, sex, birth_year, birth_month FROM people WHERE id = ?').bind(id).first();
+    if (!cur) return fail(404, 'person');
+    const f = personFields(b0.patch === true ? { ...cur, ...b0 } : b0);   // patch: true = only the fields sent change (one cell)
     if (!f) return fail(400, 'person');
     if (f.site_id && await DB.prepare('SELECT 1 FROM people WHERE site_id = ? AND id <> ?').bind(f.site_id, id).first()) return fail(409, 'person_exists');
     if (f.nid && await DB.prepare('SELECT 1 FROM people WHERE nid = ? AND id <> ?').bind(f.nid, id).first()) return fail(409, 'person_exists');
@@ -128,7 +131,9 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
   }
   // Add a person to a section's player list for a season (or change their salaries).
   if (m === 'POST' && path === '/section-players') {
-    const b = await readJson(req) || {}, s = await season(b.season_id), sal_s = num(b.salary_s), sal_g = num(b.salary_g);
+    let b = await readJson(req) || {}; const s = await season(b.season_id);
+    if (b.patch === true && s) b = { ...(await DB.prepare('SELECT salary_s, salary_g FROM section_players WHERE season_id = ? AND section = ? AND person_id = ?').bind(s.id, String(b.section || ''), Number(b.person_id) || 0).first() || {}), ...b };
+    const sal_s = num(b.salary_s), sal_g = num(b.salary_g);
     const person = await DB.prepare('SELECT id FROM people WHERE id = ?').bind(Number(b.person_id)).first();
     if (!s || !person || !sectionKeys.includes(b.section) || bad(sal_s, sal_g)) return fail(400, 'section_player');
     if (await isArchived(DB, s.id)) return fail(409, 'season_archived');
@@ -155,7 +160,7 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     const s = await season(q.get('season'));
     if (!s) return fail(400, 'season');
     const { results: teams } = await DB.prepare('SELECT id, league, name, abb, logo, nbhpa_team_id FROM teams WHERE season_id = ? ORDER BY league, name COLLATE NOCASE').bind(s.id).all();
-    const { results: ros } = await DB.prepare(`SELECT r.id, r.team_id, r.league, r.pos, r.added_at, p.id AS person_id, p.name, p.site_id, p.sex, u.hold = 'captain' AS captain
+    const { results: ros } = await DB.prepare(`SELECT r.id, r.team_id, r.league, r.pos, r.added_at, p.id AS person_id, p.name, p.site_id, p.sex, p.nid, p.birth_year, p.birth_month, u.hold = 'captain' AS captain
       FROM rosters r JOIN people p ON p.id = r.person_id LEFT JOIN league_players u ON u.season_id = r.season_id AND u.league = r.league AND u.person_id = r.person_id
       WHERE r.season_id = ? AND r.removed_at IS NULL ORDER BY r.pos DESC, p.name COLLATE NOCASE`).bind(s.id).all();
     // The salary comes from the player list of the team's section (a person can be on the lists of two sections).
@@ -197,7 +202,7 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     const id = Number(x[1]), t = await DB.prepare('SELECT * FROM teams WHERE id = ?').bind(id).first();
     if (!t) return fail(404, 'team');
     if (await isArchived(DB, t.season_id)) return fail(409, 'season_archived');
-    const b = await readJson(req) || {}, name = cleanText(b.name, 80), abb = cleanText(b.abb, 6), nb = b.nbhpa_team_id ? String(b.nbhpa_team_id) : null;
+    const b0 = await readJson(req) || {}, b = b0.patch === true ? { ...t, ...b0 } : b0, name = cleanText(b.name, 80), abb = cleanText(b.abb, 6), nb = b.nbhpa_team_id ? String(b.nbhpa_team_id) : null;
     if (!name || !abb || (nb && !/^\d{1,12}$/.test(nb))) return fail(400, 'team');
     if (nb && await DB.prepare('SELECT 1 FROM teams WHERE season_id = ? AND league = ? AND nbhpa_team_id = ? AND id <> ?').bind(t.season_id, t.league, nb, id).first()) return fail(409, 'team_exists');
     await DB.prepare('UPDATE teams SET name = ?, abb = ?, nbhpa_team_id = ? WHERE id = ?').bind(name, abb.toUpperCase(), nb, id).run();
@@ -249,6 +254,45 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     await ensureInscription(DB, { season_id: t.season_id, league: t.league, person_id: p.id }, admin.id);   // what they owe (payments.js)
     await audit('roster.add', 'team:' + t.id, { person: p.id, pos: b.pos });
     return json({ ok: true, id: r.meta.last_row_id }, 201);
+  }
+  // The position of a player on their team: { pos }. The games already played keep the old one.
+  x = path.match(/^\/rosters\/(\d+)$/);
+  if (m === 'POST' && x) {
+    const r = await DB.prepare('SELECT * FROM rosters WHERE id = ? AND removed_at IS NULL').bind(Number(x[1])).first(), pos = (await readJson(req) || {}).pos;
+    if (!r) return fail(404, 'roster');
+    if (!['s', 'g'].includes(pos)) return fail(400, 'roster');
+    if (await isArchived(DB, r.season_id)) return fail(409, 'season_archived');
+    if (pos === r.pos) return json({ ok: true });
+    await freezePast(DB, r.team_id);
+    await DB.batch([
+      DB.prepare('UPDATE rosters SET pos = ? WHERE id = ?').bind(pos, r.id),
+      DB.prepare('UPDATE league_players SET pos = ?, updated_at = ?, updated_by = ? WHERE season_id = ? AND league = ? AND person_id = ?').bind(pos, now(), admin.id, r.season_id, r.league, r.person_id),
+      draftChanged(r.season_id, r.league)]);
+    await audit('roster.pos', 'person:' + r.person_id, { season: r.season_id, league: r.league, team: r.team_id, pos });
+    return json({ ok: true });
+  }
+  // Move a player to another team of the league in one step: { team_id }. The old row stays with removed_at (history); the
+  // sign-up, what they owe and their number stay. A captain is no longer one: the mark belongs to the old team.
+  x = path.match(/^\/rosters\/(\d+)\/move$/);
+  if (m === 'POST' && x) {
+    const r = await DB.prepare('SELECT * FROM rosters WHERE id = ? AND removed_at IS NULL').bind(Number(x[1])).first();
+    const t = await DB.prepare('SELECT * FROM teams WHERE id = ?').bind(Number((await readJson(req) || {}).team_id) || 0).first();
+    if (!r) return fail(404, 'roster');
+    if (!t || t.season_id !== r.season_id || t.league !== r.league) return fail(400, 'roster');
+    if (await isArchived(DB, r.season_id)) return fail(409, 'season_archived');
+    if (t.id === r.team_id) return json({ ok: true, id: r.id });
+    for (const id of [r.team_id, t.id]) await freezePast(DB, id);
+    const at = now(), new_id = '(SELECT n.id FROM rosters n WHERE n.season_id = ? AND n.league = ? AND n.person_id = ? AND n.removed_at IS NULL)', who = [r.season_id, r.league, r.person_id];
+    try {
+      await DB.batch([
+        DB.prepare('UPDATE rosters SET removed_at = ?, removed_by = ? WHERE id = ?').bind(at, admin.id, r.id),
+        DB.prepare('INSERT INTO rosters (season_id, league, team_id, person_id, pos, jersey, added_at, added_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(r.season_id, r.league, t.id, r.person_id, r.pos, r.jersey, at, admin.id),
+        DB.prepare(`UPDATE draft_picks SET roster_id = ${new_id} WHERE roster_id = ?`).bind(...who, r.id),   // a pick follows the player, as in a trade
+        DB.prepare("UPDATE league_players SET hold = NULL WHERE season_id = ? AND league = ? AND person_id = ? AND hold = 'captain'").bind(...who),
+        draftChanged(r.season_id, r.league)]);
+    } catch { return fail(409, 'roster'); }   // changed by another admin in between: nothing moved
+    await audit('roster.move', 'person:' + r.person_id, { season: r.season_id, league: r.league, from: r.team_id, to: t.id });
+    return json({ ok: true, id: await DB.prepare('SELECT ' + new_id + ' AS id').bind(...who).first('id') });
   }
   // Take a person off a team: the row stays with removed_at (transaction history).
   x = path.match(/^\/rosters\/(\d+)\/remove$/);

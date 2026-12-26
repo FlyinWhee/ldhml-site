@@ -314,7 +314,7 @@ assert.equal((await call('/api/admin/rules', { method: 'POST', cookie, body: { s
   await call('/api/admin/rosters/' + await rosterOf() + '/remove', { method: 'POST', cookie, body: {} });
   assert.equal((await su('draft')).data.pool, 1, 'a draft league: off the team, back in the pool');
   r = await call('/api/admin/people?season=' + seasonId + '&section=draft', { cookie });
-  assert.deepEqual(r.data.players.find((p) => p.id === pd).signups, [{ league: 'draft', pos: 's' }], 'the section list says where each person plays (none = a replacement player)');
+  assert.deepEqual(r.data.players.find((p) => p.id === pd).signups.map((u) => [u.league, u.pos, u.hold]), [['draft', 's', null]], 'the section list says where each person plays (none = a replacement player)');
   assert.equal((await call('/api/admin/league-players/' + suId + '/delete', { method: 'POST', cookie, body: {} })).status, 200, 'remove the sign-up');
   assert.equal(await DB.prepare('SELECT COUNT(*) AS n FROM league_players WHERE person_id = ?').bind(pd).first('n'), 0);
   // the old way still works with no sign-up step: put a person on a team (here a team league), take them off
@@ -845,7 +845,7 @@ const scripts = { '/assets/look.js': await readFile(path.join(root, 'dist-tools/
   '/shared/guard.js': await readFile(path.join(root, 'dist-tools/shared/guard.js'), 'utf8'), '/shared/scroll.js': await readFile(path.join(root, 'dist-tools/shared/scroll.js'), 'utf8'),
   '/assets/parsers.js': await readFile(path.join(root, 'dist-tools/assets/parsers.js'), 'utf8'), '/assets/refresh.js': await readFile(path.join(root, 'dist-tools/assets/refresh.js'), 'utf8'),
   '/admin/refresh-run.js': await readFile(path.join(root, 'dist-tools/admin/refresh-run.js'), 'utf8') };
-for (const f of ['/shared/playerfile.js', '/shared/draft-core.js', '/admin/import.js', '/admin/draft.js', '/admin/pages.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
+for (const f of ['/shared/playerfile.js', '/shared/draft-core.js', '/admin/import.js', '/admin/draft.js', '/admin/pages.js', '/admin/teams.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
 const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
 const jar = {};
 // Outside the Worker: raw.githubusercontent.com serves this checkout; admin.nbhpa.com is a fake league server (set per test).
@@ -941,16 +941,16 @@ assert.ok(d.querySelector('.wk-crumbs a[href="#/ligues"]') && d.querySelectorAll
   DB.raw.exec("UPDATE features SET enabled = 1 WHERE key = 'pay'");
 }
 w.location.hash = hL(lg, 'teams'); await wait(200);
-assert.ok(!d.getElementById('main').classList.contains('ta-editing') && d.querySelector('.ta-team .ta-ed'), 'Équipes opens in read mode: the controls that change things are hidden');
-assert.ok(d.querySelector('.ta-team [data-sub-team]:not(.ta-ed)'), '"Remplacement…" stays (daily work, not editing)');
-assert.ok(d.querySelectorAll('#ta-su .ta-su-k').length === 4 && d.querySelector('#ta-su [data-addsignup].ta-ed'), 'a draft league: the sign-ups (men, women, goalies, no team); sign up in edit mode');
-d.querySelector('[data-act="edit-toggle"]').click(); await wait(30);
-assert.ok(d.getElementById('main').classList.contains('ta-editing') && d.querySelector('.ta-edbadge'), 'Modifier: edit mode, clearly marked');
-// Teams tab (default): scoped to a league; each team card has its captains and roster; every add and edit in a modal
+assert.ok(!d.querySelector('[data-act="edit-toggle"]') && d.querySelector('.wk-teams [data-cell]'), 'Équipes: a table with its cells changed in place, no edit mode (owner, 2026-12-26)');
+assert.ok(d.querySelector('.wk-teams [data-sub-team]'), '"Remplacement…" on each line (daily work)');
+// Teams tab: scoped to a league; one line per team, its roster under it; or every roster side by side
 assert.ok(d.querySelector('[data-ctx-lg][aria-current][href="' + hL(lg, 'teams') + '"]'), 'the switcher keeps the tab: another league opens on its Teams');
 assert.ok(!d.querySelector('.nav a[href="#captains"]'), 'no separate Captains tab');
 const ateams = await DB.prepare('SELECT COUNT(*) AS n FROM teams WHERE season_id = ? AND league = ?').bind(seasonId, lg.slug).first('n');
-assert.equal(d.querySelectorAll('.ta-team').length, ateams, 'one card per team of the league');
+assert.equal(d.querySelectorAll('.wk-teams tr[data-team]').length, ateams, 'one line per team of the league');
+d.querySelector('[data-tm-view="s"]').click(); await wait(30);
+assert.ok(d.querySelectorAll('.wk-side section[data-team]').length === ateams && d.querySelector('.wk-side li a[data-open-p]') && w.localStorage.getItem('ldhml-admin-teams') === 's', 'every roster side by side; the view is remembered');
+d.querySelector('[data-tm-view="t"]').click(); await wait(30);
 w.location.hash = '#/config'; await wait(200); await waitSel(d, '#ta-capsum a[href="#/config/captains"]');
 assert.ok(d.querySelector('#ta-capsum a[href="#/config/captains"]') && !d.querySelector('#ta-accounts'), 'Configuration: a captains summary, not the whole list');
 w.scrollTo(0, 700);   // the person scrolled down Configuration
@@ -1172,8 +1172,10 @@ assert.ok(af && af.elements.team.options.length === allTeams + 1 && af.querySele
 af.elements.team.value = String(teamRef);
 await submit('#f-access');
 w.location.hash = hL(lg, 'teams'); await wait(200);
-const card = () => d.querySelector('.ta-team[data-team="' + teamRef + '"]');
-assert.ok(card() && card().textContent.includes('Nouvelle Capitaine') && card().querySelector('a[href="' + hL(lg, 'teams') + '/' + teamRef + '"]'), 'the captain is listed under the team (the team opens its admin page)');
+assert.ok(d.querySelector('.wk-teams [data-team="' + teamRef + '"] a[href="' + hL(lg, 'teams') + '/' + teamRef + '"]'), 'a team of the table opens its admin page');
+w.location.hash = hL(lg, 'teams') + '/' + teamRef; await wait(300);
+const card = () => d.querySelector('.wk-tpage[data-team="' + teamRef + '"]');
+assert.ok(card() && card().textContent.includes('Nouvelle Capitaine'), 'the captain account is listed on the page of the team');
 card().querySelector('[data-access-team]').click(); await wait(20);
 assert.ok(d.querySelector('#f-access select[name=captain]') && d.querySelector('#f-access input[name=team]').value === String(teamRef), 'team-side access modal: team fixed, captain to choose');
 await submit('#f-access');
@@ -1205,11 +1207,11 @@ const lg2 = season.leagues.filter((l) => l.section === lg.section)[1];
 d.querySelector('[data-delete-cap]').click(); await wait(300);
 assert.ok(w.location.hash === '#/config/captains' && !line(), 'Delete removes the captain (back on the list)');
 w.location.hash = hL(lg2, 'teams'); await wait(200);
-assert.equal(d.querySelectorAll('.ta-team').length, await DB.prepare('SELECT COUNT(*) AS n FROM teams WHERE season_id = ? AND league = ?').bind(seasonId, lg2.slug).first('n'), 'another league: its own teams');
+assert.equal(d.querySelectorAll('.wk-teams tr[data-team]').length, await DB.prepare('SELECT COUNT(*) AS n FROM teams WHERE season_id = ? AND league = ?').bind(seasonId, lg2.slug).first('n'), 'another league: its own teams');
 w.location.hash = hL(lg, 'teams'); await wait(200);
 await DB.prepare('UPDATE people SET birth_year = 1970, birth_month = 1 WHERE birth_year IS NULL AND id <> ?').bind(sub5).run();   // eligible suggestions to pick from
 // Replacements in the admin page: from a team card, the guided builder on its own page; then the queue and a decision
-const cardA = () => d.querySelector('.ta-team[data-team="' + teamA + '"]');
+const cardA = () => d.querySelector('.wk-teams [data-team="' + teamA + '"]');
 const q = (sel) => d.querySelector('#ta-builder ' + sel);
 const pickGame = async (doc, root, ev, id) => {
   const card = doc.querySelector(root + ' [data-b-game="' + id + '"]');
@@ -1379,7 +1381,8 @@ const gmin = d.getElementById('ta-smin'); gmin.value = '3'; gmin.dispatchEvent(n
 assert.ok(salG().every((v) => v >= 3), 'the range filters on G$ for goalies');
 const gmin2 = d.getElementById('ta-smin'); gmin2.value = ''; gmin2.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(20);
 d.querySelector('[data-pfpos=""]').click(); await wait(20);
-d.querySelector('[data-edit-person-btn]').click(); await wait(20);
+d.querySelector('.ta-players a[data-open-p]').click(); await wait(20);
+assert.ok(w.location.hash === hS(lg.section) && d.querySelector('#modal .wk-panel') && d.querySelector('#modal .wk-panel a[href*="/players/"]') && d.querySelector('#modal [data-del-person]'), 'a name opens a panel over the page, with the link to the full page');
 assert.ok(d.querySelector('#modal [data-edit-person] [name=birth_year]'), 'person edit in a modal (birth month and year)');
 assert.ok(d.querySelector('#modal [data-edit-person] input[name=nid]:not([type=hidden])'), 'the NBHPA no. can be entered and edited');
 d.querySelector('#modal [data-act="close-modal"]').click(); await wait(20);
@@ -1392,11 +1395,12 @@ assert.equal(rowsN(), await DB.prepare("SELECT COUNT(*) AS n FROM section_player
 const firstTeamsLg = season.leagues.filter((l) => l.section === 'teams')[0].slug;
 w.location.hash = hL(season.leagues.find((l) => l.slug === firstTeamsLg), 'teams'); await wait(200);
 assert.ok(!tabs().includes('draft') && tabs().includes('teams'), 'a league of Équipes: no draft tab');
-assert.equal(d.querySelectorAll('.ta-team').length, await DB.prepare('SELECT COUNT(*) AS n FROM teams WHERE season_id = ? AND league = ?').bind(seasonId, firstTeamsLg).first('n'), 'one card per team of the league');
-assert.ok([...d.querySelectorAll('.ta-payroll')].every((p) => /\d/.test(p.textContent)), 'each team shows its payroll');
-{ const rows = [...d.querySelectorAll('.ta-team')].flatMap((c) => [[...c.querySelectorAll('.ta-roster tr')]]);
+assert.equal(d.querySelectorAll('.wk-teams tr[data-team]').length, await DB.prepare('SELECT COUNT(*) AS n FROM teams WHERE season_id = ? AND league = ?').bind(seasonId, firstTeamsLg).first('n'), 'one line per team of the league');
+assert.ok([...d.querySelectorAll('.wk-payc')].every((p) => /\d/.test(p.textContent)), 'each team shows its payroll');
+for (const id of [...d.querySelectorAll('[data-tm-x]')].map((b) => b.getAttribute('data-tm-x'))) d.querySelector('[data-tm-x="' + id + '"]').click();
+{ const rows = [...d.querySelectorAll('.ta-roster')].map((c) => [...c.querySelectorAll('tbody tr')]);
   const ok = rows.every((rs) => { const k = rs.map((tr) => [tr.children[2].textContent === 'Gardien' ? 2 : tr.children[1].textContent === 'F' ? 1 : 0, parseFloat(tr.children[3].textContent) || 0]); return k.every((x, i) => !i || x[0] > k[i - 1][0] || (x[0] === k[i - 1][0] && x[1] <= k[i - 1][1])); });
-  assert.ok(ok && d.querySelector('.ta-roster .ta-sx'), 'team cards: the sex shown; men, women, goalies, salary high to low'); }
+  assert.ok(rows.length > 1 && ok && d.querySelector('.ta-roster .ta-sx'), 'a team opened in the table: the sex shown; men, women, goalies, salary high to low'); }
 assert.ok([...d.querySelectorAll('.ta-roster a.lnk')].every((x) => x.getAttribute('href').indexOf(hS('teams') + '/players/') === 0), 'team card: a name opens the admin player page (in the section)');
 { // entity pages: a player (from a roster) and a team; the stats site is only a secondary link there
   const pa = d.querySelector('.ta-roster a.lnk'), pname = pa.textContent;
@@ -1404,11 +1408,44 @@ assert.ok([...d.querySelectorAll('.ta-roster a.lnk')].every((x) => x.getAttribut
   assert.ok(d.querySelector('h1').textContent === pname && d.querySelector('.ta-dl') && d.querySelector('.ta-back a[href="' + hS('teams') + '"]'), 'a player page: who, this season in the section, replacements, history');
   const tl0 = season.leagues.find((l) => l.slug === firstTeamsLg), tid = await DB.prepare('SELECT id FROM teams WHERE season_id = ? AND league = ? LIMIT 1').bind(seasonId, firstTeamsLg).first('id');
   w.location.hash = hL(tl0, 'teams') + '/' + tid; await wait(300);
-  assert.ok(d.querySelector('.ta-team[data-team="' + tid + '"]') && d.querySelector('.ta-back a[href="' + hL(tl0, 'teams') + '"]') && d.querySelector('.wk-tabs a[href="' + hL(tl0, 'teams') + '"][aria-current="page"]') && d.querySelectorAll('#wk-dteam .wk-pop a').length > 1, 'a team page: its card, schedule and replacements; Teams stays lit');
+  assert.ok(d.querySelector('.wk-tpage[data-team="' + tid + '"] .ta-roster [data-cell]') && d.querySelector('.wk-tpage [data-addroster="' + tid + '"]') && d.querySelector('.wk-tabs a[href="' + hL(tl0, 'teams') + '"][aria-current="page"]') && d.querySelectorAll('#wk-dteam .wk-pop a').length > 1, 'a team page: its card, schedule and replacements; Teams stays lit');
   assert.ok(!d.querySelector('#main a[href*="#team-"]:not(.ta-ext)'), 'no plain link to the stats site; only the "Statistiques publiques" link');
   w.location.hash = hL(tl0, 'teams'); await wait(200);
 }
-assert.ok(!d.querySelector('#main [data-edit-team-btn], #main [data-del-team]'), 'team setup is not on the daily Teams tab');
+assert.ok(!d.querySelector('#main [data-del-team]'), 'a team is deleted from the settings only');
+{ // teams and players changed in place (owner, 2026-12-26)
+  const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })), at = (k) => d.querySelector('[data-cell="' + k + '"]');
+  const put = async (k, v) => { at(k).click(); const f = d.querySelector('.wk-in'); f.value = v; if (f.tagName === 'SELECT') f.dispatchEvent(new w.Event('change', { bubbles: true })); else key(f, 'Enter'); await wait(350); };
+  const undo = async () => { d.querySelector('#wk-toast button').click(); await wait(350); }, one = (sql, ...b) => DB.prepare(sql).bind(...b).first();
+  const l0 = season.leagues.find((l) => l.slug === firstTeamsLg), [ta, tb] = (await DB.prepare('SELECT id FROM teams WHERE season_id = ? AND league = ? ORDER BY id').bind(seasonId, firstTeamsLg).all()).results.map((x) => x.id);
+  const r = await one("SELECT id, person_id, pos FROM rosters WHERE team_id = ? AND removed_at IS NULL AND pos = 's' ORDER BY id LIMIT 1", ta), pid = r.person_id, now1 = () => one('SELECT id, team_id, pos FROM rosters WHERE season_id = ? AND league = ? AND person_id = ? AND removed_at IS NULL', seasonId, firstTeamsLg, pid);
+  await put('c:' + ta, String(r.id));
+  assert.equal((await one('SELECT hold FROM league_players WHERE season_id = ? AND league = ? AND person_id = ?', seasonId, firstTeamsLg, pid)).hold, 'captain', 'the captain is chosen in the table');
+  await put('k:' + ta, 'ZZZ'); assert.equal((await one('SELECT abb FROM teams WHERE id = ?', ta)).abb, 'ZZZ', 'the code of a team'); await undo(); assert.notEqual((await one('SELECT abb FROM teams WHERE id = ?', ta)).abb, 'ZZZ', 'and back');
+  const was = await one('SELECT * FROM section_players WHERE season_id = ? AND section = ? AND person_id = ?', seasonId, 'teams', pid), who = await one('SELECT * FROM people WHERE id = ?', pid);
+  w.location.hash = hL(l0, 'players'); await wait(350);
+  const inL = (await one('SELECT COUNT(*) AS n FROM league_players WHERE season_id = ? AND league = ?', seasonId, firstTeamsLg)).n;
+  assert.equal(d.querySelectorAll('.wk-people tbody tr').length, inL, 'the players of the league, one line each');
+  await put('s:s:' + pid, '7,5'); const sp = await one('SELECT * FROM section_players WHERE id = ?', was.id); assert.deepEqual([sp.salary_s, sp.salary_g], [7.5, was.salary_g], 'a salary, the other one does not move'); await undo();
+  await put('b:' + pid, '05/1985'); let pp = await one('SELECT * FROM people WHERE id = ?', pid); assert.deepEqual([pp.birth_year, pp.birth_month, pp.name, pp.nid, pp.sex, pp.site_id], [1985, 5, who.name, who.nid, who.sex, who.site_id], 'a birth date; nothing else moves');
+  await put('b:' + pid, 'mai 85'); pp = await one('SELECT * FROM people WHERE id = ?', pid); assert.ok(d.querySelector('#wk-toast.wk-bad') && pp.birth_year === 1985, 'not a date: refused, nothing changes');
+  const own = JSON.stringify(await one('SELECT * FROM inscriptions WHERE season_id = ? AND league = ? AND person_id = ?', seasonId, firstTeamsLg, pid));
+  await put('t:' + pid, String(tb)); let n = await now1(); assert.equal(n.team_id, tb, 'another team in one step');
+  assert.ok((await one('SELECT removed_at FROM rosters WHERE id = ?', r.id)).removed_at && (await one('SELECT hold FROM league_players WHERE season_id = ? AND league = ? AND person_id = ?', seasonId, firstTeamsLg, pid)).hold === null, 'the old line stays as history; the captain mark does not follow');
+  assert.equal(JSON.stringify(await one('SELECT * FROM inscriptions WHERE season_id = ? AND league = ? AND person_id = ?', seasonId, firstTeamsLg, pid)), own, 'what they owe does not move');
+  await undo(); n = await now1(); assert.deepEqual([n.team_id, (await one('SELECT hold FROM league_players WHERE season_id = ? AND league = ? AND person_id = ?', seasonId, firstTeamsLg, pid)).hold], [ta, 'captain'], 'Annuler: the old team, captain again');
+  await put('o:' + n.id, 'g'); assert.equal((await now1()).pos, 'g', 'the position'); await undo(); assert.equal((await now1()).pos, 's');
+  assert.equal((await call('/api/admin/rosters/' + n.id + '/move', { method: 'POST', cookie: jar.c, body: { team_id: teamA } })).status, 400, 'never to a team of another league');
+  // "+ Joueur": a new person goes on the section list and on the team in one step
+  d.querySelector('[data-lg-addp]').click(); await wait(30); const f = d.querySelector('#modal [data-lg-newp]'); f.elements.name.value = 'Personne Inventée'; f.elements.sex.value = 'f';
+  f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(100); assert.ok(d.querySelector('#modal .ta-msg.ta-err'), 'a league of teams: a team is needed');
+  const f2 = d.querySelector('#modal [data-lg-newp]'); f2.elements.name.value = 'Personne Inventée'; f2.elements.sex.value = 'f'; f2.elements.team.value = String(tb);
+  f2.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(500);
+  const np = await one("SELECT p.id, r.team_id FROM people p JOIN rosters r ON r.person_id = p.id WHERE p.name = 'Personne Inventée' AND r.removed_at IS NULL"); assert.equal(np && np.team_id, tb, 'a new person on a team in one step');
+  assert.equal((await call('/api/admin/people/' + np.id + '/delete', { method: 'POST', cookie: jar.c, body: {} })).status, 200);
+  await DB.prepare('UPDATE people SET birth_year = ?, birth_month = ? WHERE id = ?').bind(who.birth_year, who.birth_month, pid).run();
+  await DB.prepare('UPDATE league_players SET hold = NULL WHERE season_id = ? AND league = ? AND person_id = ?').bind(seasonId, firstTeamsLg, pid).run();
+}
 { // Ligues: the whole season in one table, edited in place (owner, 2026-12-26)
   const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })), cellOf = (k) => d.querySelector('[data-cell="' + k + '"]');
   const ruleOf = (l) => DB.prepare('SELECT * FROM season_leagues WHERE season_id = ? AND league = ?').bind(seasonId, l).first();
@@ -1433,9 +1470,9 @@ assert.ok(!d.querySelector('#main [data-edit-team-btn], #main [data-del-team]'),
   key(sq, 'Escape'); assert.ok(d.getElementById('wk-hits').hidden);
   // the players of one league, and those with no team
   w.location.hash = hL(lg, 'players'); await wait(300);
-  const upN = await DB.prepare('SELECT COUNT(*) AS n FROM league_players WHERE season_id = ? AND league = ?').bind(seasonId, lg.slug).first('n'); assert.equal(rowsN(), upN, 'the Joueurs tab of a league: its players only');
+  const upN = await DB.prepare('SELECT COUNT(*) AS n FROM league_players WHERE season_id = ? AND league = ?').bind(seasonId, lg.slug).first('n'); const lgRows = () => d.querySelectorAll('.wk-people tbody tr').length; assert.equal(lgRows(), upN, 'the Joueurs tab of a league: its players only');
   w.location.hash = hL(lg, 'players') + '/free'; await wait(300);
-  assert.equal(rowsN(), await DB.prepare("SELECT COUNT(*) AS n FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND NOT EXISTS (SELECT 1 FROM rosters r WHERE r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL)").bind(seasonId, lg.slug).first('n'), 'and those with no team');
+  assert.equal(lgRows(), await DB.prepare("SELECT COUNT(*) AS n FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND NOT EXISTS (SELECT 1 FROM rosters r WHERE r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL)").bind(seasonId, lg.slug).first('n'), 'and those with no team');
 }
 w.location.hash = '#/gestion'; await wait(200);
 assert.ok(!d.querySelector('[data-rules]') && d.querySelector('#ta-features') && d.querySelector('#wk-log tbody tr'), 'Gestion: the admins, the parts of the tools, the last actions; no league settings');
