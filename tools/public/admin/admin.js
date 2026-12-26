@@ -663,7 +663,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var salOf = function (p) { return f.pos === 'g' ? p.salary_g : f.pos === 's' ? p.salary_s : isG(p) && !plays(p, 's') ? p.salary_g : p.salary_s; };
     var list = S.players.filter(function (p) {
       return (!q || p.name.toLowerCase().indexOf(q) >= 0) && (S.plf === 'in' ? inLg(p) : S.plf === 'free' ? !inLg(p) : S.plf === 'sub' ? isSub(p) : true) &&
-        (!f.sex || p.sex === f.sex) && (f.miss !== 'sal' || p.salary_s == null || p.salary_g == null) && (f.miss !== 'birth' || !p.birth_year) && (f.miss !== 'nid' || !p.nid) &&
+        (!f.sex || p.sex === f.sex) && (f.miss !== 'sal' || (p.salary_s == null && p.salary_g == null)) && (f.miss !== 'birth' || !p.birth_year) && (f.miss !== 'nid' || !p.nid) &&
         (f.pos !== 'g' || isG(p)) && (f.pos !== 's' || isS(p)) &&
         (smin == null || (salOf(p) != null && salOf(p) >= smin)) && (smax == null || (salOf(p) != null && salOf(p) <= smax));
     });

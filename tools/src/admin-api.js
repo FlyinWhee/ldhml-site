@@ -287,7 +287,7 @@ export async function adminApi(req, env, url) {
   // ---- home dashboard: what needs the admins' attention this season (counts; the replacements come from /replacements) ----
   if (m === 'GET' && path === '/dashboard') {
     const sid = Number(url.searchParams.get('season')) || 0, DB = env.DB;
-    const { results: missing } = await DB.prepare(`SELECT sp.section, COUNT(*) AS players, SUM(sp.salary_s IS NULL OR sp.salary_g IS NULL) AS no_salary,
+    const { results: missing } = await DB.prepare(`SELECT sp.section, COUNT(*) AS players, SUM(sp.salary_s IS NULL AND sp.salary_g IS NULL) AS no_salary,
         SUM(p.birth_year IS NULL) AS no_birth, SUM(p.nid IS NULL) AS no_nid
       FROM section_players sp JOIN people p ON p.id = sp.person_id WHERE sp.season_id = ? GROUP BY sp.section`).bind(sid).all();
     const { results: noCaptain } = await DB.prepare(`SELECT t.id, t.league, t.name, t.abb, t.nbhpa_team_id FROM teams t WHERE t.season_id = ?
