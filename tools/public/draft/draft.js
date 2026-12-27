@@ -310,6 +310,10 @@
   var lock = function () { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () { /* the screen may sleep: nothing breaks */ }); };
   var wake = function () { if (s && s.view === 'screen' && !small()) lock(); };
 
+  /* The buttons of the big screen show when the mouse moves, then go: they never stay over a pick. */
+  var idle = null, html = document.documentElement, seenMouse = function () { html.classList.add('dn-mouse'); clearTimeout(idle); idle = setTimeout(function () { html.classList.remove('dn-mouse'); }, 3000); };
+  document.addEventListener('pointermove', seenMouse); document.addEventListener('pointerdown', seenMouse);
+
   main.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
     if (a === 'lang') { lang = lang === 'fr' ? 'en' : 'fr'; store('ldhml-lang', lang); draw(); }
