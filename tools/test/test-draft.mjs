@@ -254,6 +254,7 @@ const open = async (file, hash, cookie) => {
   c.$('[data-a="more"]').click();
   c.$('[data-a="grp"][data-v="f"]').click(); assert.ok(!/Paul Butoir/.test(c.txt('[data-pool]'))); c.$('[data-f="taken"]').click(); assert.match(c.txt('[data-pool]'), /Alice Exemple/);
   assert.match(c.txt('.dc-teams'), /reste.*Masse salariale.*Choix à venir/); assert.equal(c.d.querySelectorAll('.dc-teams details').length, 3); assert.match(c.txt('.dc-teams'), /\/4/);
+  { const q = c.$('[data-f="q"]'); q.value = 'butoir'; q.dispatchEvent(new c.w.Event('input', { bubbles: true })); assert.ok(!/Alice/.test(c.txt('[data-pool]'))); c.$('[data-a="clear"]').click(); assert.equal(q.value, ''); assert.match(c.txt('[data-pool]'), /Alice Exemple/); assert.equal(c.d.activeElement, q, 'cleared, ready to type again'); }
   c.$('[data-a="reset"]').click(); const mx = c.$('[data-f="max"]'); mx.value = '3'; mx.dispatchEvent(new c.w.Event('input', { bubbles: true })); assert.ok(!/Paul Butoir/.test(c.txt('[data-pool]')), 'the salary range');
   // a phone: the players first, the other parts in tabs at the bottom, my team in one line at the top; a refresh keeps the search
   c.$('[data-a="reset"]').click(); c.w.innerWidth = 390; c.w.dispatchEvent(new c.w.Event('resize')); assert.equal(c.d.querySelectorAll('.dc-tabs button').length, 4); assert.ok(c.$('ul.dc-pl') && !c.$('.dc-tbl') && c.$('.dc-me [data-f="team"]'));
