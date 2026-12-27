@@ -53,8 +53,12 @@
   /* ---------- the public page (the big screen) ----------
    * One scene (owner, 2026-12-27, mockup B: "freaking amazing", do not move things): the logo of the team in the diamond of the draft
    * night, the name on the band, panels at the sides, the turns to come at the bottom. No top bar. On a phone the same parts stack. */
-  var DIA = '<svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="dn-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0aa3c9"/><stop offset=".42" stop-color="#0a4d62"/><stop offset=".62" stop-color="#0a131e"/></linearGradient><linearGradient id="dn-s" x1="0" x2="1"><stop offset=".5" stop-color="#c3c6c7"/><stop offset=".5" stop-color="#8f8e8a"/></linearGradient></defs>' +
-    '<path d="M178 14Q200-6 222 14L386 178Q406 200 386 222L222 386Q200 406 178 386L14 222Q-6 200 14 178Z" fill="#0a131e"/><path d="M200 44 356 200 200 356 44 200Z" fill="url(#dn-s)"/><path d="M200 60 340 200 200 340 60 200Z" fill="url(#dn-g)"/><g fill="none" stroke-width="8"><path d="M196 18 22 192" stroke="#eb297b"/><path d="M204 18 378 192" stroke="#00adee"/><path d="M22 208 196 382" stroke="#00adee"/><path d="M378 208 204 382" stroke="#eb297b"/></g></svg>';
+  // the diamond has the real lines of the logo "Méga Draft" (from its vector file, in its own units): do not draw them by hand
+  var DIA = '<svg viewBox="45 45 989 989" aria-hidden="true"><defs><linearGradient id="dn-g" gradientUnits="userSpaceOnUse" x1="0" y1="155" x2="0" y2="540"><stop offset="0" stop-color="#0faed7"/><stop offset=".12" stop-color="#1183a2"/><stop offset=".26" stop-color="#025870"/><stop offset=".5" stop-color="#084e63"/><stop offset=".75" stop-color="#094051"/><stop offset=".86" stop-color="#0f2c39"/><stop offset="1" stop-color="#09131e"/></linearGradient></defs>' +
+    '<path fill="#09131e" d="M587.4 64.8C574.7 52 557.7 45 539.6 45S504.6 52 491.8 64.8L64.9 491.7C52.1 504.5 45.1 521.4 45.1 539.5S52.1 574.6 64.9 587.3L491.8 1014.3C504.6 1027 521.6 1034.1 539.6 1034.1S574.7 1027 587.4 1014.3L1014.4 587.3C1027.1 574.6 1034.2 557.6 1034.2 539.5S1027.1 504.5 1014.4 491.7Z"/>' +
+    '<path fill="url(#dn-g)" d="M539.6 113 966.5 539.5 539.6 966.4 112.7 539.5Z"/><path fill="#c4c7c8" d="M539.6 112.6V155.5L152.7 499.5ZM112.7 539.5 539.6 924.8V966.4Z"/><path fill="#91908c" d="M539.6 112.6V155.5L928.3 501.3ZM966.5 539.5 539.6 924.8V966.4Z"/>' +
+    '<path fill="#ee287b" d="M93.6 520.4 520.5 93.5C523.4 90.6 527 88.4 530.7 87.1V73C523.3 74.6 516.5 78.4 510.9 83.9L84 510.8C78.5 516.3 74.7 523.2 73.1 530.6H87.1C88.4 526.9 90.6 523.4 93.6 520.4ZM985.7 558.6 558.7 985.6C555.8 988.5 552.3 990.6 548.5 992V1006C555.9 1004.4 562.8 1000.7 568.3 995.1L995.2 568.2C1000.8 562.7 1004.5 555.8 1006.1 548.4H992.1C990.8 552.1 988.7 555.7 985.7 558.6Z"/>' +
+    '<path fill="#00aeef" d="M995.2 510.8 568.3 83.9C562.8 78.4 555.9 74.6 548.5 73V87.1C552.2 88.4 555.8 90.5 558.7 93.5L985.7 520.4C988.7 523.4 990.8 526.9 992.1 530.6H1006.1C1004.5 523.2 1000.8 516.3 995.2 510.8ZM84 568.2 510.9 995.1C516.4 1000.7 523.3 1004.4 530.7 1006V992C526.9 990.6 523.4 988.5 520.5 985.6L93.6 558.6C90.7 555.7 88.5 552.2 87.2 548.4H73.1C74.7 555.8 78.5 562.7 84 568.2Z"/></svg>';
   var dia = function (inner) { return '<div class="dn-dia">' + DIA + inner + '</div>'; };
   var bandx = function (kick, name) { return '<div class="dn-band"><p class="dn-k">' + esc(kick) + '</p>' + name + '</div>'; };
   function tiles(p) {
@@ -262,7 +266,7 @@
     all('.dn-dia').forEach(function (n, i) { play(n, trade ? [{ opacity: 0, transform: 'translateX(' + (i ? 60 : -60) + '%)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], trade ? 800 : 500, 0, trade ? EASE : BACK); });
     if (!flown) all('.dn-dia .crest').forEach(function (n) { play(n, [{ opacity: 0, transform: C + ' scale(.3) rotate(-10deg)' }, { opacity: 1, transform: C }], 700, trade ? 350 : 150, BACK); });
     play(q('.dn-x'), [{ opacity: 0, transform: 'rotate(-180deg) scale(.2)' }, { opacity: 1, transform: 'none' }], 700, 500, BACK);
-    play(q('.dn-band'), [{ clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0 0 0)' }], 550, t0);
+    play(q('.dn-band'), [{ clipPath: 'inset(-20% 50%)' }, { clipPath: 'inset(-20% 0)' }], 550, t0);
     play(q('.dn-k'), [{ opacity: 0, transform: 'translateY(60%)' }, { opacity: 1, transform: 'none' }], 450, t0 + 250);
     play(q('.dn-name small'), [{ opacity: 0, transform: 'translateX(-25%) skewX(10deg)' }, { opacity: 1, transform: 'none' }], 600, t0 + 400);
     play(q('.dn-name strong'), [{ opacity: 0, transform: 'translateX(18%) skewX(-14deg)' }, { opacity: 1, transform: 'none' }], 700, t0 + (h.classList.contains('dn-is-pick') ? 700 : 350));
