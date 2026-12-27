@@ -98,7 +98,6 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 
 | I want to change | Go to |
 |---|---|
-| Read one past season, once | `scraper/past.mjs` (writes `data/past/<season>.json`; see `docs/data-formats.md`) |
 | A parser, or a field the source sends | `shared/parsers.js`, then `scraper/test.mjs` |
 | A page (table, card, layout) | `site/js/2-views.js` and `site/style.css` |
 | A number, a rule, a derived stat | `site/js/1-core.js` (`buildModel`) |

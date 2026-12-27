@@ -42,15 +42,14 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   const r2 = make({ cap: null }), g = r2.players.filter((p) => p.pos === 'g'); g[0].last = { gp: 10, ga: 60, w: 2, l: 8 }; g[2].last = { gp: 10, ga: 30, w: 8, l: 2 }; r2.draft.rev = 2; assert.ok(M.marks(r2)[g[2].id].score > M.marks(r2)[g[0].id].score);
   assert.deepEqual([M.level({ sex: 'm', rank: 'H8' }), M.level({ sex: 'f', rank: 'W7+' }), M.level({ sex: 'm', rank: 'N/C' }), M.level({ sex: 'f', rank: 'H9' })], [8, 6.5, null, null]); assert.ok(!/save|shot|sv/i.test(M.METRICS.map((m) => m.k + m.get).join()));
   // every metric and every reason has its text, in both languages
-  const js = await readFile(path.join(root, 'tools/public/draft/draft.js'), 'utf8'); for (const k of [...M.METRICS.map((m) => m.k), 'rare', 'top', 'deal', 'none', 'old', 'room']) assert.equal(js.split(' y_' + k + ': ').length, 3, 'the text of ' + k);
+  const js = await readFile(path.join(root, 'tools/public/draft/draft.js'), 'utf8'); for (const k of [...M.METRICS.map((m) => m.k), 'rare', 'top', 'deal', 'none', 'room']) assert.equal(js.split(' y_' + k + ': ').length, 3, 'the text of ' + k);
 }
-// ---------- the stats rank: the format of the draft, the average of each league, the season before ----------
+// ---------- the stats rank: the format of the draft, the average of each league ----------
 {
-  const real = make({ cap: null }), [a, b, c, d, e] = real.players.filter((p) => p.sex === 'm' && !p.team_id), line = (gp, p) => ({ gp, g: p, a: 0, p, pim: 0 }), st = (...l) => ({ st: l.map(([lg, gp, p]) => [lg, [], line(gp, p), null]), log: [] }); real.draft.rev = 9;
+  const real = make({ cap: null }), [a, b, c, d] = real.players.filter((p) => p.sex === 'm' && !p.team_id), line = (gp, p) => ({ gp, g: p, a: 0, p, pim: 0 }), st = (...l) => ({ st: l.map(([lg, gp, p]) => [lg, [], line(gp, p), null]), log: [] }); real.draft.rev = 9;
   const who = { [a.site_id]: st(['retro', 10, 30], ['3v3-b', 10, 10]), [b.site_id]: st(['retro', 10, 10], ['3v3-b', 10, 30]), [c.site_id]: st(['retro', 10, 20], ['3v3-b', 10, 20]) }; for (let i = 0; i < 9; i++) who['X' + i] = st(['retro', 10, 20], ['3v3-b', 10, 20]);
-  M.use({ who, past: { season: 'Avant', who: { [d.site_id]: [['retro', line(10, 40), null]], [c.site_id]: [['retro', line(10, 20), null]] } } });
-  const m = M.marks(real), n = (p) => m[p.id].place; assert.ok(n(a) < n(c) && n(c) < n(b), 'in a 4 on 4 draft, the 4 on 4 games count more'); assert.equal(n(e), null, 'no game: no rank'); assert.ok(n(d) && m[d.id].old && m[d.id].by.pts.v === 4, 'only the season before'); assert.ok(!m[a.id].old);
-  assert.deepEqual([a, b, c, d].map(n).sort(), [1, 2, 3, 4]); assert.ok(M.ranked(M.build(real, { mode: 'all', team: 1, order: M.order(real), acts: [] })).find((x) => x.p.id === d.id).why.some((y) => y[0] === 'old'));
+  d.rank = 'H1'; c.rank = 'H15'; Object.values(who).forEach((x) => { x.log = [['retro', '2026-12-01', 0, 'A', 'B', 9, 0, 's', 9, 9]]; }); M.use({ who });   // not in the rank (owner, 2026-12-27): the NBHPA rank, the last games
+  const m = M.marks(real), n = (p) => m[p.id].place; assert.deepEqual([a, c, b, d].map(n), [1, 2, 3, null], 'in a 4 on 4 draft, the 4 on 4 games count more; no game: no rank'); assert.deepEqual(M.METRICS.map((x) => x.k), ['pts', 'ptsPo', 'gaa', 'gaaPo', 'win', 'gp']);
   M.use({ who: {} }); real.draft.rev = 10; assert.equal(M.marks(real)[a.id].place, null);
 }
 // ---------- the steps: undo, a trade, a list that changed since ----------

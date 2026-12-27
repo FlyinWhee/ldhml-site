@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { THEMES, themeCss, cardCss } from './site/themes.mjs';
-import { peopleIndex, playerStats, pastStats } from './site/people.mjs';
+import { peopleIndex, playerStats } from './site/people.mjs';
 
 globalThis.DOMParser ??= class {}; // the parsers need a DOMParser only when they parse HTML
 await import('./shared/parsers.js');
@@ -316,14 +316,11 @@ await writeFile(path.join(toolsOut, 'assets/refresh.js'), await read('shared/ref
 await writeFile(path.join(toolsOut, 'data/season.json'), JSON.stringify({ ...seasonExport, looks: { themes: Object.keys(THEMES), logos: logoKeys } }));
 // The people with their NBHPA person id and season lines: the import matches a league file to them, the draft shows them.
 // Every person of the registry (also one who did not play this season), then their lines per league when they have some.
-// A past season (scraper/past.mjs) is for the draft only: `old` = the person played in it. The newest one that is not the season of the site.
-const pastIds = (await readdir(path.join(root, 'data/past')).catch(() => [])).filter((f) => /^\d+\.json$/.test(f)).map((f) => parseInt(f, 10)).filter((n) => n !== cfg.seasonId).sort((a, b) => b - a);
-const past = pastIds.length ? pastStats(JSON.parse(await read(`data/past/${pastIds[0]}.json`)), reg) : null;
-await writeFile(path.join(toolsOut, 'data/people.json'), JSON.stringify({ seasonName: cfg.seasonName, pastName: past ? past.season : null, people: (reg.people || []).map((r) => {
+await writeFile(path.join(toolsOut, 'data/people.json'), JSON.stringify({ seasonName: cfg.seasonName, people: (reg.people || []).map((r) => {
   const p = people[r.id];
-  return { id: r.id, nid: r.nid, name: p ? p.name : nice(r.name), sex: r.sex, rank: p ? p.rank : null, ...(past && past.who[r.id] ? { old: 1 } : {}),
+  return { id: r.id, nid: r.nid, name: p ? p.name : nice(r.name), sex: r.sex, rank: p ? p.rank : null,
     st: p ? Object.fromEntries(Object.values(p.in).flatMap((inst) => Object.entries(inst.leagues).map(([slug, x]) => [slug, { teams: x.teams, s: x.s, g: x.g }]))) : {} };
 }) }));
 // One player in full (their leagues, every game): the window of the captains' view of the draft reads it when it opens.
-await writeFile(path.join(toolsOut, 'data/player-stats.json'), JSON.stringify({ ...playerStats(cfg, leagues, people, nice), past }));
+await writeFile(path.join(toolsOut, 'data/player-stats.json'), JSON.stringify(playerStats(cfg, leagues, people, nice)));
 console.log(`Built the home page, ${sections.length} sections (${sections.map((s) => s.path).join(', ')}) and ${leagues.length} leagues: ${leagues.map((l) => `${sectionLinks[l.lg.section].path}/${pathOf(l.lg)}`).join(', ')} (about ${(total / outDirs.length / leagues.length / 1024).toFixed(0)} KB each). ${Object.keys(people).length} people.`);
