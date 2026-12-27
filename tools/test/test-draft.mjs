@@ -375,7 +375,7 @@ const one0 = one;
 {
   const D3 = async (a, b = {}) => (await A('/drafts/' + did + '/' + a, b)).data.state; await D3('status', { status: 'live' }); const x = await open('draft/index.html', '#' + k2.screen, ''); await wait(() => x.$('.dn-hero'), 'the screen'); assert.ok(!x.$('.dn-is-trade'));
   await D3('trade', { a: LYN, b: HIB, a_players: [luc] }); await D3('trade', { a: HIB, b: CAS, a_players: [luc] }); x.d.dispatchEvent(new x.w.Event('visibilitychange'));
-  await wait(() => x.$('.dn-is-trade'), 'the first trade'); assert.match(x.txt('.dn-is-trade'), /Lynx donne/); assert.equal(x.d.querySelectorAll('.dn-ev .dn-ev-x').length, 2, 'both are in the history'); assert.match(x.txt('.dn-ev .dn-ev-x'), /Hiboux donne.*Luc.*Castors donne rien/, 'with what each team gives'); assert.deepEqual(x.errors, []);
+  await wait(() => x.$('.dn-is-trade'), 'the first trade'); assert.match(x.txt('.dn-is-trade'), /Lynx donne/); assert.equal(x.d.querySelectorAll('.dn-ev .dn-ev-x').length, 2, 'both are in the history'); assert.match(x.txt('.dn-ev .dn-ev-x'), /HIB → .*Luc.*CAS → rien/, 'with what each team gives'); assert.deepEqual(x.errors, []);
   await new Promise((z) => setTimeout(z, 7300)); assert.match(x.txt('.dn-is-trade'), /Hiboux donne.*Castors donne/, 'then the second one');
   // the admin: the trade in a window; closed, its buttons are in the action bar; going on takes it off the big screen
   await A('/drafts/' + did + '/options', { pick_seconds: 90 }); const p = await open('admin/index.html', '#/draft/retro/draft', jar); await wait(() => p.$('.dr-hold'), 'the window of the trade'); assert.match(p.txt('.dr-hold'), /Hiboux donne.*Castors donne/); assert.ok(p.$('.ta-modal [data-dr="go-on"]') && p.$('.ta-modal [data-dr="trade-undo"]'));
