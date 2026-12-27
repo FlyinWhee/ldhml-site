@@ -67,10 +67,10 @@ await choose($('.dr-art .pi-logo [type=file]'), one); $('[data-dr="art"]').click
 // ---------- the big screen before the start: the logo of the night, the teams, then their order ----------
 { const scr = async () => { const h = readFileSync(path.join(root, 'dist-tools/draft/index.html'), 'utf8').replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + readFileSync(path.join(root, 'dist-tools', x), 'utf8').replace(/<\/script/g, '<\\/script') + '</script>');
     const key = await n('SELECT screen_key AS n FROM drafts WHERE id = ?', D.retro.id), q = new JSDOM(h, { runScripts: 'dangerously', url: ORIGIN + '/draft/#' + key, virtualConsole: vc, pretendToBeVisual: true, beforeParse(x) { x.innerWidth = 1920; x.fetch = async (u, o = {}) => worker.fetch(new Request(new URL(u, ORIGIN), o), env); } }).window;
-    await wait(() => q.document.querySelector('.dn-top'), 'the big screen'); return q; };
+    await wait(() => q.document.querySelector('.dn-scene'), 'the big screen'); return q; };
   let q = await scr(); assert.equal(q.document.querySelector('.dn-splash-l').getAttribute('src'), '/' + one); assert.match(q.document.querySelector('#main').style.getPropertyValue('--art'), new RegExp(bg)); assert.equal(q.document.querySelectorAll('.dn-line li').length, 1); assert.equal(q.document.querySelector('.dn-line li > i'), null, 'no order yet: no number'); q.close();
   await A('/drafts/' + D.retro.id + '/order', { picks: [{ round: 1, team_id: T }] }); q = await scr(); assert.equal(q.document.querySelector('.dn-line li > i').textContent, '1'); q.close();
-  await A('/drafts/' + D.retro.id + '/art', {}); q = await scr(); assert.equal(q.document.querySelector('.dn-splash'), null, 'no logo: the plain page'); assert.ok(q.document.querySelector('.dn-is-wait')); q.close(); }
+  await A('/drafts/' + D.retro.id + '/art', {}); q = await scr(); assert.equal(q.document.querySelector('.dn-splash-l'), null); assert.ok(q.document.querySelector('.dn-wait .dn-splash .dn-dia'), 'no logo of the night: the same page, with the league in the diamond'); q.close(); }
 assert.deepEqual(errors, []); w.close();
 console.log('Images test passed: what is taken, the public address, a team, a league, the draft night, the cleaning, the forms.');
 process.exit(0);

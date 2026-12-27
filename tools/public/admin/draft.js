@@ -80,7 +80,7 @@
     return true;
   }
   var jumped = false;   // once per page load: open the season that has the draft, not the live season; then the admin's choice stands
-  function loadState() { return C.api('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)).then(function (r) { if (!r.ok) { D.loaded = true; D.msg = { bad: true, text: errOf(r) }; } else { got(r); var o = r.data.other; if (!D.s && o && !jumped && C.seasons.some(function (x) { return x.id === o; })) { jumped = true; C.onSeason(o); return; } jumped = true; } draw(); }); }
+  function loadState() { return C.api('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)).then(function (r) { if (!r.ok) { D.loaded = true; D.msg = { bad: true, text: errOf(r) }; } else { got(r); var o = r.data.other; if (!D.s && o && !jumped && C.seasons.some(function (x) { return x.id === o; })) { jumped = true; C.onSeason(o); return; } jumped = true; } if (!D.dlg || !el.querySelector('.ta-modal')) draw(); }); }   // an open window keeps what was typed or chosen in it
   var errOf = function (r) { var e = r.data && r.data.error; return STR.fr['e_' + e] ? t('e_' + e, r.data) : C.err(r); };
   function call(path, body, ok) {
     if (D.busy) return Promise.resolve(null);
@@ -656,11 +656,12 @@
   function onKey(e) { gripKey(e); if (e.key === 'Escape' && D && (D.dlg || heldTrade())) { if (!D.dlg) D.hid = heldTrade().id; D.dlg = null; draw(); } }
   /* ctx: { lang, api, err(r), season, seasons, league, captainUrl, importHref, teamsHref, rulesHref, onSeason(id), openModal(m) } */
   function mount(node, ctx) {
+    var key = ctx.season.id + ':' + ctx.league.slug, open = el && el !== node && D && D.key === key && D.dlg ? el.querySelector('.ta-modal') : null;
     stop(); C = ctx; el = node;
-    var key = ctx.season.id + ':' + ctx.league.slug;
     if (!D || D.key !== key) D = fresh(key);
     el.addEventListener('click', onClick); el.addEventListener('input', onInput); el.addEventListener('change', onChange); el.addEventListener('pointerdown', onDown); el.addEventListener('keydown', onKey);
-    draw(); loadState();
+    draw(); var again = open && el.querySelector('.ta-modal'); if (again) again.parentNode.replaceChild(open, again);   // the admin page was drawn again: the open window stays as the person left it
+    loadState();
     timer = setInterval(beat, 4000); tick = setInterval(clockTick, 500);
   }
   window.LDDraft = { mount: mount, stop: stop };

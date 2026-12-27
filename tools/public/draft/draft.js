@@ -7,21 +7,21 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var STR = {
     fr: { draft: 'Repêchage', bad: 'Ce lien ne fonctionne pas (ou plus). Demandez le nouveau lien à un administrateur de la ligue.', loading: 'Chargement…', offline: 'Connexion perdue. La page se remettra à jour seule.',
-      soon: 'Le repêchage va bientôt commencer', order1: 'Ordre de la ronde 1', noOrder: 'L’ordre sera annoncé bientôt.', inPool: 'joueurs disponibles', round: 'Ronde', pick: 'Choix', of: 'sur {n}', onClock: 'Au tour de', over: 'Temps écoulé', paused: 'Pause', theyHave: 'Déjà dans l’équipe', first: 'Premier choix de l’équipe', selects: 'choisit',
-      m: 'Hommes', f: 'Femmes', g: 'Gardiens', m1: 'Homme', f1: 'Femme', g1: 'Gardien', s1: 'Joueur', next: 'À venir', last: 'Derniers événements', teams: 'Équipes', trades: 'Échanges', trade: 'Échange', gives: 'donne', nothing: 'rien', via: 'de {t}', passed: 'passe son tour', noneYet: 'Rien pour l’instant.', slot: 'R{r} · choix {n}',
-      GP: 'PJ', G: 'B', A2: 'P', P: 'PTS', W: 'V', Lo: 'D', GAA: 'MOY', SO: 'BL', rank: 'Rang', lastS: 'Statistiques {s}', rookie: 'Pas de statistiques {s}', done: 'Repêchage terminé', allMade: 'Tous les choix sont faits', full: 'Plein écran', players: 'joueurs', sal: 'Salaire',
-      captain: 'Vue des capitaines', pool: 'Joueurs', picks: 'Historique', search: 'Chercher un joueur', all: 'Tous', min: 'Salaire min', max: 'max', sort: 'Trier', by_salary: 'Salaire', by_name: 'Nom', by_pts: 'Points', by_rank: 'Rang', showTaken: 'Montrer aussi les joueurs déjà choisis', none: 'Aucun joueur avec ces filtres.', reset: 'Effacer les filtres', count: '{n} joueurs', myTeam: 'Mon équipe', choose: 'Choisir…', payroll: 'Masse salariale', cap: 'plafond {c}', left: 'reste {v}', overBy: 'dépasse de {v}', yourTurn: 'C’est à vous !', inN: 'Votre tour dans {n} choix', noMore: 'Aucun autre choix', noSal: '{n} sans salaire', mine: 'Mes choix', room: 'Reste', toCome: 'Choix à venir', perTeam: 'Règle : {r} par équipe, sans compter le gardien.', capAll: 'Plafond : {c} par équipe.', h_captain: 'Capitaine', h_protected: 'Protégé', teamsPay: 'Équipes : joueurs et masse salariale', live: 'En direct', setup: 'En préparation' },
+      soon: 'Le repêchage va bientôt commencer', order1: 'Ordre de la ronde 1', round: 'Ronde', pick: 'Choix', onClock: 'Au tour de', theyHave: 'Déjà dans l’équipe', selects: 'choisit',
+      m: 'Hommes', f: 'Femmes', g: 'Gardiens', m1: 'Homme', f1: 'Femme', g1: 'Gardien', s1: 'Joueur', next: 'À venir', last: 'Derniers événements', teams: 'Équipes', trade: 'Échange', gives: 'donne', nothing: 'rien', via: 'de {t}', passed: 'passe son tour', noneYet: 'Rien pour l’instant.', slot: 'R{r} · choix {n}',
+      GP: 'PJ', G: 'B', A2: 'P', P: 'PTS', W: 'V', Lo: 'D', GAA: 'MOY', SO: 'BL', rank: 'Rang', lastS: 'Statistiques {s}', rookie: 'Pas de statistiques {s}', done: 'Repêchage terminé', allMade: 'Tous les choix sont faits', full: 'Plein écran', moving: 'Animations', sal: 'Salaire',
+      captain: 'Vue des capitaines', pool: 'Joueurs', picks: 'Historique', search: 'Chercher un joueur', all: 'Tous', min: 'Salaire min', max: 'max', sort: 'Trier', by_salary: 'Salaire', by_name: 'Nom', by_pts: 'Points', by_rank: 'Rang', showTaken: 'Montrer aussi les joueurs déjà choisis', none: 'Aucun joueur avec ces filtres.', reset: 'Effacer les filtres', count: '{n} joueurs', myTeam: 'Mon équipe', choose: 'Choisir…', payroll: 'Masse salariale', cap: 'plafond {c}', left: 'reste {v}', overBy: 'dépasse de {v}', yourTurn: 'C’est à vous !', inN: 'Votre tour dans {n} choix', inS: 'Dans {n} choix', noMore: 'Aucun autre choix', noSal: '{n} sans salaire', mine: 'Mes prochains choix', room: 'Reste', toCome: 'Choix à venir', h_captain: 'Capitaine', h_protected: 'Protégé', teamsPay: 'Équipes : joueurs et masse', avail: 'Joueurs disponibles', and: 'et', mass: 'Masse', nextS: 'Prochain', mS: 'H', fS: 'F', gS: 'G', searchS: 'Chercher', filters: 'Filtres', noStats: 'Pas de stats', soonS: 'Bientôt', roomV: 'Reste {v}', ofCap: '{v} sur {c}', myPlayers: 'Mes joueurs', now: 'maintenant', tapT: 'toucher pour voir les joueurs', nextP: 'prochain choix {n}', overS: 'de trop', feedH: 'Choix et échanges', xOf: 'Échange : {a} et {b}', follow: 'Suivi' },
     en: { draft: 'Draft', bad: 'This link does not work (any more). Ask a league admin for the new link.', loading: 'Loading…', offline: 'Connection lost. The page will update by itself.',
-      soon: 'The draft starts soon', order1: 'Order of round 1', noOrder: 'The order will be announced soon.', inPool: 'players available', round: 'Round', pick: 'Pick', of: 'of {n}', onClock: 'On the clock', over: 'Time over', paused: 'Paused', theyHave: 'Already on the team', first: 'First pick of the team', selects: 'selects',
-      m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', s1: 'Player', next: 'Coming up', last: 'Latest events', teams: 'Teams', trades: 'Trades', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'Nothing yet.', slot: 'R{r} · pick {n}',
-      GP: 'GP', G: 'G', A2: 'A', P: 'PTS', W: 'W', Lo: 'L', GAA: 'GAA', SO: 'SO', rank: 'Rank', lastS: '{s} stats', rookie: 'No stats for {s}', done: 'Draft complete', allMade: 'Every pick is made', full: 'Full screen', players: 'players', sal: 'Salary',
-      captain: 'Captains’ view', pool: 'Players', picks: 'History', search: 'Search a player', all: 'All', min: 'Salary min', max: 'max', sort: 'Sort', by_salary: 'Salary', by_name: 'Name', by_pts: 'Points', by_rank: 'Rank', showTaken: 'Also show the players already picked', none: 'No player with these filters.', reset: 'Clear the filters', count: '{n} players', myTeam: 'My team', choose: 'Choose…', payroll: 'Payroll', cap: 'cap {c}', left: '{v} left', overBy: '{v} over', yourTurn: 'It is your turn!', inN: 'Your turn in {n} picks', noMore: 'No more picks', noSal: '{n} with no salary', mine: 'My picks', room: 'Room left', toCome: 'Picks to come', perTeam: 'Rule: {r} per team, the goalie not counted.', capAll: 'Cap: {c} per team.', h_captain: 'Captain', h_protected: 'Protected', teamsPay: 'Teams: players and payroll', live: 'Live', setup: 'In preparation' }
+      soon: 'The draft starts soon', order1: 'Order of round 1', round: 'Round', pick: 'Pick', onClock: 'On the clock', theyHave: 'Already on the team', selects: 'selects',
+      m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', s1: 'Player', next: 'Coming up', last: 'Latest events', teams: 'Teams', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'Nothing yet.', slot: 'R{r} · pick {n}',
+      GP: 'GP', G: 'G', A2: 'A', P: 'PTS', W: 'W', Lo: 'L', GAA: 'GAA', SO: 'SO', rank: 'Rank', lastS: '{s} stats', rookie: 'No stats for {s}', done: 'Draft complete', allMade: 'Every pick is made', full: 'Full screen', moving: 'Animations', sal: 'Salary',
+      captain: 'Captains’ view', pool: 'Players', picks: 'History', search: 'Search a player', all: 'All', min: 'Salary min', max: 'max', sort: 'Sort', by_salary: 'Salary', by_name: 'Name', by_pts: 'Points', by_rank: 'Rank', showTaken: 'Also show the players already picked', none: 'No player with these filters.', reset: 'Clear the filters', count: '{n} players', myTeam: 'My team', choose: 'Choose…', payroll: 'Payroll', cap: 'cap {c}', left: '{v} left', overBy: '{v} over', yourTurn: 'It is your turn!', inN: 'Your turn in {n} picks', inS: 'In {n} picks', noMore: 'No more picks', noSal: '{n} with no salary', mine: 'My next picks', room: 'Room left', toCome: 'Picks to come', h_captain: 'Captain', h_protected: 'Protected', teamsPay: 'Teams: players and payroll', avail: 'Players available', and: 'and', mass: 'Payroll', nextS: 'Next pick', mS: 'M', fS: 'W', gS: 'G', searchS: 'Search', filters: 'Filters', noStats: 'No stats', soonS: 'Soon', roomV: '{v} left', ofCap: '{v} of {c}', myPlayers: 'My players', now: 'now', tapT: 'tap to see the players', nextP: 'next pick {n}', overS: 'over', feedH: 'Picks and trades', xOf: 'Trade: {a} and {b}', follow: 'Feed' }
   };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* storage can be blocked */ } return null; };
   var lang = store('ldhml-lang') === 'en' ? 'en' : 'fr';
   var t = function (k, v) { var s = STR[lang][k] || STR.fr[k] || k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n] == null ? '' : v[n]); }); return s; };
   var key = location.hash.slice(1), s = null, got = 0, off = false, bad = false, flash = null, queue = [], seen = null, heard = null, flashEnd = 0, beats = 0, busy = false;
-  var V = { tab: 'pool', q: '', grp: '', min: '', max: '', sort: 'salary', taken: false, team: 0, open: {} };
+  var V = { tab: 'pool', q: '', grp: '', min: '', max: '', sort: 'salary', taken: false, more: false, team: 0, open: {} };
   var money = function (v) { return v == null ? '—' : (Math.round(v * 100) / 100) + 'M'; };
   var avg = function (x) { return x == null ? '—' : x.toFixed(2); };
   var crest = function (tm, size) { return L.crest({ abb: tm.abb, logo: tm.logo }, s.league.slug, size || ''); };
@@ -29,32 +29,19 @@
   var kind = function (p) { return p.pos === 'g' ? t('g1') : [t('s1'), p.sex ? t(p.sex + '1') : ''].filter(Boolean).join(' · '); };   // players and goalies, nothing else (owner)
   /* "3/4": how many the team has, against the league's rule when there is one. */
   var ofRule = function (n, g) { return n[g] + (s.rules[g] != null ? '/' + s.rules[g] : ''); };
-  var goalies = function (n) { return n.g + ' ' + (n.g === 1 ? t('g1') : t('g')); };
   var broken = function (n, g) { return s.rules[g] != null && n[g] > s.rules[g]; };
   var small = function () { return window.innerWidth < 900; };
-  var big = function (name) { var i = name.indexOf(' '), a = i > 0 ? name.slice(0, i) : '', b = i > 0 ? name.slice(i + 1) : name; return (a ? '<small>' + esc(a) + '</small>' : '') + '<strong style="--n:' + Math.max(7, b.length) + '">' + esc(b) + '</strong>'; };
 
   /* ---------- shared pieces ---------- */
   /* The captain is the owner of the team (owner, 2026-12-25): flagged everywhere. full: the word, else its first letter. */
   var tag = function (p, full) { var w = p.hold && t('h_' + p.hold); return w ? ' <u class="dn-h dn-h-' + p.hold + '" title="' + esc(w) + '">' + esc(full ? w : w.charAt(0)) + '</u>' : ''; };
   /* What a team costs so far: on every page, also when the salary of each player is hidden. */
   var paid = function (tm) { return tm.pay.total || !tm.pay.missing ? money(tm.pay.total) : '—'; };
-  var logo = function () { return s.league.logo ? L.logoSpan('mk', s.league.logo, true) : ''; };
-  function tiles(p) {
-    var x = p.last, cell = function (k, v) { return '<span><b>' + esc(v == null ? '—' : v) + '</b><i>' + esc(t(k)) + '</i></span>'; };
-    if (!x) return '<p class="dn-note">' + esc(t('rookie', { s: s.stats_season })) + '</p>';
-    return '<div class="dn-tiles">' + (p.pos === 'g' ? cell('GP', x.gp) + cell('W', x.w) + cell('Lo', x.l) + cell('GAA', avg(K.gaa(x))) + cell('SO', x.so) : cell('GP', x.gp) + cell('G', x.g) + cell('A2', x.a) + cell('P', x.p)) + (p.rank ? cell('rank', p.rank) : '') + (p.salary != null ? cell('sal', money(p.salary)) : '') + '</div><p class="dn-note">' + esc(t('lastS', { s: s.stats_season })) + '</p>';
-  }
-  var slotLi = function (k) { var tm = K.team(s, k.team_id); return '<li' + tc(tm) + '><i>' + k.no + '</i>' + crest(tm, 'sm') + '<span><b>' + esc(tm.name) + '</b>' + (k.orig_team ? '<small>' + esc(t('via', { t: K.team(s, k.orig_team).name })) + '</small>' : '') + '</span></li>'; };
-  var pickLi = function (k) { var tm = K.team(s, k.team_id), p = K.player(s, k.person_id); return '<li' + tc(tm) + '><i>' + k.no + '</i>' + crest(tm, 'sm') + '<span><b>' + esc(p ? p.name : t('passed')) + '</b><small>' + esc(tm.name) + '</small></span>' + (p && p.salary != null ? '<em>' + esc(money(p.salary)) + '</em>' : '') + '</li>'; };
-  /* The history: picks, passed turns and trades together, the newest first. */
-  var tradeLi = function (x) { return '<li class="dn-ev-x"><i title="' + esc(t('trade')) + '">⇄</i><span>' + K.trade(s, x).map(function (g) { return '<span class="dn-ev-s"' + tc(g.team) + '><b>' + esc(g.team.name) + '</b> ' + esc(t('gives') + ' ' + (g.players.map(function (p) { return p.name; }).concat(g.slots.map(function (k) { return t('slot', { r: k.round, n: k.no }); })).join(', ') || t('nothing'))) + '</span>'; }).join('') + '</span></li>'; };
-  var eventsHtml = function (lines) {   // lines: how much fits (a trade takes two)
-    var out = K.events(s).filter(function (e) { return (lines -= e.trade ? 2 : 1) >= 0; });
-    return out.length ? '<ol class="dn-lines">' + out.map(function (e) { return e.trade ? tradeLi(e.trade) : pickLi(e.pick); }).join('') + '</ol>' : '<p class="dn-note">' + esc(t('noneYet')) + '</p>';
-  };
-  var gives = function (x) { return '<div class="dn-give"' + tc(x.team) + '>' + crest(x.team) + '<div><b>' + esc(x.team.name) + '</b> ' + esc(t('gives')) + '<ul>' + (x.players.map(function (p) { return '<li>' + esc(p.name) + '</li>'; }).join('') + x.slots.map(function (k) { return '<li>' + esc(t('slot', { r: k.round, n: k.no })) + '</li>'; }).join('') || '<li>' + esc(t('nothing')) + '</li>') + '</ul></div></div>'; };
-  var tradesHtml = function (n) { return s.trades.length ? '<ul class="dn-trades">' + s.trades.slice().reverse().slice(0, n).map(function (x) { return '<li>' + K.trade(s, x).map(gives).join('') + '</li>'; }).join('') + '</ul>' : ''; };
+  var logo = function (cls) { return s.league.logo ? L.logoSpan('mk' + (cls || ''), s.league.logo, true) : ''; };
+  var night = function (cls) { return s.art && s.art.logo ? '<img data-m="mega" class="dn-mega' + (cls || '') + '" src="' + esc(L.logoSrc(s.art.logo)) + '" alt="' + esc(t('draft')) + '">' : ''; };   // the logo of the draft night
+  var firstOf = function (tm) { return s.picks.filter(function (k) { return k.team_id === tm.id && !K.used(k); }); };
+  var give = function (g) { return g.players.map(function (p) { return p.name; }).concat(g.slots.map(function (k) { return t('slot', { r: k.round, n: k.no }); })); };
+  var panel = function (h, body, cls) { return '<section class="dn-pan ' + (cls || '') + '"><h2>' + esc(h) + '</h2>' + body + '</section>'; };
   function rosters() {
     return '<div class="dn-rosters" style="--c:' + (s.teams.length > 5 ? Math.ceil(s.teams.length / 2) : s.teams.length || 1) + '">' + s.teams.map(function (tm) {
       var r = K.roster(s, tm.id);
@@ -62,112 +49,159 @@
         '<p class="dn-pay' + (s.cap != null && tm.pay.total > s.cap ? ' dn-over' : '') + '">' + esc(paid(tm) + (s.cap != null ? ' / ' + money(s.cap) : '')) + '</p></article>';
     }).join('') + '</div>';
   }
-  var panel = function (h, body, cls) { return '<section class="dn-panel ' + (cls || '') + '"><h2>' + esc(h) + '</h2>' + body + '</section>'; };
 
-  /* ---------- the public page (the big screen) ---------- */
+  /* ---------- the public page (the big screen) ----------
+   * One scene (owner, 2026-12-27, mockup B: "freaking amazing", do not move things): the logo of the team in the diamond of the draft
+   * night, the name on the band, panels at the sides, the turns to come at the bottom. No top bar. On a phone the same parts stack. */
+  var DIA = '<svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="dn-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0aa3c9"/><stop offset=".42" stop-color="#0a4d62"/><stop offset=".62" stop-color="#0a131e"/></linearGradient><linearGradient id="dn-s" x1="0" x2="1"><stop offset=".5" stop-color="#c3c6c7"/><stop offset=".5" stop-color="#8f8e8a"/></linearGradient></defs>' +
+    '<path d="M178 14Q200-6 222 14L386 178Q406 200 386 222L222 386Q200 406 178 386L14 222Q-6 200 14 178Z" fill="#0a131e"/><path d="M200 44 356 200 200 356 44 200Z" fill="url(#dn-s)"/><path d="M200 60 340 200 200 340 60 200Z" fill="url(#dn-g)"/><g fill="none" stroke-width="8"><path d="M196 18 22 192" stroke="#eb297b"/><path d="M204 18 378 192" stroke="#00adee"/><path d="M22 208 196 382" stroke="#00adee"/><path d="M378 208 204 382" stroke="#eb297b"/></g></svg>';
+  var dia = function (inner) { return '<div class="dn-dia">' + DIA + inner + '</div>'; };
+  var bandx = function (kick, name) { return '<div class="dn-band"><p class="dn-k">' + esc(kick) + '</p>' + name + '</div>'; };
+  function tiles(p) {
+    var x = p.last, cell = function (k, v) { return '<span><b>' + esc(v == null ? '—' : v) + '</b><i>' + esc(t(k)) + '</i></span>'; };
+    var line = (!x ? '' : p.pos === 'g' ? cell('GP', x.gp) + cell('W', x.w) + cell('Lo', x.l) + cell('GAA', avg(K.gaa(x))) + cell('SO', x.so) : cell('GP', x.gp) + cell('G', x.g) + cell('A2', x.a) + cell('P', x.p)) + (p.rank ? cell('rank', p.rank) : '') + (p.salary != null ? cell('sal', money(p.salary)) : '');
+    return (line ? '<div class="dn-tiles">' + line + '</div>' : '') + '<p class="dn-kind">' + esc(kind(p) + ' · ' + t(x ? 'lastS' : 'rookie', { s: s.stats_season })) + '</p>';
+  }
+  /* The team on the clock: what it has already, at both sides of the clock and under it. */
+  function under(tm) {
+    var r = K.roster(s, tm.id), n = K.count(r), nx = K.one(K.upcoming(s).filter(function (k) { return k.team_id === tm.id; }).slice(0, 1).map(function (k) { return { id: 1, no: k.no }; }), 1);
+    var mini = function (v, label, bad) { return '<span' + (bad ? ' class="dn-over"' : '') + '><b>' + esc(v) + '</b><i>' + esc(label) + '</i></span>'; };
+    return '<div class="dn-under"><div class="dn-mini">' + mini(ofRule(n, 'm'), t('m'), broken(n, 'm')) + mini(ofRule(n, 'f'), t('f'), broken(n, 'f')) + mini(n.g, t(n.g === 1 ? 'g1' : 'g')) + '</div>' +
+      (s.draft.pick_seconds ? '<p class="dn-clock" data-clock></p>' : '') + '<div class="dn-mini">' + mini(r.length, t(r.length === 1 ? 's1' : 'pool')) + mini(paid(tm), t('mass')) + mini(nx ? nx.no : '—', t('nextS')) + '</div></div>' +
+      (r.length ? '<ul class="dn-have" aria-label="' + esc(t('theyHave')) + '">' + r.map(function (p) { return '<li>' + esc(p.name) + tag(p) + (p.pos === 'g' ? ' <u>G</u>' : '') + '</li>'; }).join('') + '</ul>' : '');
+  }
   function hero() {
-    var d = s.draft, rev = K.pick(s, d.reveal), cur = K.current(s);
-    if (flash) return '<section class="dn-hero dn-is-trade" data-k="t' + flash.id + '"><p class="dn-k">' + esc(t('trade')) + '</p><div class="dn-deal">' + K.trade(s, flash).map(gives).join('<b class="dn-x" aria-hidden="true">⇄</b>') + '</div></section>';
-    if (d.status === 'setup') {
-      var r1 = s.picks.filter(function (k) { return k.round === 1; });
-      return '<section class="dn-hero dn-is-wait"><p class="dn-k">' + esc(s.league.name + ' · ' + s.season.name) + '</p><p class="dn-t">' + esc(t('soon')) + '</p>' + (r1.length ? '<h2>' + esc(t('order1')) + '</h2><ol class="dn-order">' + r1.map(slotLi).join('') + '</ol>' : '<p class="dn-note">' + esc(t('noOrder')) + '</p>') + '</section>';
+    var d = s.draft, rev = K.pick(s, d.reveal), cur = K.current(s), one = function (v) { return '<p class="dn-name"><strong style="--n:' + Math.max(10, v.length) + '">' + esc(v) + '</strong></p>'; };
+    if (flash) {
+      var sides = K.trade(s, flash);
+      return '<section class="dn-hero dn-is-trade" data-k="t' + flash.id + '"><div class="dn-deal">' + sides.map(function (g) { return dia(crest(g.team, 'lg')); }).join('<b class="dn-x" aria-hidden="true">⇄</b>') + '</div>' +
+        bandx(t('trade'), '<div class="dn-gives">' + sides.map(function (g) { return '<div class="dn-give"' + tc(g.team) + '><b>' + esc(g.team.name) + '</b> <i>' + esc(t('gives')) + '</i><ul' + (give(g).length > 4 ? ' class="dn-long"' : '') + '>' + (give(g).length ? give(g) : [t('nothing')]).map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>') + '</section>';
     }
     if (rev && rev.person_id) {
-      var p = K.player(s, rev.person_id) || { name: '?' }, tm = K.team(s, rev.team_id);
-      return '<section class="dn-hero dn-is-pick" data-k="p' + rev.id + '"' + tc(tm) + '><p class="dn-k">' + esc(t('round') + ' ' + rev.round + ' · ' + t('pick') + ' ' + rev.no) + '</p><p class="dn-who">' + crest(tm, 'lg') + '<span><b>' + esc(tm.name) + '</b> ' + esc(t('selects')) + '</span></p><p class="dn-name">' + big(p.name) + '</p><p class="dn-kind">' + esc(kind(p)) + '</p>' + tiles(p) + '</section>';
+      var p = K.player(s, rev.person_id) || { name: '?' }, tm = K.team(s, rev.team_id), i = p.name.indexOf(' ');
+      return '<section class="dn-hero dn-is-pick" data-k="p' + rev.id + '"' + tc(tm) + '>' + dia(crest(tm, 'lg')) + bandx(tm.name + ' ' + t('selects'), '<p class="dn-name">' + (i > 0 ? '<small>' + esc(p.name.slice(0, i)) + '</small> ' : '') + '<strong style="--n:' + Math.max(10, p.name.length - i - 1) + '">' + esc(p.name.slice(i + 1)) + '</strong></p>') + '<div class="dn-low">' + tiles(p) + '</div></section>';
     }
     if (cur) {
-      var c = K.team(s, cur.team_id), r = K.roster(s, c.id), n = K.count(r);
-      return '<section class="dn-hero dn-is-clock" data-k="c' + cur.id + '"' + tc(c) + '><p class="dn-k">' + esc(t('onClock')) + (cur.orig_team ? ' · ' + esc(t('pick') + ' ' + t('via', { t: K.team(s, cur.orig_team).name })) : '') + '</p><div class="dn-on">' + crest(c, 'lg') + '<p class="dn-name"><strong style="--n:' + Math.max(8, c.name.length) + '">' + esc(c.name) + '</strong></p></div>' + (d.pick_seconds ? '<p class="dn-clock" data-clock></p>' : '') +
-        '<div class="dn-have"><h2>' + esc(r.length ? t('theyHave') : t('first')) + (r.length ? ' <i>' + esc(ofRule(n, 'm') + ' ' + t('m') + ' · ' + ofRule(n, 'f') + ' ' + t('f') + ' · ' + goalies(n)) + '</i>' : '') + '</h2><ul>' + r.map(function (p) { return '<li' + (p.hold === 'captain' ? ' class="dn-capt"' : '') + '>' + esc(p.name) + tag(p, true) + (p.pos === 'g' ? ' <u>G</u>' : '') + '</li>'; }).join('') + '</ul></div></section>';
+      var c = K.team(s, cur.team_id);
+      return '<section class="dn-hero dn-is-clock" data-k="c' + cur.id + '"' + tc(c) + '>' + dia(crest(c, 'lg')) + bandx(t('onClock') + (cur.orig_team ? ' (' + t('pick') + ' ' + t('via', { t: K.team(s, cur.orig_team).name }) + ')' : ''), one(c.name)) + '<div class="dn-low">' + under(c) + '</div></section>';
     }
-    return '<section class="dn-hero dn-is-wait"><p class="dn-t">' + esc(t('allMade')) + '</p></section>';
-  }
-  /* The turns to come, in two columns like the teams (owner, 2026-12-26: more of them): a full round of ten teams. Read down, then across. */
-  function comingUp(up) {
-    var list = up.slice(0, 10), li = function (k) { var tm = K.team(s, k.team_id); return '<li' + tc(tm) + '><i>' + k.no + '</i>' + crest(tm, 'sm') + '<span><b>' + esc(tm.name) + '</b>' + (k.orig_team ? '<small>' + esc(t('via', { t: K.team(s, k.orig_team).abb })) + '</small>' : '') + '</span></li>'; };
-    return panel(t('next'), list.length ? '<ol class="dn-lines dn-up" style="--r:' + Math.ceil(list.length / 2) + '">' + list.map(li).join('') + '</ol>' : '<p class="dn-note">' + esc(t('allMade')) + '</p>');
+    return '<section class="dn-hero dn-is-end" data-k="end">' + (night(' dn-mid') || dia(logo())) + bandx(s.league.name, one(t('allMade'))) + '</section>';
   }
   /* Every team: its players and payroll. Always there: it does not turn with other panels any more (owner, 2026-12-26). */
   function teamsPanel() {
-    return panel(t('teamsPay'), '<ul class="dn-counts">' + s.teams.map(function (tm) { var n = K.count(K.roster(s, tm.id)); return '<li' + tc(tm) + '>' + crest(tm, 'sm') + '<span><b>' + esc(tm.name) + '</b></span><em>' + (n.m + n.f + n.g) + '</em><em class="dn-tpay">' + esc(paid(tm)) + '</em></li>'; }).join('') + '</ul>');
+    return panel(t('teamsPay'), '<ul class="dn-counts dn-rows' + (s.teams.length > 10 ? ' dn-many' : '') + '">' + s.teams.map(function (tm) { return '<li data-v="' + tm.id + '"' + tc(tm) + '>' + crest(tm) + '<span>' + esc(tm.name) + '</span><b>' + K.roster(s, tm.id).length + '</b><em class="dn-tpay">' + esc(paid(tm)) + '</em></li>'; }).join('') + '</ul>', 'dn-tms');
   }
-  /* Before the start, with the pictures of the draft night (owner, 2026-12-27): its logo on its background, and the teams in the order of round 1. */
-  var splashOn = function () { return !!s && s.view === 'screen' && s.draft.status === 'setup' && !flash && !!(s.art && s.art.logo); };
+  /* Picks, passed turns and trades together, the newest first, one line each. */
+  function eventsPanel(max) {
+    var out = K.events(s).slice(0, max);
+    return panel(t('last'), out.length ? '<ol class="dn-rows">' + out.map(function (e) {
+      if (e.trade) { var a = K.team(s, e.trade.a), b = K.team(s, e.trade.b); return '<li class="dn-ev-x" data-m="x' + e.trade.id + '"><i title="' + esc(t('trade')) + '">⇄</i>' + crest(a) + crest(b) + '<span>' + esc(a.name) + ' <small>' + esc(t('and')) + '</small> ' + esc(b.name) + '</span></li>'; }
+      var p = K.player(s, e.pick.person_id); return '<li data-m="e' + e.pick.id + '"><i>' + e.pick.no + '</i>' + crest(K.team(s, e.pick.team_id)) + '<span>' + esc(p ? p.name : t('passed')) + '</span>' + (p && p.salary != null ? '<em>' + esc(money(p.salary)) + '</em>' : '') + '</li>';
+    }).join('') + '</ol>' : '<p class="dn-note">' + esc(t('noneYet')) + '</p>', 'dn-ev');
+  }
+  function poolPanel() { var n = K.count(K.pool(s)); return '<section class="dn-pan dn-left"><h2>' + esc(t('avail')) + '</h2><p>' + ['m', 'f', 'g'].map(function (g) { return '<span><b>' + n[g] + '</b> ' + esc((n[g] === 1 ? t(g + '1') : t(g)).toLowerCase()) + '</span>'; }).join('') + '</p></section>'; }
+  /* The turns to come: a full round of ten teams (owner, 2026-12-26). */
+  function comingUp() {
+    var list = (s.draft.reveal && K.current(s) ? [K.current(s)] : []).concat(K.upcoming(s)).slice(0, 10); if (!list.length) return '';   // while a pick is shown, the next team is still to come
+    return '<section class="dn-next"><h2>' + esc(t('next')) + '</h2><ol class="dn-up">' + list.map(function (k) { var tm = K.team(s, k.team_id); return '<li data-m="u' + k.id + '"' + tc(tm) + '>' + crest(tm) + '<i>' + k.no + (k.orig_team ? '<u title="' + esc(t('via', { t: K.team(s, k.orig_team).name })) + '">⇄</u>' : '') + '</i><small>' + esc(tm.name) + '</small></li>'; }).join('') + '</ol></section>';
+  }
+  /* Before the start: the logo of the night (else the one of the league), and the teams, in the order of round 1 when it is known. */
   function splash() {
-    var r1 = s.picks.filter(function (k) { return k.round === 1; }), one = function (tm, no) { return '<li' + tc(tm) + '>' + crest(tm, 'lg') + (no ? '<i>' + no + '</i>' : '') + '<b>' + esc(tm.name) + '</b></li>'; };
-    return '<section class="dn-splash"><img class="dn-splash-l" src="' + esc(L.logoSrc(s.art.logo)) + '" alt="' + esc(t('draft')) + '"><p class="dn-t">' + esc(t('soon')) + '</p>' + (r1.length ? '<h2>' + esc(t('order1')) + '</h2>' : '') +
+    var seenT = {}, r1 = s.picks.filter(function (k) { return k.round === 1; }), one = function (tm, no) { seenT[tm.id] = (seenT[tm.id] || 0) + 1; return '<li data-m="t' + tm.id + '-' + seenT[tm.id] + '"' + tc(tm) + '>' + crest(tm, 'lg') + (no ? '<i>' + no + '</i>' : '') + '<b>' + esc(tm.name) + '</b></li>'; };
+    return '<section class="dn-splash">' + (night(' dn-splash-l') || dia(logo())) + '<div class="dn-band"><p class="dn-t">' + esc(t('soon')) + '</p></div>' + (r1.length ? '<h2>' + esc(t('order1')) + '</h2>' : '') +
       '<ol class="dn-line">' + (r1.length ? r1.map(function (k) { return one(K.team(s, k.team_id), k.no); }) : s.teams.map(function (tm) { return one(tm); })).join('') + '</ol></section>';
   }
   function screen() {
-    var d = s.draft, cur = K.current(s) || K.pick(s, d.reveal), now = K.pick(s, d.reveal) || cur, rounds = s.picks.reduce(function (a, k) { return Math.max(a, k.round); }, 0), n = K.count(K.pool(s)), used = s.picks.filter(K.used).length;
-    var bar = '<header class="dn-top">' + logo() + '<div class="dn-ttl"><b>' + esc(t('draft')) + '</b><span>' + esc(s.league.name + ' · ' + s.season.name) + '</span></div>' + (now && d.status === 'live' ? '<div class="dn-pos"><span>' + esc(t('round')) + ' <b>' + now.round + '</b><i>/' + rounds + '</i></span><span>' + esc(t('pick')) + ' <b>' + now.no + '</b><i>/' + s.picks.length + '</i></span></div>' : '') +
-      '<div class="dn-poolk"><span><b>' + n.m + '</b>' + esc(t('m')) + '</span><span><b>' + n.f + '</b>' + esc(t('f')) + '</span><span><b>' + n.g + '</b>' + esc(t('g')) + '</span></div>' + tools() + '<i class="dn-prog" style="--p:' + (s.picks.length ? used / s.picks.length : 0) + '"></i></header>';
-    if (d.status === 'done' && !flash) return bar + '<div class="dn-final"><p class="dn-t">' + esc(t('done')) + '</p>' + rosters() + '</div>' + (small() && s.trades.length ? panel(t('trades'), tradesHtml(99)) : '');
-    var up = K.upcoming(s);
-    if (splashOn()) return bar + splash() + (small() ? '<div class="dn-grid">' + (s.trades.length ? panel(t('last'), eventsHtml(999), 'dn-ev') : '') + teamsPanel() + rosters() + '</div>' : '');
-    return bar + '<div class="dn-grid">' + hero() + '<div class="dn-side">' + (d.status === 'live' ? comingUp(up) + panel(t('last'), eventsHtml(small() ? 999 : 7), 'dn-ev') : s.trades.length ? panel(t('last'), eventsHtml(small() ? 999 : 12), 'dn-ev') : '') + teamsPanel() + (small() ? rosters() : '') + '</div></div>';
+    var d = s.draft, now = K.pick(s, d.reveal) || K.current(s), rounds = s.picks.reduce(function (a, k) { return Math.max(a, k.round); }, 0), used = s.picks.filter(K.used).length, live = d.status === 'live', of = function (k, v, n) { return '<span>' + esc(t(k)) + ' <b>' + v + '</b><i>/' + n + '</i></span>'; };
+    var head = '<div class="dn-pan dn-hd">' + logo() + (live && now ? '<div class="dn-rc">' + of('round', now.round, rounds) + of('pick', now.no, s.picks.length) + '</div>' : '<div class="dn-lg"><b>' + esc(s.league.name) + '</b><span>' + esc(s.season.name) + '</span></div>') + '</div>';
+    if (d.status === 'done' && !flash) return tools() + '<div class="dn-final"><header>' + head + '<div class="dn-band"><p class="dn-t">' + esc(t('done')) + '</p></div>' + night() + '</header>' + rosters() + (small() && s.trades.length ? eventsPanel(9999) : '') + '</div>';
+    var wait = d.status === 'setup' && !flash;
+    return '<div class="dn-scene' + (wait ? ' dn-wait' : '') + '">' + (live ? '<i class="dn-prog" style="--p:' + (s.picks.length ? used / s.picks.length : 0) + '"></i>' : '') + head + (wait ? splash() : hero() + comingUp()) + (wait && !small() ? '' : eventsPanel(small() ? 9999 : 5) + (wait || (live && !now && !flash) ? '' : night())) + (wait && !small() ? '' : teamsPanel()) + poolPanel() + (small() ? rosters() : '') + '</div>' + tools();
   }
-  var tools = function () { return '<div class="dn-tools"><button type="button" data-a="lang">' + (lang === 'fr' ? 'EN' : 'FR') + '</button>' + (document.documentElement.requestFullscreen && !small() ? '<button type="button" data-a="full" title="' + esc(t('full')) + '" aria-label="' + esc(t('full')) + '">⛶</button>' : '') + '</div>'; };
+  var tools = function () { return '<div class="dn-tools"><button type="button" data-a="lang">' + (lang === 'fr' ? 'EN' : 'FR') + '</button>' + (document.documentElement.requestFullscreen && !small() ? '<button type="button" data-a="full" title="' + esc(t('full')) + '" aria-label="' + esc(t('full')) + '">⛶</button>' : '') + (s.view === 'screen' && !small() && main.animate ? '<button type="button" data-a="still" aria-pressed="' + moves() + '" title="' + esc(t('moving')) + '" aria-label="' + esc(t('moving')) + '">✦</button>' : '') + '</div>'; };
 
-  /* ---------- the captains' view ---------- */
+  /* ---------- the captains' view ----------
+   * On a phone: who is on the clock and my team in one line stay at the top, the players come at once, four tabs at the bottom. On a
+   * computer the same parts are three columns: my team, the players, the other teams with what happened (owner, 2026-12-27). */
+  var bare = function (v) { return v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+  var active = function () { return V.min !== '' || V.max !== '' || V.taken; };
   function poolList() {
-    var q = L ? V.q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() : '', lo = V.min === '' ? null : Number(V.min.replace(',', '.')), hi = V.max === '' ? null : Number(V.max.replace(',', '.'));
+    var q = bare(V.q.trim()), num = function (v) { return v === '' || !isFinite(v.replace(',', '.')) ? null : Number(v.replace(',', '.')); }, lo = num(V.min), hi = num(V.max);
     var list = s.players.filter(function (p) {
       if (p.left || (!V.taken && p.team_id)) return false;
       if (V.grp && K.group(p) !== V.grp) return false;
       if ((lo != null && !(p.salary >= lo)) || (hi != null && (p.salary == null || p.salary > hi))) return false;
-      return !q || p.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(q) >= 0;
+      return !q || bare(p.name).indexOf(q) >= 0;
     });
     list.sort(V.sort === 'name' ? K.byName : V.sort === 'pts' ? function (a, b) { return K.points(b) - K.points(a) || K.byName(a, b); } : V.sort === 'rank' ? function (a, b) { return (a.rank || 1e9) - (b.rank || 1e9) || K.byName(a, b); } : K.bySalary);
     return list;
   }
+  var sexTxt = function (p) { return p.pos === 'g' ? t('g1') : p.sex ? t(p.sex + '1') : t('s1'); };
   function poolRows() {
-    var list = poolList(), num = function (k, v) { return '<td class="num' + (v == null ? ' dn-nil' : '') + '" data-l="' + esc(t(k)) + '">' + esc(v == null ? '—' : v) + '</td>'; };
-    if (!list.length) return '<p class="dn-note">' + esc(t('none')) + '</p>';
-    return '<p class="dn-note">' + esc(t('count', { n: list.length })) + ' · ' + esc(t('lastS', { s: s.stats_season })) + '</p><table class="dn-tbl"><thead><tr><th>' + esc(t('by_name')) + '</th><th class="num">' + esc(t('sal')) + '</th><th class="num">' + esc(t('rank')) + '</th><th class="num">' + esc(t('GP')) + '</th><th class="num">' + esc(t('G')) + '</th><th class="num">' + esc(t('A2')) + '</th><th class="num">' + esc(t('P')) + '</th><th class="num">' + esc(t('GAA')) + '</th></tr></thead><tbody>' + list.map(function (p) {
-      var x = p.last || {}, tm = p.team_id && K.team(s, p.team_id), g = p.pos === 'g';
-      return '<tr' + (tm ? ' class="dn-taken"' : '') + '><th scope="row"><b>' + esc(p.name) + '</b><small>' + esc(kind(p)) + (tm ? ' · ' + esc(tm.name) : '') + '</small></th><td class="num dn-sal">' + esc(money(p.salary)) + '</td>' + num('rank', p.rank) + num('GP', x.gp) + num('G', g ? null : x.g) + num('A2', g ? null : x.a) + num('P', g ? null : x.p) + num('GAA', g && p.last ? avg(K.gaa(x)) : null) + '</tr>';
+    var list = poolList(), wide = !small();
+    if (!list.length) return '<p class="dn-note dc-pad">' + esc(t('none')) + '</p>';
+    var th = function (k, label, cls) { return '<th class="' + (cls || '') + '"' + (V.sort === k ? ' aria-sort="descending"' : '') + '>' + (k ? '<button type="button" data-a="sort" data-v="' + k + '">' + esc(label) + '</button>' : esc(label)) + '</th>'; }, td = function (v) { return '<td class="num' + (v == null ? ' dn-nil' : '') + '">' + esc(v == null ? '—' : v) + '</td>'; };
+    if (wide) return '<table class="dc-tbl"><thead><tr>' + th('salary', t('sal')) + th('name', t('count', { n: list.length }).replace(/^1 (\S+)s$/, '1 $1')) + th('rank', t('rank'), 'num') + th('', t('GP'), 'num') + th('', t('G'), 'num') + th('', t('A2'), 'num') + th('pts', t('P'), 'num') + th('', t('GAA'), 'num') + '</tr></thead><tbody>' + list.map(function (p) {
+      var x = p.last || {}, g = p.pos === 'g', tm = p.team_id && K.team(s, p.team_id);
+      return '<tr' + (tm ? ' class="dn-taken"' : '') + '><td class="dc-sal">' + esc(money(p.salary)) + '</td><th scope="row">' + esc(p.name) + ' <small>' + esc(sexTxt(p) + (tm ? ' · ' + tm.name : '')) + '</small></th>' + td(p.rank) + td(x.gp) + td(g ? null : x.g) + td(g ? null : x.a) + td(g ? null : x.p) + td(g && p.last ? avg(K.gaa(x)) : null) + '</tr>';
     }).join('') + '</tbody></table>';
+    return '<ul class="dc-pl">' + list.map(function (p) {
+      var x = p.last, g = p.pos === 'g', tm = p.team_id && K.team(s, p.team_id), st = !x ? t('noStats') : x.gp + ' ' + t('GP') + (g ? ' · ' + x.w + ' ' + t('W') + ' · ' + x.l + ' ' + t('Lo') : ' · ' + x.g + ' ' + t('G') + ' · ' + x.a + ' ' + t('A2'));
+      return '<li' + (tm ? ' class="dn-taken"' : '') + '><span class="dc-sal">' + esc(money(p.salary)) + '</span><div><b>' + esc(p.name) + '</b><small>' + esc([tm ? tm.name : sexTxt(p), p.rank, st].filter(Boolean).join(' · ')) + '</small></div>' + (x ? '<p><b>' + esc(g ? avg(K.gaa(x)) : x.p) + '</b>' + esc(t(g ? 'GAA' : 'P')) + '</p>' : '') + '</li>';
+    }).join('') + '</ul><p class="dn-note dc-pad">' + esc(t('count', { n: list.length })) + ' · ' + esc(t('lastS', { s: s.stats_season })) + '</p>';
   }
   function poolView() {
-    var chip = function (v, label) { return '<button type="button" data-a="grp" data-v="' + v + '" aria-pressed="' + (V.grp === v) + '">' + esc(label) + '</button>'; }, opt = function (v, cur, label) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>'; };
-    return '<div class="dn-filters"><input type="search" data-f="q" value="' + esc(V.q) + '" placeholder="' + esc(t('search')) + '" aria-label="' + esc(t('search')) + '"><div class="dn-chips">' + chip('', t('all')) + chip('m', t('m')) + chip('f', t('f')) + chip('g', t('g')) + '</div>' +
-      '<span class="dn-range"><input inputmode="decimal" data-f="min" value="' + esc(V.min) + '" placeholder="' + esc(t('min')) + '" aria-label="' + esc(t('min')) + '"> – <input inputmode="decimal" data-f="max" value="' + esc(V.max) + '" placeholder="' + esc(t('max')) + '" aria-label="' + esc(t('sal') + ' ' + t('max')) + '"></span>' +
-      '<label>' + esc(t('sort')) + ' <select data-f="sort">' + ['salary', 'pts', 'rank', 'name'].map(function (k) { return opt(k, V.sort, t('by_' + k)); }).join('') + '</select></label><label class="dn-check"><input type="checkbox" data-f="taken"' + (V.taken ? ' checked' : '') + '> ' + esc(t('showTaken')) + '</label><button type="button" class="dn-reset" data-a="reset">' + esc(t('reset')) + '</button></div><div data-pool>' + poolRows() + '</div>';
+    var chip = function (v, long, short) { return '<button type="button" data-a="grp" data-v="' + v + '" aria-pressed="' + (V.grp === v) + '" aria-label="' + esc(long) + '">' + esc(small() ? short : long) + '</button>'; }, opt = function (v, cur, label) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>'; };
+    return '<div class="dc-flt"><div class="dc-f1"><input type="search" data-f="q" value="' + esc(V.q) + '" placeholder="' + esc(t(small() ? 'searchS' : 'search')) + '" aria-label="' + esc(t('search')) + '">' + chip('', t('all'), t('all')) + chip('m', t('m'), t('mS')) + chip('f', t('f'), t('fS')) + chip('g', t('g'), t('gS')) +
+      '<button type="button" data-a="more" aria-expanded="' + V.more + '" aria-label="' + esc(t('filters')) + '"' + (active() ? ' class="dc-act"' : '') + '>' + (small() ? '' : esc(t('filters')) + ' ') + '<span aria-hidden="true">⚙</span></button></div>' +
+      (V.more ? '<div class="dc-f2"><label>' + esc(t('sort')) + ' <select data-f="sort">' + ['salary', 'pts', 'rank', 'name'].map(function (k) { return opt(k, V.sort, t('by_' + k)); }).join('') + '</select></label><label>' + esc(t('sal')) + ' <span><input inputmode="decimal" data-f="min" value="' + esc(V.min) + '" placeholder="min" aria-label="' + esc(t('min')) + '"> – <input inputmode="decimal" data-f="max" value="' + esc(V.max) + '" placeholder="max" aria-label="' + esc(t('sal') + ' ' + t('max')) + '"></span></label>' +
+        '<label class="dc-chk"><input type="checkbox" data-f="taken"' + (V.taken ? ' checked' : '') + '> ' + esc(t('showTaken')) + '</label><button type="button" class="dc-lnk" data-a="reset">' + esc(t('reset')) + '</button></div>' : '') + '</div><div data-pool>' + poolRows() + '</div>';
+  }
+  /* What a team has: { list, n (men, women, goalies), pay, room (null: no cap), next: its picks to come }. */
+  function sums(tm) { var r = K.roster(s, tm.id), pay = K.payroll(r); return { list: r, n: K.count(r), pay: pay, room: s.cap == null ? null : Math.round((s.cap - pay.total) * 100) / 100, next: firstOf(tm) }; }
+  var hfg = function (n) { return ['m', 'f', 'g'].map(function (g) { return (g !== 'g' && broken(n, g) ? '<b class="dn-over">' : '<span>') + esc(t(g + 'S') + ' ' + (g === 'g' ? n.g : ofRule(n, g))) + (g !== 'g' && broken(n, g) ? '</b>' : '</span>'); }).join(' · '); };
+  var rosterRows = function (x) { return '<ul class="dc-pl dc-ros">' + x.list.map(function (p) { return '<li><span class="dc-sal">' + esc(money(p.salary)) + '</span><div><b>' + esc(p.name) + '</b>' + tag(p, true) + '<small>' + esc(sexTxt(p)) + '</small></div></li>'; }).join('') + '</ul>'; };
+  var pickTeam = function () { return '<label class="dc-team">' + esc(t('myTeam')) + ' <select data-f="team"><option value="0">' + esc(t('choose')) + '</option>' + s.teams.map(function (x) { return '<option value="' + x.id + '"' + (x.id === V.team ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>'; };
+  var turnTxt = function (tm) { var n = K.turnIn(s, tm.id); return s.draft.status !== 'live' ? tm.name : n === 0 ? t('yourTurn') : n == null ? t('noMore') : t(small() ? 'inS' : 'inN', { n: n }); };
+  var myTurn = function (tm) { return s.draft.status === 'live' && !s.draft.reveal && K.turnIn(s, tm.id) === 0; };
+  /* My team in one line (phone), under the header. */
+  function myLine() {
+    var tm = K.one(s.teams, V.team); if (!tm) return '<div class="dc-me">' + pickTeam() + '</div>';
+    var x = sums(tm); return '<button type="button" class="dc-me' + (myTurn(tm) ? ' dc-hot' : '') + '" data-a="tab" data-v="mine">' + crest(tm, 'sm') + '<b>' + esc(turnTxt(tm)) + '</b><span>' + (x.room == null ? esc(money(x.pay.total)) : '<b' + (x.room < 0 ? ' class="dn-over"' : '') + '>' + esc(x.room < 0 ? t('overBy', { v: money(-x.room) }) : t('roomV', { v: money(x.room) })) + '</b>') + ' · ' + hfg(x.n) + '</span></button>';
   }
   function myTeam() {
-    var opts = '<label>' + esc(t('myTeam')) + ' <select data-f="team"><option value="0">' + esc(t('choose')) + '</option>' + s.teams.map(function (x) { return '<option value="' + x.id + '"' + (x.id === V.team ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>';
-    var tm = K.one(s.teams, V.team); if (!tm) return '<section class="dn-panel dn-my">' + opts + '</section>';
-    var r = K.roster(s, tm.id), pay = K.payroll(r), n = K.count(r), room = s.cap == null ? null : Math.round((s.cap - pay.total) * 100) / 100, turn = K.turnIn(s, tm.id), left = s.picks.filter(function (k) { return k.team_id === tm.id && !K.used(k); });
-    return '<section class="dn-panel dn-my"' + tc(tm) + '>' + opts + '<p class="dn-mt">' + crest(tm) + '<b>' + esc(tm.name) + '</b></p>' + (s.draft.status === 'live' ? '<p class="dn-turnin' + (turn === 0 ? ' dn-hot' : '') + '">' + esc(turn === 0 ? t('yourTurn') : turn == null ? t('noMore') : t('inN', { n: turn })) + '</p>' : '') +
-      '<p><b class="dn-payv' + (room != null && room < 0 ? ' dn-over' : '') + '">' + esc(money(pay.total)) + '</b> ' + (s.cap != null ? esc(t('cap', { c: money(s.cap) }) + ' · ' + (room < 0 ? t('overBy', { v: money(-room) }) : t('left', { v: money(room) }))) : esc(t('payroll'))) + (pay.missing ? ' · ' + esc(t('noSal', { n: pay.missing })) : '') + '</p><p class="dn-note">' + esc(ofRule(n, 'm') + ' ' + t('m') + ' · ' + ofRule(n, 'f') + ' ' + t('f') + ' · ' + goalies(n)) + '</p>' +
-      '<ol class="dn-lines">' + r.map(function (p) { return '<li><span><b>' + esc(p.name) + tag(p) + '</b><small>' + esc(kind(p)) + '</small></span><em>' + esc(money(p.salary)) + '</em></li>'; }).join('') + '</ol>' + (left.length ? '<h3>' + esc(t('mine')) + '</h3><p class="dn-note">' + left.map(function (k) { return esc(t('slot', { r: k.round, n: k.no })); }).join(' · ') + '</p>' : '') + '</section>';
+    var tm = K.one(s.teams, V.team); if (!tm) return '<div class="dc-pad">' + pickTeam() + '</div>';
+    var x = sums(tm), cur = K.current(s), cell = function (g) { return '<span' + (g !== 'g' && broken(x.n, g) ? ' class="dn-over"' : '') + '><b>' + esc(g === 'g' ? x.n.g : ofRule(x.n, g)) + '</b>' + esc(g === 'g' && x.n.g === 1 ? t('g1') : t(g)) + '</span>'; };
+    return (small() || s.draft.status !== 'live' ? '' : '<p class="dc-turn' + (myTurn(tm) ? ' dc-hot' : '') + '">' + esc(turnTxt(tm)) + '</p>') +
+      '<div class="dc-big"' + tc(tm) + '>' + crest(tm, 'lg') + '<div><h2>' + esc(tm.name) + '</h2>' + (s.cap ? '<i class="dc-bar" style="--p:' + Math.min(1, x.pay.total / s.cap) + '"></i>' : '') + '<p>' + esc(s.cap == null ? t('payroll') + ' ' + money(x.pay.total) : t('ofCap', { v: money(x.pay.total), c: money(s.cap) })) + (x.room == null ? '' : ' · <b' + (x.room < 0 ? ' class="dn-over"' : '') + '>' + esc(x.room < 0 ? t('overBy', { v: money(-x.room) }) : t('left', { v: money(x.room) })) + '</b>') + (x.pay.missing ? ' · ' + esc(t('noSal', { n: x.pay.missing })) : '') + '</p></div></div>' +
+      '<div class="dc-three">' + cell('m') + cell('f') + cell('g') + '</div><h2 class="dc-h">' + esc(t('myPlayers')) + '</h2>' + (x.list.length ? rosterRows(x) : '<p class="dn-note dc-pad">' + esc(t('noneYet')) + '</p>') +
+      (x.next.length ? '<h2 class="dc-h">' + esc(t('mine')) + '</h2><ul class="dc-chips">' + x.next.map(function (k) { var on = cur && k.id === cur.id; return '<li' + (on ? ' class="dc-now"' : '') + '>R' + k.round + ' · ' + k.no + (k.orig_team ? ' <small>' + esc(t('via', { t: K.team(s, k.orig_team).abb })) + '</small>' : '') + (on && !s.draft.reveal && s.draft.status === 'live' ? ' · ' + esc(t('now')) : '') + '</li>'; }).join('') + '</ul>' : '') + '<div class="dc-pad dc-ch">' + pickTeam() + '</div>';
   }
-  /* Every team at a glance (owner, 2026-12-25): what is committed, what is left under the cap, who is missing, the picks to come. */
-  function teamsTable() {
-    var cols = ['m', 'f', 'g'], num = function (label, html, cls) { return '<td class="num' + (cls || '') + '" data-l="' + esc(label) + '">' + html + '</td>'; };
-    var rule = cols.slice(0, 2).filter(function (g) { return s.rules[g] != null; }).map(function (g) { return s.rules[g] + ' ' + t(g).toLowerCase(); }).join(' + ');
-    return (s.cap != null || rule ? '<p class="dn-note">' + esc([s.cap != null ? t('capAll', { c: money(s.cap) }) : '', rule ? t('perTeam', { r: rule }) : ''].filter(Boolean).join(' ')) + '</p>' : '') +
-      '<table class="dn-tbl dn-teams"><thead><tr><th>' + esc(t('teams')) + '</th><th class="num">' + esc(t('payroll')) + '</th>' + (s.cap != null ? '<th class="num">' + esc(t('room')) + '</th>' : '') + cols.map(function (g) { return '<th class="num">' + esc(t(g)) + '</th>'; }).join('') + '<th>' + esc(t('toCome')) + '</th></tr></thead><tbody>' + s.teams.map(function (tm) {
-        var list = K.roster(s, tm.id), pay = K.payroll(list), n = K.count(list), room = s.cap == null ? null : Math.round((s.cap - pay.total) * 100) / 100, left = s.picks.filter(function (k) { return k.team_id === tm.id && !K.used(k); });
-        return '<tr' + tc(tm) + (tm.id === V.team ? ' class="dn-mine"' : '') + '><th scope="row"><span class="dn-tm">' + crest(tm, 'sm') + '<b>' + esc(tm.name) + '</b></span></th>' +
-          num(t('payroll'), '<b>' + esc(money(pay.total)) + '</b>' + (s.cap ? '<i class="dn-bar" style="--p:' + Math.min(1, pay.total / s.cap) + '"></i>' : '') + (pay.missing ? '<small>' + esc(t('noSal', { n: pay.missing })) + '</small>' : ''), ' dn-sal') +
-          (s.cap != null ? num(t('room'), esc(room < 0 ? t('overBy', { v: money(-room) }) : money(room)), room < 0 ? ' dn-over' : '') : '') + cols.map(function (g) { return num(t(g), esc(g === 'g' ? n.g : ofRule(n, g)), g !== 'g' && broken(n, g) ? ' dn-over' : ''); }).join('') +
-          '<td class="dn-next" data-l="' + esc(t('toCome')) + '">' + (left.length ? '<b>' + left.length + '</b> <span>' + left.map(function (k) { return 'R' + k.round + ' #' + k.no + (k.orig_team ? ' <small>(' + esc(t('via', { t: K.team(s, k.orig_team).abb })) + ')</small>' : ''); }).join(', ') + '</span>' : '—') + '</td></tr>';
-      }).join('') + '</tbody></table>';
+  /* Every team at a glance (owner, 2026-12-25): what is left under the cap, who is missing, its next pick; a tap shows its players and picks. */
+  function teamsView() {
+    return '<h2 class="dc-h">' + esc(t('teams')) + ' <small>' + esc([s.cap != null ? t('cap', { c: money(s.cap) }) : '', t('tapT')].filter(Boolean).join(' · ')) + '</small></h2><div class="dc-teams">' + s.teams.map(function (tm) {
+      var x = sums(tm);
+      return '<details data-team="' + tm.id + '"' + tc(tm) + (V.open[tm.id] ? ' open' : '') + '><summary>' + crest(tm) + '<div><b>' + esc(tm.name) + '</b><small>' + hfg(x.n) + (x.next[0] ? ' · ' + esc(t('nextP', { n: x.next[0].no })) : '') + '</small></div><p' + (x.room != null && x.room < 0 ? ' class="dn-over"' : '') + '><b>' + esc(money(x.room == null ? x.pay.total : Math.abs(x.room))) + '</b><small>' + esc(x.room == null ? t('mass') : x.room < 0 ? t('overS') : t('room')).toLowerCase() + '</small></p></summary>' +
+        rosterRows(x) + '<p class="dn-note dc-pad">' + esc(t('payroll') + ' : ' + money(x.pay.total)) + (x.next.length ? '<br>' + esc(t('toCome') + ' : ') + x.next.map(function (k) { return 'R' + k.round + '&nbsp;·&nbsp;' + k.no; }).join(', ') : '') + '</p></details>';
+    }).join('') + '</div>';
+  }
+  /* The turns to come and everything that happened, trades included. */
+  function feed(max) {
+    var up = K.upcoming(s), cap = small() ? 10 : 6, ev = K.events(s).slice(0, max);
+    return (up.length ? '<h2 class="dc-h">' + esc(t('next')) + '</h2><ol class="dc-chips dc-upc">' + up.slice(0, cap).map(function (k) { var tm = K.team(s, k.team_id); return '<li><i>' + k.no + '</i>' + crest(tm, 'sm') + esc(tm.name) + '</li>'; }).join('') + '</ol>' : '') +
+      '<h2 class="dc-h">' + esc(t('feedH')) + '</h2>' + (ev.length ? '<ol class="dc-ev">' + ev.map(function (e) {
+        if (e.trade) { var g = K.trade(s, e.trade), v = function (z) { return esc(give(z).join(', ') || t('nothing')); }; return '<li class="dn-ev-x"' + tc(g[0].team) + '>' + crest(g[0].team) + '<div><b>' + esc(t('xOf', { a: g[0].team.name, b: g[1].team.name })) + '</b><small>' + esc(g[0].team.name + ' ' + t('gives')) + ' ' + v(g[0]) + '<br>' + esc(g[1].team.name + ' ' + t('gives')) + ' ' + v(g[1]) + '</small></div>' + crest(g[1].team) + '</li>'; }
+        var tm = K.team(s, e.pick.team_id), p = K.player(s, e.pick.person_id); return '<li' + tc(tm) + '>' + crest(tm) + '<div><b>' + esc(p ? p.name : t('passed')) + '</b><small>' + esc(t('pick') + ' ' + e.pick.no + ' · ' + tm.name) + '</small></div>' + (p ? '<em>' + esc(money(p.salary)) + '</em>' : '') + '</li>';
+      }).join('') + '</ol>' : '<p class="dn-note dc-pad">' + esc(t('noneYet')) + '</p>');
   }
   function captain() {
-    var d = s.draft, cur = K.current(s), rev = K.pick(s, d.reveal), strip = '';
-    if (d.status === 'live' && (rev || cur)) {
-      var k = rev || cur, tm = K.team(s, k.team_id), p = rev && K.player(s, rev.person_id);
-      strip = '<section class="dn-strip"' + tc(tm) + '>' + crest(tm) + '<p><small>' + esc(t('round') + ' ' + k.round + ' · ' + t('pick') + ' ' + k.no + ' · ' + (p ? tm.name + ' ' + t('selects') : t('onClock'))) + '</small><b>' + esc(p ? p.name : tm.name) + '</b></p>' + (!p && d.pick_seconds ? '<span class="dn-clock" data-clock></span>' : '') + '</section>';
-    } else strip = '<section class="dn-strip"><p><b>' + esc(t(d.status === 'done' ? 'done' : d.status === 'live' ? 'allMade' : 'soon')) + '</b></p></section>';
-    if (flash) strip = '<section class="dn-strip dn-told" role="status"><p><small>' + esc(t('trade')) + '</small>' + K.trade(s, flash).map(function (x) { return '<b>' + esc(x.team.name + ' ' + t('gives') + ' : ' + (x.players.map(function (p) { return p.name; }).concat(x.slots.map(function (k) { return t('slot', { r: k.round, n: k.no }); })).join(', ') || t('nothing'))) + '</b>'; }).join('') + '</p></section>' + strip;
-    var tab = function (x, n) { return '<button type="button" data-a="tab" data-v="' + x + '" aria-pressed="' + (V.tab === x) + '">' + esc(t(x)) + (n ? ' <i>' + n + '</i>' : '') + '</button>'; };
-    var up = K.upcoming(s);
-    var body = V.tab === 'pool' ? poolView() : V.tab === 'teams' ? teamsTable() + rosters() : V.tab === 'trades' ? tradesHtml(99) || '<p class="dn-note">—</p>' : '<div class="dn-two">' + panel(t('last'), eventsHtml(9999)) + panel(t('next'), '<ol class="dn-lines">' + up.map(slotLi).join('') + '</ol>') + '</div>';
-    return '<header class="dn-top">' + logo() + '<div class="dn-ttl"><b>' + esc(t('draft')) + '</b><span>' + esc(s.league.name + ' · ' + s.season.name + ' · ' + t('captain')) + '</span></div>' + tools() + '</header><div class="dn-cap">' + strip + '<div class="dn-capgrid"><div class="dn-capmain"><nav class="dn-tabs">' + tab('pool', K.pool(s).length) + tab('teams') + tab('picks', K.events(s).length) + tab('trades', s.trades.length) + '</nav>' + body + '</div><aside>' + myTeam() + '</aside></div></div>';
+    var d = s.draft, cur = K.current(s), rev = K.pick(s, d.reveal), live = d.status === 'live', k = live && (rev || cur), tm = k && K.team(s, k.team_id), p = rev && K.player(s, rev.person_id), kick = k && t('slot', { r: k.round, n: k.no });
+    var top = '<div class="dc-l1">' + (tm ? crest(tm, 'lg') : logo()) + '<p><small>' + esc(!k ? s.league.name + ' · ' + s.season.name : p ? kick + ' · ' + tm.name + ' ' + t('selects') : t('onClock') + ' · ' + kick) + '</small><b>' + esc(!k ? t(d.status === 'done' ? 'done' : live ? 'allMade' : small() ? 'soonS' : 'soon') : p ? p.name : tm.name) + '</b></p>' + (k && !p && d.pick_seconds ? '<span class="dn-clock" data-clock></span>' : '') + (small() ? '' : tools()) + night() + '</div>';
+    var told = !flash ? '' : '<div class="dn-told" role="status"><b>' + esc(t('trade')) + '</b>' + K.trade(s, flash).map(function (x) { return '<span>' + esc(x.team.name + ' ' + t('gives') + ' : ' + (give(x).join(', ') || t('nothing'))) + '</span>'; }).join('') + '</div>';
+    if (!small()) return '<header class="dc-top">' + top + '</header>' + told + '<div class="dc-cols"><section class="dc-box dc-my" data-scr="mine">' + myTeam() + '</section><section class="dc-box" data-scr="pool">' + poolView() + '</section><section class="dc-box" data-scr="teams">' + teamsView() + feed(9999) + '</section></div>';
+    var TABS = [['pool', '☰', 'pool'], ['mine', '★', 'myTeam'], ['teams', '▦', 'teams'], ['picks', '⇄', 'follow']];
+    return '<header class="dc-top">' + top + myLine() + '</header>' + told + '<div class="dc-body">' + (V.tab === 'mine' ? myTeam() + tools() : V.tab === 'teams' ? teamsView() : V.tab === 'picks' ? feed(9999) : poolView()) + '</div>' +
+      '<nav class="dc-tabs">' + TABS.map(function (x) { return '<button type="button" data-a="tab" data-v="' + x[0] + '" aria-pressed="' + (V.tab === x[0]) + '"><i aria-hidden="true">' + x[1] + '</i>' + esc(t(x[2])) + '</button>'; }).join('') + '</nav>';
   }
 
   /* ---------- drawing and data ---------- */
@@ -177,12 +211,61 @@
     if (bad || !s) { main.className = 'dn'; main.innerHTML = '<p class="dn-msg">' + esc(t(bad ? 'bad' : 'loading')) + '</p>'; return; }
     document.title = t('draft') + ' | ' + s.league.name;
     var f = document.activeElement, fk = f && main.contains(f) && f.getAttribute('data-f'), at = fk && f.tagName === 'INPUT' && f.type !== 'checkbox' ? f.selectionStart : null, hk = (main.querySelector('.dn-hero') || document.body).getAttribute('data-k');
-    main.className = 'dn dn-' + s.view + ' dn-st-' + s.draft.status + (splashOn() ? ' dn-art' : '');
+    main.className = 'dn dn-' + s.view + ' dn-st-' + s.draft.status + (moves() ? ' dn-move' : '');
     if (s.art && s.art.bg) main.style.setProperty('--art', 'url(' + L.logoSrc(s.art.bg) + ')'); else main.style.removeProperty('--art');
-    main.innerHTML = (s.view === 'captain' ? captain() : screen()) + (off ? '<p class="dn-off" role="alert">' + esc(t('offline')) + '</p>' : '');
-    var h = main.querySelector('.dn-hero'); if (h && h.getAttribute('data-k') !== hk) h.classList.add('dn-in');   // a new moment comes in with a movement; a refresh of the same one does not
+    var at2 = {}; [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { at2[n.getAttribute('data-scr')] = n.scrollTop; });   // each column keeps its place
+    var page = (s.view === 'captain' ? captain() : screen()) + (off ? '<p class="dn-off" role="alert">' + esc(t('offline')) + '</p>' : ''), was = moves() && main.querySelector('.dn-scene') ? places() : null;
+    if (s.view === 'captain') main.innerHTML = page; else put(page);
+    [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { n.scrollTop = at2[n.getAttribute('data-scr')] || 0; });
+    var h = main.querySelector('.dn-hero'); if (was) slide(was); if (moves() && h && h.getAttribute('data-k') !== hk) enter(h, was || {});   // a new moment comes in with a movement; a refresh of the same one does not
     if (fk) { var n = main.querySelector('[data-f="' + fk + '"]'); if (n) { n.focus(); if (at != null && n.setSelectionRange) n.setSelectionRange(at, at); } }
     tick();
+  }
+  /* ---------- the movements of the big screen (owner, 2026-12-27) ----------
+   * Short, and only when something changes. Nothing depends on them: with no animation the page is the same. They play even when the
+   * computer asks for less motion (Windows with its effects off, as on many projector laptops): it is a show; the button ✦ stops them. */
+  var EASE = 'cubic-bezier(.2, .8, .2, 1)', BACK = 'cubic-bezier(.3, 1.35, .5, 1)';
+  var moves = function () { return !!s && s.view === 'screen' && !small() && !!main.animate && store('ldhml-draft-still') !== '1'; };
+  var play = function (el, from, ms, delay, ease) { return el && el.animate(from, { duration: ms, delay: delay || 0, easing: ease || EASE, fill: 'backwards' }); };
+  /* Only the parts that changed are replaced, so the others keep their pictures and their movement. */
+  function put(html) {
+    var box = document.createElement('div'); box.innerHTML = html;
+    var a = main.querySelector('.dn-scene'), b = box.querySelector('.dn-scene'), src = function (x) { return [].map.call(x.children, function (n) { return n.outerHTML; }); }, next = b && src(b), same = a && b && a.className === b.className && a.children.length === b.children.length && main.children.length === box.children.length;
+    if (!same) { main.innerHTML = ''; while (box.firstChild) main.appendChild(box.firstChild); }
+    else [].slice.call(b.children).forEach(function (n, i) { if (a.src[i] !== next[i]) a.replaceChild(n, a.children[i]); });
+    if (same) main.replaceChild(box.querySelector('.dn-tools'), main.querySelector('.dn-tools')); else a = main.querySelector('.dn-scene');
+    if (a && next) a.src = next;
+  }
+  function places() { var o = {}; [].forEach.call(main.querySelectorAll('[data-m]'), function (n) { o[n.getAttribute('data-m')] = { r: n.getBoundingClientRect(), n: n }; }); [].forEach.call(main.querySelectorAll('[data-v]'), function (n) { o['v' + n.getAttribute('data-v')] = n.textContent; }); return o; }
+  function slide(was) {
+    var fresh = 0;
+    [].forEach.call(main.querySelectorAll('[data-m]'), function (n) {
+      var k = n.getAttribute('data-m'), o = was[k], r = n.getBoundingClientRect(); if (!r.width) return;
+      if (!o) { if (k !== 'mega') play(n, [{ opacity: 0, transform: k[0] === 'u' ? 'translateX(60%)' : k[0] === 't' ? 'translateY(40%) scale(.6)' : 'translateX(-30%)' }, { opacity: 1, transform: 'none' }], 600, 150 + 60 * fresh++); return; }
+      var dx = o.r.left - r.left, dy = o.r.top - r.top, z = o.r.width / r.width; if (Math.abs(dx) + Math.abs(dy) < 2 || !o.r.width) return;
+      n.animate([{ transformOrigin: '0 0', transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + z + ')' }, { transformOrigin: '0 0', transform: 'none' }], { duration: k === 'mega' || k[0] === 't' ? 1100 : 700, easing: EASE });
+    });
+    [].forEach.call(main.querySelectorAll('[data-v]'), function (n) { var o = was['v' + n.getAttribute('data-v')]; if (o && o !== n.textContent) play(n, [{ backgroundColor: 'rgba(255, 154, 61, .75)' }, { backgroundColor: 'rgba(255, 154, 61, 0)' }], 2200, 500, 'ease-out'); });   // its players or its payroll changed
+  }
+  /* The tile of the next team flies from the row into the diamond. */
+  function fly(was, hero) {
+    var cur = K.current(s), o = cur && !s.draft.reveal && was['u' + cur.id], to = hero.querySelector('.dn-dia .crest'), img = o && o.n.querySelector('.crest'); if (!img || !to || !o.r.width) return false;
+    var g = img.cloneNode(true), b = to.getBoundingClientRect(), w = b.width; g.className += ' dn-ghost'; g.style.width = w + 'px'; g.style.height = b.height + 'px'; g.style.left = b.left + 'px'; g.style.top = b.top + 'px'; document.body.appendChild(g);
+    var z = Math.max(.12, o.r.height / b.height), dx = o.r.left + o.r.height / 2 - b.left - w / 2, dy = o.r.top + o.r.height / 2 - b.top - b.height / 2, end = function () { g.remove(); };
+    var x = g.animate([{ transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + z + ')' }, { transform: 'translate(' + dx * .35 + 'px, ' + dy * .3 + 'px) scale(' + (z + .55) / 1.6 + ')', offset: .5 }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.5, 0, .2, 1)' }); x.onfinish = end; x.oncancel = end; setTimeout(end, 1500);
+    play(to, [{ opacity: 0 }, { opacity: 0, offset: .97 }, { opacity: 1 }], 750, 0, 'linear');
+    return true;
+  }
+  function enter(h, was) {
+    var q = function (x) { return h.querySelector(x); }, all = function (x) { return [].slice.call(h.querySelectorAll(x)); }, C = 'translate(-50%, -50%)', trade = h.classList.contains('dn-is-trade'), flown = !trade && fly(was, h), t0 = flown ? 500 : 250;
+    all('.dn-dia').forEach(function (n, i) { play(n, trade ? [{ opacity: 0, transform: 'translateX(' + (i ? 60 : -60) + '%)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], trade ? 800 : 500, 0, trade ? EASE : BACK); });
+    if (!flown) all('.dn-dia .crest').forEach(function (n) { play(n, [{ opacity: 0, transform: C + ' scale(.3) rotate(-10deg)' }, { opacity: 1, transform: C }], 700, trade ? 350 : 150, BACK); });
+    play(q('.dn-x'), [{ opacity: 0, transform: 'rotate(-180deg) scale(.2)' }, { opacity: 1, transform: 'none' }], 700, 500, BACK);
+    play(q('.dn-band'), [{ clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0 0 0)' }], 550, t0);
+    play(q('.dn-k'), [{ opacity: 0, transform: 'translateY(60%)' }, { opacity: 1, transform: 'none' }], 450, t0 + 250);
+    play(q('.dn-name small'), [{ opacity: 0, transform: 'translateX(-25%) skewX(10deg)' }, { opacity: 1, transform: 'none' }], 600, t0 + 400);
+    play(q('.dn-name strong'), [{ opacity: 0, transform: 'translateX(18%) skewX(-14deg)' }, { opacity: 1, transform: 'none' }], 700, t0 + (h.classList.contains('dn-is-pick') ? 700 : 350));
+    all('.dn-tiles span, .dn-mini span, .dn-clock, .dn-have li, .dn-kind, .dn-give li').forEach(function (n, i) { play(n, [{ opacity: 0, transform: 'translateY(50%)' }, { opacity: 1, transform: 'none' }], 450, t0 + (h.classList.contains('dn-is-pick') ? 1150 : 650) + 60 * i); });
   }
   function tick() {
     var n = main.querySelector('[data-clock]'); if (!n || !s) return;
@@ -231,7 +314,10 @@
     var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
     if (a === 'lang') { lang = lang === 'fr' ? 'en' : 'fr'; store('ldhml-lang', lang); draw(); }
     else if (a === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); lock(); }
-    else if (a === 'tab') { V.tab = v; draw(); }
+    else if (a === 'tab') { V.tab = v; draw(); window.scrollTo(0, 0); }
+    else if (a === 'still') { store('ldhml-draft-still', moves() ? '1' : '0'); draw(); }
+    else if (a === 'more') { V.more = !V.more; draw(); }
+    else if (a === 'sort') { V.sort = v; draw(); }
     else if (a === 'grp') { V.grp = v; draw(); }
     else if (a === 'reset') { V.q = V.grp = V.min = V.max = ''; V.taken = false; draw(); }
   });
@@ -241,6 +327,7 @@
     V[k] = x.type === 'checkbox' ? x.checked : x.value;
     var box = main.querySelector('[data-pool]'); if (box) box.innerHTML = poolRows();
   };
+  main.addEventListener('toggle', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-team'); if (id) V.open[id] = e.target.open; }, true);
   main.addEventListener('input', field); main.addEventListener('change', field);
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
   document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.remove(); }, true);
