@@ -875,7 +875,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   /* ---------- The draft (admin/draft.js) and the import of a player list (admin/import.js), each a module mounted in the page ---------- */
   var draftCtx = function () {
     var l = leagueOf(S.league);
-    return { lang: lang, api: api, err: errMsg, season: curSeason(), seasons: S.seasons, league: l, captainUrl: S.urls.captain || '', importHref: hrefL(l.slug, 'import'), teamsHref: hrefL(l.slug, 'teams'), rulesHref: hrefL(l.slug, 'setup'),
+    return { lang: lang, api: api, err: errMsg, season: curSeason(), seasons: S.seasons, league: l, draftUrl: S.urls.draft || '', importHref: hrefL(l.slug, 'import'), teamsHref: hrefL(l.slug, 'teams'), rulesHref: hrefL(l.slug, 'setup'),
       draftHref: isDraft(l) ? hrefL(l.slug, 'draft') : '', backHref: hrefL(l.slug, isDraft(l) ? 'draft' : 'teams'), openModal: openModal, onSeason: function (id) { S.seasonId = id; S.msg = null; refresh(); } };
   };
   function viewDraft() { return curSeason() && leagueOf(S.league) ? '<div id="ta-draft"></div>' : '<h1 class="ph">' + t('tabDraft') + '</h1><p class="note">' + t('noSeason') + '</p><p><button type="button" class="ta-btn ta-btn-sm" data-act="season-new">+ ' + t('newSeason') + '</button></p>'; }
@@ -912,7 +912,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   }
   function auditTable(list, short) {
     return '<div class="tbl-wrap"><table class="tbl' + (short ? ' wk-t' : '') + '"><thead><tr><th>' + t('when') + '</th><th>' + t('who') + '</th><th>' + t('what') + '</th>' + (short ? '' : '<th>' + t('target') + '</th><th>' + t('detail') + '</th>') + '</tr></thead><tbody>' + list.map(function (a) {
-      return '<tr><td>' + esc(fmt(a.at)) + '</td><td>' + esc(a.actor_name || (a.actor_kind === 'system' ? t('system') : a.actor_kind + ':' + a.actor_id)) + '</td><td><code>' + esc(a.action) + '</code></td>' + (short ? '' : '<td>' + esc(a.target || '') + '</td><td class="ta-detail">' + esc(a.detail || '') + '</td>') + '</tr>'; }).join('') + '</tbody></table></div>';
+      return '<tr><td>' + esc(fmt(a.at)) + '</td><td>' + esc(a.actor_name || (a.actor_kind === 'system' ? t('system') : a.actor_kind + (a.actor_id ? ':' + a.actor_id : ''))) + '</td><td><code>' + esc(a.action) + '</code></td>' + (short ? '' : '<td>' + esc(a.target || '') + '</td><td class="ta-detail">' + esc(a.detail || '') + '</td>') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function viewAudit() { return '<h1 class="ph">' + t('audit') + '</h1><p class="lede">' + t('auditNote') + '</p>' + auditTable(S.audit); }
 

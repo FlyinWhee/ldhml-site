@@ -1,7 +1,9 @@
 // The draft night (owner, 2026-12-25). Read docs/draft.md first.
 //   admin   /api/admin/drafts...        set up (order, clock, links), then run it: pick, next, undo, pass, trade (slots, players)
 //                                       and correct anything at any time: fix, slot, slot-add, round-add, place, leave, reset
-//   public  /api/public/draft?k=<key>   read only, by a private link: the big screen, or the captains' view (with the salaries)
+//   public  /api/public/draft?k=<key>   the big screen, or the captains' view; ?league=<slug>: the big screen of a published draft
+//           /api/public/drafts          the published drafts (draft.ldhml.com, and the league pages of ldhml.com)
+//           /api/public/draft/code      4 digits -> the key of the captains' view;  /submit: a captain sends (or takes back) their pick
 // A pick writes the roster at once. The pool = the league's sign-ups with no team. Light for the admins: over the cap or out of
 // time is shown, never refused. Every change answers with the whole new state, and raises "rev".
 import { json, fail, readJson, now } from './http.js';
@@ -14,6 +16,10 @@ import { dropInscription, ensureInscriptions } from './payments.js';
 
 const MAX_SLOTS = 600;
 const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, '-').replace(/\//g, '_');
+/** A 4-digit code that no other draft has. */
+async function newCode(DB) {
+  for (;;) { const c = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); if (!await DB.prepare('SELECT 1 FROM drafts WHERE code = ?').bind(c).first()) return c; }
+}
 
 /** The people of the stats site with their season lines (dist-tools/data/people.json, from the build): site_id -> row. */
 const statsCache = new WeakMap();
@@ -34,7 +40,7 @@ function lineOf(p, slug, pos) {
 
 /** Everything a draft page needs. salary: false leaves the salary of each player and the cap out of the answer. What a team costs
  * so far (teams[].pay) is always there: the big screen shows it (owner, 2026-12-25). */
-async function stateOf(env, url, data, d0, { salary = true, got = {} } = {}) {
+async function stateOf(env, url, data, d0, { salary = true, got = {}, who = 'admin', team = 0 } = {}) {
   // One trip to the database for everything (2026-12-27: one question at a time took 1 to 3 seconds). d0 may be old: the row is read again.
   const DB = env.DB, sid = d0.season_id, slug = d0.league, base = { slug, name: slug, short: slug, theme: 'default', section: 'draft' }, sec = (data.leagues.find((l) => l.slug === slug) || base).section;
   const [lg0, st, all] = await Promise.all([leagueIn(env, data, sid, slug), statsPeople(env, url), DB.batch([
@@ -65,8 +71,11 @@ async function stateOf(env, url, data, d0, { salary = true, got = {} } = {}) {
   const known = new Set(players.map((p) => p.id)), gone = picks.filter((k) => k.person_id && !known.has(k.person_id)).map((k) => k.person_id);
   for (const id of gone) { const p = await DB.prepare('SELECT id, name, sex FROM people WHERE id = ?').bind(id).first(); if (p) players.push({ ...p, pos: 's', team_id: null, left: true, last: null }); }
   const cur = picks.find((k) => !k.person_id && !k.passed_at);
+  // the pick a captain sent: for the admins and that team only, never for the big screen
+  const sent = d.status === 'live' && d.sub_person && cur && !d.reveal_pick && cur.id === d.sub_pick && cur.team_id === d.sub_team && players.some((p) => p.id === d.sub_person && !p.team_id && !p.left) ? { pick: cur.id, team_id: cur.team_id, person_id: d.sub_person, at: d.sub_at } : null;
+  const extra = who === 'screen' ? {} : { picks_on: !!d.captain_picks, sub: who === 'admin' || (sent && sent.team_id === team) ? sent : null, ...(who === 'admin' ? { public: !!d.public } : {}) };
   return {
-    draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at, hold: !d.announce_at } : null, current: cur ? cur.id : null },
+    draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at, hold: !d.announce_at } : null, current: cur ? cur.id : null, ...extra },
     art: { logo: draft_logo, bg: draft_bg }, now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
     league: { slug: lg.slug, name: lg.name, short: lg.short, theme: lg.theme, logo: lg.logo }, teams, players,
     picks: picks.map((k) => ({ id: k.id, no: k.no, round: k.round, team_id: k.team_id, orig_team: k.orig_team, person_id: k.person_id, passed: !!k.passed_at, at: k.picked_at || k.passed_at || null })),
@@ -74,16 +83,61 @@ async function stateOf(env, url, data, d0, { salary = true, got = {} } = {}) {
   };
 }
 
-/** GET /api/public/draft?k=<key>[&rev=<n>]: the big screen or the captains' view. Nothing new since rev: a short answer. */
+const KEY = /^[A-Za-z0-9_-]{24}$/;
+/** GET /api/public/drafts: the drafts an admin has published, one per league (the newest). No key and no code. */
+export async function publicDrafts(env, seasonData) {
+  const { results } = await env.DB.prepare(`SELECT d.league, d.season_id, d.status, s.name AS season FROM drafts d JOIN seasons s ON s.id = d.season_id
+    WHERE d.public = 1 AND s.status <> 'archived' AND d.id = (SELECT MAX(x.id) FROM drafts x JOIN seasons y ON y.id = x.season_id WHERE x.league = d.league AND x.public = 1 AND y.status <> 'archived') ORDER BY d.id`).all();
+  const data = results.length ? await seasonData() : null, art = await env.DB.prepare("SELECT draft_logo AS logo, draft_bg AS bg FROM seasons WHERE draft_logo IS NOT NULL AND status <> 'archived' ORDER BY id DESC LIMIT 1").first();
+  return json({ art: art || null, drafts: await Promise.all(results.map(async (d) => { const l = data && await leagueIn(env, data, d.season_id, d.league); return { league: d.league, name: l ? l.name : d.league, logo: l ? l.logo : null, season: d.season, status: d.status }; })) }, 200, { 'Access-Control-Allow-Origin': '*' });
+}
+/** POST /api/public/draft/code { code }: opens the captains' view of one draft. No limit on the tries, on purpose (docs/decisions.md). */
+export async function draftCode(req, env) {
+  const b = await readJson(req) || {}, code = String(b.code || '').replace(/\D/g, '');
+  const d = /^\d{4}$/.test(code) && await env.DB.prepare("SELECT d.captain_key AS key FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.code = ? AND s.status <> 'archived'").bind(code).first();
+  return d ? json({ key: d.key }) : fail(404, 'draft_code');
+}
+/** What takes a sent pick back. The clock goes on where it was, when the pick had stopped it. */
+const unsend = (d) => {
+  const run = d.sub_ran && d.pick_seconds && !d.clock_at && !d.reveal_pick && !(d.announce_trade && !d.announce_at);
+  return ['sub_person = NULL, sub_ran = 0' + (run ? ', clock_at = ?, clock_left = NULL' : ''), run ? [now() - (d.pick_seconds - (d.clock_left ?? d.pick_seconds))] : []];
+};
+/** POST /api/public/draft/submit { k, team_id, pick_id, person_id }: a captain sends the pick of the team on the clock, changes it, or takes it
+ * back (person_id null). Nothing is picked: an admin presents it. The clock stops while it waits (owner, 2026-12-27). */
+export async function submitPick(req, env) {
+  const DB = env.DB, b = await readJson(req) || {}, k = String(b.k || ''), pid = b.person_id == null ? null : Number(b.person_id) || 0;
+  const d = KEY.test(k) && await DB.prepare('SELECT d.*, s.status AS season FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.captain_key = ?').bind(k).first();
+  if (!d) return fail(404, 'draft');
+  if (!d.captain_picks || d.season === 'archived') return fail(409, 'sub_off');
+  const cur = d.status === 'live' && !d.reveal_pick && await DB.prepare('SELECT id, no, team_id FROM draft_picks WHERE draft_id = ? AND person_id IS NULL AND passed_at IS NULL ORDER BY no, id LIMIT 1').bind(d.id).first();
+  if (!cur || cur.id !== Number(b.pick_id) || cur.team_id !== Number(b.team_id)) return fail(409, 'sub_turn');
+  const had = d.sub_person && d.sub_pick === cur.id && d.sub_team === cur.team_id;
+  let set, v;
+  if (pid === null) { if (!had) return json({ ok: true }); [set, v] = unsend(d); }
+  else {
+    if (!await DB.prepare(`SELECT 1 FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = ?3
+      AND NOT EXISTS (SELECT 1 FROM rosters r WHERE r.season_id = ?1 AND r.league = ?2 AND r.person_id = ?3 AND r.removed_at IS NULL)`).bind(d.season_id, d.league, pid).first()) return fail(409, 'sub_taken');
+    set = 'sub_pick = ?, sub_team = ?, sub_person = ?, sub_at = ?, sub_ran = ?' + (d.clock_at ? ', clock_left = ?, clock_at = NULL' : '');
+    v = [cur.id, cur.team_id, pid, now(), d.clock_at || (had && d.sub_ran) ? 1 : 0, ...(d.clock_at ? [Math.max(0, d.pick_seconds - (now() - d.clock_at))] : [])];
+  }
+  // only when nothing changed since we read it (an admin may have gone on)
+  const r = await DB.prepare(`UPDATE drafts SET rev = rev + 1, ${set} WHERE id = ? AND rev = ?`).bind(...v, d.id, d.rev).run();
+  if (!r.meta.changes) return fail(409, 'sub_turn');
+  await DB.prepare("INSERT INTO audit (at, actor_kind, action, target, detail) VALUES (?, 'captain', ?, ?, ?)").bind(now(), pid === null ? 'draft.unsubmit' : 'draft.submit', 'draft:' + d.id, JSON.stringify({ no: cur.no, team: cur.team_id, person: pid })).run();
+  return json({ ok: true });
+}
+
+/** GET /api/public/draft?k=<key>[&t=<team>][&rev=<n>], or ?league=<slug>: the big screen or the captains' view. Nothing new since rev: a short answer. */
 export async function publicDraft(env, url, seasonData) {
-  const k = String(url.searchParams.get('k') || ''), DB = env.DB;
-  if (!/^[A-Za-z0-9_-]{24}$/.test(k)) return fail(404, 'draft');
-  const d = await DB.prepare('SELECT * FROM drafts WHERE screen_key = ? OR captain_key = ?').bind(k, k).first();
+  const k = String(url.searchParams.get('k') || ''), lg = String(url.searchParams.get('league') || ''), DB = env.DB;
+  if (!lg && !KEY.test(k)) return fail(404, 'draft');
+  const d = lg ? await DB.prepare("SELECT d.* FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.league = ? AND d.public = 1 AND s.status <> 'archived' ORDER BY d.id DESC LIMIT 1").bind(lg).first()
+    : await DB.prepare('SELECT * FROM drafts WHERE screen_key = ? OR captain_key = ?').bind(k, k).first();
   if (!d) return fail(404, 'draft');
   if (url.searchParams.get('rev') === String(d.rev)) return json({ same: true, now: now() });
-  const captain = d.captain_key === k, data = await seasonData();
+  const captain = !lg && d.captain_key === k, data = await seasonData();
   if (!data) return fail(500, 'server');
-  return json({ view: captain ? 'captain' : 'screen', ...(await stateOf(env, url, data, d, { salary: captain || !!d.show_salary })) });
+  return json({ view: captain ? 'captain' : 'screen', ...(await stateOf(env, url, data, d, { salary: captain || !!d.show_salary, who: captain ? 'captain' : 'screen', team: Number(url.searchParams.get('t')) || 0 })) });
 }
 
 /** A player taken off a team (Équipes page) while the draft runs: their slot opens again. Called by roster-api.js. */
@@ -105,7 +159,8 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   const leagueOf = (slug) => data.leagues.find((l) => l.slug === slug && l.section === 'draft');
   const draft = (id) => DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(id).first();
   let row = null;   // the draft of this request
-  const answer = async (id) => { const got = {}, state = await stateOf(env, url, data, row || await draft(id), { got }); return json({ ok: true, state, keys: { screen: got.row.screen_key, captain: got.row.captain_key } }); };
+  const keysOf = (d) => ({ screen: d.screen_key, captain: d.captain_key, code: d.code });
+  const answer = async (id) => { const got = {}, state = await stateOf(env, url, data, row || await draft(id), { got }); return json({ ok: true, state, keys: keysOf(got.row) }); };
 
   // The teams of another season, to start a new one (names, codes, logos; the NBHPA link is per season, so it stays empty).
   if (m === 'POST' && path === '/teams/copy') {
@@ -124,14 +179,14 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
       return json({ state: null, other: o || null });
     }
     if (url.searchParams.get('rev') === String(d.rev)) return json({ same: true });
-    return json({ state: await stateOf(env, url, data, d), keys: { screen: d.screen_key, captain: d.captain_key } });
+    return json({ state: await stateOf(env, url, data, d), keys: keysOf(d) });
   }
   if (m === 'POST' && path === '/drafts') {
     const b = await readJson(req) || {}, sid = Number(b.season_id) || 0;
     if (!leagueOf(b.league) || !await DB.prepare('SELECT 1 FROM seasons WHERE id = ?').bind(sid).first()) return fail(400, 'draft');
     if (await isArchived(DB, sid)) return fail(409, 'season_archived');
-    const r = await DB.prepare('INSERT OR IGNORE INTO drafts (season_id, league, pick_seconds, screen_key, captain_key, created_at, created_by) VALUES (?, ?, NULL, ?, ?, ?, ?)')
-      .bind(sid, b.league, newKey(), newKey(), now(), admin.id).run();
+    const r = await DB.prepare('INSERT OR IGNORE INTO drafts (season_id, league, pick_seconds, show_salary, screen_key, captain_key, code, created_at, created_by) VALUES (?, ?, NULL, 1, ?, ?, ?, ?, ?)')
+      .bind(sid, b.league, newKey(), newKey(), await newCode(DB), now(), admin.id).run();
     const id = await DB.prepare('SELECT id FROM drafts WHERE season_id = ? AND league = ?').bind(sid, b.league).first('id');
     if (r.meta.changes) await audit('draft.create', 'draft:' + id, { season: sid, league: b.league });
     return answer(id);
@@ -155,16 +210,20 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   const CLOCK = 'reveal_pick = NULL, clock_at = ?, clock_left = NULL, ' + UNHOLD;   // the team on the clock, with a full clock
   const left = () => (d.clock_at ? Math.max(0, d.pick_seconds - (now() - d.clock_at)) : d.clock_left);   // seconds left; null: a full clock that has not started
 
+  const waiting = !!(d.sub_person && current && d.sub_pick === current.id && d.sub_team === current.team_id);   // a captain's pick waits for an admin
+
   // Once the draft has started, its order is locked (owner, 2026-12-26): only a trade changes who has a pick. Another round only
   // when every pick is made and players are left. "Retour à la préparation" (no pick made yet) and "Recommencer à zéro" open the order again.
   if (d.status !== 'setup' && (['order', 'slot', 'slot-add', 'slot-del'].includes(act) || (act === 'round-add' && (d.status === 'done' || current)))) return fail(409, 'draft_locked');
 
   if (act === 'options') {
-    const sec = b.pick_seconds === null || b.pick_seconds === '' ? null : Number(b.pick_seconds);
+    // only what is sent changes
+    const flag = (k) => (k in b ? (b[k] ? 1 : 0) : d[k]), f = [flag('show_salary'), flag('captain_picks'), flag('public')];
+    const sec = !('pick_seconds' in b) ? d.pick_seconds : b.pick_seconds === null || b.pick_seconds === '' ? null : Number(b.pick_seconds);
     if (sec !== null && !(Number.isInteger(sec) && sec >= 10 && sec <= 3600)) return fail(400, 'draft_clock');
     const on = sec && !d.pick_seconds && d.status === 'live' && !d.reveal_pick && !held;   // a clock switched on during the draft: the team on the clock gets a full one
-    await bump('pick_seconds = ?, show_salary = ?' + (on ? ', clock_at = ?, clock_left = NULL' : ''), sec, b.show_salary ? 1 : 0, ...(on ? [now()] : [])).run();
-    await audit('draft.options', 'draft:' + id, { pick_seconds: sec, show_salary: !!b.show_salary });
+    await bump('pick_seconds = ?, show_salary = ?, captain_picks = ?, public = ?' + (on ? ', clock_at = ?, clock_left = NULL' : ''), sec, ...f, ...(on ? [now()] : [])).run();
+    await audit('draft.options', 'draft:' + id, { pick_seconds: sec, show_salary: !!f[0], captain_picks: !!f[1], public: !!f[2] });
     return answer(id);
   }
   // The logo and the background of the draft night: one pair per season, for all its drafts (owner, 2026-12-27).
@@ -198,13 +257,13 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     if (!['setup', 'live', 'done'].includes(b.status)) return fail(400, 'draft');
     if (b.status === 'live' && !picks.length) return fail(409, 'draft_no_order');
     if (b.status === 'setup' && picks.some(used)) return fail(409, 'draft_started');
-    await bump('status = ?, ' + CLOCK, b.status, b.status === 'live' ? now() : null).run();
+    await bump('status = ?, sub_person = NULL, ' + CLOCK, b.status, b.status === 'live' ? now() : null).run();
     await audit('draft.' + b.status, 'draft:' + id);
     return answer(id);
   }
-  if (act === 'keys') {   // new private links: the old ones stop working
-    await bump('screen_key = ?, captain_key = ?', newKey(), newKey()).run();
-    await audit('draft.keys', 'draft:' + id);
+  if (act === 'code') {   // a new code for the captains: who came in with the old one needs the new one. The big screens go on.
+    await bump('code = ?, captain_key = ?', await newCode(DB), newKey()).run();
+    await audit('draft.code', 'draft:' + id);
     return answer(id);
   }
   if (act === 'delete') {
@@ -333,7 +392,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
       DB.prepare(`UPDATE rosters SET team_id = j.value ->> 't' FROM json_each(?) j WHERE rosters.season_id = ? AND rosters.league = ? AND rosters.removed_at IS NULL AND rosters.person_id = j.value ->> 'p'`).bind(JSON.stringify([...home].map(([p, t]) => ({ p, t }))), d.season_id, d.league),
       DB.prepare('UPDATE draft_picks SET person_id = NULL, roster_id = NULL, picked_at = NULL, picked_by = NULL, passed_at = NULL, team_id = COALESCE(orig_team, team_id), orig_team = NULL WHERE draft_id = ?').bind(id),
       DB.prepare('DELETE FROM draft_trades WHERE draft_id = ?').bind(id),
-      bump("status = 'setup', reveal_pick = NULL, clock_at = NULL, clock_left = NULL, announce_trade = NULL, announce_at = NULL")]);
+      bump("status = 'setup', reveal_pick = NULL, clock_at = NULL, clock_left = NULL, announce_trade = NULL, announce_at = NULL, sub_person = NULL")]);
     await audit('draft.reset', 'draft:' + id, { picks: picked.size });
     return answer(id);
   }
@@ -387,7 +446,8 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   if (act === 'continue') {
     if (!held) return answer(id);
     const go = d.pick_seconds && !d.reveal_pick && current, was = left();
-    await (go ? bump('announce_trade = NULL, clock_at = ?, clock_left = NULL', now() - (b.clock === 'full' || was === null ? 0 : d.pick_seconds - was)) : bump('announce_trade = NULL')).run();
+    if (go && waiting) await bump('announce_trade = NULL, clock_left = ?, sub_ran = 1', b.clock === 'full' ? null : was).run();   // a pick waits: the clock stays stopped
+    else await (go ? bump('announce_trade = NULL, clock_at = ?, clock_left = NULL', now() - (b.clock === 'full' || was === null ? 0 : d.pick_seconds - was)) : bump('announce_trade = NULL')).run();
     return answer(id);
   }
   if (act === 'announce') {   // show a trade again on the draft pages, for a while; the clock does not change
@@ -414,7 +474,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
           SELECT ?, ?, team_id, person_id, ?, ?, ? FROM draft_picks WHERE id = ? AND person_id = ? AND roster_id IS NULL`).bind(d.season_id, d.league, u.pos, at, admin.id, k.id, pid),
         DB.prepare(`UPDATE draft_picks SET roster_id = (SELECT r.id FROM rosters r WHERE r.season_id = ? AND r.league = ? AND r.person_id = ? AND r.removed_at IS NULL) WHERE id = ? AND person_id = ?`).bind(d.season_id, d.league, pid, k.id, pid),
         DB.prepare('UPDATE league_players SET hold = NULL WHERE season_id = ? AND league = ? AND person_id = ?').bind(d.season_id, d.league, pid),
-        bump('reveal_pick = ?, clock_at = NULL, clock_left = NULL, ' + UNHOLD, k.id)]);
+        bump('reveal_pick = ?, clock_at = NULL, clock_left = NULL, sub_person = CASE WHEN sub_pick = ? THEN NULL ELSE sub_person END, ' + UNHOLD, k.id, k.id)]);
     } catch { return fail(409, 'draft_slot_used'); }
     if (!res[0].meta.changes) return fail(409, 'draft_slot_used');
     await audit('draft.pick', 'draft:' + id, { no: k.no, team: k.team_id, person: pid });
@@ -447,10 +507,17 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     await audit('draft.fix', 'draft:' + id, { no: k.no, team: [k.team_id, to], person: [was, pid] });
     return answer(id);
   }
-  if (act === 'next') { await bump(CLOCK, now()).run(); return answer(id); }   // from the pick on screen to the next team
+  if (act === 'refuse') {   // the pick a captain sent goes back to them
+    if (!d.sub_person) return answer(id);
+    const [set, v] = unsend(d);
+    await bump(set, ...v).run();
+    await audit('draft.refuse', 'draft:' + id, { team: d.sub_team, person: d.sub_person });
+    return answer(id);
+  }
+  if (act === 'next') { await bump(CLOCK + (waiting ? ', sub_ran = 1' : ''), waiting ? null : now()).run(); return answer(id); }   // from the pick on screen to the next team
   if (act === 'pass') {
     if (!current) return fail(409, 'draft_slot_used');
-    await DB.batch([DB.prepare('UPDATE draft_picks SET passed_at = ? WHERE id = ? AND person_id IS NULL').bind(now(), current.id), bump(CLOCK, now())]);
+    await DB.batch([DB.prepare('UPDATE draft_picks SET passed_at = ? WHERE id = ? AND person_id IS NULL').bind(now(), current.id), bump('sub_person = NULL, ' + CLOCK, now())]);
     await audit('draft.pass', 'draft:' + id, { no: current.no, team: current.team_id });
     return answer(id);
   }
@@ -460,7 +527,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const k = slot() || picks.filter(used).sort((p, q) => when(q) - when(p) || q.no - p.no)[0];
     if (!k || !used(k)) return fail(409, 'draft_nothing');
     await DB.batch([DB.prepare('DELETE FROM rosters WHERE id = ? AND removed_at IS NULL').bind(k.roster_id || 0),
-      DB.prepare('UPDATE draft_picks SET person_id = NULL, roster_id = NULL, picked_at = NULL, picked_by = NULL, passed_at = NULL WHERE id = ?').bind(k.id), bump(CLOCK, now())]);
+      DB.prepare('UPDATE draft_picks SET person_id = NULL, roster_id = NULL, picked_at = NULL, picked_by = NULL, passed_at = NULL WHERE id = ?').bind(k.id), bump('sub_person = NULL, ' + CLOCK, now())]);
     await audit('draft.undo', 'draft:' + id, { no: k.no, team: k.team_id, person: k.person_id });
     return answer(id);
   }

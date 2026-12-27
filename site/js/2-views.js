@@ -227,8 +227,10 @@
     return '<a class="champ" href="#team-' + esc(tm.id) + '">' + crest(tm.abb, 'lg') + '<span class="champ-t"><span class="kick">' + TROPHY + esc(t('champOf', { s: season() })) + '</span><b class="champ-n">' + esc(tm.name) + '</b>' +
       '<span class="sub num">' + (po ? t('poCol') + ' ' + po.w + '-' + po.l + '-' + po.t + ' · ' : '') + t('seasonCol') + ' ' + recOf(tm.id) + ' · ' + ord(tm.pos) + '</span></span></a>';
   }
+  /* The draft of this league, when an admin has published it in the tools (3-live.js askDraft): a link to its big screen. */
+  var draftBtn = function () { var d = LIVE.draft; return d ? '<a class="btn ' + (d.status === 'live' ? 'golive' : 'p') + ' godraft" href="' + DRAFT_SITE + '#ecran-' + esc(d.league) + '" target="_blank" rel="noopener">' + esc(t('dr_' + d.status, { n: d.season })) + ' ↗</a>' : ''; };
   function viewHome() {
-    return '<div class="home">' + championCard() + meHtml() + homeNights().map(function (n, i) { return nightSec(n, !i); }).join('') + '</div>';
+    return '<div class="home">' + draftBtn() + championCard() + meHtml() + homeNights().map(function (n, i) { return nightSec(n, !i); }).join('') + '</div>';
   }
   /* "Moi" without a chosen player (or one who does not play in this league). With one: the tab opens the player page. */
   function viewMe() { return '<div class="narrow">' + whoHtml() + (ME && !meHere() ? '<p class="note"><button type="button" class="btn o" data-me="">' + t('unlinkMe') + '</button></p>' : '') + '</div>'; }
@@ -731,7 +733,7 @@
   function viewLive() {
     var today = todayStr(), games = allGames;
     var list = games.filter(function (g) { return g.date === today; });
-    var intro = title1(t('live')) + '<p class="note">' + t('liveLede') + '</p>';
+    var intro = title1(t('live')) + draftBtn() + '<p class="note">' + t('liveLede') + '</p>';
     if (!list.length) {
       var nx = games.filter(function (g) { return !played(g) && !g.cancelled; })[0];
       /* no game left (the season is over): say so, and show the last game night with its results */

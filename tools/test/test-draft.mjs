@@ -231,7 +231,38 @@ await D('status', { status: 'done' }); assert.equal((await D('pick', { person_id
 assert.equal((await A('/drafts?season=' + (await one("SELECT id FROM seasons WHERE status = 'active'")).id + '&league=retro')).data.other, sid, 'a finished draft of a season to come is still found from the live season');
 // after the draft the rosters are normal rosters: still editable
 assert.equal((await A('/rosters', { team_id: CAS, person_id: zoe, pos: 's' })).status, 201); await D('status', { status: 'live' });
-await D('keys'); assert.equal((await pub(keys.screen)).status, 404, 'new links: the old ones stop'); const k2 = (await A('/drafts?season=' + sid + '&league=retro')).data.keys;
+await D('code'); assert.deepEqual([(await pub(keys.captain)).status, (await pub(keys.screen)).status], [404, 200], 'a new code: the captains come in again, the big screen goes on');
+{ // ---- the captains send their picks (owner, 2026-12-27): a 4-digit code, one pick at a time, presented by an admin ----
+  const P = (p, b) => call('/api/public/' + p, b, ''), k = (await A('/drafts?season=' + sid + '&league=retro')).data.keys, st = async () => (await A('/drafts?season=' + sid + '&league=retro')).data.state;
+  assert.match(k.code, /^\d{4}$/); assert.notEqual(k.code, keys.code); assert.equal((await P('draft/code', { code: keys.code })).status, 404, 'the old code'); assert.equal((await P('draft/code', { code: k.code })).data.key, k.captain); assert.equal((await P('draft/code', { code: "1' OR 1=1" })).status, 404);
+  // the big screens: only what an admin has published; no key and no code in the list
+  assert.deepEqual((await P('drafts')).data.drafts, []); assert.equal((await P('draft?league=retro')).status, 404);
+  await D('options', { public: true }); const list = (await P('drafts')).data; assert.deepEqual(list.drafts.map((x) => [x.league, x.season, x.status]), [['retro', 'Hiver 2027', 'live']]); assert.ok(!JSON.stringify(list).includes(k.code) && !JSON.stringify(list).includes(k.screen));
+  assert.equal((await one('SELECT pick_seconds FROM drafts WHERE id = ?', did)).pick_seconds, 60, 'only what is sent changes'); assert.equal((await P('draft?league=retro')).data.view, 'screen');
+  if (s.draft.reveal) await D('next'); await imp([{ name: 'Rita Choix', sex: 'f', pos: 's', salary: 2 }, { name: 'Rémi Choix', sex: 'm', pos: 's', salary: 2 }]); const rita = await id('Rita Choix'), remi = await id('Rémi Choix');
+  while (!K0(s)) await D('undo'); await D('next'); const cur = K0(s), other = s.teams.find((x) => x.id !== cur.team_id).id, sub = (o) => P('draft/submit', { k: k.captain, team_id: cur.team_id, pick_id: cur.id, person_id: rita, ...o });
+  assert.equal((await sub({ team_id: other })).data.error, 'sub_turn', 'only the team on the clock'); assert.equal((await sub({ k: k.screen })).status, 404, 'never from the big screen'); assert.equal((await sub({ person_id: s.players.find((p) => p.team_id).id })).data.error, 'sub_taken'); assert.equal((await sub({ person_id: 99999 })).data.error, 'sub_taken');
+  assert.ok((await st()).draft.clock_at); assert.equal((await sub()).status, 200); s = await st();
+  assert.deepEqual([s.draft.sub.person_id, s.draft.sub.team_id, s.draft.current, s.draft.clock_at], [rita, cur.team_id, cur.id, null], 'it waits, nothing is picked, the clock stops'); assert.ok(s.draft.clock_left > 50);
+  const see = async (key, x = '') => (await pub(key, x)).data.draft; assert.ok(!('sub' in await see(k.screen)) && !('picks_on' in await see(k.screen)), 'the big screen knows nothing'); assert.equal((await see(k.captain, '&t=' + other)).sub, null, 'nor the other teams'); assert.equal((await see(k.captain)).sub, null); assert.equal((await see(k.captain, '&t=' + cur.team_id)).sub.person_id, rita);
+  // changed, taken back (the clock goes on), refused by the admin
+  await sub({ person_id: remi }); s = await st(); assert.equal(s.draft.sub.person_id, remi); await sub({ person_id: null }); s = await st(); assert.ok(s.draft.sub === null && s.draft.clock_at, 'taken back: the clock goes on');
+  await sub(); await D('refuse'); assert.ok(s.draft.sub === null && s.draft.clock_at && s.draft.current === cur.id); await D('clock', { do: 'pause' }); await sub(); await sub({ person_id: null }); s = await st(); assert.equal(s.draft.clock_at, null, 'a clock that an admin had stopped stays stopped');
+  // closed by the admin: read only; what waits can still be presented
+  await D('options', { captain_picks: false }); assert.equal((await sub()).data.error, 'sub_off'); assert.equal((await see(k.captain)).picks_on, false); await D('options', { captain_picks: true });
+  // a trade of that very pick: void; back with its team, a pick that waits keeps the clock stopped
+  await sub(); await D('trade', { a: cur.team_id, b: other, a_slots: [cur.id] }); assert.equal(s.draft.sub, null, 'the pick has another team now'); await D('trade-undo', { trade_id: s.trades.at(-1).id }); await sub(); await D('continue', { clock: 'full' });
+  // another player taken by an admin on that slot, then undone: nothing is left waiting
+  await sub(); await D('pick', { person_id: remi }); assert.equal(s.draft.sub, null); assert.equal((await sub()).data.error, 'sub_turn', 'a pick is on the screen'); await D('undo'); assert.equal(s.draft.sub, null); assert.ok(s.draft.clock_at);
+  // presented: an ordinary pick
+  await sub(); await D('pick', { person_id: rita, pick_id: cur.id }); assert.deepEqual([s.draft.reveal, s.players.find((p) => p.id === rita).team_id], [cur.id, cur.team_id]); assert.equal((await one('SELECT sub_person FROM drafts WHERE id = ?', did)).sub_person, null); await D('undo');
+  assert.ok((await one("SELECT COUNT(*) AS n FROM audit WHERE actor_kind = 'captain' AND action = 'draft.submit'")).n >= 5, 'in the log');
+  // draft.ldhml.com: the entry page at its root, the public API only
+  const denv = { ...env, ADMIN_URL: 'https://admin.ldhml.com/', CAPTAIN_URL: 'https://capitaine.ldhml.com/', DRAFT_URL: 'https://draft.ldhml.com/' }, at = (p, o) => worker.fetch(new Request('https://draft.ldhml.com' + p, o), denv);
+  assert.match(await (await at('/')).text(), /\/draft\/draft\.js/); assert.equal((await at('/admin/')).headers.get('Location'), 'https://admin.ldhml.com/'); assert.equal((await at('/api/admin/me')).status, 404); const pl = await at('/api/public/drafts'); assert.deepEqual([pl.status, pl.headers.get('Access-Control-Allow-Origin')], [200, '*']);
+  assert.equal((await at('/api/public/draft/submit', { method: 'POST', headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' }, body: '{}' })).status, 403, 'our own pages only');
+}
+const k2 = (await A('/drafts?season=' + sid + '&league=retro')).data.keys;
 assert.equal((await A('/teams/' + LYN + '/delete', {})).data.error, 'team_in_use');
 assert.ok((await one("SELECT COUNT(*) AS n FROM audit WHERE action LIKE 'draft.%'")).n > 15, 'every step is in the log');
 
@@ -250,7 +281,7 @@ const open = async (file, hash, cookie) => {
   const p = await open('draft/index.html', '#' + k2.screen, ''); await wait(() => p.$('.dn-hero'), 'the screen'); assert.match(p.txt('.dn-rc'), /Ronde.*Choix/); assert.match(p.txt('.dn-hero'), /Au tour de/); assert.ok(p.$('.dn-up li') && p.$('.dn-counts') && p.$('.dn-ev') && !p.$('.dn-top'), 'no top bar'); assert.equal(p.d.querySelectorAll('.dn-under .dn-mini span').length, 6, 'what the team has, around the clock');
   { const st0 = scr.picks.find((x) => !x.person_id && !x.passed); assert.equal(p.txt('.dn-rc span:last-child b'), String(st0.no)); assert.ok(!p.$('[data-a="still"]'), 'no movement here: the page is complete without it'); }
   p.w.innerWidth = 400; p.w.dispatchEvent(new p.w.Event('resize')); const pays = scr.teams.map((x) => p.txt('.dn-counts').includes(x.name) && x.pay.total); assert.ok(pays.every((x) => x !== false)); assert.equal(p.d.querySelectorAll('.dn-counts .dn-tpay').length, scr.teams.length); assert.match(p.txt('.dn-counts'), /\dM/, 'the players and the payroll of every team'); assert.deepEqual(p.errors, []); p.w.close();
-  const c = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => c.$('.dc-tbl'), 'the captains view'); assert.match(c.txt('.dc-tbl'), /Paul Butoir/); assert.deepEqual([...c.d.querySelectorAll('[data-scr]')].map((x) => x.getAttribute('data-scr')), ['mine', 'pool', 'teams'], 'three columns on a computer');
+  const c = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => c.$('.dc-who'), 'which team'); assert.equal(c.d.querySelectorAll('.dc-who [data-a="team"]').length, 3); c.$('[data-a="look"]').click(); await wait(() => c.$('.dc-tbl'), 'the captains view'); assert.match(c.txt('.dc-tbl'), /Paul Butoir/); assert.deepEqual([...c.d.querySelectorAll('[data-scr]')].map((x) => x.getAttribute('data-scr')), ['mine', 'pool', 'teams'], 'three columns on a computer');
   c.$('[data-a="more"]').click();
   c.$('[data-a="grp"][data-v="f"]').click(); assert.ok(!/Paul Butoir/.test(c.txt('[data-pool]'))); c.$('[data-f="taken"]').click(); assert.match(c.txt('[data-pool]'), /Alice Exemple/);
   assert.match(c.txt('.dc-teams'), /reste.*Masse salariale.*Choix à venir/); assert.equal(c.d.querySelectorAll('.dc-teams details').length, 3); assert.match(c.txt('.dc-teams'), /\/4/);
@@ -265,20 +296,34 @@ const open = async (file, hash, cookie) => {
     const st = JSON.parse(await readFile(path.join(root, 'dist-tools/data/player-stats.json'), 'utf8')), w = Object.entries(st.who).find(([, v]) => v.st.length > 1 && v.log.length > 3 && v.st[0][2]), was = cap.players.find((p) => !p.team_id);
     assert.ok(!/"nid"|"name":"[A-Z][a-z]+ [A-Z]/.test(JSON.stringify(st.who)), 'our ids only: no name, no NBHPA number'); for (const v of Object.values(st.who)) for (const g of v.log) assert.ok(st.leagues[g[0]].teams[g[3]] && st.leagues[g[0]].teams[g[4]] && g.length === (g[7] === 's' ? 11 : 9));
     const old = await env.DB.prepare('SELECT site_id FROM people WHERE id = ?').bind(was.id).first('site_id'); await env.DB.prepare('UPDATE people SET site_id = NULL WHERE site_id = ?').bind(w[0]).run(); await env.DB.prepare('UPDATE people SET site_id = ? WHERE id = ?').bind(w[0], was.id).run();
-    const i = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => i.$('.dc-tbl .dc-i'), 'the icon'); { const now = (await pub(k2.captain)).data.players.filter((p) => !p.team_id && !p.left); assert.ok(now.some((p) => p.more)); assert.deepEqual([...i.d.querySelectorAll('.dc-tbl .dc-i')].map((x) => Number(x.getAttribute('data-v'))).sort(), now.filter((p) => p.more).map((p) => p.id).sort(), 'the icon only for the players with stats'); }
+    const i = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => i.$('[data-a="look"]'), 'the teams'); i.$('[data-a="look"]').click(); await wait(() => i.$('.dc-tbl .dc-i'), 'the icon'); { const now = (await pub(k2.captain)).data.players.filter((p) => !p.team_id && !p.left); assert.ok(now.some((p) => p.more)); assert.deepEqual([...i.d.querySelectorAll('.dc-tbl .dc-i')].map((x) => Number(x.getAttribute('data-v'))).sort(), now.filter((p) => p.more).map((p) => p.id).sort(), 'the icon only for the players with stats'); }
     i.$('.dc-tbl .dc-i[data-v="' + was.id + '"]').click(); await wait(() => i.$('.dc-log'), 'every game'); assert.ok(i.txt('.dc-inf h2').includes(was.name)); assert.equal(i.d.querySelectorAll('.dc-log tbody tr').length, w[1].log.length); assert.ok(i.$('.dc-tot') && i.$('.dc-full').href.endsWith('#player-' + w[0]) && i.$('.dc-full').href.startsWith('https://ldhml.com/'));
     i.d.dispatchEvent(new i.w.Event('visibilitychange')); await new Promise((z) => setTimeout(z, 150)); assert.ok(i.$('.dc-log'), 'a refresh of the draft does not close it'); i.w.history.back(); await wait(() => !i.$('.dc-inf'), 'closed by Back'); assert.ok(i.$('.dc-tbl'));
     i.$('.dc-tbl tr[data-v="' + was.id + '"]').click(); assert.ok(i.$('.dc-log'), 'a tap on the row, at once this time'); i.$('.dc-inf [data-x]').click(); assert.ok(!i.$('.dc-inf')); assert.deepEqual(i.errors, []); i.w.close();
     await env.DB.prepare('UPDATE people SET site_id = ? WHERE id = ?').bind(old, was.id).run();
   }
-  const bad = await open('draft/index.html', '#nope', ''); await wait(() => bad.$('.dn-msg'), 'a bad link'); bad.w.close();
+  { // the entry page: the code, the big screens; a bad link comes here too
+    const h = await open('draft/index.html', '#nope', ''); await wait(() => h.$('.dn-msg') && h.$('a.dh-b'), 'the entry page'); assert.equal(h.$('a.dh-b').getAttribute('href'), '#ecran-retro'); const put = (v) => { const n = h.$('[data-c]'); n.value = v; n.dispatchEvent(new h.w.Event('input', { bubbles: true })); };
+    put('12'); assert.ok(h.$('.dh form button:not([disabled])')); put(k2.code === '1111' ? '2222' : '1111'); await wait(() => /ne fonctionne pas/.test(h.txt('.dc-err')), 'a wrong code'); put(k2.code); await wait(() => h.w.location.hash === '#' + k2.captain, 'the code opens the draft'); assert.deepEqual(h.errors, []); h.w.close();
+    const big = await open('draft/index.html', '#ecran-retro', ''); await wait(() => big.$('.dn-scene'), 'the big screen by its league'); big.w.close();
+  }
+  { // a captain on a phone: my team, my turn, submit, the admin presents it
+    let z = (await A('/drafts?season=' + sid + '&league=retro')).data.state; if (z.draft.reveal) z = (await A('/drafts/' + did + '/next', {})).data.state; const cur = K0(z), mine = z.teams.find((x) => x.id === cur.team_id), free = z.players.find((p) => !p.team_id && !p.left);
+    const c = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => c.$('.dc-who'), 'which team'); c.w.innerWidth = 390; c.w.dispatchEvent(new c.w.Event('resize')); assert.ok(!c.$('[data-a="ask"]'));
+    c.$('[data-a="team"][data-v="' + mine.id + '"]').click(); await wait(() => c.$('[data-a="ask"]'), 'my turn'); c.$('[data-a="ask"][data-v="' + free.id + '"]').click(); assert.match(c.txt('.dc-inf'), /Après ce choix/); assert.ok(c.txt('.dc-inf h2').includes(free.name)); c.$('.dc-inf [data-send]').click();
+    await wait(() => c.$('.dc-sent [data-a="unsend"]') && !c.$('.dc-inf'), 'sent'); assert.ok(c.txt('.dc-sent').includes(free.name) && c.$('.dc-pl .dc-ok'));
+    const a = await open('admin/index.html', '#/draft/retro/draft', jar); await wait(() => a.$('.dr-sent'), 'the card of the admin'); assert.ok(a.txt('.dr-sent').includes(free.name) && a.txt('.dr-sent').includes(mine.name)); assert.ok(a.txt('.dr-code').includes(k2.code));
+    a.$('[data-dr="refuse"]').click(); await wait(() => !a.$('.dr-sent'), 'refused'); c.d.dispatchEvent(new c.w.Event('visibilitychange')); await wait(() => /remis votre choix/.test(c.txt('.dc-sent')), 'the captain is told');
+    c.$('[data-a="ask"][data-v="' + free.id + '"]').click(); c.$('.dc-inf [data-send]').click(); await wait(() => c.$('[data-a="unsend"]'), 'sent again'); await wait(() => a.$('[data-dr="present"]'), 'the card again'); a.$('[data-dr="present"]').click(); await wait(() => a.$('[data-dr="next"]'), 'presented'); assert.ok(!a.$('.dr-sent')); c.d.dispatchEvent(new c.w.Event('visibilitychange')); await wait(() => !c.$('.dc-sent') && c.txt('.dc-l1').includes(free.name), 'on every page');
+    await A('/drafts/' + did + '/undo', {}); await A('/drafts/' + did + '/options', { captain_picks: false }); c.d.dispatchEvent(new c.w.Event('visibilitychange')); await wait(() => /Dites votre choix/.test(c.txt('.dc-sent')), 'closed'); assert.ok(!c.$('[data-a="ask"]')); await A('/drafts/' + did + '/options', { captain_picks: true }); assert.deepEqual([...a.errors, ...c.errors], []); a.w.close(); c.w.close();
+  }
 }
 await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'Omar Réserve', sex: 'm', pos: 's', salary: 2 }]);
 { // the draft pages announce a trade: the big screen and the captains' view; again when an admin asks for it
   const x = (await A('/drafts?season=' + sid + '&league=retro')).data.state, k = x.picks.find((y) => y.person_id), o = x.teams.find((y) => y.id !== k.team_id && y.id !== x.players.find((z) => z.id === k.person_id).team_id), from = x.players.find((z) => z.id === k.person_id).team_id;
   assert.equal((await A('/drafts/' + did + '/trade', { a: from, b: o.id, a_players: [k.person_id] })).status, 200);
   const big = await open('draft/index.html', '#' + k2.screen, ''); await wait(() => big.$('.dn-is-trade'), 'the trade on the big screen'); assert.deepEqual(big.errors, []); big.w.close();
-  const c = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => c.$('.dn-told'), 'the trade in the captains view'); assert.match(c.txt('.dn-told'), /donne/); c.w.close();
+  const c = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => c.$('[data-a="look"]'), 'the teams'); c.$('[data-a="look"]').click(); await wait(() => c.$('.dn-told'), 'the trade in the captains view'); assert.match(c.txt('.dn-told'), /donne/); c.w.close();
 }
 { // the admin: hidden features, a pick, a trade, then the import page with a pasted list
   const p = await open('admin/index.html', '#/draft/retro/draft', jar); await wait(() => p.$('.dr-pool'), 'the draft page'); 

@@ -14,6 +14,7 @@ Budget set by the owner: under $100 a year.
 
 ## Addresses (live since 2026-11-20)
 The tools are a small **web app**: one Worker serves the pages (admin now, captain later) **and** their API (`/api/...`) on the same address. Same address = simple and safe cookies, no cross-site setup.
+- Draft nights: **https://draft.ldhml.com/** (owner, 2026-12-27; `DRAFT_URL`): the same Worker, the draft pages and the public API only (`docs/draft.md`).
 - Tools: **https://admin.ldhml.com/** and **https://capitaine.ldhml.com/** (owner, 2026-11-20; replaces "app.<domain>" of 2026-10-16). One Worker (`ldhml-tools`), one area per address: `/` shows the area, the other area's paths redirect to its address (`areaRoute` in `src/worker.js`, set by the `ADMIN_URL` and `CAPTAIN_URL` vars). Each address has its own cookies. The captain's request link opens `ADMIN_URL` (`/api/public/season` gives the pages both addresses). The demo has no such vars: both areas stay at `/admin/` and `/captain/` there.
 - Stats site: **https://ldhml.com/** (Worker `ldhml-site`, `live/`); GitHub Pages is the dev/staging copy.
 - Database of the real tools: D1 `ldhml-tools` (id `6eb85712-095a-4f7c-be77-c3fb6e139931`, created 2026-11-20). Secrets: `CODE_PEPPER` (set), `SUPER_ADMINS` and `GITHUB_TOKEN` (the owner sets them; never in git).

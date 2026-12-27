@@ -81,4 +81,8 @@
 @media (max-width: 900px) { .dr-clk { padding-left: 0; border-left: 0; } }
 @media (max-width: 600px) { .dr-lines .dr-ev-x { flex-wrap: wrap; } .dr-ev-x .dr-tacts { flex: 1 0 100%; display: flex; justify-content: flex-end; gap: 16px; } .dr-dir { flex-basis: 100%; } .dr-gen .ta-inline { flex-wrap: wrap; max-width: 100%; } .dr-tcols { gap: 10px; } .dr-slot > * { width: calc(50vw - 32px); } .dr-pool { max-height: none; } .dr-go .ta-del { margin-left: 0; } .dr-now-t strong { font-size: 21px; } }
 /* the rhythm of admin.css, inside the draft and import cards */
-
+/* the pick a captain sent (owner, 2026-12-27): first on the page, one big button, also with one thumb on a phone */
+.dr-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 12px; padding: 14px 16px; border: 2px solid #4CD18A; border-left: 10px solid var(--tc, #4CD18A); background: rgba(76, 209, 138, .1); } .dr-sent > .crest { display: inline-grid; width: 60px; height: 60px; } .dr-sent-t { flex: 1 1 260px; min-width: 0; display: grid; gap: 1px; } .dr-sent-t strong { font: italic 900 30px/1.05 var(--f-display); text-transform: uppercase; overflow-wrap: anywhere; } .dr-sent .dr-warn { flex: 1 0 100%; margin: 0; }
+.dr-sent .ta-btn { min-height: 48px; padding: 0 20px; font-size: 16px; } .dr-sent .dr-show { background: #2FAE6B; border-color: #2FAE6B; color: #fff; font-size: 18px; }
+.dr-code b { font-size: 1.15em; letter-spacing: .08em; } .dr-code i { color: #FFC24D; font-style: normal; } .dr-bigcode { font: italic 900 24px/1 var(--f-display); letter-spacing: .08em; }
+@media (max-width: 700px) { .dr-sent { padding: 12px; } .dr-sent-t { flex-basis: 180px; } .dr-sent .dr-acts { flex: 1 0 100%; flex-wrap: nowrap; } .dr-sent .dr-show { flex: 1; min-height: 58px; } }

@@ -1,5 +1,6 @@
   var D = JSON.parse(document.getElementById('league-data').textContent);
   /* D.league: this league (slug, theme, short name). D.registry: every league. D.base: path to the LDHML home page. */
+  var DRAFT_SITE = 'https://draft.ldhml.com/';   // the draft pages of the tools
   var LG = D.league || { slug: 'retro', theme: 'retro', short: 'Retro', name: 'LDHML Retro' };
   /* People have our own ids ("L0001", see registry/people.json). NBHPA gives a person one nid and sometimes several
    * player_id values (registrations). D.ids from the build: pids { player_id: id }, nids { nid: id },
@@ -60,6 +61,7 @@
       minor: 'minor', ot: 'OT', per: 'P{n}', noLog: 'No game log yet.',
       surface: 'Court {n}',
       live: 'Live', liveNow: 'LIVE', liveLede: 'Scores, shots and penalties update by themselves while a game is on. You do not need to reload the page.',
+      dr_setup: 'Draft {n}', dr_live: 'Draft {n}, live now', dr_done: 'Draft {n}: the result',
       noGameToday: 'No game today. Next game night: {d}.', noGameLeft: 'No game left this season. Last game night: {d}.', inBox: 'In the penalty box', goalieOn: 'Goalie', pregame: 'Starts at {t}',
       recentGoals: 'Latest goals', detailsSoon: 'Goal and penalty details appear here when the league publishes them.',
       liveOffline: 'Showing data from {t}. Live updates are not available right now.', ago: '{n} s ago', agoMin: '{n} min ago', justNow: 'just now',
@@ -103,6 +105,7 @@
       minor: 'mineure', ot: 'PROL', per: 'P{n}', noLog: 'Aucun match pour le moment.',
       surface: 'Surface {n}',
       live: 'En direct', liveNow: 'EN DIRECT', liveLede: 'Les pointages, les tirs et les pénalités se mettent à jour tout seuls pendant un match. Pas besoin de recharger la page.',
+      dr_setup: 'Repêchage {n}', dr_live: 'Repêchage {n} en direct', dr_done: 'Repêchage {n} : le résultat',
       noGameToday: 'Aucun match aujourd’hui. Prochaine soirée : {d}.', noGameLeft: 'Plus aucun match cette saison. Dernière soirée : {d}.', inBox: 'Au banc des pénalités', goalieOn: 'Gardien', pregame: 'Début à {t}',
       recentGoals: 'Derniers buts', detailsSoon: 'Les détails des buts et des pénalités apparaissent ici dès que la ligue les publie.',
       liveOffline: 'Données du {t}. Les mises à jour en direct ne sont pas disponibles pour le moment.', ago: 'il y a {n} s', agoMin: 'il y a {n} min', justNow: 'à l’instant',

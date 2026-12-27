@@ -665,3 +665,5 @@ a.kv:hover { background: var(--card); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .ribbon, .tabbar, .top, .cband, .boxload { display: none; } }
+
+.btn.godraft { margin: 0 0 16px; font-size: 15px; } .btn.godraft.p { display: flex; } @media (min-width: 700px) { .btn.godraft { width: max-content; } }

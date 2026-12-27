@@ -15,9 +15,9 @@ League page of a draft league → **Repêchage**. One work page, the same frame 
 3. **Joueurs.** "Importer" the sign-ups (below), again each time people sign up; "+ Ajouter" for one person. The **pool** ("À repêcher") is everybody signed up in the league with no team. Search, filter (men, women, goalies, no salary, no sex), sort by a header; touch a line to correct it. Plus → "Reprendre les joueurs d'une saison": the players of a past season, with their salaries.
 4. **Équipes.** One line per team: captain, protected players, men, women, goalies, payroll, room left. The captain is the owner of the team (owner, 2026-12-25). "+ Capitaine", then "+" for a protected player; or from the import (EQUIPE and CAPITAINE columns). Both are on the team from the start: not in the pool, and their salary counts. The arrow opens the players of a team.
 5. **Ordre.** Drag the teams (mouse: anywhere on the line; finger: the grip; keyboard: up and down on the grip), or at random; the number of rounds and their direction. Rondes shows the preview, nothing is saved before "Créer l'ordre" or "Remplacer l'ordre"; tap a round to turn it. Directions: always top to bottom (the default), round 2 bottom to top and the others top to bottom, every other round bottom to top, or round by round. In the saved order, tap a pick to change its team, swap, insert or remove it, or drag it with the mouse. Plus → "Importer un ordre" reads a file (template given).
-6. **Plus → Affichage, horloge et liens.** A clock per pick (**off by default**), the salary of each player on the public page (off by default; the payroll of each team always shows), the two links.
+6. **Plus → Affichage, horloge et liens.** A clock per pick (**off by default**), the salary of each player on the big screen (**on by default**: the salaries are ratings to balance the teams, everybody must see them; owner, 2026-12-27), the captains' picks (on by default), the public big screen (off by default), the captains' code and the links.
 
-**The night:** "Démarrer". Touch a player, confirm. The public page shows the pick. "Prochain choix" shows the next team and starts its clock. With a clock: Pause, "+1 min", "Repartir l'horloge". Time over: nothing happens by itself. At the end: "Terminer". The rosters are normal rosters: change them on the Équipes page. Plus → "Rouvrir" puts the draft back live. The list downloads as CSV.
+**The night:** "Démarrer". A captain sends a pick with their phone: a green card shows at the top, "Présenter" makes it official (next section). Or touch a player, confirm. The public page shows the pick. "Prochain choix" shows the next team and starts its clock. With a clock: Pause, "+1 min", "Repartir l'horloge". Time over: nothing happens by itself. At the end: "Terminer". The rosters are normal rosters: change them on the Équipes page. Plus → "Rouvrir" puts the draft back live. The list downloads as CSV.
 
 **Start over: Plus → "Recommencer à zéro", in every state.** With picks or trades made (also in a finished draft, with a stronger warning): all of them are taken back, the players return to the pool, the teams, captains, players and the first order stay. Before any pick: the order is cleared.
 
@@ -27,6 +27,19 @@ Do it in the season to come, before the real list is ready:
 2. Run the draft on the projector.
 3. "Recommencer à zéro": the picks and trades are taken back.
 4. "Vider la liste des joueurs" (only for a season to come, with no pick made): everybody leaves the list, the captains too. The teams, the rules, the order and the people's records stay. Then import the real list.
+
+## The captains' picks (owner, 2026-12-27)
+"It's a very low risk situation, so security will be minimal." The captains send their picks; trades stay with the admins.
+- **One address, https://draft.ldhml.com/** (`DRAFT_URL`, the same Worker): a box for the **4-digit code** ("like Kahoot"), and one button per published draft for its big screen (`#ecran-<league>`, for the TVs). `#1234` is the code in a link. Only `/api/public/` answers on this address. The long links (`/draft/#<key>`) work on every address of the tools.
+- **The code** (`drafts.code`, one per draft) opens the captains' view of its draft (`POST /api/public/draft/code` gives the `captain_key`). The admin bar shows it; a click copies the link and the code. "Nouveau code" also changes the key, so every captain must come in again; the big screens go on. The phone keeps the drafts it opened ("Continuer : …"). The code is never on a public page.
+- **The captain** chooses their team once, then "Soumettre" shows on every free player, and in the player's window, only while their team is on the clock. A question shows the team after this pick, with the warnings (never a block). Until it is presented they can send another player, or "Reprendre".
+- **Nothing is picked** by a submission: `sub_*` on the row of the draft, one at a time. It counts only while that pick is on the clock, for that team, with that player free: a trade, another pick or an undo makes it void. Only the admins and that team see it (`&t=<team>` in the question of the page); the big screen and the other teams never do.
+- **The clock stops** when a pick comes in, and goes on where it was when the pick is taken back or refused (`sub_ran`; a clock that an admin had stopped stays stopped).
+- **The admin** gets a card at the top of the page: "Présenter" (one click: the normal `pick`), or "Refuser" (`refuse`; the captain is told). An admin can always pick by hand.
+- **The off switch:** Plus → "Fermer les choix des capitaines" (`captain_picks`). The captains' page stays, read only; it says to tell the pick to the host. What was already sent can still be presented.
+- **On ldhml.com:** a draft with "Grand écran public" on (`drafts.public`) has a button on the home page and the live page of its league (`askDraft` in `site/js/3-live.js`: one question per page to `GET /api/public/drafts`; no answer, no button). It also fills the list of draft.ldhml.com. Take it off when it is not useful any more.
+- **Known and accepted:** anybody with the code can choose any team and send a pick for it. The admin checks with the captain before "Présenter".
+- **Next (agreed, not built): "Mode présentateur"**, a button on the admin draft page that opens a slim page for the phone of the host: the team on the clock, the pick they sent, one big button ("Présenter", then "Prochain choix"), and a search to pick by hand. The green card already works on a phone.
 
 ## When something goes wrong
 The rule (owner, 2026-12-25): "we need to be able to react to any weird situation that happens during the draft and not be hamstrung by the tool". A new feature of the draft must keep this true, and a new case goes in this table and in `test-draft.mjs`.
@@ -49,6 +62,8 @@ The rule (owner, 2026-12-25): "we need to be able to react to any weird situatio
 | A trade is just made: when does the draft go on? | When you click. The trade stays on the screens and the clock is stopped. "Reprendre" (the time that was left) or "Repartir" (a full clock), in the window or in the bar | `continue` |
 | A team needs more time | "+1 min" (also when the time is over, or paused) | `clock` (`add`) |
 | The clock is a problem | Pause and restart in the bar; Plus → "Affichage, horloge et liens": the seconds, or no clock at all | `clock`, `options` |
+| The captains' picks cause trouble | Plus → "Fermer les choix des capitaines": you enter the picks as before | `options` (`captain_picks`) |
+| Somebody has the code who should not | Plus → "Affichage, horloge et liens" → "Nouveau code" | `code` |
 | The computer or browser of the admin fails | Open the page on another device: everything is on the server. Two admins can work at the same time | |
 | No internet | Write the picks on paper and enter them after. The big screen keeps its last state | |
 | Ended too early | Plus → "Rouvrir" | `status` |
@@ -75,7 +90,7 @@ Not covered in one step: a trade between three teams (make two trades).
 - The Repêchage page opens the season that has a draft (not done, or done for a season to come), not the live one: `other` in `GET /drafts`. Once per visit.
 
 ## Public page and captains' view: `/draft/#<key>`
-- Read only, by **private link** (two random keys per draft). Anyone with the link can open it. "Nouveaux liens" stops the old ones. No link on the public site, no sign-in.
+- No sign-in. The big screen: by its random key, and at `#ecran-<league>` when an admin has published it. The captains' view: by the 4-digit code (it gives the key). Read only, except that a captain can send a pick ("The captains' picks" above).
 - **Public page (the big screen): one scene, mockup B** (owner, 2026-12-27: "FREAKING AMAZING", "don't mess anything up"). **Do not move its parts.** The logo of the team in the diamond of the draft night, the name on the band with the blue and pink lines, the round and the last events on the left, every team with its players and payroll on the right, the next ten turns at the bottom. **No top bar.** Around the clock: men, women, goalies, players, payroll and next pick of the team on the clock, and its players in one line. The same frame before the start, during, and for a trade; then the final board. No list of the best players or goalies.
 - **The diamond and the band are the real shapes of the logo "Méga Draft"** (owner, 2026-12-27: the first one, drawn by hand, looked like "an amateurish version of the real logo"). `DIA` in `draft.js` holds the paths of the vector file, in its own units (the lines with their cut ends, the silver wedges, the blue gradient). The band (`.dn-band` in `draft.css`) has the step of the logo's lines at each end; `--k` is one unit of the logo, so both keep the same line width. Another logo next year: take the shapes from its vector file again. **A trade** fills the scene too (owner, 2026-12-27: "all at the top, not very balanced"): the two diamonds touch, the band covers their lower points, and everything is centred in the height.
 - **Movements** (owner, 2026-12-27): only on the big screen and only when something changes: nothing drifts or floats by itself (owner: "distracting"). The turns slide, the next team flies into the diamond, the band opens, the name comes in, a changed payroll lights up. Browser animations in `draft.js` (`put`, `slide`, `fly`, `enter`), no library; only the changed parts of the page are replaced. The button ✦ at the bottom right stops them (kept in that browser); the buttons there show only while the mouse moves. An element slides when it has `data-m` (its identity).
@@ -128,6 +143,7 @@ This season is a reset: nobody is protected, each captain is on their own team.
 | File | Role |
 |---|---|
 | `tools/migrations/0015_draft.sql` | `drafts`, `draft_picks`, `draft_trades`, `features` |
+| `tools/migrations/0022_draft_submit.sql` | the code, the captains' picks, the public switch |
 | `tools/migrations/0016_draft_hold.sql` | `league_players.hold` (captain, protected), the announced trade |
 | `tools/migrations/0017_team_balance.sql` | men and women per team; no more forward / defence |
 | `tools/migrations/0018_ratings.sql` | `ratings`: the league's evaluation list |
@@ -142,5 +158,5 @@ This season is a reset: nobody is protected, each captain is on their own team.
 ## Not done
 - Player ratings ("cotes", table `ratings`) are not shown on the draft pages; the salary is.
 - No page where the captains flag their protected players (next seasons).
-- Captains cannot send a pick or a trade: they announce, an admin enters it (owner, 2026-12-25; see `decisions.md`).
+- Captains cannot send a trade: they tell an admin (owner, 2026-12-27). They can send a pick since 2026-12-27.
 - No sign-up form of our own: Google Forms, then import.

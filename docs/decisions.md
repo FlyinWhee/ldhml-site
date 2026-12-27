@@ -184,3 +184,10 @@ Owner: "it's too happy with big cards", "a more CRM-like layout would give us be
 - **The draft had to feel immediate** (owner, 2026-12-27: clicks took several seconds, the big screen up to 10). Measured: about 17 questions to the database one after the other, each a trip from Montréal to Newark, 1.2 to 2.7 s per answer. Now: the Worker runs beside the database, one group of questions, the clock buttons work on the page first, and the tabs of one browser talk to each other. No live connection (WebSocket): one short question per second is enough and cannot break on the night.
 - **The action bar of the draft is one line** (owner, 2026-12-27: "a mess"): icons for the clock, small buttons, no "Au tour de". "Passer ce tour" is in "Plus", because a skipped pick almost never happens.
 - **A trade in the last events says what each team gives,** in short ("CAL → #18, #23", the logo is beside it), and a traded turn to come shows the logo of the team it came from (owner, 2026-12-27).
+
+## The captains send their draft picks (owner, 2026-12-27)
+- **It replaces "captains only announce"** (2026-12-25). The host must only confirm with the captain and click.
+- **A 4-digit code, no accounts, no limit on the tries.** The code opens a list of players and salaries that are public anyway, and a pick only counts when an admin presents it. Everybody at the arena shares one internet address, so a limit per address would lock out the captains, not a joker. The off switch and "Nouveau code" are the answer if somebody plays with it.
+- **The clock stops when a pick comes in** (our proposal, accepted): the captain did their part; the walk to the stage does not count.
+- **The big screen is published per draft, by an admin** (off by default), so a rehearsal never shows on ldhml.com.
+- **draft.ldhml.com is the same Worker as the tools**, not the public site: one database, one deploy. It answers the public API only.

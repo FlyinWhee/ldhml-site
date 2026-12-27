@@ -71,6 +71,9 @@ Box scores of finished games never change. The league does not correct games aft
 ## Test hook
 `window.LDHML_TEST = { tick, state: LIVE, data: D }`. `tick()` waits for `liveBusy` (so two cycles never run at once). `window.LDHML_NOW` can fake the clock; `window.LDHML_LIVE === false` turns the engine off (the other tests use it).
 
+## The draft button
+`askDraft` asks our own tools once per page (`https://draft.ldhml.com/api/public/drafts`, never NBHPA) if this league has a published draft, and shows a button on the home and live pages. No answer: no button. See `docs/draft.md`.
+
 ## Not allowed / do not add
 - Polling when hidden, parallel requests, shorter intervals, new endpoints, WebSocket, or the staff live page.
 - Server-side proxies (they are blocked by Cloudflare anyway).

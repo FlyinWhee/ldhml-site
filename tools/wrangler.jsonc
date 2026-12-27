@@ -23,7 +23,9 @@
   // The real tools (owner, 2026-11-20): admin.ldhml.com and capitaine.ldhml.com, one area per address (src/worker.js).
   "routes": [
     { "pattern": "admin.ldhml.com", "custom_domain": true },
-    { "pattern": "capitaine.ldhml.com", "custom_domain": true }
+    { "pattern": "capitaine.ldhml.com", "custom_domain": true },
+    // the draft pages: the big screens and the captains' code (owner, 2026-12-27)
+    { "pattern": "draft.ldhml.com", "custom_domain": true }
   ],
   // Sign-in codes: Cloudflare Email Service (Workers Paid). The domain is onboarded in the dashboard (Email Service > Email Sending).
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@ldhml.com"] }],
@@ -32,7 +34,8 @@
     "EMAIL_MODE": "cloudflare",
     "EMAIL_FROM": "no-reply@ldhml.com",
     "ADMIN_URL": "https://admin.ldhml.com/",
-    "CAPTAIN_URL": "https://capitaine.ldhml.com/"
+    "CAPTAIN_URL": "https://capitaine.ldhml.com/",
+    "DRAFT_URL": "https://draft.ldhml.com/"
   },
   // Run beside the database (D1 is in Newark): a request makes several questions one after the other. Without this, a click in the draft took 1 to 3 seconds (2026-12-27).
   "placement": { "region": "aws:us-east-1" },

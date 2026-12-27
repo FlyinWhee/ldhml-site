@@ -46,6 +46,7 @@ const fakeFetch = async (url, init = {}) => {
   if (u.startsWith('/table_data.php')) return ok('{}');       // too few teams: the page must keep its data
   if (u.startsWith('/sites/site_schedule_include')) return ok('<html></html>'); // no rows: the page must keep its data
   if (u.startsWith('/sites/')) return ok('<html></html>');
+  if (u === 'https://draft.ldhml.com/api/public/drafts') return ok(JSON.stringify({ drafts: [{ league: 'retro', season: 'Hiver 2099', status: 'live' }, { league: 'x', season: 'X', status: 'live' }] }));
   return { ok: false, status: 404 };
 };
 
@@ -101,6 +102,10 @@ assert.equal(w.LDHML_TEST.state.games[gid].lv.gv, 3);
   w.LDHML_TEST.state.modelDirty = true; await w.LDHML_TEST.tick();
 }
 
+// 1c. a published draft: one question to our own tools, one link on the live page
+assert.equal(calls.filter((c) => c.u.startsWith('https://draft.')).length, 1); w.location.hash = '#live'; await wait(20);
+{ const a = w.document.querySelectorAll('.godraft'); assert.equal(a.length, 1); assert.equal(a[0].getAttribute('href'), 'https://draft.ldhml.com/#ecran-retro'); assert.match(a[0].textContent, /Hiver 2099/); }
+
 // 2. the game page uses the live score
 w.location.hash = '#game-' + gid; await wait(20);
 assert.ok(w.document.querySelector('.gboard .led'), 'scoreboard on the game page');
@@ -122,7 +127,8 @@ assert.ok(w.document.querySelectorAll('.tbl tbody tr').length >= 2, 'standings k
 }
 
 // 4. politeness: no two requests closer than 300 ms, no request to staff endpoints
-for (let i = 1; i < calls.length; i++) assert.ok(calls[i].at - calls[i - 1].at >= 300, `gap between requests ${i}: ${calls[i-1].u} -> ${calls[i].u} ${calls[i].at - calls[i - 1].at}`);
+{ const nb = calls.filter((c) => !c.u.startsWith('https://draft.ldhml.com/'));   // NBHPA only: our own tools do not count
+  for (let i = 1; i < nb.length; i++) assert.ok(nb[i].at - nb[i - 1].at >= 300, `gap between requests ${i}: ${nb[i-1].u} -> ${nb[i].u} ${nb[i].at - nb[i - 1].at}`); }
 assert.ok(calls.every((c) => !/socket|admin\/|livegame\/|ajax/.test(c.u)), 'only public pages are requested');
 
 // 5. the game ends: the clock says "over", the page shows the final score

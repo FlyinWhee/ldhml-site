@@ -285,6 +285,15 @@
     el.textContent = offline ? t('liveOffline', { t: fmtStamp(D.meta.fetchedAt) }) : '';
   }
 
+  /* Is there a draft to show (owner, 2026-12-27)? One question to our own tools, once per page, never to NBHPA. No answer: no button. */
+  function askDraft() {
+    if (typeof fetch !== 'function') return;
+    fetch(DRAFT_SITE + 'api/public/drafts').then(function (r) { return r.ok ? r.json() : null; }).then(function (x) {
+      var d = x && (x.drafts || []).filter(function (y) { return y.league === LG.slug && /^(setup|live|done)$/.test(y.status); })[0];
+      if (d) { LIVE.draft = d; if (!typing()) render(true); }
+    }).catch(function () {});
+  }
+
   function tick() {
     clearTimeout(liveTimer);
     if (window.LDHML_LIVE === false || liveBusy) return;
@@ -300,7 +309,7 @@
     ['standings', 'schedule', 'players', 'goalies'].forEach(function (k) { LIVE.fetched[k] = t0; });
     if (D.po) LIVE.fetched.poSchedule = Date.parse(D.po.meta.fetchedAt) || 0;
     if (window.LDHML_LIVE === false) return;
-    liveTimer = setTimeout(tick, 600);
+    liveTimer = setTimeout(tick, 600); askDraft();
     setInterval(updateFresh, 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
     window.addEventListener('hashchange', function () { setTimeout(tick, 300); });
