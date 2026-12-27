@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { syncRegistry, serializeRegistry, loadRegistry, idOf } from './registry.mjs';
-import { peopleIndex } from '../site/people.mjs';
+import { peopleIndex, pastStats } from '../site/people.mjs';
+import { pastSeason } from './past.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -112,4 +113,13 @@ for (const lg of all.leagues) for (const f of ['players', 'goalies']) {
 assert.deepEqual(lost, [], 'people in data/ without an id of ours: run "npm run registry" and commit registry/');
 assert.equal(new Set(real.people.map((p) => p.id)).size, real.people.length, 'ids are unique');
 assert.ok(real.people.every((p) => Number(p.id.slice(1)) < real.next), '"next" is above every id');
+// ---- a past season (scraper/past.mjs): new people get an id, the others keep their name; our ids only in what the tools read ----
+{
+  const reg0 = { next: 3, people: [{ id: 'L0001', nid: '900', name: 'Zoé Roy', sex: 'f', pids: ['1'] }, { id: 'L0002', nid: '901', name: 'Max Un', sex: 'm', pids: ['2'] }] };
+  const r = pastSeason({ retro: { players: [{ nid: '900', id: '71', name: 'ZOE ROY-VIEUX', sex: 'f', gp: 6, g: 2, a: 3, p: 5, pim: 0 }, { nid: '950', id: '72', name: 'Ève Nouvelle', sex: 'f', gp: 0 }], goalies: [{ nid: '901', id: '2', name: 'Max Un', sex: 'm', gp: 4, w: 3, l: 1, t: 0, ga: 20, so: 0, sa: 90, sv: 70 }] }, vintage: { players: [], goalies: [] } }, reg0, { seasonId: 5, season: 'Avant', fetchedAt: 'x' });
+  assert.equal(r.added, 1); assert.deepEqual(r.reg.people.map((p) => [p.id, p.name, p.pids.join()]), [['L0001', 'Zoé Roy', '1,71'], ['L0002', 'Max Un', '2'], ['L0003', 'Ève Nouvelle', '72']]);
+  assert.deepEqual(r.file.leagues, { retro: { players: [['900', 6, 2, 3, 5, 0]], goalies: [['901', 4, 3, 1, 0, 20, 0]] } }, 'no name, no shots, nobody without a game');
+  assert.deepEqual(pastStats(r.file, r.reg), { season: 'Avant', who: { L0001: [['retro', { gp: 6, g: 2, a: 3, p: 5, pim: 0 }, null]], L0002: [['retro', null, { gp: 4, w: 3, l: 1, t: 0, ga: 20, so: 0 }]] } });
+  assert.throws(() => pastSeason({ retro: { players: [], goalies: [] } }, reg0, { seasonId: 5, season: 'Avant' }), /no player/);
+}
 console.log(`Registry test passed: ${real.people.length} people in registry/people.json.`);

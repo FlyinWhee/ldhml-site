@@ -301,6 +301,9 @@ const open = async (file, hash, cookie) => {
     i.d.dispatchEvent(new i.w.Event('visibilitychange')); await new Promise((z) => setTimeout(z, 150)); assert.ok(i.$('.dc-log'), 'a refresh of the draft does not close it'); i.w.history.back(); await wait(() => !i.$('.dc-inf'), 'closed by Back'); assert.ok(i.$('.dc-tbl'));
     i.$('.dc-tbl tr[data-v="' + was.id + '"]').click(); assert.ok(i.$('.dc-log'), 'a tap on the row, at once this time'); i.$('.dc-inf [data-x]').click(); assert.ok(!i.$('.dc-inf')); assert.deepEqual(i.errors, []); i.w.close();
     await env.DB.prepare('UPDATE people SET site_id = ? WHERE id = ?').bind(old, was.id).run();
+    { // not linked to the stats yet, but with an NBHPA number we know from the season before: found by it, and the number is never sent
+      const all = JSON.parse(await readFile(path.join(root, 'dist-tools/data/people.json'), 'utf8')).people, one0 = all.find((x) => x.old && !Object.keys(x.st).length), keep0 = await env.DB.prepare('SELECT nid, site_id FROM people WHERE id = ?').bind(was.id).first(); await env.DB.prepare('UPDATE people SET nid = ?, site_id = NULL WHERE id = ?').bind(one0.nid, was.id).run();
+      const got = (await pub(k2.captain)).data, y = got.players.find((x) => x.id === was.id); assert.deepEqual([y.site_id, y.more, y.last], [one0.id, true, null]); assert.ok(got.past_season && !JSON.stringify(got).includes('"' + one0.nid + '"')); await env.DB.prepare('UPDATE people SET nid = ?, site_id = ? WHERE id = ?').bind(keep0.nid, keep0.site_id, was.id).run(); }
   }
   { // the entry page: the code, the big screens; a bad link comes here too
     const h = await open('draft/index.html', '#nope', ''); await wait(() => h.$('.dn-msg') && h.$('a.dh-b'), 'the entry page'); assert.equal(h.$('a.dh-b').getAttribute('href'), '#ecran-retro'); const put = (v) => { const n = h.$('[data-c]'); n.value = v; n.dispatchEvent(new h.w.Event('input', { bubbles: true })); };

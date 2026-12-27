@@ -42,7 +42,16 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   const r2 = make({ cap: null }), g = r2.players.filter((p) => p.pos === 'g'); g[0].last = { gp: 10, ga: 60, w: 2, l: 8 }; g[2].last = { gp: 10, ga: 30, w: 8, l: 2 }; r2.draft.rev = 2; assert.ok(M.marks(r2)[g[2].id].score > M.marks(r2)[g[0].id].score);
   assert.deepEqual([M.level({ sex: 'm', rank: 'H8' }), M.level({ sex: 'f', rank: 'W7+' }), M.level({ sex: 'm', rank: 'N/C' }), M.level({ sex: 'f', rank: 'H9' })], [8, 6.5, null, null]); assert.ok(!/save|shot|sv/i.test(M.METRICS.map((m) => m.k + m.get).join()));
   // every metric and every reason has its text, in both languages
-  const js = await readFile(path.join(root, 'tools/public/draft/draft.js'), 'utf8'); for (const k of [...M.METRICS.map((m) => m.k), 'rare', 'top', 'deal', 'none', 'room']) assert.equal(js.split(' y_' + k + ': ').length, 3, 'the text of ' + k);
+  const js = await readFile(path.join(root, 'tools/public/draft/draft.js'), 'utf8'); for (const k of [...M.METRICS.map((m) => m.k), 'rare', 'top', 'deal', 'none', 'old', 'room']) assert.equal(js.split(' y_' + k + ': ').length, 3, 'the text of ' + k);
+}
+// ---------- the stats rank: the format of the draft, the average of each league, the season before ----------
+{
+  const real = make({ cap: null }), [a, b, c, d, e] = real.players.filter((p) => p.sex === 'm' && !p.team_id), line = (gp, p) => ({ gp, g: p, a: 0, p, pim: 0 }), st = (...l) => ({ st: l.map(([lg, gp, p]) => [lg, [], line(gp, p), null]), log: [] }); real.draft.rev = 9;
+  const who = { [a.site_id]: st(['retro', 10, 30], ['3v3-b', 10, 10]), [b.site_id]: st(['retro', 10, 10], ['3v3-b', 10, 30]), [c.site_id]: st(['retro', 10, 20], ['3v3-b', 10, 20]) }; for (let i = 0; i < 9; i++) who['X' + i] = st(['retro', 10, 20], ['3v3-b', 10, 20]);
+  M.use({ who, past: { season: 'Avant', who: { [d.site_id]: [['retro', line(10, 40), null]], [c.site_id]: [['retro', line(10, 20), null]] } } });
+  const m = M.marks(real), n = (p) => m[p.id].place; assert.ok(n(a) < n(c) && n(c) < n(b), 'in a 4 on 4 draft, the 4 on 4 games count more'); assert.equal(n(e), null, 'no game: no rank'); assert.ok(n(d) && m[d.id].old && m[d.id].by.pts.v === 4, 'only the season before'); assert.ok(!m[a.id].old);
+  assert.deepEqual([a, b, c, d].map(n).sort(), [1, 2, 3, 4]); assert.ok(M.ranked(M.build(real, { mode: 'all', team: 1, order: M.order(real), acts: [] })).find((x) => x.p.id === d.id).why.some((y) => y[0] === 'old'));
+  M.use({ who: {} }); real.draft.rev = 10; assert.equal(M.marks(real)[a.id].place, null);
 }
 // ---------- the steps: undo, a trade, a list that changed since ----------
 {
@@ -56,22 +65,23 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
 
 // ---------- the page ----------
 const wait = async (f, what) => { for (let i = 0; i < 500; i++) { if (f()) return; await new Promise((z) => setTimeout(z, 10)); } assert.fail('timeout: ' + what); };
-const KEY = 'k'.repeat(24), writes = [], server = { state: make() };
+const withStats = make(); withStats.players.forEach((p) => { if (p.pos === 's' && !p.team_id) p.last = skater(60 - p.id, 10); }); const KEY = 'k'.repeat(24), writes = [], server = { state: withStats };
+{ const two = (p) => ({ st: [['retro', [], p.last, null], ['3v3-b', [], { ...p.last, gp: 2 }, null]], log: [] }); server.stats = { who: Object.fromEntries(withStats.players.filter((p) => p.last).map((p) => [p.site_id, two(p)])) }; }
 const open = async (keep = {}) => {
   const html = await readFile(path.join(root, 'dist-tools/draft/index.html'), 'utf8'), src = {}; for (const m of html.matchAll(/<script src="([^"]+)"/g)) src[m[1]] = await readFile(path.join(root, 'dist-tools' + m[1]), 'utf8');
   const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', (e) => { if (!/Not implemented/.test(String(e))) errors.push(String(e.stack || e)); });
   const w = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + src[x] + '</script>'), { runScripts: 'dangerously', url: 'https://draft.example.test/draft/#' + KEY, virtualConsole: vc, pretendToBeVisual: true, beforeParse(x) {
     x.scrollTo = () => {}; for (const [k, v] of Object.entries(keep.local || {})) x.localStorage.setItem(k, v); for (const [k, v] of Object.entries(keep.session || {})) x.sessionStorage.setItem(k, v);
-    x.fetch = async (u, o = {}) => { if (o.method && o.method !== 'GET') writes.push(u); const ok = (d) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(d)) }); return /player-stats/.test(u) ? { ok: false, status: 404, json: async () => ({}) } : ok(u.includes('rev=' + server.state.draft.rev) ? { same: true, now: 1000 } : server.state); };
+    x.fetch = async (u, o = {}) => { if (o.method && o.method !== 'GET') writes.push(u); const ok = (d) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(d)) }); return /player-stats/.test(u) ? ok(server.stats) : ok(u.includes('rev=' + server.state.draft.rev) ? { same: true, now: 1000 } : server.state); };
   } }).window, d = w.document;
   return { w, d, errors, $: (q) => d.querySelector(q), txt: (q) => (d.querySelector(q) || {}).textContent || '', all: (q) => [...d.querySelectorAll(q)], poll: () => d.dispatchEvent(new w.Event('visibilitychange')) };
 };
 {
   const p = await open({ local: { 'ldhml-draft-team-7': '2' } }), click = (q) => { assert.ok(p.$(q), q); p.$(q).click(); };
   await wait(() => p.$('[data-a="sim"]'), 'the button before the draft'); assert.ok(!p.$('[data-a="ask"]') && p.$('.ds-bar').hidden);
-  click('[data-a="sim"]'); assert.match(p.txt('.ds-bar'), /Simulation.*Rien n’est envoyé/); assert.match(p.txt('.ds-start'), /4 équipes · 20 joueurs à repêcher · 5 rondes/); assert.match(p.txt('.ds-start'), /au hasard/); assert.equal(p.all('[data-a="sim-go"]').length, 2);
+  click('[data-a="sim"]'); assert.match(p.txt('.ds-bar'), /Simulation.*Rien n’est envoyé/); assert.match(p.txt('.ds-start'), /4 équipes · 20 joueurs à repêcher · 5 rondes/); assert.match(p.txt('.ds-start'), /au hasard/); assert.equal(p.all('[data-a="sim-go"]').length, 2); assert.match(p.txt('.ds-start'), /Rang stats.*4 contre 4/);
   // my team only: the others pick by themselves, with their reasons; my turn has suggestions
-  click('[data-a="sim-go"][data-v="one"]'); if (p.$('[data-s="skip"]')) click('[data-s="skip"]'); await wait(() => p.$('[data-a="ask"]'), 'my turn'); assert.match(p.txt('.ds-line'), /Autres : auto/); assert.equal(p.all('.ds-sug li').length, 3); assert.match(p.txt('.ds-sug'), /par choix/);
+  click('[data-a="sim-go"][data-v="one"]'); if (p.$('[data-s="skip"]')) click('[data-s="skip"]'); await wait(() => p.$('[data-a="ask"]'), 'my turn'); assert.match(p.txt('.ds-line'), /Autres : auto/); assert.equal(p.all('.ds-sug li').length, 3); assert.match(p.txt('.ds-sug'), /par choix/); assert.match(p.txt('main'), /Homme n° \d/, 'the stats rank'); await wait(() => /PTS\/PJ \(12 PJ, toutes ligues\)/.test(p.txt('.ds-sug')), 'the reason says when it counts more games than the row');
   const id = Number(p.$('.ds-sug [data-a="ask"]').getAttribute('data-v')); click('.ds-sug [data-a="ask"]'); assert.match(p.txt('.dc-inf'), /Après ce choix.*sur votre appareil seulement/); click('.dc-inf [data-send]'); assert.ok(!p.$('.dc-inf'));
   const saved = () => JSON.parse(p.w.localStorage.getItem('ldhml-draft-sim-7')); assert.ok(saved().acts.some((a) => a[1] === id && !a[2]), 'the pick is made at once, and kept on this device');
   { const n = saved().acts.length; if (!p.$('[data-a="ask"]')) { await wait(() => saved().acts.length > n, 'the next team picks by itself'); assert.match(p.txt('.ds-line'), /Choix \d+ · EQ\d : Joueur \d+/); } }

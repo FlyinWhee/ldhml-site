@@ -72,7 +72,8 @@ leagues.json + site/* + shared/parsers.js + assets/ ---- build.mjs ---> dist/ (s
    **One dark look** (owner, 2026-12-15): no light theme. One accent colour per league, in one table (`site/themes.mjs`). Gold is only for the visitor's own player and team ("C'est moi").
 8. **French and English.** Every visible string goes through `STR` in `site/js/1-core.js` (fr and en). Never hard-code a user-facing string in a view. This is ball hockey: write "Joueurs" / "Players", never "patineurs" / "skaters".
 9. **Content links use class `lnk`, never `more`.** `.more` is the fixed mobile menu. Using it for a link breaks the mobile layout.
-10. **Open legal question:** NBHPA has not given permission for outside sites to use their public endpoints and logos. The owner will raise it with them. Do not add new data sources or heavier polling before that talk. Do not claim the site is "official".
+10. **Open legal question:** NBHPA has not given permission for outside sites to use their public endpoints and logos. The owner will raise it with them. No heavier polling before that talk. Do not claim the site is "official".
+   **What the limits on NBHPA are for** (owner, 2026-12-27: "to avoid dependency, not that the data is off limits"): nothing of ours may stop working when NBHPA does. A one-time read of public data that we then keep (a past season, a season number) is fine, also through `app.php`, the public address of their own league pages. A page of ours that needs a new address each time it opens is a dependency: ask first. Rules 1, 2 and 3 always stay (never from the cloud, never a staff path, be polite).
 11. **Never change, reuse or delete an id in `registry/people.json`.** Do not regenerate the file. See `registry/CLAUDE.md`.
 13. **The tools are their own operational system** (owner, 2026-10-17). They must work fully without NBHPA: their schedule, teams, rosters, players and rules live in the tools database. NBHPA is an optional source (richer data, easier loading) through imports, never a hard dependency. The stats site stays NBHPA-based; the tools may feed it some of their data (regular lineups, salaries).
    **The tools become the source of truth for the site's own information** (owner, 2026-12-25; planned, not built): seasons, NBHPA season and playoff numbers, the league ids, champions per season, later the logos. The public site is then only a view of the NBHPA stats and of that information. Do not add new hand-edited settings to `leagues.json`. Plan: `docs/open-items.md` "The admin feeds the public site".
@@ -97,6 +98,7 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 
 | I want to change | Go to |
 |---|---|
+| Read one past season, once | `scraper/past.mjs` (writes `data/past/<season>.json`; see `docs/data-formats.md`) |
 | A parser, or a field the source sends | `shared/parsers.js`, then `scraper/test.mjs` |
 | A page (table, card, layout) | `site/js/2-views.js` and `site/style.css` |
 | A number, a rule, a derived stat | `site/js/1-core.js` (`buildModel`) |

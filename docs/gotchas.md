@@ -64,7 +64,7 @@ The playoff games were missing from the site: NBHPA keeps them in their own seas
 - **New team ids.** NBHPA makes new team records for the playoff season (TOP GUN is 204339 in the season, 207827 in the playoffs). The refresh maps them to the season teams by name, then by code (`assemblePlayoffs` in `shared/refresh.js`; `teamMap` in `playoffs.json`). Never show a playoff team id on the site.
 - **The running goal totals start again** in the playoff season. Weigh the playoff box scores on their own (`weighGoals` with the playoff games only), never mixed with the season.
 - **The stats pages have no stats block before the first playoff game** (`parsePlayers` throws). That is an empty list, not an error.
-NBHPA's own league site knows which games are playoffs (`app.php` action `league_games`, `isPlayoff`), but we do not use `app.php` (rule 10: no new data source).
+NBHPA's own league site knows which games are playoffs (`app.php` action `league_games`, `isPlayoff`), but the site and the refresh do not depend on `app.php` (rule 10). A one-time read of it is fine: action `league_filters`, `leagueId=10` (a form POST) lists every season with its number and the leagues of each season.
 
 ## The demo environment inherits "routes" (2026-11-20)
 In tools/wrangler.jsonc, "routes" is inherited by env.demo. With the real custom domains at the top level, a demo deploy moved admin.ldhml.com and capitaine.ldhml.com to the demo Worker and turned its workers.dev address off (error 1042). env.demo now has "routes": [] and "workers_dev": true. Never remove them. After a config change, run the demo deploy with --dry-run first and read the warnings.
