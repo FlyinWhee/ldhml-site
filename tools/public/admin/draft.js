@@ -18,6 +18,7 @@
       round: 'Ronde {n}', addSlot: '+ Choix',
       clockOn: 'Utiliser une horloge', clockBtn: 'Horloge…', clock: 'Secondes par choix', clockNote: 'Sans horloge, aucune page ne montre de temps. Avec une horloge, le temps écoulé est affiché, mais ne bloque rien. Vous pouvez changer d’avis pendant le repêchage.', artH: 'Images de la soirée', artLogo: 'Logo du repêchage', artBg: 'Fond', artNote: 'Pour tous les repêchages de {s}.', e_image: 'Cette image ne peut pas être utilisée. Choisissez-la de nouveau.', salScreen: 'Montrer le salaire de chaque joueur sur le grand écran', save: 'Enregistrer', saved: 'Enregistré.',
       screen: 'Page publique (grand écran)', screenP: 'Pour le projecteur. Le même lien fonctionne sur un téléphone.', capt: 'Vue des capitaines', captP: 'Ils vont à {u} et entrent ce code. Ils voient tous les joueurs, puis soumettent leur choix à leur tour.', open: 'Ouvrir ↗', copyLink: 'Copier le lien', copiedLink: 'Lien copié', renew: 'Nouveau code', confirmRenew: 'Créer un nouveau code ? Les capitaines déjà entrés devront entrer le nouveau.', private: 'Le grand écran ne montre jamais de donnée personnelle, ni le code, ni un choix avant que vous le présentiez.', codeS: 'Code', codeT: 'Le code des capitaines : cliquez pour copier le lien et le code', codeMsg: '{d} : {u} (code {c})', codeOk: 'Lien et code copiés.', picksOn: 'Les capitaines soumettent leurs choix avec leur téléphone', pubOn: 'Grand écran public : bouton sur {u} et sur la page de la ligue (ldhml.com)', picksStop: 'Fermer les choix des capitaines', picksOpen: 'Ouvrir les choix des capitaines', picksOffS: 'fermé', stopped: 'Les capitaines ne peuvent plus soumettre de choix. Leur page reste ouverte.', opened: 'Les capitaines peuvent soumettre leurs choix.',
+      hostB: 'Mode présentateur', hostOut: 'Quitter', hostSoon: 'Le repêchage n’est pas commencé', hostPicks: 'choisit', hostWait: 'En attente du choix du capitaine', hostAsk: 'Demandez le choix au capitaine', hostPick: 'Choisir un joueur', hostOther: 'Choisir un autre joueur', hostThen: 'Ensuite', hostCap: 'Capitaine : {n}', hostOn: 'À l’écran', hostBack: 'Retour', hostDone: 'Repêchage terminé', hostUndoSel: 'Annuler ma sélection', hostM: 'Homme', hostF: 'Femme',
       sentH: '{t} a soumis son choix', present: 'Présenter', presentAny: 'Présenter quand même', refuse: 'Refuser', confirmRefuse: 'Remettre ce choix à {t} ?', waitSub: 'en attente du choix du capitaine',
       start: 'Démarrer le repêchage', startNo: 'Créez l’ordre avant de démarrer.', del: 'Supprimer ce repêchage', confirmDel: 'Supprimer ce repêchage et son ordre ? Les équipes et les joueurs restent.', back: 'Retour à la préparation',
       onClock: 'Au tour de', pickNo: 'Ronde {r} · Choix {n}', pause: 'Pause', resume: 'Reprendre', reset: 'Repartir l’horloge', plus: '+1 min', plusT: 'Ajouter une minute à l’horloge', holdH: 'Échange annoncé', holdP: 'L’échange est affiché sur le grand écran. Rien n’avance avant votre clic.', holdClock: 'L’horloge est arrêtée à {v}.', holdMoved: 'C’est maintenant au tour de {t} (ronde {r}, choix {n}).', holdSame: 'C’est toujours au tour de {t} (ronde {r}, choix {n}).', holdOn: 'Échange affiché à l’écran', go: 'Continuer', goLeft: 'Reprendre à {v}', goFull: 'Repartir à {v}', undoTrade: 'Annuler l’échange', undone: 'Échange annulé.', undoneStop: 'Échange annulé. L’horloge est arrêtée : « Reprendre » la relance.', pass: 'Passer ce tour', confirmPass: 'Passer le tour de {t} ?', trade: 'Échange', newTrade: 'Faire un échange', tradeH: 'Échange entre deux équipes', trades: 'Échanges', gives: '{t} donne', nothing: 'rien', tradeGo: 'Confirmer l’échange', tradeHow: 'Cochez ce que chaque équipe donne : des joueurs, des choix à venir, ou les deux.', noPlayers: 'Aucun joueur pour l’instant.', slotShort: 'R{r} · choix {n}', players: 'Joueurs', slots: 'Choix à venir', confirmTradeUndo: 'Annuler cet échange ? Les joueurs et les choix retournent à leur équipe d’avant.', editSlot: 'Changer l’équipe', next: 'Prochain choix →', undo: 'Annuler', undoThis: 'Annuler ce choix', confirmUndo: 'Annuler le choix de {t} : {p} ?', picked: '{t} choisit',
@@ -45,6 +46,7 @@
       round: 'Round {n}', addSlot: '+ Pick',
       clockOn: 'Use a clock', clockBtn: 'Clock…', clock: 'Seconds per pick', clockNote: 'With no clock, no page shows any time. With a clock, time over is shown but blocks nothing. You can change your mind during the draft.', artH: 'Pictures of the night', artLogo: 'Draft logo', artBg: 'Background', artNote: 'For every draft of {s}.', e_image: 'This picture cannot be used. Choose it again.', salScreen: 'Show the salary of each player on the big screen', save: 'Save', saved: 'Saved.',
       screen: 'Public page (big screen)', screenP: 'For the projector. The same link works on a phone.', capt: 'Captains’ view', captP: 'They go to {u} and enter this code. They see every player, then submit their pick on their turn.', open: 'Open ↗', copyLink: 'Copy the link', copiedLink: 'Link copied', renew: 'New code', confirmRenew: 'Create a new code? The captains who are already in will need the new one.', private: 'The big screen never shows personal data, nor the code, nor a pick before you present it.', codeS: 'Code', codeT: 'The captains’ code: click to copy the link and the code', codeMsg: '{d}: {u} (code {c})', codeOk: 'Link and code copied.', picksOn: 'The captains submit their picks with their phone', pubOn: 'Public big screen: a button on {u} and on the page of the league (ldhml.com)', picksStop: 'Close the captains’ picks', picksOpen: 'Open the captains’ picks', picksOffS: 'closed', stopped: 'The captains cannot submit picks any more. Their page stays open.', opened: 'The captains can submit their picks.',
+      hostB: 'Host mode', hostOut: 'Leave', hostSoon: 'The draft has not started', hostPicks: 'selects', hostWait: 'Waiting for the captain’s pick', hostAsk: 'Ask the captain for their pick', hostPick: 'Choose a player', hostOther: 'Choose another player', hostThen: 'Then', hostCap: 'Captain: {n}', hostOn: 'On the screen', hostBack: 'Back', hostDone: 'Draft complete', hostUndoSel: 'Cancel my choice', hostM: 'Man', hostF: 'Woman',
       sentH: '{t} submitted their pick', present: 'Present', presentAny: 'Present anyway', refuse: 'Refuse', confirmRefuse: 'Give this pick back to {t}?', waitSub: 'waiting for the captain’s pick',
       start: 'Start the draft', startNo: 'Create the order before you start.', del: 'Delete this draft', confirmDel: 'Delete this draft and its order? The teams and the players stay.', back: 'Back to preparation',
       onClock: 'On the clock', pickNo: 'Round {r} · Pick {n}', pause: 'Pause', resume: 'Resume', reset: 'Restart the clock', plus: '+1 min', plusT: 'Add one minute to the clock', holdH: 'Trade announced', holdP: 'The trade is on the big screen. Nothing moves before your click.', holdClock: 'The clock is stopped at {v}.', holdMoved: 'It is now the turn of {t} (round {r}, pick {n}).', holdSame: 'It is still the turn of {t} (round {r}, pick {n}).', holdOn: 'Trade on the screen', go: 'Continue', goLeft: 'Resume at {v}', goFull: 'Restart at {v}', undoTrade: 'Undo the trade', undone: 'Trade undone.', undoneStop: 'Trade undone. The clock is stopped: “Resume” starts it again.', pass: 'Pass this turn', confirmPass: 'Pass the turn of {t}?', trade: 'Trade', newTrade: 'Make a trade', tradeH: 'Trade between two teams', trades: 'Trades', gives: '{t} gives', nothing: 'nothing', tradeGo: 'Confirm the trade', tradeHow: 'Tick what each team gives: players, coming picks, or both.', noPlayers: 'No player yet.', slotShort: 'R{r} · pick {n}', players: 'Players', slots: 'Coming picks', confirmTradeUndo: 'Undo this trade? The players and the picks go back to the team they had before.', editSlot: 'Change the team', next: 'Next pick →', undo: 'Undo', undoThis: 'Undo this pick', confirmUndo: 'Undo the pick of {t}: {p}?', picked: '{t} picks',
@@ -113,7 +115,7 @@
   var beats = 0;
   function beat() {
     if (!el || !document.contains(el)) { stop(); return; }
-    if (document.hidden || D.busy || D.clicks || !D.s || D.s.draft.status !== 'live') return;
+    if (document.hidden || D.busy || D.clicks || !D.s || (D.s.draft.status !== 'live' && !C.host)) return;
     beats++;
     C.api('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug) + (beats % 15 ? '&rev=' + D.s.draft.rev : '')).then(function (r) {
       if (!el || D.busy || D.clicks) return;
@@ -127,7 +129,7 @@
     var x = K.clock(D.s, D.got); if (x == null) return;
     n.textContent = K.mmss(x); n.classList.toggle('dr-late', x < 0); n.classList.toggle('dr-soon', x >= 0 && x <= 15);
   }
-  function stop() { clearInterval(timer); clearInterval(tick); timer = tick = null; }
+  function stop() { document.documentElement.classList.remove('dr-hosting'); clearInterval(timer); clearInterval(tick); timer = tick = null; }
 
   /* ---------- the page ---------- */
   function draw() {
@@ -135,12 +137,14 @@
     var f = document.activeElement, kf = f && el.contains(f) ? (f.hasAttribute('data-dr-q') ? '[data-dr-q]' : f.hasAttribute('data-dr-rounds') ? '[data-dr-rounds]' : null) : null, keep = kf ? f.selectionStart : null;
     var s = D.s, st = s && s.draft.status, at = {};
     [].forEach.call(el.querySelectorAll('[data-dr-scroll]'), function (n) { at[n.getAttribute('data-dr-scroll')] = n.scrollTop; });   // each list keeps its place
-    el.innerHTML = (s ? headBar() : '<h1 class="ph">' + esc(t('h')) + '</h1><p class="lede">' + esc(C.league.name + ' · ' + C.season.name) + '</p>') +
+    document.documentElement.classList.toggle('dr-hosting', !!(C.host && s));
+    el.innerHTML = C.host && s ? hostPage() + (D.msg ? '<p class="ta-msg dr-hostmsg ' + (D.msg.bad ? 'ta-err' : 'ta-ok') + '" role="alert">' + esc(D.msg.text) + '</p>' : '') : (s ? headBar() : '<h1 class="ph">' + esc(t('h')) + '</h1><p class="lede">' + esc(C.league.name + ' · ' + C.season.name) + '</p>') +
       (D.off ? '<p class="ta-msg ta-err" role="alert">' + esc(t('offline')) + '</p>' : '') + (D.msg ? '<p class="ta-msg ' + (D.msg.bad ? 'ta-err' : 'ta-ok') + '" role="' + (D.msg.bad ? 'alert' : 'status') + '">' + esc(D.msg.text) + '</p>' : '') +
       (!D.loaded ? '<p class="empty">' + esc(t('loading')) + '</p>' : !s ? noneView() : workspace()) + (D.dlg ? dialog() : heldTrade() && D.hid !== heldTrade().id ? holdDialog() : '');
     [].forEach.call(el.querySelectorAll('[data-dr-scroll]'), function (n) { n.scrollTop = at[n.getAttribute('data-dr-scroll')] || 0; });
     if (D.dlg) refreshWarn();
     if (keep != null) { var q = el.querySelector(kf); if (q) { q.focus(); q.setSelectionRange(keep, keep); } }
+    var step = C.host && s && [s.draft.status, s.draft.reveal, s.draft.current, (s.draft.sub || {}).person_id, D.hp && D.hp.person, D.choose].join(); if (step !== D.step) { D.step = step; D.stepAt = Date.now(); }
     if (D.dlg || el.querySelector('.dr-hold')) { var b = el.querySelector('.ta-modal [data-first]'); if (b) b.focus(); }
     clockTick();
   }
@@ -154,7 +158,7 @@
       (st === 'live' && !s.draft.reveal && K.current(s) ? item('pass', t('pass') + '…') : '') + (st === 'live' && !s.picks.some(K.used) ? item('to-setup', t('back')) : '') + (st === 'done' ? item('reopen', t('reopen')) : '') + item('reset-ask', t('restart') + '…', st !== 'setup' || s.picks.length ? '' : ' disabled title="' + esc(t('nothingReset')) + '"', 'dr-danger') + (st === 'setup' && s.players.length && C.season.status === 'upcoming' ? item('players-clear', t('clearP') + '…', s.trades.length ? ' disabled title="' + esc(t('clearTr')) + '"' : '', 'dr-danger') : '') + (dead ? '' : item('delete', t('del') + '…', '', 'dr-danger')) + '</div></details>';
     var main = st === 'setup' ? btn('start', t('startS'), '', s.picks.length ? '' : ' disabled title="' + esc(t('startNo')) + '"') : st === 'live' ? btn('finish', t('finishS'), K.current(s) ? 'ta-ghost' : '') : '<a class="ta-btn ta-btn-sm" href="' + esc(C.teamsHref) + '">' + esc(t('seeTeams')) + '</a>';
     var opts = C.seasons.filter(function (x) { return x.status !== 'archived' || x.id === C.season.id; });
-    return '<div class="dr-top"><h1 class="ph">' + esc(t('h')) + '</h1><select class="ctl" data-dr-season aria-label="' + esc(t('season')) + '">' + opts.map(function (x) { return opt(x.id, C.season.id, x.name); }).join('') + '</select><span class="dr-st dr-st-' + st + '">' + esc(t('st_' + st)) + '</span><div class="dr-acts">' + '<button type="button" class="ta-btn ta-btn-sm ta-ghost dr-code" data-dr="copy-code" title="' + esc(t('codeT')) + '">' + esc(t('codeS')) + ' <b>' + esc(D.keys.code) + '</b>' + (s.draft.picks_on ? '' : ' <i>' + esc(t('picksOffS')) + '</i>') + '</button>' + link('screen', 'screenS') + link('captain', 'capt') + menu + main + '</div></div>';
+    return '<div class="dr-top"><h1 class="ph">' + esc(t('h')) + '</h1><select class="ctl" data-dr-season aria-label="' + esc(t('season')) + '">' + opts.map(function (x) { return opt(x.id, C.season.id, x.name); }).join('') + '</select><span class="dr-st dr-st-' + st + '">' + esc(t('st_' + st)) + '</span><div class="dr-acts">' + '<button type="button" class="ta-btn ta-btn-sm ta-ghost dr-code" data-dr="copy-code" title="' + esc(t('codeT')) + '">' + esc(t('codeS')) + ' <b>' + esc(D.keys.code) + '</b>' + (s.draft.picks_on ? '' : ' <i>' + esc(t('picksOffS')) + '</i>') + '</button>' + link('screen', 'screenS') + link('captain', 'capt') + (st === 'done' ? '' : '<a class="ta-btn ta-btn-sm ta-ghost" href="' + esc(C.hostHref) + '">' + esc(t('hostB')) + '</a>') + menu + main + '</div></div>';
   }
   function noneView() {
     return '<section class="ta-panel"><p>' + esc(t('none', { s: C.season.name })) + '</p><p class="note">' + esc(t('noneP')) + '</p><p><label class="ta-inline">' + esc(t('season')) + ' <select class="ctl" data-dr-season>' + C.seasons.filter(function (x) { return x.status !== 'archived' || x.id === C.season.id; }).map(function (x) { return opt(x.id, C.season.id, x.name); }).join('') + '</select></label> ' + btn('season-new', t('newSeason'), 'ta-ghost') + '</p>' +
@@ -372,13 +376,60 @@
       '<div class="ta-modal-f"><button type="button" class="ta-del dr-left" data-dr="trade-undo" data-id="' + x.id + '">' + esc(t('undoTrade')) + '</button>' + goBtns('') + '</div>', '');
   }
   /* The pick a captain sent (owner, 2026-12-27): checked with them, then presented with one click. The rules are shown, never a block. */
+  function pickIssues(p, tm, slot) { var m = {}; m[p.id] = tm.id; return K.after(D.s, m, {}, slot).filter(function (y) { return y.team.id === tm.id; })[0]; }
+  var issueBox = function (tm, bad) { return '<div class="dr-warn" role="alert"><p><b>' + esc(t('warnH', { t: tm.name })) + '</b></p><ul>' + bad.issues.map(function (y) { return '<li>' + esc(issueTxt(y)) + '</li>'; }).join('') + '</ul></div>'; };
   function sentCard(tm) {
     var s = D.s, x = s.draft.sub, p = x && K.player(s, x.person_id); if (!p) return '';
-    var m = {}, then = K.roster(s, tm.id).concat([p]), after = K.payroll(then), bad; m[p.id] = tm.id; bad = K.after(s, m, {}, x.pick).filter(function (y) { return y.team.id === tm.id; })[0];
+    var then = K.roster(s, tm.id).concat([p]), after = K.payroll(then), bad = pickIssues(p, tm, x.pick);
     return '<section class="dr-sent" style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '" role="status">' + crest(tm, '') + '<div class="dr-sent-t"><span>' + esc(t('sentH', { t: tm.name })) + '</span><strong>' + esc(p.name) + '</strong><span>' + esc([posTxt(p), sexTxt(p), money(p.salary)].join(' · ')) + '</span><span class="note">' + esc(t('payAfter', { v: money(after.total) }) + (s.cap != null ? ' / ' + money(s.cap) : '') + ' · ' + compTxt(then)) + '</span></div>' +
       '<div class="dr-acts">' + btn('refuse', t('refuse'), 'ta-ghost') + btn('present', t(bad ? 'presentAny' : 'present'), 'dr-show', ' data-id="' + p.id + '" data-pick="' + x.pick + '"') + '</div>' +
-      (bad ? '<div class="dr-warn" role="alert"><p><b>' + esc(t('warnH', { t: tm.name })) + '</b></p><ul>' + bad.issues.map(function (y) { return '<li>' + esc(issueTxt(y)) + '</li>'; }).join('') + '</ul></div>' : '') + '</section>';
+      (bad ? issueBox(tm, bad) : '') + '</section>';
   }
+  /* ---------- the presenter's page (owner, 2026-12-27) ----------
+   * For the phone of the person on the stage, with the same data and the same steps as the full page: the team on the clock, the pick they sent,
+   * and one big button at the bottom ("Présenter", then "Prochain choix"). No pick came in: a search, then the same button. */
+  function hostPage() {
+    var s = D.s, d = s.draft, cur = K.current(s), rev = K.pick(s, d.reveal), held = heldTrade(), live = d.status === 'live', k = live && (rev || cur), tm = k && teamBy(k.team_id), mid = '', foot = '', small = '', team = '';
+    if (D.hp && (!cur || rev || D.hp.pick !== cur.id || (K.player(s, D.hp.person) || {}).team_id)) D.hp = null;   // the draft went on
+    if (D.choose && (!cur || rev || !live || held)) D.choose = false;
+    var link = function (a, label, extra) { return '<button type="button" class="dr-hl" data-dr="' + a + '"' + (extra || '') + '>' + esc(label) + '</button>'; }, big = function (a, label, extra, cls) { return '<button type="button" class="dr-hb' + (cls || '') + '" data-dr="' + a + '"' + (extra || '') + '>' + esc(label) + '</button>'; };
+    var facts = function (p) {   // what one can read aloud
+      var x = p.last; return [p.pos === 'g' || !p.sex ? posTxt(p) : t(p.sex === 'f' ? 'hostF' : 'hostM'), money(p.salary)].filter(Boolean).join(' · ') + (!x ? '' : '\n' + [x.gp + ' ' + t('gpS')].concat(p.pos === 'g' ? [x.w + ' ' + t('winS'), x.l + ' ' + t('lossS')] : [x.g + ' ' + t('gS'), x.a + ' ' + t('aS'), x.p + ' PTS']).join(' · '));
+    };
+    var who = function (p) { return '<p class="dr-hv">' + esc(t('hostPicks')) + '</p><h2>' + esc(p.name) + '</h2><p class="dr-hf">' + esc(facts(p)) + '</p>'; };
+    if (tm) { var c = K.roster(s, tm.id).filter(function (p) { return p.hold === 'captain'; })[0]; team = '<div class="dr-ht">' + crest(tm, 'lg') + '<h1>' + esc(tm.name) + '</h1>' + (c && !rev ? '<p>' + esc(t('hostCap', { n: c.name })) + '</p>' : '') + '</div>'; }
+    if (D.choose) return hostHead(k) + '<div class="dr-hsearch"><input class="ctl" type="search" data-dr-q placeholder="' + esc(t('search')) + '" aria-label="' + esc(t('search')) + '" value="' + esc(D.q) + '" autocomplete="off"><span class="dr-chips">' + [['', 'all'], ['m', 'm'], ['f', 'f'], ['g', 'g']].map(function (x) { return '<button type="button" class="dr-chip" data-dr="grp" data-v="' + x[0] + '" aria-pressed="' + (D.grp === x[0]) + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</span></div>' +
+      '<div class="dr-hlist" data-dr-scroll="host" data-dr-pool>' + hostRows() + '</div><footer class="dr-hfoot">' + big('host-back', t('hostBack'), '', ' dr-hq') + '</footer></div>';
+    if (held) {
+      mid = '<p class="dr-hk">' + esc(t('holdOn')) + '</p><div class="dr-hold">' + K.trade(s, held).map(function (g) { return '<div class="dr-conf" style="--tc:' + L.colorVar(C.league.slug, g.team.abb) + '">' + crest(g.team, '') + '<p>' + sideTxt(g) + '</p></div>'; }).join('') + '</div>'; team = '';
+      foot = '<div class="dr-hgo">' + goBtns('') + '</div>';
+    } else if (rev && rev.person_id) {
+      var rp = K.player(s, rev.person_id) || { name: '?', pos: 's', salary: null };
+      mid = '<p class="dr-hk dr-hon">● ' + esc(t('hostOn')) + '</p>' + team + who(rp); small = link('undo', t('undoThis'), ' data-id="' + rev.id + '"'); foot = big('next', t(cur ? 'next' : 'go'));
+    } else if (live && cur) {
+      var sub = d.sub, p = K.player(s, D.hp ? D.hp.person : sub && sub.person_id), bad = p && pickIssues(p, tm, cur.id);
+      if (p) {
+        mid = team + who(p) + (bad ? issueBox(tm, bad) : ''); foot = big('present', t(bad ? 'presentAny' : 'present'), ' data-id="' + p.id + '" data-pick="' + cur.id + '"', ' dr-hgreen');
+        small = link('host-choose', t('hostOther')) + (D.hp ? link('host-clear', t('hostUndoSel')) : link('refuse', t('refuse')));
+      } else { mid = team + '<p class="dr-hw">' + esc(t(d.picks_on ? 'hostWait' : 'hostAsk')) + '</p>'; foot = big('host-choose', t('hostPick'), '', ' dr-hq'); }
+    } else if (live) { mid = '<h2>' + esc(t('last')) + '</h2>'; foot = big('finish', t('finish')); }
+    else if (d.status === 'setup') { mid = '<h2>' + esc(t('hostSoon')) + '</h2>'; foot = big('start', t('startS'), s.picks.length ? '' : ' disabled'); }
+    else mid = '<h2>' + esc(t('hostDone')) + '</h2>';
+    var up = live && !held ? (rev && cur ? [cur] : []).concat(K.upcoming(s)).slice(0, 3) : [];
+    return hostHead(k) + '<div class="dr-hmid"' + (tm ? ' style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '"' : '') + '>' + mid + '</div>' + (small ? '<p class="dr-hsmall">' + small + '</p>' : '') +
+      (up.length ? '<p class="dr-hup"><b>' + esc(t('hostThen')) + '</b>' + up.map(function (x) { return '<span>' + crest(teamBy(x.team_id)) + esc(teamBy(x.team_id).name) + '</span>'; }).join('') + '</p>' : '') + (foot ? '<footer class="dr-hfoot">' + foot + '</footer>' : '') + '</div>';
+  }
+  function hostHead(k) {
+    var s = D.s, clk = K.clock(s, D.got) == null || heldTrade() ? '' : '<span class="dr-clk">' + ico(s.draft.clock_at ? 'pause' : 'resume') + '<b class="dr-clock' + (s.draft.clock_at ? '' : ' dr-paused') + '" data-dr-clock></b><button type="button" class="dr-ico" data-dr="clock" data-do="add" title="' + esc(t('plusT')) + '">' + esc(t('plus')) + '</button></span>';
+    return '<div class="dr-host"><header><a href="' + esc(C.draftHref) + '" aria-label="' + esc(t('hostOut')) + '">✕</a><p><b>' + esc(k ? t('slotShort', { r: k.round, n: k.no }) : C.league.name) + '</b>' + (k ? '<span>' + esc(C.league.name) + '</span>' : '') + '</p>' + clk + '</header>' + (D.off ? '<p class="ta-msg ta-err" role="alert">' + esc(t('offline')) + '</p>' : '');
+  }
+  function hostRows() {
+    var list = shownPlayers(); return list.length ? list.map(function (p) { return '<button type="button" data-dr="host-take" data-id="' + p.id + '"><b>' + esc(p.name) + '</b><span>' + esc(p.pos === 'g' ? 'G' : sexTxt(p)) + '</span><em>' + esc(money(p.salary)) + '</em></button>'; }).join('') : '<p class="note">' + esc(t('noMatch')) + '</p>';
+  }
+  /* The screen of the phone stays on while the presenter's page is open. */
+  var wakeUp = function () { if (C && C.host && !document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () { /* the phone may refuse: nothing breaks */ }); };
+  document.addEventListener('visibilitychange', wakeUp);
+
   /* The action bar: whose turn it is and what the admin does next, on one line (owner, 2026-12-27: icons for the clock, small buttons, what is
    * rare in "Plus"). The one part of the page with some show. */
   var ICO = { pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', resume: '<path d="M7 4l13 8-13 8z"/>', reset: '<path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v3.2L6.8 6 12 1.8z"/>' };
@@ -622,6 +673,11 @@
     if (a === 'copy-code') { copyCode(); return; }
     if (a === 'picks') { act('options', { captain_picks: !s.draft.picks_on }, t(s.draft.picks_on ? 'stopped' : 'opened')); return; }
     // the pick a captain sent
+    if (C.host && ['present', 'next', 'go-on', 'finish', 'start', 'undo'].indexOf(a) >= 0 && Date.now() - D.stepAt < 700) return;   // a double tap: the big button has just changed
+    if (a === 'host-choose') { D.choose = true; D.q = ''; D.grp = ''; D.msg = null; draw(); return; }
+    if (a === 'host-back') { D.choose = false; D.q = ''; draw(); return; }
+    if (a === 'host-take') { D.hp = { pick: s.draft.current, person: id }; D.choose = false; D.q = ''; draw(); return; }
+    if (a === 'host-clear') { D.hp = null; draw(); return; }
     if (a === 'present') { D.fill = null; act('pick', { person_id: id, pick_id: Number(b.getAttribute('data-pick')) }); return; }
     if (a === 'refuse') { if (window.confirm(t('confirmRefuse', { t: teamBy(K.current(s).team_id).name }))) act('refuse'); return; }
     if (a === 'copy-link') { var kind = b.getAttribute('data-kind'); if (navigator.clipboard) navigator.clipboard.writeText(linkOf(kind)).then(function () { D.copied = kind; b.textContent = t('copiedLink'); setTimeout(function () { D.copied = null; b.textContent = t('copyLink'); }, 2000); }, function () { window.prompt(t('copyLink'), linkOf(kind)); }); else window.prompt(t('copyLink'), linkOf(kind)); return; }
@@ -644,7 +700,7 @@
   }
   function onInput(e) {
     var x = e.target;
-    if (x.hasAttribute('data-dr-q')) { D.q = x.value; el.querySelector('[data-dr-pool]').innerHTML = poolRows(); }
+    if (x.hasAttribute('data-dr-q')) { D.q = x.value; el.querySelector('[data-dr-pool]').innerHTML = C.host ? hostRows() : poolRows(); }
     else if (x.hasAttribute('data-dr-rounds')) { touch().rounds = x.value.replace(/\D/g, ''); draw(); }
   }
   function onChange(e) {
@@ -691,13 +747,13 @@
     touch(); o.ids[i] = o.ids[i + d]; o.ids[i + d] = x; draw(); var n = el.querySelector('[data-dr-grip="' + (i + d) + '"]'); if (n) n.focus();
   }
   function onKey(e) { gripKey(e); if (e.key === 'Escape' && D && (D.dlg || heldTrade())) { if (!D.dlg) D.hid = heldTrade().id; D.dlg = null; draw(); } }
-  /* ctx: { lang, api, err(r), season, seasons, league, draftUrl, importHref, teamsHref, rulesHref, onSeason(id), openModal(m) } */
+  /* ctx: { lang, api, err(r), season, seasons, league, draftUrl, importHref, teamsHref, rulesHref, draftHref, host (the presenter's page), hostHref, onSeason(id), openModal(m) } */
   function mount(node, ctx) {
     var key = ctx.season.id + ':' + ctx.league.slug, open = el && el !== node && D && D.key === key && D.dlg ? el.querySelector('.ta-modal') : null;
     stop(); C = ctx; el = node;
     if (!D || D.key !== key) D = fresh(key);
     el.addEventListener('click', onClick); el.addEventListener('input', onInput); el.addEventListener('change', onChange); el.addEventListener('pointerdown', onDown); el.addEventListener('keydown', onKey);
-    draw(); var again = open && el.querySelector('.ta-modal'); if (again) again.parentNode.replaceChild(open, again);   // the admin page was drawn again: the open window stays as the person left it
+    wakeUp(); draw(); var again = open && el.querySelector('.ta-modal'); if (again) again.parentNode.replaceChild(open, again);   // the admin page was drawn again: the open window stays as the person left it
     loadState();
     timer = setInterval(beat, 2000); tick = setInterval(clockTick, 500);
   }

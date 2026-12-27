@@ -876,7 +876,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   var draftCtx = function () {
     var l = leagueOf(S.league);
     return { lang: lang, api: api, err: errMsg, season: curSeason(), seasons: S.seasons, league: l, draftUrl: S.urls.draft || '', importHref: hrefL(l.slug, 'import'), teamsHref: hrefL(l.slug, 'teams'), rulesHref: hrefL(l.slug, 'setup'),
-      draftHref: isDraft(l) ? hrefL(l.slug, 'draft') : '', backHref: hrefL(l.slug, isDraft(l) ? 'draft' : 'teams'), openModal: openModal, onSeason: function (id) { S.seasonId = id; S.msg = null; refresh(); } };
+      draftHref: isDraft(l) ? hrefL(l.slug, 'draft') : '', backHref: hrefL(l.slug, isDraft(l) ? 'draft' : 'teams'), openModal: openModal, onSeason: function (id) { S.seasonId = id; S.msg = null; refresh(); },
+      host: S.host, hostHref: hrefL(l.slug, 'draft') + '/presenter' };   // the slim page of the presenter (#/<section>/<league>/draft/presenter)
   };
   function viewDraft() { return curSeason() && leagueOf(S.league) ? '<div id="ta-draft"></div>' : '<h1 class="ph">' + t('tabDraft') + '</h1><p class="note">' + t('noSeason') + '</p><p><button type="button" class="ta-btn ta-btn-sm" data-act="season-new">+ ' + t('newSeason') + '</button></p>'; }
   function viewImport() { return curSeason() && leagueOf(S.league) ? '<div id="ta-import"></div>' : viewDraft(); }
@@ -1497,6 +1498,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       if (!lg) { S.level = 'section'; S.tab = parts[1] === 'players' && Number(parts[2]) ? 'person' : 'players'; if (S.tab === 'person' && S.personId !== Number(parts[2])) { S.person = null; S.personId = Number(parts[2]); } }
       else {
         S.level = 'league'; S.league = lg.slug; S.tab = LEAGUE_TABS.indexOf(parts[2]) >= 0 && (parts[2] !== 'draft' || isDraft(lg)) ? parts[2] : 'overview';
+        S.host = S.tab === 'draft' && parts[3] === 'presenter';
         if (S.tab === 'players') { S.plLeague = lg.slug; S.plf = parts[3] === 'free' ? 'free' : ''; }
         if (S.tab === 'subs' && parts[3] === 'new') sub = parts.slice(4);
         S.teamId = S.tab === 'teams' ? Number(parts[3]) || null : null;
