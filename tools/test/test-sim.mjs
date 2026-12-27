@@ -23,7 +23,12 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
 {
   const real = make(), before = JSON.stringify(real), o = M.order(real); { const r = (n) => o.filter((k) => k[0] === n).map((k) => k[1]); assert.deepEqual(r(2), r(1).reverse(), 'a snake'); assert.deepEqual(r(3), r(1)); }
   assert.equal(o.length, 20, '5 players missing in each of the 4 teams');
-  assert.deepEqual(M.order(make({ picks: [{ id: 91, no: 1, round: 1, team_id: 3, orig_team: 2 }, { id: 92, no: 2, round: 1, team_id: 1, orig_team: null }] })), [[1, 3, 2], [1, 1, 0]], 'the order of the league when there is one, with its trades');
+  { // an order of the league: the teams are drawn again each time, the directions stay, a traded pick stays with the team that got it
+    const pk = (rows) => rows.flatMap((row, r) => row.map((id) => ({ round: r + 1, team_id: id, orig_team: null }))).map((k, n) => ({ ...k, id: n + 90, no: n + 1 })), dn = [3, 1, 4, 2], up = [2, 4, 1, 3], picks = pk([dn, up, dn, dn]); Object.assign(picks[5], { team_id: 1, orig_team: 4 });
+    const st = make({ picks }), firsts = new Set(); assert.ok(!M.snake(st) && M.snake(real) && M.snake(make({ picks: pk([dn, up, dn, up]) })));
+    for (let i = 0; i < 40; i++) { const z = M.order(st), r = (n) => z.filter((k) => k[0] === n).map((k) => k[2] || k[1]); firsts.add(r(1).join()); assert.deepEqual([r(2), r(3), r(4)], [r(1).reverse(), r(1), r(1)]); assert.deepEqual(z.filter((k) => k[2]), [[2, 1, 4]]); }
+    assert.ok(firsts.size > 5, 'drawn again');
+  }
   const seen = new Set();
   for (let i = 0; i < 20; i++) {
     const sim = { mode: 'all', team: 1, order: M.order(real), acts: [] }, s = run(real, sim); seen.add(s.picks.map((k) => k.team_id + ':' + k.person_id).join());
@@ -89,7 +94,7 @@ const open = async (keep = {}) => {
   const saved = () => JSON.parse(p.w.localStorage.getItem('ldhml-draft-sim-7')); assert.ok(saved().acts.some((a) => a[1] === id && !a[2]), 'the pick is made at once, and kept on this device');
   { const n = saved().acts.length; if (!p.$('[data-a="ask"]')) { await wait(() => saved().acts.length > n, 'the next team picks by itself'); assert.match(p.txt('.ds-line'), /Choix \d+ · EQ\d : Joueur \d+/); } }
   // the history: by round, the last pick first; mine is marked, what is new since is over a line; one team only
-  { click('[data-s="skip"]'); const n = saved().acts.length, nos = () => p.all('.dc-hi li > i').map((x) => Number(x.textContent)), since = Number(p.txt('.dc-two em')); click('.dc-two [data-v="picks"]'); assert.ok(!p.$('.dc-tbl')); assert.deepEqual(nos(), Array.from({ length: n }, (_, i) => n - i)); assert.equal(p.txt('.dc-hist h3'), 'Ronde ' + Math.ceil(n / 4)); assert.equal(p.all('.dc-hm').length, saved().acts.filter((x) => !x[2]).length);
+  { if (p.$('[data-s="skip"]')) click('[data-s="skip"]');   /* two picks in a row: a snake */ const n = saved().acts.length, nos = () => p.all('.dc-hi li > i').map((x) => Number(x.textContent)), since = Number(p.txt('.dc-two em')); click('.dc-two [data-v="picks"]'); assert.ok(!p.$('.dc-tbl')); assert.deepEqual(nos(), Array.from({ length: n }, (_, i) => n - i)); assert.equal(p.txt('.dc-hist h3'), 'Ronde ' + Math.ceil(n / 4)); assert.equal(p.all('.dc-hm').length, saved().acts.filter((x) => !x[2]).length);
     if (since) { assert.ok(p.txt('.dc-hn').includes(since + ' choix depuis le vôtre')); assert.ok(p.$('.dc-hn').nextElementSibling.classList.contains('dc-hm')); } assert.match(p.txt('.dc-hist'), /PTS\/PJ|Plus haut|Il en reste|par choix/); click('.dc-hf [data-v="2"]'); assert.ok(p.all('.dc-hi li').every((x) => x.matches('.dc-hm')) && !p.$('.dc-hn')); click('.dc-hf [data-v="0"]'); assert.equal(nos().length, n); click('.dc-two [data-v="pool"]'); assert.ok(p.$('[data-a="ask"]')); }
   // the other captains by hand: the page waits; then automatic again
   click('[data-a="sim-mode"]'); assert.match(p.txt('.ds-line'), /à la main/); { const n = saved().acts.length; assert.ok(p.$('[data-a="ask"]')); await new Promise((z) => setTimeout(z, 1100)); assert.equal(saved().acts.length, n, 'nobody picks for them'); click('[data-s="auto"]'); assert.equal(saved().acts.length, n + 1, 'one pick by the page, on demand'); click('[data-s="undo"]'); assert.equal(saved().acts.length, n); }

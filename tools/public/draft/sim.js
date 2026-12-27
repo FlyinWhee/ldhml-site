@@ -14,11 +14,26 @@
     if (s.rules.m == null || s.rules.f == null) return Math.ceil(K.pool(s).length / s.teams.length);
     return Math.max(0, s.rules.m + s.rules.f + 1 - have);
   };
-  /* The order: the official one when the admins have made it, else the teams drawn at random, as a snake: every other round in reverse (owner, 2026-12-27; the same as a
-   * new order on the admin page). Never more picks than players. */
+  /* The direction of each round in the saved order of the league: { round: true when it goes from the last team to the first }. No order
+   * yet: a snake (null). A round goes up when more of its pairs of teams are in the reverse order of round 1. */
+  var ups = function (s) {
+    if (!s.picks.length) return null; var by = {}, out = {}; s.picks.forEach(function (k) { (by[k.round] = by[k.round] || []).push(k.orig_team || k.team_id); });
+    var keys = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }), one = by[keys[0]];
+    keys.forEach(function (r) { var c = 0, at = by[r].map(function (id) { return one.indexOf(id); }).filter(function (x) { return x >= 0; }); at.forEach(function (x, n) { at.slice(n + 1).forEach(function (y) { c += y < x ? 1 : y > x ? -1 : 0; }); }); out[r] = c > 0; });
+    return out;
+  };
+  var snake = function (s) { var u = ups(s); return !u || Object.keys(u).every(function (r) { return u[r] === (r % 2 === 0); }); };
+  /* The order of a simulation: the teams are drawn at random **each time**, because the league draws them on the night; the directions of
+   * the rounds are those of the real draft, a snake when it has no order yet (owner, 2026-12-27). With an order: the same picks per round,
+   * and a pick that was traded before the draft stays with the team that got it. Never more picks than players. */
   var order = function (s, rnd) {
-    if (s.picks.length) return s.picks.map(function (k) { return [k.round, k.team_id, k.orig_team || 0]; });
-    var list = s.teams.map(function (tm) { return { id: tm.id, x: (rnd || Math.random)(), n: wanted(s, tm) }; }).sort(function (a, b) { return a.x - b.x; }), out = [], left = K.pool(s).length;
+    var list = s.teams.map(function (tm) { return { id: tm.id, x: (rnd || Math.random)(), n: wanted(s, tm) }; }).sort(function (a, b) { return a.x - b.x; }), out = [], left = K.pool(s).length, u = ups(s);
+    if (u) {
+      Object.keys(u).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
+        var l = s.picks.filter(function (k) { return k.round === r; }); (u[r] ? list.slice().reverse() : list).forEach(function (z) { l.forEach(function (k) { if ((k.orig_team || k.team_id) === z.id) out.push([r, k.team_id, k.orig_team || 0]); }); });
+      });
+      return out;
+    }
     for (var r = 1; r <= 99 && list.some(function (z) { return z.n >= r; }); r++) (r % 2 ? list : list.slice().reverse()).forEach(function (z) { if (z.n >= r && left-- > 0) out.push([r, z.id, 0]); });
     return out;
   };
@@ -145,5 +160,5 @@
   /* One step back: the last thing the captain did, with what the page chose after it. False: nothing to take back. */
   var canUndo = function (sim) { return sim.acts.some(function (a) { return !a[2] || a[0] === 't'; }); };
   var undo = function (sim) { if (!canUndo(sim)) return false; for (var a = sim.acts.pop(); a[0] === 'p' && a[2]; a = sim.acts.pop()); return true; };
-  root.LDDraftSim = { METRICS: METRICS, PICK: PICK, FORMAT: FORMAT, MIN: MIN, use: use, level: level, marks: marks, wanted: wanted, order: order, build: build, mine: mine, ranked: ranked, choose: choose, suggest: suggest, canUndo: canUndo, undo: undo };
+  root.LDDraftSim = { METRICS: METRICS, PICK: PICK, FORMAT: FORMAT, MIN: MIN, use: use, level: level, marks: marks, wanted: wanted, snake: snake, order: order, build: build, mine: mine, ranked: ranked, choose: choose, suggest: suggest, canUndo: canUndo, undo: undo };
 })(typeof window !== 'undefined' ? window : globalThis);
