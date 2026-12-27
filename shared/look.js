@@ -5,6 +5,7 @@
  *   LDLook.teamColor(slug, abb)    [colour, ink]: the ink is the text colour on top of the team colour
  *   LDLook.colorVar(slug, abb)     value for style="--tc:..." (sets --tc and --tx together)
  *   LDLook.crest(team, slug, size) team badge: the team colour with the code, and the team logo on top when it loads
+ *   LDLook.logoSrc(logo, small)    address of a logo: 'img/...' is ours (the tools, tools/src/images.js), anything else is a path of NBHPA
  *   LDLook.abbLink(team, slug, href)  team code chip in the team colour, a link (title = full name)
  *   LDLook.leagueBadge(league, o)  league badge, a container: the league part (context link) + the team chips inside
  *   LDLook.headBar(o), switcher(o), band(title, sub)  page header, league menu, closing band
@@ -50,6 +51,7 @@
       DML: ['#1E8A4C', '#FFFFFF'],  // Team Langelier: green
       DOL: ['#5A5F6B', '#FFFFFF'],  // Team Laforge: charcoal
       DRA: ['#E8731C', '#1A0E04'],  // Team Gervais: orange
+      DRM: ['#F2CF3A', '#0B3F73'],  // Team Rose-Martel: yellow on blue (the blue is close to Paré)
       DSL: ['#E9C21E', '#1A1604']   // Team Labbé: yellow
     },
     '3v3-a': {
@@ -86,10 +88,15 @@
   };
   var teamColor = function (slug, abb) { return (COLORS[slug] && COLORS[slug][abb]) || hashColor(String(abb || '')); };
   var colorVar = function (slug, abb) { var x = teamColor(slug, abb); return x[0] + ';--tx:' + x[1]; };
+  var ours = function (logo) { return /^img\//.test(logo || ''); };
+  var logoSrc = function (logo, small) { return ours(logo) ? '/' + logo + (small ? '.s' : '') : LOGO_BASE + logo; };
+  /* The logo of a league in a span: a class of the page CSS (.lg-logo-<key>), or one of our pictures. */
+  var logoSpan = function (cls, logo, big) { return '<span class="' + cls + (ours(logo) ? '" style="background-image:url(' + esc(logoSrc(logo, !big)) + ')"' : ' lg-logo-' + esc(logo) + '"') + ' aria-hidden="true"></span>'; };
+  /* One of our logos has no square behind it (class crest-own): it is whole and transparent. */
   function crest(team, slug, size) {
-    var abb = team ? team.abb : '?';
-    var logo = team && team.logo ? '<img src="' + LOGO_BASE + esc(team.logo) + '" alt="" loading="lazy" decoding="async">' : '';
-    return '<span class="crest' + (size ? ' crest-' + size : '') + '" style="--tc:' + colorVar(slug, abb) + '"><span aria-hidden="true">' + esc(abb) + '</span>' + logo + '</span>';
+    var abb = team ? team.abb : '?', own = !!team && ours(team.logo);
+    var logo = team && team.logo ? '<img src="' + esc(logoSrc(team.logo, size !== 'lg')) + '" alt="" loading="lazy" decoding="async">' : '';
+    return '<span class="crest' + (size ? ' crest-' + size : '') + (own ? ' crest-own' : '') + '" style="--tc:' + colorVar(slug, abb) + '"><span aria-hidden="true">' + esc(abb) + '</span>' + logo + '</span>';
   }
   /* A team chip (its code in its colours). With a link or without: the same look everywhere (class "tchip"). */
   function abbLink(team, slug, href) {
@@ -104,14 +111,14 @@
   function leagueBadge(league, o) {
     o = o || {};
     /* The logo is a CSS class, not an inline image: a list can hold hundreds of badges. */
-    var mark = league.logo ? '<span class="lgb-mk lg-logo-' + esc(league.logo) + '" aria-hidden="true"></span>' : '<i aria-hidden="true"></i>';
+    var mark = league.logo ? logoSpan('lgb-mk', league.logo) : '<i aria-hidden="true"></i>';
     var inner = mark + '<b>' + esc(league.short) + '</b>' + (o.extra ? '<span>' + esc(o.extra) + '</span>' : '');
     var head = o.href ? '<a class="lgb-l" href="' + esc(o.href) + '" title="' + esc(o.title || league.name) + '">' + inner + '</a>' : '<span class="lgb-l" title="' + esc(o.title || league.name) + '">' + inner + '</span>';
     var teams = (o.teams || []).map(function (tm) { return abbLink(tm, league.slug, tm.href); }).join('');
     return '<span class="lgb' + (o.size ? ' lgb-' + o.size : '') + '" data-t="' + esc(o.theme || league.theme || 'default') + '">' + head + (teams ? '<span class="abbs">' + teams + '</span>' : '') + '</span>';
   }
   /* ---- page frame: the same header and closing band on every page (league, section, entry) ---- */
-  var mark = function (logo) { return logo ? '<span class="mk lg-logo-' + esc(logo) + '" aria-hidden="true"></span>' : '<span class="mk dot" aria-hidden="true"></span>'; };
+  var mark = function (logo) { return logo ? logoSpan('mk', logo) : '<span class="mk dot" aria-hidden="true"></span>'; };
   var STRIPES = '<span><i></i><i></i><i></i></span>';
   /* League menu. o = { label, small, logo (logo key), title, groups: [{ name, links: [{ href, label, logo, theme, on }] }] } */
   function switcher(o) {
@@ -134,5 +141,5 @@
   function closeSwitchers(el) {
     Array.prototype.forEach.call(document.querySelectorAll('.lgsw[open]'), function (d) { if (!el || !d.contains(el)) d.removeAttribute('open'); });
   }
-  root.LDLook = { headBar: headBar, switcher: switcher, band: band, closeSwitchers: closeSwitchers, LOGO_BASE: LOGO_BASE, teamColor: teamColor, colorVar: colorVar, crest: crest, abbLink: abbLink, leagueBadge: leagueBadge };
+  root.LDLook = { headBar: headBar, switcher: switcher, band: band, closeSwitchers: closeSwitchers, LOGO_BASE: LOGO_BASE, teamColor: teamColor, colorVar: colorVar, logoSrc: logoSrc, logoSpan: logoSpan, crest: crest, abbLink: abbLink, leagueBadge: leagueBadge };
 })(typeof window !== 'undefined' ? window : globalThis);

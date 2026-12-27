@@ -39,7 +39,7 @@
   var tag = function (p, full) { var w = p.hold && t('h_' + p.hold); return w ? ' <u class="dn-h dn-h-' + p.hold + '" title="' + esc(w) + '">' + esc(full ? w : w.charAt(0)) + '</u>' : ''; };
   /* What a team costs so far: on every page, also when the salary of each player is hidden. */
   var paid = function (tm) { return tm.pay.total || !tm.pay.missing ? money(tm.pay.total) : '—'; };
-  var logo = function () { return s.league.logo ? '<span class="mk lg-logo-' + esc(s.league.logo) + '" aria-hidden="true"></span>' : ''; };
+  var logo = function () { return s.league.logo ? L.logoSpan('mk', s.league.logo, true) : ''; };
   function tiles(p) {
     var x = p.last, cell = function (k, v) { return '<span><b>' + esc(v == null ? '—' : v) + '</b><i>' + esc(t(k)) + '</i></span>'; };
     if (!x) return '<p class="dn-note">' + esc(t('rookie', { s: s.stats_season })) + '</p>';
@@ -92,12 +92,20 @@
   function teamsPanel() {
     return panel(t('teamsPay'), '<ul class="dn-counts">' + s.teams.map(function (tm) { var n = K.count(K.roster(s, tm.id)); return '<li' + tc(tm) + '>' + crest(tm, 'sm') + '<span><b>' + esc(tm.name) + '</b></span><em>' + (n.m + n.f + n.g) + '</em><em class="dn-tpay">' + esc(paid(tm)) + '</em></li>'; }).join('') + '</ul>');
   }
+  /* Before the start, with the pictures of the draft night (owner, 2026-12-27): its logo on its background, and the teams in the order of round 1. */
+  var splashOn = function () { return !!s && s.view === 'screen' && s.draft.status === 'setup' && !flash && !!(s.art && s.art.logo); };
+  function splash() {
+    var r1 = s.picks.filter(function (k) { return k.round === 1; }), one = function (tm, no) { return '<li' + tc(tm) + '>' + crest(tm, 'lg') + (no ? '<i>' + no + '</i>' : '') + '<b>' + esc(tm.name) + '</b></li>'; };
+    return '<section class="dn-splash"><img class="dn-splash-l" src="' + esc(L.logoSrc(s.art.logo)) + '" alt="' + esc(t('draft')) + '"><p class="dn-t">' + esc(t('soon')) + '</p>' + (r1.length ? '<h2>' + esc(t('order1')) + '</h2>' : '') +
+      '<ol class="dn-line">' + (r1.length ? r1.map(function (k) { return one(K.team(s, k.team_id), k.no); }) : s.teams.map(function (tm) { return one(tm); })).join('') + '</ol></section>';
+  }
   function screen() {
     var d = s.draft, cur = K.current(s) || K.pick(s, d.reveal), now = K.pick(s, d.reveal) || cur, rounds = s.picks.reduce(function (a, k) { return Math.max(a, k.round); }, 0), n = K.count(K.pool(s)), used = s.picks.filter(K.used).length;
     var bar = '<header class="dn-top">' + logo() + '<div class="dn-ttl"><b>' + esc(t('draft')) + '</b><span>' + esc(s.league.name + ' · ' + s.season.name) + '</span></div>' + (now && d.status === 'live' ? '<div class="dn-pos"><span>' + esc(t('round')) + ' <b>' + now.round + '</b><i>/' + rounds + '</i></span><span>' + esc(t('pick')) + ' <b>' + now.no + '</b><i>/' + s.picks.length + '</i></span></div>' : '') +
       '<div class="dn-poolk"><span><b>' + n.m + '</b>' + esc(t('m')) + '</span><span><b>' + n.f + '</b>' + esc(t('f')) + '</span><span><b>' + n.g + '</b>' + esc(t('g')) + '</span></div>' + tools() + '<i class="dn-prog" style="--p:' + (s.picks.length ? used / s.picks.length : 0) + '"></i></header>';
     if (d.status === 'done' && !flash) return bar + '<div class="dn-final"><p class="dn-t">' + esc(t('done')) + '</p>' + rosters() + '</div>' + (small() && s.trades.length ? panel(t('trades'), tradesHtml(99)) : '');
     var up = K.upcoming(s);
+    if (splashOn()) return bar + splash() + (small() ? '<div class="dn-grid">' + (s.trades.length ? panel(t('last'), eventsHtml(999), 'dn-ev') : '') + teamsPanel() + rosters() + '</div>' : '');
     return bar + '<div class="dn-grid">' + hero() + '<div class="dn-side">' + (d.status === 'live' ? comingUp(up) + panel(t('last'), eventsHtml(small() ? 999 : 7), 'dn-ev') : s.trades.length ? panel(t('last'), eventsHtml(small() ? 999 : 12), 'dn-ev') : '') + teamsPanel() + (small() ? rosters() : '') + '</div></div>';
   }
   var tools = function () { return '<div class="dn-tools"><button type="button" data-a="lang">' + (lang === 'fr' ? 'EN' : 'FR') + '</button>' + (document.documentElement.requestFullscreen && !small() ? '<button type="button" data-a="full" title="' + esc(t('full')) + '" aria-label="' + esc(t('full')) + '">⛶</button>' : '') + '</div>'; };
@@ -169,7 +177,8 @@
     if (bad || !s) { main.className = 'dn'; main.innerHTML = '<p class="dn-msg">' + esc(t(bad ? 'bad' : 'loading')) + '</p>'; return; }
     document.title = t('draft') + ' | ' + s.league.name;
     var f = document.activeElement, fk = f && main.contains(f) && f.getAttribute('data-f'), at = fk && f.tagName === 'INPUT' && f.type !== 'checkbox' ? f.selectionStart : null, hk = (main.querySelector('.dn-hero') || document.body).getAttribute('data-k');
-    main.className = 'dn dn-' + s.view + ' dn-st-' + s.draft.status;
+    main.className = 'dn dn-' + s.view + ' dn-st-' + s.draft.status + (splashOn() ? ' dn-art' : '');
+    if (s.art && s.art.bg) main.style.setProperty('--art', 'url(' + L.logoSrc(s.art.bg) + ')'); else main.style.removeProperty('--art');
     main.innerHTML = (s.view === 'captain' ? captain() : screen()) + (off ? '<p class="dn-off" role="alert">' + esc(t('offline')) + '</p>' : '');
     var h = main.querySelector('.dn-hero'); if (h && h.getAttribute('data-k') !== hk) h.classList.add('dn-in');   // a new moment comes in with a movement; a refresh of the same one does not
     if (fk) { var n = main.querySelector('[data-f="' + fk + '"]'); if (n) { n.focus(); if (at != null && n.setSelectionRange) n.setSelectionRange(at, at); } }

@@ -8,8 +8,8 @@
   "assets": {
     "directory": "../dist-tools",
     "binding": "ASSETS",
-    // the API, and the area pages: on admin.ldhml.com and capitaine.ldhml.com "/" is the area (src/worker.js areaRoute)
-    "run_worker_first": ["/api/*", "/", "/admin/", "/admin/index.html", "/captain/", "/captain/index.html"]
+    // the API, our pictures (src/images.js), and the area pages: on admin.ldhml.com and capitaine.ldhml.com "/" is the area (src/worker.js areaRoute)
+    "run_worker_first": ["/api/*", "/img/*", "/", "/admin/", "/admin/index.html", "/captain/", "/captain/index.html"]
   },
   "d1_databases": [
     {

@@ -27,7 +27,8 @@ export const ADMIN_REFS = [['seasons', 'created_by'], ['captains', 'created_by']
   ['people', 'created_by'], ['section_players', 'created_by'], ['teams', 'created_by'], ['rosters', 'added_by'], ['rosters', 'removed_by'],
   ['season_leagues', 'updated_by'], ['replacements', 'decided_by'], ['games', 'created_by'], ['games', 'updated_by'], ['league_players', 'created_by'], ['league_players', 'updated_by'],
   ['league_prices', 'updated_by'], ['inscriptions', 'created_by'], ['inscriptions', 'updated_by'], ['payments', 'created_by'],
-  ['champions', 'set_by'], ['drafts', 'created_by'], ['draft_picks', 'picked_by'], ['draft_trades', 'created_by'], ['features', 'updated_by']];
+  ['champions', 'set_by'], ['drafts', 'created_by'], ['draft_picks', 'picked_by'], ['draft_trades', 'created_by'], ['features', 'updated_by'],
+  ['leagues', 'created_by'], ['images', 'created_by']];
 
 /** Routes (super admins only): GET /admins, POST /admins, POST /admins/:id, POST /admins/:id/(disable|enable|delete). */
 export async function adminsApi({ req, env, path, m, admin, audit }) {

@@ -12,6 +12,7 @@ import { isDemo, demoRefuses } from './demo.js';
 import { setToday, simulated } from './clock.js';
 import { publicDraft } from './drafts.js';
 import { seasonData } from './leagues.js';
+import { serveImage } from './images.js';
 
 /* One area per address (owner, 2026-11-20): ADMIN_URL (https://admin.ldhml.com/) serves the admin at its root, CAPTAIN_URL
  * (https://capitaine.ldhml.com/) the captain area. "/" shows the area's page (same files: /admin/..., /captain/...); the
@@ -35,6 +36,7 @@ export function areaRoute(req, env, url) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/img/')) return serveImage(env, url);   // our own logos and pictures (src/images.js)
     if (!url.pathname.startsWith('/api/')) return areaRoute(req, env, url) || env.ASSETS.fetch(req);
     setToday(isDemo(env) ? env.DEMO_TODAY : null);   // the online demo may run on a simulated date (src/clock.js); never the real tools
     try {

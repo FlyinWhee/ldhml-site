@@ -17,6 +17,7 @@ import { featuresApi, isOn } from './features.js';
 import { draftApi, dropDrafts } from './drafts.js';
 import { importApi } from './import.js';
 import { seasonData, leaguesBySeason, leaguesApi } from './leagues.js';
+import { imagesApi } from './images.js';
 import { today as todayIs } from './clock.js';
 
 const audit = (env, admin, action, target, detail) =>
@@ -75,7 +76,7 @@ export async function adminApi(req, env, url) {
 
   const ctx = { req, env, url, path, m, admin, audit: (action, target, detail) => audit(env, admin, action, target, detail), seasonData: () => seasonData(env, url) };
   // ---- what the admin pages show (features.js), the draft night (drafts.js), player lists from the league's file (import.js) ----
-  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx) || await carryApi(ctx) || await leaguesApi(ctx);
+  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx) || await carryApi(ctx) || await leaguesApi(ctx) || await imagesApi(ctx);
   if (extra) return extra;
 
   // ---- seasons ----

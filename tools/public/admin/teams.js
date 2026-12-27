@@ -12,14 +12,14 @@ window.LDTeams = function (x) {
     fr: {
       tmTable: 'Tableau', tmSide: 'Alignements', tmView: 'Affichage', tmCap: 'Plafond {c}', tmMix: '{m} hommes et {f} femmes par équipe', tmCode: 'Code', tmCaptain: 'Capitaine', tmNoCap: 'à choisir', tmPay: 'Masse salariale', tmLeft: 'Reste', tmNid: 'No NBHPA',
       tmPlus: '+ Équipe', tmPl: '+ Joueur', tmFiles: 'Importer / exporter', tmOpen: 'Voir l’alignement de {n}', tmMen: 'Hommes', tmWomen: 'Femmes', tmGoalies: 'Gardiens', tmH: 'H', tmF: 'F', tmG: 'G', tmPlayer: 'Joueur', tmPos: 'Position', tmSal: 'Salaire',
-      tmTeam: 'Équipe', tmOff: 'Sans équipe', tmNext: 'Alignement · {d}', tmMissing: 'manquant', tmData: 'À compléter', tmAllData: 'Toutes les données', tmAccess: 'Accès au site des capitaines', tmFile: 'Ouvrir la fiche complète', tmDelP: 'Supprimer la personne', tmRest: 'Retirer',
+      tmTeam: 'Équipe', tmLogo: 'Changer le logo', tmOff: 'Sans équipe', tmNext: 'Alignement · {d}', tmMissing: 'manquant', tmData: 'À compléter', tmAllData: 'Toutes les données', tmAccess: 'Accès au site des capitaines', tmFile: 'Ouvrir la fiche complète', tmDelP: 'Supprimer la personne', tmRest: 'Retirer',
       tmAddT: 'Ajouter un joueur · {l}', tmAddP: 'Personne déjà connue', tmAddHint: 'Tapez quelques lettres du nom, puis choisissez dans la liste.', tmAddNew: 'Ou une nouvelle personne', tmAddTeam: 'Équipe', tmNeedWho: 'Choisissez une personne, ou écrivez le nom d’une nouvelle personne.', tmNeedTeam: 'Choisissez une équipe.',
       tmGoalie1: 'gardien', tmMenN: '{n} hommes', tmWomenN: '{n} femmes', tmGoaliesN: '{n} gardiens', tmPool: '{n} sans équipe', tmSalNote: 'Le salaire vaut pour toute la section.', tmMissSal: '{n} sans salaire', tmOutLg: 'Retirer de la ligue', tmTot: 'Total', tmTeams: 'Équipes cette saison'
     },
     en: {
       tmTable: 'Table', tmSide: 'Rosters', tmView: 'View', tmCap: 'Cap {c}', tmMix: '{m} men and {f} women per team', tmCode: 'Code', tmCaptain: 'Captain', tmNoCap: 'to choose', tmPay: 'Payroll', tmLeft: 'Left', tmNid: 'NBHPA no.',
       tmPlus: '+ Team', tmPl: '+ Player', tmFiles: 'Import / export', tmOpen: 'See the roster of {n}', tmMen: 'Men', tmWomen: 'Women', tmGoalies: 'Goalies', tmH: 'M', tmF: 'W', tmG: 'G', tmPlayer: 'Player', tmPos: 'Position', tmSal: 'Salary',
-      tmTeam: 'Team', tmOff: 'No team', tmNext: 'Lineup · {d}', tmMissing: 'missing', tmData: 'To complete', tmAllData: 'All the data', tmAccess: 'Access to the captain site', tmFile: 'Open the full page', tmDelP: 'Delete the person', tmRest: 'Remove',
+      tmTeam: 'Team', tmLogo: 'Change the logo', tmOff: 'No team', tmNext: 'Lineup · {d}', tmMissing: 'missing', tmData: 'To complete', tmAllData: 'All the data', tmAccess: 'Access to the captain site', tmFile: 'Open the full page', tmDelP: 'Delete the person', tmRest: 'Remove',
       tmAddT: 'Add a player · {l}', tmAddP: 'Person already known', tmAddHint: 'Type a few letters of the name, then choose in the list.', tmAddNew: 'Or a new person', tmAddTeam: 'Team', tmNeedWho: 'Choose a person, or write the name of a new person.', tmNeedTeam: 'Choose a team.',
       tmGoalie1: 'goalie', tmMenN: '{n} men', tmWomenN: '{n} women', tmGoaliesN: '{n} goalies', tmPool: '{n} with no team', tmSalNote: 'The salary is the same in the whole section.', tmMissSal: '{n} with no salary', tmOutLg: 'Remove from the league', tmTot: 'Total', tmTeams: 'Teams this season'
     }
@@ -169,8 +169,9 @@ window.LDTeams = function (x) {
     var note = '<span class="wk-n wk-sums">' + esc(t('tmPay')) + ' <b' + (cap != null && s.pay > cap ? ' class="wk-fail"' : '') + '>' + esc(x.money(s.pay)) + '</b>' + (cap != null ? ' / ' + esc(x.money(cap)) + ' ' + meter(s.pay, cap) : '') + missSal(s.none) + ' · ' + of(s.m, dr ? rule.team_m : null) + ' ' + esc(t('suMen')) + ' · ' + of(s.f, dr ? rule.team_f : null) + ' ' + esc(t('suWomen')) + ' · ' + s.g + ' ' + esc(t(s.g === 1 ? 'tmGoalie1' : 'suGoalies')) + '</span>';
     var right = x.pubLink(tm.nbhpa_team_id && l.path && !l.own ? x.leagueHome(l) + '#team-' + tm.nbhpa_team_id : '') + (S.ro ? '' : x.lastBtn() + '<button type="button" class="wk-b" data-edit-team-btn="' + tm.id + '">' + esc(t('edit')) + '</button>') +
       (next && x.on('cal') ? '<a class="wk-b wk-main" href="' + x.hrefL(l.slug, 'cal') + '/' + next.game.date + '">' + esc(t('tmNext', { d: B.day(ctx, next.game.date) + (next.game.time ? ' ' + next.game.time : '') })) + '</a>' : '');
+    var crestOf = window.LDLook.crest(x.withLogo(tm), l.slug, '');
     var main = '<div class="tbl-wrap">' + rosterTable(tm, l, true) + '</div>' + addForm(tm), more = games + subs + caps;
-    return '<div class="wk-tpage" data-team="' + tm.id + '" style="--tc:' + window.LDLook.colorVar(l.slug, tm.abb) + '">' + bar('<span class="wk-tname">' + window.LDLook.crest(x.withLogo(tm), l.slug, '') + h1(tm.name) + '</span>', note, right) +
+    return '<div class="wk-tpage" data-team="' + tm.id + '" style="--tc:' + window.LDLook.colorVar(l.slug, tm.abb) + '">' + bar('<span class="wk-tname">' + (S.ro ? crestOf : '<button type="button" class="wk-crest" data-edit-team-btn="' + tm.id + '" title="' + esc(t('tmLogo')) + '" aria-label="' + esc(t('tmLogo')) + '">' + crestOf + '</button>') + h1(tm.name) + '</span>', note, right) +
       x.withLast(l, more && !S.lastOpen ? '<div class="wk-tcols"><div>' + main + '</div><div>' + more + '</div></div>' : main + more) + '</div>';
   }
 

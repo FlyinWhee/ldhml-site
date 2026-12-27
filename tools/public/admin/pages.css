@@ -202,7 +202,22 @@ select.wk-in { min-width: 170px; text-align: left; }
 .wk-side p { margin: 0 10px; }
 /* one team */
 .wk-tname { display: inline-flex; align-items: center; gap: 10px; }
-.wk-tname .crest { width: 38px; height: 38px; }
+.wk-tname .crest { width: 48px; height: 48px; }
+.wk-crest { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
+.wk-crest:hover { outline: 2px solid var(--line); outline-offset: 3px; } .wk-crest:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* choosing a picture (images.js) */
+.pi { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px 14px; align-items: center; min-width: 0; }
+.pi-bg { grid-template-columns: 170px minmax(0, 1fr); }
+.pi-l { grid-column: 1 / -1; font: 700 10px/1 var(--f-text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pi-p { display: grid; place-items: center; height: 96px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); overflow: hidden; }
+.pi-p img { width: 100%; height: 100%; object-fit: contain; padding: 6px; } .pi-bg .pi-p img { object-fit: cover; padding: 0; }
+.pi-p i { color: var(--muted); font-size: 13px; font-style: normal; }
+.pi-b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; } .pi-b .note { flex: 1 1 100%; margin: 0; }
+.ta-form .pi .pi-go, .pi .pi-go { position: relative; display: inline-flex; width: auto; margin: 0; font: 600 14px/1.2 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--ink); white-space: nowrap; cursor: pointer; flex: none; }
+.pi [type=file], .pi-add [type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.pi-go:has(input:focus-visible), .pi-add:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.note.pi-bad { color: var(--bad); }
+.dr-art { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; } .dr-art > p { grid-column: 1 / -1; margin: 0; }
 .wk-tcols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 22px; align-items: start; }
 @media (min-width: 1101px) { .wk-tcols > div > .wk-h2:first-child { margin-top: 0; } }
 .wk-gls { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }

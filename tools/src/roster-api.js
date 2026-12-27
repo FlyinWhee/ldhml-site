@@ -5,6 +5,7 @@ import { json, fail, readJson, cleanText, now } from './http.js';
 import { isArchived } from './seasons.js';
 import { freezePast } from './lineups.js';
 import { reopenSlot, forgetPerson } from './drafts.js';
+import { imageOk } from './images.js';
 import { ensureInscription, dropInscription, deleteFor, personPayments } from './payments.js';
 
 const num = (v) => (v === '' || v == null ? null : Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : NaN);
@@ -204,9 +205,12 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     if (await isArchived(DB, t.season_id)) return fail(409, 'season_archived');
     const b0 = await readJson(req) || {}, b = b0.patch === true ? { ...t, ...b0 } : b0, name = cleanText(b.name, 80), abb = cleanText(b.abb, 6), nb = b.nbhpa_team_id ? String(b.nbhpa_team_id) : null;
     if (!name || !abb || (nb && !/^\d{1,12}$/.test(nb))) return fail(400, 'team');
+    // the logo: one of our pictures, or none; the one it has (an NBHPA path too) stays when the form does not send it
+    const logo = b.logo === undefined ? t.logo : b.logo || null;
+    if (logo && logo !== t.logo && !await imageOk(DB, logo)) return fail(400, 'image');
     if (nb && await DB.prepare('SELECT 1 FROM teams WHERE season_id = ? AND league = ? AND nbhpa_team_id = ? AND id <> ?').bind(t.season_id, t.league, nb, id).first()) return fail(409, 'team_exists');
-    await DB.prepare('UPDATE teams SET name = ?, abb = ?, nbhpa_team_id = ? WHERE id = ?').bind(name, abb.toUpperCase(), nb, id).run();
-    await audit('team.update', 'team:' + id, { name, abb });
+    await DB.batch([DB.prepare('UPDATE teams SET name = ?, abb = ?, nbhpa_team_id = ?, logo = ? WHERE id = ?').bind(name, abb.toUpperCase(), nb, logo, id), draftChanged(t.season_id, t.league)]);   // an open draft page takes it
+    await audit('team.update', 'team:' + id, { name, abb, ...(logo !== t.logo ? { logo } : {}) });
     return json({ ok: true });
   }
   // Delete a team: refused while it has players or active captain access. Its past roster rows and requests go with it.

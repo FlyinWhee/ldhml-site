@@ -24,7 +24,7 @@
 |---|---|---|---|
 | League | Logo (`.mk.lg-logo-<key>`, a CSS class) + short name in Saira italic, in the league accent. Accents: `data-league` on the page, `data-t` on a card or block. | `LDLook.switcher` | `logoMark()`, `leagueRow()`, `.lcard-head` |
 | Team colour | `LDLook.teamColor(slug, abb)`: a table per league, from the team logos; a team not in it gets a stable colour from its code (add it to the table). Set with `style="--tc:" + colorVar` (sets `--tc` and the ink `--tx`). | `colorOf(abb)` | `LDLook.colorVar(l.slug, abb)` |
-| Team badge (crest) | Team colour with the code; the NBHPA team logo on top once it loads. Only as the large badge of the team page; everywhere else the chip. | `crest(abb, 'lg')` | - |
+| Team badge (crest) | Team colour with the code; the NBHPA team logo on top once it loads. Only as the large badge of the team page; everywhere else the chip. **In the tools a team can have our own logo** (`img/…`, class `crest-own`): whole, transparent, no square behind it. | `crest(abb, 'lg')` | - |
 | Team, full | Chip + full name, both links to the team page (`.tcell`, `a.tl.strong`). | `teamCell(id)` | `chipOf` + `teamName(l, tm)` |
 | Team, compact | Code chip in the team colour (`.tchip`), a link where there is a page to open; the full name is in `title`. **With or without a link it looks the same** (owner, 2026-10-19). For dense table cells. | `abbLinks([abb])` | `teamChips(l, [abb])` |
 | League badge | `LDLook.leagueBadge(league, o)`: a container in the league theme (`data-t`): logo (or a dot) + short name in the brand gradient, then the team chips of this context. Size `lg` for a block heading. `extra` adds text (game night). | `crossLinks(pp)` | `badgeOf(l, o)`, `personBadge(p, l)` |

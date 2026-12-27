@@ -9,6 +9,7 @@ import { isArchived } from './seasons.js';
 import { freezePast } from './lineups.js';
 import { copyTeams } from './carry.js';
 import { leagueIn } from './leagues.js';
+import { imageOk } from './images.js';
 import { dropInscription, ensureInscriptions } from './payments.js';
 
 const MAX_SLOTS = 600;
@@ -35,7 +36,7 @@ function lineOf(p, slug, pos) {
  * so far (teams[].pay) is always there: the big screen shows it (owner, 2026-12-25). */
 async function stateOf(env, url, data, d, { salary = true } = {}) {
   const DB = env.DB, lg = await leagueIn(env, data, d.season_id, d.league) || { slug: d.league, name: d.league, short: d.league, theme: 'default', section: 'draft' };
-  const season = await DB.prepare('SELECT id, name, status FROM seasons WHERE id = ?').bind(d.season_id).first();
+  const { draft_logo, draft_bg, ...season } = await DB.prepare('SELECT id, name, status, draft_logo, draft_bg FROM seasons WHERE id = ?').bind(d.season_id).first();
   const rule = await DB.prepare('SELECT salary_cap, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).first() || {}, cap = rule.salary_cap;
   const { results: teams } = await DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(d.season_id, d.league).all();
   const { results: picks } = await DB.prepare(`SELECT k.id, k.no, k.round, k.team_id, k.orig_team, k.person_id, k.picked_at, k.passed_at FROM draft_picks k WHERE k.draft_id = ? ORDER BY k.no, k.id`).bind(d.id).all();
@@ -62,7 +63,7 @@ async function stateOf(env, url, data, d, { salary = true } = {}) {
   const { results: trades } = await DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d.id).all();
   return {
     draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at, hold: !d.announce_at } : null, current: cur ? cur.id : null },
-    now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
+    art: { logo: draft_logo, bg: draft_bg }, now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
     league: { slug: lg.slug, name: lg.name, short: lg.short, theme: lg.theme, logo: lg.logo }, teams, players,
     picks: picks.map((k) => ({ id: k.id, no: k.no, round: k.round, team_id: k.team_id, orig_team: k.orig_team, person_id: k.person_id, passed: !!k.passed_at, at: k.picked_at || k.passed_at || null })),
     trades: trades.map((x) => ({ id: x.id, a: x.team_a, b: x.team_b, at: x.created_at, ...JSON.parse(x.detail) }))
@@ -158,6 +159,14 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const on = sec && !d.pick_seconds && d.status === 'live' && !d.reveal_pick && !held;   // a clock switched on during the draft: the team on the clock gets a full one
     await bump('pick_seconds = ?, show_salary = ?' + (on ? ', clock_at = ?, clock_left = NULL' : ''), sec, b.show_salary ? 1 : 0, ...(on ? [now()] : [])).run();
     await audit('draft.options', 'draft:' + id, { pick_seconds: sec, show_salary: !!b.show_salary });
+    return answer(id);
+  }
+  // The logo and the background of the draft night: one pair per season, for all its drafts (owner, 2026-12-27).
+  if (act === 'art') {
+    const v = [b.logo || null, b.bg || null];
+    for (const y of v) if (y && !await imageOk(DB, y)) return fail(400, 'image');
+    await DB.batch([DB.prepare('UPDATE seasons SET draft_logo = ?, draft_bg = ? WHERE id = ?').bind(...v, d.season_id), DB.prepare('UPDATE drafts SET rev = rev + 1 WHERE season_id = ?').bind(d.season_id)]);
+    await audit('draft.art', 'season:' + d.season_id, { logo: v[0], bg: v[1] });
     return answer(id);
   }
   // The whole order at once (made on the page, or read from a file).

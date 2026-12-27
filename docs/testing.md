@@ -13,6 +13,7 @@
 | 6 | `site/test-pwa.mjs` | Manifest, icons, service worker, no SW in the preview build. |
 | 7 | `tools/test/test-tools.mjs` | The tools: the real Worker on an in-memory database, admin and captain pages. |
 | 8 | `tools/test/test-leagues.mjs` | Leagues made and renamed in the admin: a name from a season on, a new league, the draft page, the captains, the import. Invented names only. |
+| 8 | `tools/test/test-images.mjs` | Our own pictures: what is taken and refused, the address, a team, a league, the draft night, the cleaning, the forms, the waiting screen. |
 | 8 | `tools/test/test-draft.mjs` | The draft night (`docs/draft.md`): file reader, import, draft, trades, what the public pages may show, pages. Invented players only. |
 
 The steps after the build do not depend on each other: run them at the same time to save time.

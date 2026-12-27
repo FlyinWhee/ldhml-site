@@ -33,7 +33,7 @@
       chPublished: 'Champion enregistré. Le site public sera à jour dans environ 2 minutes.', chSavedOnly: 'Champion enregistré. Il partira sur le site au prochain rafraîchissement des données.', e_champ_season: 'Créez d’abord la saison {name} (no NBHPA {no}).', e_snapshot: 'Les données du site ne sont pas disponibles. Réessayez.',
       e_season: 'Saison invalide : un nom est requis, et les no NBHPA (saison, séries) doivent être des nombres différents.', e_season_exists: 'Cette saison existe déjà.',
       e_captain: 'Capitaine invalide : un nom et un courriel sont requis.', e_captain_exists: 'Un capitaine a déjà ce courriel.', e_access: 'Accès invalide.',
-      e_no_season_data: 'Pas de données d’équipes pour cette saison.', e_team: 'Équipe introuvable.', e_access_exists: 'Ce capitaine a déjà cet accès.',
+      e_no_season_data: 'Pas de données d’équipes pour cette saison.', e_team: 'Équipe introuvable.', e_image: 'Cette image ne peut pas être utilisée. Choisissez-la de nouveau.', e_image_big: 'Cette image est trop lourde.', e_access_exists: 'Ce capitaine a déjà cet accès.',
       e_server: 'Erreur du serveur. Réessayez.', e_origin: 'Requête refusée.', e_net: 'Le serveur ne répond pas.',
       lang: 'English', foot: 'Outils LDHML. Les courriels restent dans la base de données des outils, jamais sur le site public.',
       tabPlayers: 'Joueurs', tabTeams: 'Équipes', tabRules: 'Règles', section: 'Section',
@@ -79,7 +79,7 @@
       chPublished: 'Champion saved. The public site will be up to date in about 2 minutes.', chSavedOnly: 'Champion saved. It goes to the site with the next data refresh.', e_champ_season: 'First create the season {name} (NBHPA no. {no}).', e_snapshot: 'The site data is not available. Try again.',
       e_season: 'Invalid season: a name is required, and the NBHPA nos. (season, playoffs) must be different numbers.', e_season_exists: 'This season already exists.',
       e_captain: 'Invalid captain: a name and an email are required.', e_captain_exists: 'A captain already has this email.', e_access: 'Invalid access.',
-      e_no_season_data: 'No team data for this season.', e_team: 'Team not found.', e_access_exists: 'This captain already has this access.',
+      e_no_season_data: 'No team data for this season.', e_team: 'Team not found.', e_image: 'This picture cannot be used. Choose it again.', e_image_big: 'This picture is too large.', e_access_exists: 'This captain already has this access.',
       e_server: 'Server error. Try again.', e_origin: 'Request refused.', e_net: 'The server does not answer.',
       lang: 'Français', foot: 'LDHML tools. Emails stay in the tools database, never on the public site.',
       tabPlayers: 'Players', tabTeams: 'Teams', tabRules: 'Rules', section: 'Section',
@@ -965,7 +965,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var teamFields = function (x) { x = x || {}; return '<label>' + t('name') + '<input class="ctl" name="name" required maxlength="80" value="' + esc(x.name || '') + '"></label>' +
       '<label>' + t('abb') + '<input class="ctl ta-sm" name="abb" required maxlength="6" value="' + esc(x.abb || '') + '"></label>' +
       '<label>' + t('nbhpaTeam') + '<input class="ctl ta-sm" name="nbhpa" inputmode="numeric" value="' + esc(x.nbhpa_team_id || '') + '"></label>'; };
-    if (m.kind === 'team-edit' && tm) return { title: t('editTeamTitle'), body: '<form class="ta-form ta-col" data-edit-team="' + tm.id + '">' + teamFields(tm) + footer() + '</form>' };
+    var logoNow = tm && withLogo(tm).logo;
+    if (m.kind === 'team-edit' && tm) return { title: t('editTeamTitle'), body: '<form class="ta-form ta-col" data-edit-team="' + tm.id + '">' + teamFields(tm) + window.LDImages.field('logo', tm.logo, { kind: 'logo', label: 'Logo', src: logoNow ? window.LDLook.logoSrc(logoNow) : '' }) + footer() + '</form>' };
     var nl = leagueOf(m.league) || l;
     if (m.kind === 'team-new' && nl) return { title: t('newTeamTitle', { l: nl.name }), body: '<form class="ta-form ta-col" data-newteam="' + esc(nl.slug) + '">' + teamFields() + footer(t('create')) + '</form>' };
     if (m.kind === 'game-new' || m.kind === 'game-edit') {
@@ -1322,7 +1323,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     } else if (f.hasAttribute('data-newteam')) {
       api('/teams', 'POST', { season_id: S.seasonId, league: f.getAttribute('data-newteam'), name: v('name'), abb: v('abb'), nbhpa_team_id: v('nbhpa') || null }).then(function (r) { done(r); });
     } else if (f.hasAttribute('data-edit-team')) {
-      api('/teams/' + f.getAttribute('data-edit-team'), 'POST', { name: v('name'), abb: v('abb'), nbhpa_team_id: v('nbhpa') || null }).then(function (r) { done(r); });
+      api('/teams/' + f.getAttribute('data-edit-team'), 'POST', { name: v('name'), abb: v('abb'), nbhpa_team_id: v('nbhpa') || null, logo: v('logo') || null }).then(function (r) { done(r); });
     } else if (f.hasAttribute('data-pay-f')) {
       api('/payments', 'POST', { inscription_id: Number(f.getAttribute('data-pay-f')), amount: numOrNull(v('amount')), method: v('method') || null, note: v('note') || null }).then(function (r) { done(r, t('paySaved')); });
     } else if (f.hasAttribute('data-ins-f')) {

@@ -127,6 +127,23 @@ body { margin: 0; }
   .dn-final .dn-rosters h3 { font-size: calc(var(--u) * 1.05); } .dn-final .dn-rosters li { font-size: calc(var(--u) * 1.05); line-height: 1.32; }
   .dn-st-done .dn-t { margin: calc(var(--u) * .6) 0; font-size: calc(var(--u) * 3.4); }
 }
+/* before the start: the logo of the draft night on its background */
+.dn-art { position: relative; isolation: isolate; }
+.dn-art::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(5, 8, 14, 0), rgba(5, 8, 14, .3)), var(--art, none) center / cover no-repeat; }
+.dn-art .dn-top { background: rgba(8, 12, 20, .86); }
+.dn-splash { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 16px; min-height: 0; padding: 20px 12px; text-align: center; }
+.dn-splash-l { width: min(86vw, 420px); min-height: 0; object-fit: contain; filter: drop-shadow(0 12px 40px rgba(0, 0, 0, .6)); }
+.dn-splash .dn-t { padding: .3em .8em; background: rgba(8, 12, 20, .88); } .dn-splash h2 { color: #7FDBFF; text-shadow: 0 1px 6px #000; }
+.dn-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.dn-line li { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; width: 84px; } .dn-line .crest-lg { width: 64px; height: 64px; font-size: 22px; }
+.dn-line b { font-size: 13px; line-height: 1.15; text-shadow: 0 1px 4px #000; } .dn-line li > i { position: absolute; top: -4px; left: 2px; padding: .15em .45em; background: rgba(8, 12, 20, .88); font: italic 900 15px/1 var(--f-display); }
+@media (min-width: 900px) {
+  .dn-splash { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; gap: calc(var(--u) * 1); padding: calc(var(--u) * 1) calc(var(--u) * 1.6) calc(var(--u) * 1.2); }
+  .dn-splash-l { height: 100%; width: auto; max-width: 100%; }
+  .dn-screen .dn-splash .dn-t { font-size: calc(var(--u) * 2.6); } .dn-screen .dn-splash h2 { font-size: calc(var(--u) * 1.3); }
+  .dn-line { flex-wrap: nowrap; gap: calc(var(--u) * .8); } .dn-line li { width: calc(var(--u) * 8.6); gap: calc(var(--u) * .4); }
+  .dn-screen .dn-line .crest-lg { width: calc(var(--u) * 6); height: calc(var(--u) * 6); font-size: calc(var(--u) * 2); } .dn-line b { font-size: calc(var(--u) * 1); } .dn-line li > i { font-size: calc(var(--u) * 1.5); }
+}
 /* the captains' view */
 .dn-cap { max-width: 1500px; margin: 0 auto; padding: 12px; }
 .dn-strip { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-left: 8px solid var(--tc, var(--mark-a)); background: var(--surface); position: sticky; top: 0; z-index: 3; }

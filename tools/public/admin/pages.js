@@ -297,11 +297,11 @@ window.LDPages = function (x) {
   function lookForm(l, s) {
     var o = l || {}, k = (S.data && S.data.looks) || { themes: [], logos: [] };
     var field = function (n, label, max, ph) { return '<label>' + esc(t(label)) + '<input class="ctl" name="' + n + '" maxlength="' + max + '" value="' + esc(o[n] || '') + '"' + (l ? '' : ' placeholder="' + esc(t(ph)) + '"') + (n === 'name' ? ' required' : '') + ' autocomplete="off"></label>'; };
-    var pick = function (n, label, list, cur) { return '<fieldset class="lk-pick"><legend>' + esc(t(label)) + '</legend>' + list.map(function (y) { return '<label title="' + esc(y[2] || y[0]) + '"><input type="radio" name="' + n + '" value="' + esc(y[0]) + '"' + (y[0] === (cur || '') ? ' checked' : '') + '>' + y[1] + '</label>'; }).join('') + '</fieldset>'; };
+    var pick = function (n, label, list, cur, more) { return '<fieldset class="lk-pick"><legend>' + esc(t(label)) + '</legend>' + list.map(function (y) { return '<label title="' + esc(y[2] || y[0]) + '"><input type="radio" name="' + n + '" value="' + esc(y[0]) + '"' + (y[0] === (cur || '') ? ' checked' : '') + '>' + y[1] + '</label>'; }).join('') + (more || '') + '</fieldset>'; };
     var secs = ((S.data && S.data.sections) || []).map(function (y) { return [y.key, '<span class="lk-t">' + esc(x.nameOf(y)) + '</span>']; });
     return '<form class="ta-form ta-row lk-form" data-look="' + esc(o.slug || '') + '">' + (l ? '<h3 class="ta-h3">' + esc(t('lkH')) + '</h3>' : '') + field('name', 'lkName', 60, 'lkPh') + field('short', 'lkShort', 24, 'lkPhS') + (l ? '' : pick('section', 'lkSec', secs, 'draft')) +
       pick('theme', 'lkTheme', k.themes.map(function (y) { return [y, '<span class="lk-c" data-t="' + esc(y) + '"></span>']; }), o.theme || 'default') +
-      pick('logo', 'lkLogo', k.logos.map(function (y) { return [y, '<span class="lk-l lg-logo-' + esc(y) + '"></span>']; }).concat([['', '<span class="lk-t">' + esc(t('lkNoLogo')) + '</span>', t('lkNoLogo')]]), l ? o.logo : 'dek') +
+      pick('logo', 'lkLogo', (/^img\//.test(o.logo || '') ? [[o.logo, '<span class="lk-l" style="background-image:url(' + esc(window.LDLook.logoSrc(o.logo, true)) + ')"></span>']] : []).concat(k.logos.map(function (y) { return [y, '<span class="lk-l lg-logo-' + esc(y) + '"></span>']; }).concat([['', '<span class="lk-t">' + esc(t('lkNoLogo')) + '</span>', t('lkNoLogo')]])), l ? o.logo : 'dek', window.LDImages.button('logo')) +
       '<p class="note">' + esc(t(l ? 'lkFrom' : 'lkStart', { s: s.name }) + ' ' + t('lkNot')) + '</p><button class="ta-btn ta-btn-sm" type="submit">' + esc(t(l ? 'save' : 'lkGo')) + '</button></form>';
   }
 

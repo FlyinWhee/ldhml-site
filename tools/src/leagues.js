@@ -6,6 +6,7 @@
 //   POST /api/admin/leagues/:slug         { season_id, name?, short?, theme?, logo? }  -> its look from this season on ('' = as before)
 //   POST /api/admin/leagues/:slug/delete  only a league made here, with nothing in it
 import { json, fail, readJson, cleanText, now } from './http.js';
+import { imageOk } from './images.js';
 
 const LOOK = ['name', 'short', 'theme', 'logo'];
 const RESERVED = ['players', 'teams', 'new'];   // words of the admin addresses, after the section
@@ -64,8 +65,8 @@ export async function leaguesApi({ req, env, path, m, admin, audit, seasonData: 
   const cur = slug ? here.find((l) => l.slug === slug) : null;
   if (slug && !cur) return fail(404, 'league');
   const v = {};   // undefined = not sent, null = as before
-  for (const k of LOOK) if (b[k] !== undefined) v[k] = b[k] === null || b[k] === '' ? null : cleanText(b[k], { name: 60, short: 24, theme: 20, logo: 20 }[k]) || NaN;
-  if (Object.values(v).some((y) => typeof y === 'number') || (v.theme && !looks.themes.includes(v.theme)) || (v.logo && !looks.logos.includes(v.logo))) return fail(400, 'league_look');
+  for (const k of LOOK) if (b[k] !== undefined) v[k] = b[k] === null || b[k] === '' ? null : cleanText(b[k], { name: 60, short: 24, theme: 20, logo: 40 }[k]) || NaN;
+  if (Object.values(v).some((y) => typeof y === 'number') || (v.theme && !looks.themes.includes(v.theme)) || (v.logo && !looks.logos.includes(v.logo) && !await imageOk(DB, v.logo))) return fail(400, 'league_look');
   if ([v.short, v.name].some((y) => y && here.some((l) => l.slug !== slug && [l.short, l.name].some((z) => fold(z) === fold(y))))) return fail(409, 'league_exists');
   if (!slug) {
     const short = v.short || v.name, name = v.name || v.short, sec = data.sections.find((y) => y.key === b.section);

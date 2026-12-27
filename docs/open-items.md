@@ -52,6 +52,8 @@ The owner gave the Inscription workbook of the season (`private/league-files/202
 
   So no league leaves: Vintage gets a new name and Récré is a seventh league. **Both are done in the tools** (names from Hiver 2027 on). The public site still shows the old names, until the season switch.
 - **Draft Compé is nearly full:** 40 sign-ups (23 men, 11 women, 6 goalies) and a poster that says "quelques places, hommes et femmes": 6 teams of 4 men, 2 women and a goalie (confirmed by the league, 2026-12-26), not the 8 teams of last season.
+- **Logos** (owner, 2026-12-27): the 15 team logos, the two league logos and the logo and background of the Méga Draft 27 are in the tools database (made from the owner's Illustrator files). The sixth Compé team needs its logo when it is known.
+- **Waiting for the owner's choice:** mockups of the live big screen (B or C, no top bar) and of the captains' draft page (phone: list first, one line for my team, four tabs at the bottom; computer: three columns).
 - **Colours of the names in the lists** (green, orange, yellow): the meaning is not known; ignored for now (owner). Everybody on the list is loaded.
 - **The cap in their file is a formula:** the sum of all salaries / the number of teams, + 1 (Rétro: rounded down). The protection list is 60 % of it. It moves with each sign-up, so set it the day of the draft. Idea: show this suggested cap on the draft page.
 - **Draft Récré is a new league:** it exists in the tools with its 19 sign-ups (7 with no salary). To come from the league: teams, captains, cap, men per team. Its poster says men, and one woman is on the list. No NBHPA category yet.
