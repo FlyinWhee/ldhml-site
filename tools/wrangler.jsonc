@@ -34,6 +34,8 @@
     "ADMIN_URL": "https://admin.ldhml.com/",
     "CAPTAIN_URL": "https://capitaine.ldhml.com/"
   },
+  // Run beside the database (D1 is in Newark): a request makes several questions one after the other. Without this, a click in the draft took 1 to 3 seconds (2026-12-27).
+  "placement": { "region": "aws:us-east-1" },
   "observability": { "enabled": true },
   // wrangler dev: keep "localhost" as the address (with custom domains in routes, it would pretend admin.ldhml.com: the local
   // sign-in code and the one-address areas would switch on). 2026-11-20.

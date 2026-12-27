@@ -60,6 +60,7 @@
     }
   };
   var C = null, el = null, D = null, timer = null, tick = null;
+  var chan = window.BroadcastChannel ? new BroadcastChannel('ldhml-draft') : null, tell = function () { if (chan) chan.postMessage(1); };   // the big screen in the same browser asks for the change at once
   var t = function (k, v) { var s = STR[C.lang][k] || STR.fr[k] || k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n] == null ? '' : v[n]); }); return s; };
   var fresh = function (key) { return { key: key, s: null, keys: null, got: 0, loaded: false, msg: null, q: '', grp: '', all: false, sort: 'salary', dir: 1, tabs: {}, dlg: null, fill: null, ord: null, file: null, openTeam: {}, busy: false, off: false }; };
   var money = function (v) { return v == null ? '—' : (Math.round(v * 100) / 100) + 'M'; };
@@ -76,6 +77,7 @@
   function got(r) {
     if (r.data.same) { D.off = false; return false; }
     if (!r.ok) return false;
+    if (D.s && r.data.state && r.data.state.draft.id === D.s.draft.id && r.data.state.draft.rev < D.s.draft.rev) return false;   // an old answer that comes late
     D.s = r.data.state || null; if (r.data.keys) D.keys = r.data.keys; D.got = Date.now(); D.loaded = true; D.off = false; if (D.ord && !D.ord.touched) D.ord = null;   // the order list follows what is saved, unless the admin is changing it
     return true;
   }
@@ -84,9 +86,9 @@
   var errOf = function (r) { var e = r.data && r.data.error; return STR.fr['e_' + e] ? t('e_' + e, r.data) : C.err(r); };
   function call(path, body, ok) {
     if (D.busy) return Promise.resolve(null);
-    D.busy = true; D.msg = null;
+    D.busy = true; D.msg = null; el.classList.add('dr-busy');
     return C.api(path, 'POST', body || {}).then(function (r) {
-      D.busy = false;
+      D.busy = false; el.classList.remove('dr-busy'); if (r.ok) tell();
       if (r.ok) { if (r.data.state !== undefined) got(r); if (ok) D.msg = { text: typeof ok === 'function' ? ok(r) : ok }; D.dlg = null; draw(); return r; }
       D.msg = { bad: true, text: errOf(r) };
       return loadStateQuiet().then(function () { draw(); return r; });   // somebody else may have changed it: show the truth
@@ -94,14 +96,25 @@
   }
   function loadStateQuiet() { return C.api('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)).then(got); }
   var act = function (a, body, ok) { return call('/drafts/' + D.s.draft.id + '/' + a, body, ok); };
+  /* The buttons of the clock work at once on the page; the server follows, in the order of the clicks (owner, 2026-12-27: "register slowly"). */
+  function clock(what) {
+    var s = D.s, d = s.draft, id = d.id, left = K.clock(s, D.got), at = { state: D, id: id }; if (left == null) return;
+    var set = function (v, run) { D.got = Date.now(); d.clock_left = run ? null : v; d.clock_at = run ? s.now - d.pick_seconds + v : null; };
+    if (what === 'pause') set(Math.max(0, left), false); else if (what === 'resume') set(left, true); else if (what === 'reset') set(d.pick_seconds, true); else set(Math.min(3600, Math.max(0, left) + 60), !!d.clock_at);
+    D.clicks = (D.clicks || 0) + 1; draw();
+    D.line = (D.line || Promise.resolve()).then(function () { return C.api('/drafts/' + id + '/clock', 'POST', { do: what }); }).then(function (r) {
+      at.state.clicks--; if (r.ok) tell(); if (D !== at.state || D.clicks || D.busy) return;   // the last answer counts
+      if (r.ok) { got(r); if (!D.dlg) draw(); } else { D.msg = { bad: true, text: errOf(r) }; loadStateQuiet().then(function () { if (!D.dlg) draw(); }); }
+    });
+  }
   /* While it runs: ask for changes every 4 s, only when the page is visible; the whole state every 30 s (a change made on another page). */
   var beats = 0;
   function beat() {
     if (!el || !document.contains(el)) { stop(); return; }
-    if (document.hidden || D.busy || !D.s || D.s.draft.status !== 'live') return;
+    if (document.hidden || D.busy || D.clicks || !D.s || D.s.draft.status !== 'live') return;
     beats++;
     C.api('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug) + (beats % 8 ? '&rev=' + D.s.draft.rev : '')).then(function (r) {
-      if (!el || D.busy) return;
+      if (!el || D.busy || D.clicks) return;
       if (!r.ok) { if (!D.off) { D.off = true; if (!D.dlg) draw(); } return; }
       var was = D.off, before = JSON.stringify([D.s && D.s.players, D.s && D.s.draft.rev]);
       if (got(r) ? before !== JSON.stringify([D.s && D.s.players, D.s && D.s.draft.rev]) : was) { if (!D.dlg) draw(); }
@@ -136,7 +149,7 @@
     var s = D.s, st = s.draft.status, dead = anyUsed(), item = function (a, label, extra, cls) { return '<button type="button" data-dr="' + a + '"' + (cls ? ' class="' + cls + '"' : '') + (extra || '') + '>' + esc(label) + '</button>'; };
     var link = function (kind, k) { return '<a class="ta-btn ta-btn-sm ta-ghost dr-link" href="' + esc(linkOf(kind)) + '" target="_blank" rel="noopener">' + esc(t(k)) + ' ↗</a>'; };
     var menu = '<details class="dr-menu"><summary class="ta-btn ta-btn-sm ta-ghost">' + esc(t('more')) + ' ▾</summary><div>' + (st === 'setup' && s.teams.length > 1 ? item('trade-new', t('tradeM')) : '') + item('clock-dlg', t('settings')) + (st === 'setup' ? item('ord-file', t('ordFileM')) : '') + (st === 'done' ? '' : item('take-dlg', t('takeM'))) + item('csv', t('csv')) +
-      (st === 'live' && !s.picks.some(K.used) ? item('to-setup', t('back')) : '') + (st === 'done' ? item('reopen', t('reopen')) : '') + item('reset-ask', t('restart') + '…', st !== 'setup' || s.picks.length ? '' : ' disabled title="' + esc(t('nothingReset')) + '"', 'dr-danger') + (st === 'setup' && s.players.length && C.season.status === 'upcoming' ? item('players-clear', t('clearP') + '…', s.trades.length ? ' disabled title="' + esc(t('clearTr')) + '"' : '', 'dr-danger') : '') + (dead ? '' : item('delete', t('del') + '…', '', 'dr-danger')) + '</div></details>';
+      (st === 'live' && !s.draft.reveal && K.current(s) ? item('pass', t('pass') + '…') : '') + (st === 'live' && !s.picks.some(K.used) ? item('to-setup', t('back')) : '') + (st === 'done' ? item('reopen', t('reopen')) : '') + item('reset-ask', t('restart') + '…', st !== 'setup' || s.picks.length ? '' : ' disabled title="' + esc(t('nothingReset')) + '"', 'dr-danger') + (st === 'setup' && s.players.length && C.season.status === 'upcoming' ? item('players-clear', t('clearP') + '…', s.trades.length ? ' disabled title="' + esc(t('clearTr')) + '"' : '', 'dr-danger') : '') + (dead ? '' : item('delete', t('del') + '…', '', 'dr-danger')) + '</div></details>';
     var main = st === 'setup' ? btn('start', t('startS'), '', s.picks.length ? '' : ' disabled title="' + esc(t('startNo')) + '"') : st === 'live' ? btn('finish', t('finishS'), K.current(s) ? 'ta-ghost' : '') : '<a class="ta-btn ta-btn-sm" href="' + esc(C.teamsHref) + '">' + esc(t('seeTeams')) + '</a>';
     var opts = C.seasons.filter(function (x) { return x.status !== 'archived' || x.id === C.season.id; });
     return '<div class="dr-top"><h1 class="ph">' + esc(t('h')) + '</h1><select class="ctl" data-dr-season aria-label="' + esc(t('season')) + '">' + opts.map(function (x) { return opt(x.id, C.season.id, x.name); }).join('') + '</select><span class="dr-st dr-st-' + st + '">' + esc(t('st_' + st)) + '</span><div class="dr-acts">' + link('screen', 'screenS') + link('captain', 'capt') + menu + main + '</div></div>';
@@ -350,18 +363,21 @@
       '<p>' + esc(t('holdP')) + '</p>' + (cur ? '<p><b>' + esc(t(moved ? 'holdMoved' : 'holdSame', { t: teamBy(cur.team_id).name, r: cur.round, n: cur.no })) + '</b>' + (left == null ? '' : ' ' + esc(t('holdClock', { v: K.mmss(left) }))) + '</p>' : '') +
       '<div class="ta-modal-f"><button type="button" class="ta-del dr-left" data-dr="trade-undo" data-id="' + x.id + '">' + esc(t('undoTrade')) + '</button>' + goBtns('') + '</div>', '');
   }
-  /* The action bar: whose turn it is and what the admin does next. The one part of the page with some show. */
+  /* The action bar: whose turn it is and what the admin does next, on one line (owner, 2026-12-27: icons for the clock, small buttons, what is
+   * rare in "Plus"). The one part of the page with some show. */
+  var ICO = { pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', resume: '<path d="M7 4l13 8-13 8z"/>', reset: '<path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v3.2L6.8 6 12 1.8z"/>' };
+  var ico = function (d, cls) { return '<button type="button" class="dr-ico' + (cls || '') + '" data-dr="clock" data-do="' + d + '" title="' + esc(t(d)) + '" aria-label="' + esc(t(d)) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[d] + '</svg></button>'; };
   function liveBar() {
     var s = D.s, cur = K.current(s), rev = K.pick(s, s.draft.reveal), held = heldTrade(), fill = K.pick(s, D.fill); if (fill && fill.person_id) fill = D.fill = null;
-    var bar = function (tm, k, small, big, right, acts) { return '<section class="dr-now"' + (tm ? ' style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '"' : '') + '>' + (k ? '<p class="dr-k">' + k + '</p>' : '') + (tm ? crest(tm, '') : '') + '<div class="dr-now-t"><span>' + esc(small) + '</span><strong>' + esc(big) + '</strong></div>' + right + '<div class="dr-acts">' + acts + '</div></section>'; };
+    var bar = function (tm, k, small, big, right, acts) { return '<section class="dr-now"' + (tm ? ' style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '"' : '') + '>' + (tm ? crest(tm, '') : '') + '<div class="dr-now-t"><strong>' + esc(big) + '</strong><span>' + [k, esc(small)].filter(Boolean).join(' · ') + '</span></div>' + right + '<div class="dr-acts">' + acts + '</div></section>'; };
     var no = function (k) { return esc(t('pickNo', { r: k.round, n: k.no })); }, out;
     if (rev && rev.person_id) {
       var p = K.player(s, rev.person_id) || { name: '?' }, tm = teamBy(rev.team_id);
       out = bar(tm, no(rev), t('picked', { t: tm.name }), p.name, '', btn('trade-new', t('trade'), 'ta-ghost', ' data-team="' + rev.team_id + '"') + btn('undo', t('undoThis'), 'ta-ghost', ' data-id="' + rev.id + '"') + btn('next', t('next')));
     } else if (cur) {
       var c = teamBy(cur.team_id), list = K.roster(s, c.id), pay = K.payroll(list);
-      out = bar(c, no(cur), t('onClock') + (cur.orig_team ? ' (' + t('via', { t: teamBy(cur.orig_team).name }) + ')' : ''), c.name, '<p class="dr-need">' + esc(money(pay.total) + (s.cap != null ? ' / ' + money(s.cap) : '')) + '<br>' + esc(compTxt(list)) + '</p>' + (K.clock(s, D.got) == null ? '' : '<b class="dr-clock" data-dr-clock></b>'),
-        (held ? '' : s.draft.pick_seconds ? btn('clock', t(s.draft.clock_at ? 'pause' : 'resume'), 'ta-ghost', ' data-do="' + (s.draft.clock_at ? 'pause' : 'resume') + '"') + btn('clock', t('plus'), 'ta-ghost', ' data-do="add" title="' + esc(t('plusT')) + '"') + btn('clock', t('reset'), 'ta-ghost', ' data-do="reset"') : '') + btn('pass', t('pass'), 'ta-ghost') + btn('trade-new', t('trade'), 'ta-ghost', ' data-team="' + cur.team_id + '"'));
+      out = bar(c, no(cur), cur.orig_team ? t('via', { t: teamBy(cur.orig_team).name }) : '', c.name, '<p class="dr-need">' + esc(money(pay.total) + (s.cap != null ? ' / ' + money(s.cap) : '')) + '<br>' + esc(compTxt(list)) + '</p>' + (K.clock(s, D.got) == null ? '' : '<div class="dr-clk">' + (held ? '' : ico(s.draft.clock_at ? 'pause' : 'resume', ' dr-ico-b')) + '<b class="dr-clock' + (s.draft.clock_at ? '' : ' dr-paused') + '" data-dr-clock></b>' + (held ? '' : '<button type="button" class="dr-ico" data-dr="clock" data-do="add" title="' + esc(t('plusT')) + '">' + esc(t('plus')) + '</button>' + ico('reset')) + '</div>'),
+        btn('trade-new', t('trade'), 'ta-ghost', ' data-team="' + cur.team_id + '"'));
     } else out = bar(null, '', K.pool(s).length ? t('leftOver', { n: K.pool(s).length }) : '', t('last'), '', (K.pool(s).length ? btn('round-add', t('addRound'), 'ta-ghost') : '') + btn('trade-new', t('trade'), 'ta-ghost') + btn('finish', t('finish')));
     if (held) out += '<p class="ta-msg dr-heldbar"><b>' + esc(t('holdOn')) + '</b> <span class="dr-acts">' + goBtns('') + '</span></p>';
     if (fill) out += '<p class="ta-msg">' + esc(t('filling')) + ' <b>' + esc(teamBy(fill.team_id).name) + '</b> (' + no(fill) + ') <button type="button" class="lnk ta-linkbtn" data-dr="stop-fill">' + esc(t('stopFill')) + '</button></p>';
@@ -595,7 +611,7 @@
     if (a === 'finish') { if (window.confirm(t('confirmFinish'))) act('status', { status: 'done' }); return; }
     if (a === 'next') { act('next'); return; }
     if (a === 'pass') { if (window.confirm(t('confirmPass', { t: teamBy(K.current(s).team_id).name }))) act('pass'); return; }
-    if (a === 'clock') { act('clock', { do: b.getAttribute('data-do') }); return; }
+    if (a === 'clock') { clock(b.getAttribute('data-do')); return; }
     if (a === 'undo') { var u = K.pick(s, id), up = K.player(s, u.person_id); if (window.confirm(t('confirmUndo', { t: teamBy(u.team_id).name, p: up ? up.name : t('passed') }))) act('undo', { pick_id: id }); return; }
     if (a === 'trade-new') { var first = Number(b.getAttribute('data-team')) || null; D.msg = null; D.dlg = { kind: 'trade', a: first, b: null, a_players: {}, a_slots: {}, b_players: {}, b_slots: {} }; if (id) D.dlg.a_slots[id] = true; var who1 = Number(b.getAttribute('data-person')); if (who1) D.dlg.a_players[who1] = true; draw(); var tb = first && sel('[data-dr-tteam="b"]'); if (tb) tb.focus(); return; }
     if (a === 'trade') { var g = D.dlg, on = function (m) { return Object.keys(m).filter(function (z) { return m[z]; }).map(Number); }; act('trade', { a: g.a, b: g.b, a_players: on(g.a_players), b_players: on(g.b_players), a_slots: on(g.a_slots), b_slots: on(g.b_slots) }, s.draft.status === 'setup' ? t('traded') : ''); return; }

@@ -12,11 +12,12 @@ const LOOK = ['name', 'short', 'theme', 'logo'];
 const RESERVED = ['players', 'teams', 'new'];   // words of the admin addresses, after the section
 const slugOf = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
 
+const snap = new WeakMap();   // the text of the snapshot, read once: it only changes with a deploy
 /** The snapshot of the stats site (/data/season.json, built by build.mjs) with the leagues made in the admin. null = no snapshot. */
 export async function seasonData(env, url) {
-  const r = await env.ASSETS.fetch(new Request(new URL('/data/season.json', url.origin)));
-  if (!r.ok) return null;
-  const data = await r.json(), { results } = await env.DB.prepare('SELECT slug, section, name, short, theme, logo, first_seq FROM leagues ORDER BY created_at, slug').all();
+  const looks = env.DB.prepare('SELECT slug, section, name, short, theme, logo, first_seq FROM leagues ORDER BY created_at, slug').all();
+  if (!snap.has(env.ASSETS)) { const r = await env.ASSETS.fetch(new Request(new URL('/data/season.json', url.origin))); if (!r.ok) { await looks; return null; } snap.set(env.ASSETS, await r.text()); }
+  const data = JSON.parse(snap.get(env.ASSETS)), { results } = await looks;
   for (const l of results) {
     const sec = data.sections.find((s) => s.key === l.section);
     if (sec && !data.leagues.some((x) => x.slug === l.slug)) data.leagues.push({ ...l, path: l.slug, sectionPath: sec.path, own: true, teams: [], games: [] });
@@ -27,9 +28,8 @@ export async function seasonData(env, url) {
 /** Every league as it is in each season: { season id: [{ slug, section, path, sectionPath, name, short, theme, logo, own, aka }] }.
  * aka = every short name it ever had (the league's files keep the old one for a while). */
 export async function leaguesBySeason(env, data) {
-  const { results: seasons } = await env.DB.prepare('SELECT id, seq FROM seasons').all();
-  const { results: looks } = await env.DB.prepare(`SELECT l.season_id, l.league, l.name, l.short, l.theme, l.logo, s.seq FROM season_leagues l JOIN seasons s ON s.id = l.season_id
-    WHERE COALESCE(l.name, l.short, l.theme, l.logo) IS NOT NULL ORDER BY s.seq DESC`).all();
+  const [{ results: seasons }, { results: looks }] = await env.DB.batch([env.DB.prepare('SELECT id, seq FROM seasons'), env.DB.prepare(`SELECT l.season_id, l.league, l.name, l.short, l.theme, l.logo, s.seq FROM season_leagues l JOIN seasons s ON s.id = l.season_id
+    WHERE COALESCE(l.name, l.short, l.theme, l.logo) IS NOT NULL ORDER BY s.seq DESC`)]);
   return Object.fromEntries(seasons.map((s) => [s.id, data.leagues.filter((l) => !(l.first_seq && s.seq && s.seq < l.first_seq)).map((l) => {
     const mine = looks.filter((x) => x.league === l.slug), from = [...mine.filter((x) => x.season_id === s.id), ...mine.filter((x) => x.season_id !== s.id && s.seq && x.seq && x.seq < s.seq)];
     const o = { slug: l.slug, section: l.section, path: l.path, sectionPath: l.sectionPath, own: !!l.own, aka: [...new Set([l.short, ...mine.map((x) => x.short)].filter(Boolean))] };

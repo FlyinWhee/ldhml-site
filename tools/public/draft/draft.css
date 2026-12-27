@@ -33,6 +33,8 @@ body { margin: 0; }
 .dn-rows li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 5px 0; border-bottom: 1px solid var(--d-line); font-weight: 600; } .dn-rows li:last-child { border-bottom: 0; }
 .dn-rows .crest { width: 32px; height: 32px; font-size: 12px; } .dn-rows li > span:not(.crest) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dn-rows i { flex: none; width: 1.6em; text-align: right; color: var(--d-mut); font-variant-numeric: tabular-nums; } .dn-rows em { flex: none; color: #B9C3D6; font-variant-numeric: tabular-nums; } .dn-rows small { color: var(--d-mut); font-size: 1em; font-weight: 500; } .dn-rows b { font-weight: 800; }
+/* a trade: one line per team, with what it gives */
+.dn-ev-x > div { display: grid; flex: 1; min-width: 0; gap: 3px; } .dn-ev-x p { display: flex; align-items: center; gap: 8px; margin: 0; line-height: 1.2; } .dn-ev-x p .crest { width: 24px; height: 24px; } .dn-ev-x p > span:last-child { display: -webkit-box; min-width: 0; overflow: hidden; font-size: .92em; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .dn-counts em { min-width: 3em; text-align: right; }
 .dn-left h2 { font: 600 14px/1.2 var(--f-text); text-transform: none; } .dn-left p { display: flex; flex-wrap: wrap; gap: 4px 18px; color: #C5CEE0; white-space: nowrap; } .dn-left b { font: italic 900 24px/1.1 var(--f-display); color: #fff; }
 .dn-mega { display: block; object-fit: contain; filter: drop-shadow(0 8px 26px rgba(0, 0, 0, .6)); }
@@ -60,7 +62,8 @@ body { margin: 0; }
 /* the turns to come */
 .dn-next h2, .dn-splash h2 { text-shadow: 0 0 6px #000, 0 0 3px #000; } .dn-next h2 { margin-bottom: 6px; font-size: 16px; }
 .dn-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .dn-up li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 8px; padding: 6px; background: rgba(8, 13, 22, .9); border-bottom: 4px solid var(--tc); }
-.dn-up .crest { grid-row: span 2; width: 38px; height: 38px; } .dn-up i { font: italic 900 20px/1 var(--f-display); } .dn-up u { margin-left: .3em; font: 700 .6em/1 var(--f-text); vertical-align: .25em; } .dn-up small { overflow: hidden; color: #C5CEE0; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.dn-up .crest { grid-row: span 2; width: 38px; height: 38px; } .dn-up i { font: italic 900 20px/1 var(--f-display); } .dn-up u { margin-left: .3em; font: 700 .6em/1 var(--f-text); vertical-align: .25em; } .dn-up i { display: flex; align-items: center; min-width: 0; } .dn-up u { display: inline-flex; align-items: center; gap: .3em; text-decoration: none; color: var(--d-sky); } .dn-up u .crest { width: 20px; height: 20px; font-size: 8px; }
+.dn-up small { overflow: hidden; color: #C5CEE0; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .dn-prog { display: block; height: 6px; margin: -14px -12px 0; background: linear-gradient(90deg, var(--d-pink) calc(var(--p) * 100%), rgba(5, 8, 14, .7) 0); }
 /* before the start */
 .dn-splash { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; } .dn-splash-l, .dn-splash .dn-dia { width: min(82vw, 400px); }
@@ -74,15 +77,11 @@ body { margin: 0; }
 .dn-rosters h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .dn-rosters h3 span:not(.crest) { flex: 1; min-width: 0; } .dn-rosters h3 .crest span { flex: none; } .dn-rosters h3 i { color: var(--d-mut); }
 .dn-rosters li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; } .dn-rosters li em { color: var(--d-mut); font-variant-numeric: tabular-nums; }
 .dn-pay { margin-top: 6px !important; padding-top: 6px; border-top: 1px solid var(--d-line); font-weight: 700; font-variant-numeric: tabular-nums; }
-/* the movements when something changes are in draft.js ("the movements of the big screen"); here, the slow ones */
+/* the movements are in draft.js ("the movements of the big screen"), only when something changes. Nothing moves by itself (owner, 2026-12-27: "distracting"), except the clock in its last seconds. */
 .dn-ghost { position: fixed !important; z-index: 8; pointer-events: none; background: none !important; }
 @media (min-width: 900px) {
-  .dn-move::before { animation: dn-drift 40s ease-in-out infinite alternate; }
-  .dn-move .dn-is-pick .dn-dia .crest img, .dn-move .dn-is-clock .dn-dia .crest img, .dn-move .dn-splash-l { animation: dn-float 6s ease-in-out infinite alternate; }
   .dn-move .dn-clock.dn-soon:not(.dn-paused) { animation: dn-beat 1s ease-in-out infinite; }
 }
-@keyframes dn-drift { to { transform: scale(1.07); } }
-@keyframes dn-float { from { transform: translateY(1.2%); } to { transform: translateY(-1.8%); } }
 @keyframes dn-beat { 50% { transform: scale(1.06); } }
 .dn-tools [aria-pressed="false"] { opacity: .45; }
 
@@ -96,6 +95,7 @@ body { margin: 0; }
   .dn-rc { gap: calc(var(--u) * .3); font-size: calc(var(--u) * 1.5); } .dn-lg b { font-size: calc(var(--u) * 1.75); } .dn-lg span { font-size: calc(var(--u) * 1.15); }
   .dn-ev { top: calc(var(--u) * 11.2); } .dn-tms, .dn-left { right: calc(var(--u) * 1.6); } .dn-tms { top: calc(var(--u) * 1.8); } .dn-left { top: calc(var(--u) * 33.6); }
   .dn-rows li { gap: calc(var(--u) * .6); padding: calc(var(--u) * .2) 0; font-size: calc(var(--u) * 1.12); } .dn-rows .crest { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); font-size: calc(var(--u) * .8); } .dn-many li { padding: calc(var(--u) * .1) 0; font-size: calc(var(--u) * 1); } .dn-many .crest { width: calc(var(--u) * 1.75); height: calc(var(--u) * 1.75); }
+  .dn-ev-x > div { gap: calc(var(--u) * .15); } .dn-ev-x p { gap: calc(var(--u) * .5); } .dn-rows .dn-ev-x .crest { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); }
   .dn-left h2 { margin-bottom: calc(var(--u) * .3); font-size: calc(var(--u) * 1); } .dn-left p { flex-wrap: nowrap; justify-content: space-between; gap: calc(var(--u) * .6); font-size: calc(var(--u) * 1); } .dn-left b { font-size: calc(var(--u) * 1.9); }
   .dn-scene > .dn-mega { left: calc(var(--u) * 6); top: calc(var(--u) * 31); width: calc(var(--u) * 14.6); height: calc(var(--u) * 14.6); }
   .dn-hero { left: calc(var(--u) * 26.5); top: 0; width: calc(var(--u) * 47); height: calc(var(--u) * 50.6); } .dn-hero > * { position: absolute; }
@@ -113,7 +113,7 @@ body { margin: 0; }
   .dn-gives { gap: calc(var(--u) * 1.6); margin-top: calc(var(--u) * .8); } .dn-give b { font-size: calc(var(--u) * 2); } .dn-give > i { font-size: calc(var(--u) * 1.2); } .dn-give li { margin-top: calc(var(--u) * .3); font-size: calc(var(--u) * 1.6); line-height: 1.15; } .dn-give .dn-long li { font-size: calc(var(--u) * 1.15); }
   .dn-is-end > .dn-mega { left: calc(var(--u) * 5); top: calc(var(--u) * 2); width: calc(var(--u) * 37); height: calc(var(--u) * 30); margin: 0; } .dn-is-end > .dn-band { bottom: calc(var(--u) * 6); }
   .dn-next { left: calc(var(--u) * 1.6); right: calc(var(--u) * 1.6); bottom: calc(var(--u) * 1); } .dn-next h2 { margin-bottom: calc(var(--u) * .3); font-size: calc(var(--u) * 1.1); }
-  .dn-up { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: calc(var(--u) * .4); } .dn-up li { gap: 0 calc(var(--u) * .35); padding: calc(var(--u) * .35); } .dn-up .crest { width: calc(var(--u) * 3); height: calc(var(--u) * 3.6); font-size: calc(var(--u) * 1.1); } .dn-up .crest:not(.crest-own) { height: calc(var(--u) * 3); } .dn-up i { font-size: calc(var(--u) * 1.5); } .dn-up small { font-size: calc(var(--u) * .84); letter-spacing: -.01em; }
+  .dn-up { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: calc(var(--u) * .4); } .dn-up li { gap: 0 calc(var(--u) * .35); padding: calc(var(--u) * .35); } .dn-up .crest { width: calc(var(--u) * 3); height: calc(var(--u) * 3.6); font-size: calc(var(--u) * 1.1); } .dn-up .crest:not(.crest-own) { height: calc(var(--u) * 3); } .dn-up i { font-size: calc(var(--u) * 1.5); } .dn-up .dn-via .crest, .dn-up .dn-via .crest:not(.crest-own) { width: calc(var(--u) * 1.55); height: calc(var(--u) * 1.55); font-size: calc(var(--u) * .6); } .dn-up small { font-size: calc(var(--u) * .84); letter-spacing: -.01em; }
   .dn-screen > .dn-tools { position: fixed; top: auto; right: 4px; bottom: 4px; opacity: 0; transition: opacity .3s; } .dn-mouse .dn-screen > .dn-tools, .dn-screen > .dn-tools:focus-within { opacity: 1; } .dn-screen > .dn-tools button { min-width: 28px; min-height: 0; padding: 1px 5px; font-size: 11px; line-height: 1.3; }
   /* before the start */
   .dn-splash { inset: calc(var(--u) * 1.6) calc(var(--u) * 1.6) calc(var(--u) * 1.4); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; gap: calc(var(--u) * 1.1); } .dn-splash-l, .dn-splash .dn-dia { width: auto; height: 100%; min-height: 0; max-width: 100%; }

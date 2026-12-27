@@ -34,18 +34,23 @@ function lineOf(p, slug, pos) {
 
 /** Everything a draft page needs. salary: false leaves the salary of each player and the cap out of the answer. What a team costs
  * so far (teams[].pay) is always there: the big screen shows it (owner, 2026-12-25). */
-async function stateOf(env, url, data, d, { salary = true } = {}) {
-  const DB = env.DB, lg = await leagueIn(env, data, d.season_id, d.league) || { slug: d.league, name: d.league, short: d.league, theme: 'default', section: 'draft' };
-  const { draft_logo, draft_bg, ...season } = await DB.prepare('SELECT id, name, status, draft_logo, draft_bg FROM seasons WHERE id = ?').bind(d.season_id).first();
-  const rule = await DB.prepare('SELECT salary_cap, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).first() || {}, cap = rule.salary_cap;
-  const { results: teams } = await DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(d.season_id, d.league).all();
-  const { results: picks } = await DB.prepare(`SELECT k.id, k.no, k.round, k.team_id, k.orig_team, k.person_id, k.picked_at, k.passed_at FROM draft_picks k WHERE k.draft_id = ? ORDER BY k.no, k.id`).bind(d.id).all();
-  const { results: rows } = await DB.prepare(`SELECT u.person_id, u.pos, u.hold, p.name, p.sex, p.site_id, sp.salary_s, sp.salary_g, r.team_id
-    FROM league_players u JOIN people p ON p.id = u.person_id
-    LEFT JOIN section_players sp ON sp.season_id = u.season_id AND sp.section = ? AND sp.person_id = u.person_id
-    LEFT JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL
-    WHERE u.season_id = ? AND u.league = ? ORDER BY p.name COLLATE NOCASE`).bind(lg.section, d.season_id, d.league).all();
-  const st = await statsPeople(env, url);
+async function stateOf(env, url, data, d0, { salary = true, got = {} } = {}) {
+  // One trip to the database for everything (2026-12-27: one question at a time took 1 to 3 seconds). d0 may be old: the row is read again.
+  const DB = env.DB, sid = d0.season_id, slug = d0.league, base = { slug, name: slug, short: slug, theme: 'default', section: 'draft' }, sec = (data.leagues.find((l) => l.slug === slug) || base).section;
+  const [lg0, st, all] = await Promise.all([leagueIn(env, data, sid, slug), statsPeople(env, url), DB.batch([
+    DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(d0.id),
+    DB.prepare('SELECT id, name, status, draft_logo, draft_bg FROM seasons WHERE id = ?').bind(sid),
+    DB.prepare('SELECT salary_cap, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(sid, slug),
+    DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(sid, slug),
+    DB.prepare('SELECT k.id, k.no, k.round, k.team_id, k.orig_team, k.person_id, k.picked_at, k.passed_at FROM draft_picks k WHERE k.draft_id = ? ORDER BY k.no, k.id').bind(d0.id),
+    DB.prepare(`SELECT u.person_id, u.pos, u.hold, p.name, p.sex, p.site_id, sp.salary_s, sp.salary_g, r.team_id
+      FROM league_players u JOIN people p ON p.id = u.person_id
+      LEFT JOIN section_players sp ON sp.season_id = u.season_id AND sp.section = ? AND sp.person_id = u.person_id
+      LEFT JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL
+      WHERE u.season_id = ? AND u.league = ? ORDER BY p.name COLLATE NOCASE`).bind(sec, sid, slug),
+    DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d0.id)])]);
+  const [[d], [{ draft_logo, draft_bg, ...season }], [rule = {}], teams, picks, rows, trades] = all.map((r) => r.results), lg = lg0 || base, cap = rule.salary_cap;
+  got.row = d;
   const players = rows.map((r) => {
     const sp = r.site_id ? st.by.get(r.site_id) : null;
     const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id, rank: (sp && sp.rank && sp.rank[r.pos]) || null, last: lineOf(sp, d.league, r.pos) };
@@ -60,7 +65,6 @@ async function stateOf(env, url, data, d, { salary = true } = {}) {
   const known = new Set(players.map((p) => p.id)), gone = picks.filter((k) => k.person_id && !known.has(k.person_id)).map((k) => k.person_id);
   for (const id of gone) { const p = await DB.prepare('SELECT id, name, sex FROM people WHERE id = ?').bind(id).first(); if (p) players.push({ ...p, pos: 's', team_id: null, left: true, last: null }); }
   const cur = picks.find((k) => !k.person_id && !k.passed_at);
-  const { results: trades } = await DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d.id).all();
   return {
     draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at, hold: !d.announce_at } : null, current: cur ? cur.id : null },
     art: { logo: draft_logo, bg: draft_bg }, now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
@@ -100,7 +104,8 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   if (!data) return fail(500, 'server');
   const leagueOf = (slug) => data.leagues.find((l) => l.slug === slug && l.section === 'draft');
   const draft = (id) => DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(id).first();
-  const answer = async (id) => { const d = await draft(id); return json({ ok: true, state: await stateOf(env, url, data, d), keys: { screen: d.screen_key, captain: d.captain_key } }); };
+  let row = null;   // the draft of this request
+  const answer = async (id) => { const got = {}, state = await stateOf(env, url, data, row || await draft(id), { got }); return json({ ok: true, state, keys: { screen: got.row.screen_key, captain: got.row.captain_key } }); };
 
   // The teams of another season, to start a new one (names, codes, logos; the NBHPA link is per season, so it stays empty).
   if (m === 'POST' && path === '/teams/copy') {
@@ -134,11 +139,12 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
 
   const x = path.match(/^\/drafts\/(\d+)(?:\/([a-z-]+))?$/);
   if (m !== 'POST' || !x) return null;
-  const d = await draft(Number(x[1])), act = x[2] || 'options';
+  const no = Number(x[1]), act = x[2] || 'options', [{ results: [d] }, { results: [season] }, { results: picks }] = await DB.batch([DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(no),
+    DB.prepare('SELECT s.status FROM seasons s JOIN drafts d ON d.season_id = s.id WHERE d.id = ?').bind(no), DB.prepare('SELECT * FROM draft_picks WHERE draft_id = ? ORDER BY no, id').bind(no)]);
   if (!d) return fail(404, 'draft');
-  if (await isArchived(DB, d.season_id)) return fail(409, 'season_archived');
+  row = d;
+  if (season.status === 'archived') return fail(409, 'season_archived');
   const b = await readJson(req, 65536) || {}, id = d.id;
-  const { results: picks } = await DB.prepare('SELECT * FROM draft_picks WHERE draft_id = ? ORDER BY no, id').bind(id).all();
   const used = (k) => !!(k.person_id || k.passed_at), current = picks.find((k) => !used(k)) || null;
   const slot = () => (b.pick_id ? picks.find((k) => k.id === Number(b.pick_id)) : null);
   const teamOk = async (t) => !!await DB.prepare('SELECT 1 FROM teams WHERE id = ? AND season_id = ? AND league = ?').bind(Number(t) || 0, d.season_id, d.league).first();
