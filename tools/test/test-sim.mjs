@@ -21,8 +21,8 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
 
 // ---------- the order, and a whole draft that plays by itself ----------
 {
-  const real = make(), before = JSON.stringify(real), o = M.order(real);
-  assert.equal(o.length, 20, '5 players missing in each of the 4 teams'); assert.deepEqual(o.slice(0, 4).map((k) => k[1]), o.slice(4, 8).map((k) => k[1]), 'every round from top to bottom');
+  const real = make(), before = JSON.stringify(real), o = M.order(real); { const r = (n) => o.filter((k) => k[0] === n).map((k) => k[1]); assert.deepEqual(r(2), r(1).reverse(), 'a snake'); assert.deepEqual(r(3), r(1)); }
+  assert.equal(o.length, 20, '5 players missing in each of the 4 teams');
   assert.deepEqual(M.order(make({ picks: [{ id: 91, no: 1, round: 1, team_id: 3, orig_team: 2 }, { id: 92, no: 2, round: 1, team_id: 1, orig_team: null }] })), [[1, 3, 2], [1, 1, 0]], 'the order of the league when there is one, with its trades');
   const seen = new Set();
   for (let i = 0; i < 20; i++) {

@@ -13,7 +13,7 @@ Status as of 2026-10-15.
 - **To confirm with the league:** the Maniacs line-up (the left one was used), Barbares (3v3 B), the players with no salary, and a few people with several rows or two NBHPA numbers (the owner has the list; no names here, the repo is public).
 - **New data to come from the owner:** Hiver 2027 with NBHPA nos. and birth years; leagues that change identity and new leagues.
 - **Next seasons:** protected players flagged by the captains, and the expansion team rules (`docs/draft.md` "Next seasons"): write the rules with the owner first.
-- **To confirm with the league:** number of rounds, order (this season: probably top to bottom every round), clock or not, men and women per team and the cap for each league (Retro: 4 and 4; cap below), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
+- **To confirm with the league:** number of rounds, order of round 1 (then a snake; owner, 2026-12-27), clock or not, men and women per team and the cap for each league (Retro: 4 and 4; cap below), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
 - **Later:** ratings on the draft pages, our own sign-up form.
 
 ## The admin feeds the public site (owner, 2026-12-25: "very soon"; plan, not built)

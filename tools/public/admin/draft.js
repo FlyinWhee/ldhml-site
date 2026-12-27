@@ -13,7 +13,7 @@
       noTeams: 'Aucune équipe pour cette saison.', 
       m: 'hommes', f: 'femmes', g: 'gardiens', imp: 'Importer des joueurs', csv: 'Télécharger la liste (CSV)', noSal: '{n} sans salaire',
       fit: '{s} choix pour {p} joueurs.', fitMore: 'Il restera {n} joueurs sans équipe.', fitLess: 'Il y a {n} choix de trop.',
-      random: 'Tirer au hasard', rounds: 'Rondes', mode: 'Sens des rondes', same: 'Toujours de haut en bas', bounce: 'Ronde 2 de bas en haut, les autres de haut en bas', snake: 'Une ronde sur deux de bas en haut', custom: 'Personnalisé (ronde par ronde)', make: 'Créer l’ordre', remake: 'Remplacer l’ordre', prevP: 'Touchez une ronde pour changer son sens.', dirDown: 'de haut en bas', dirUp: 'de bas en haut', flip: 'Changer le sens de la ronde {n}', keepOrd: 'Garder l’ordre actuel', roundRev: 'Inverser la ronde {n}', swap: 'Inverser sa place avec', confirmRemake: 'Remplacer l’ordre actuel ?',
+      random: 'Tirer au hasard', rounds: 'Rondes', mode: 'Sens des rondes', same: 'Toujours de haut en bas', bounce: 'Ronde 2 de bas en haut, les autres de haut en bas', snake: 'Serpentin (une ronde sur deux de bas en haut)', custom: 'Personnalisé (ronde par ronde)', make: 'Créer l’ordre', remake: 'Remplacer l’ordre', prevP: 'Touchez une ronde pour changer son sens.', dirDown: 'de haut en bas', dirUp: 'de bas en haut', flip: 'Changer le sens de la ronde {n}', keepOrd: 'Garder l’ordre actuel', roundRev: 'Inverser la ronde {n}', swap: 'Inverser sa place avec', confirmRemake: 'Remplacer l’ordre actuel ?',
       ordFile: 'Importer un ordre (Excel, CSV ou cellules collées)', ordFileHow: 'Un tableau avec « Ronde » et « Équipe », une ligne ou une colonne par ronde, ou une simple liste d’équipes.', file: 'Choisir un fichier', ordTpl: 'Télécharger un modèle Excel', ordTplP: 'Le modèle contient déjà les équipes et l’ordre affiché plus haut : changez les équipes, puis importez-le.', c_no: 'CHOIX', read: 'Lire', ordFound: '{n} choix en {r} rondes trouvés.', ordNone: 'Aucun ordre trouvé.', ordMap: 'Noms à associer', ordUse: 'Utiliser cet ordre', ignore: 'Ignorer',
       round: 'Ronde {n}', addSlot: '+ Choix',
       clockOn: 'Utiliser une horloge', clockBtn: 'Horloge…', clock: 'Secondes par choix', clockNote: 'Sans horloge, aucune page ne montre de temps. Avec une horloge, le temps écoulé est affiché, mais ne bloque rien. Vous pouvez changer d’avis pendant le repêchage.', artH: 'Images de la soirée', artLogo: 'Logo du repêchage', artBg: 'Fond', artNote: 'Pour tous les repêchages de {s}.', e_image: 'Cette image ne peut pas être utilisée. Choisissez-la de nouveau.', salScreen: 'Montrer le salaire de chaque joueur sur le grand écran', save: 'Enregistrer', saved: 'Enregistré.',
@@ -41,7 +41,7 @@
       noTeams: 'No team for this season.', 
       m: 'men', f: 'women', g: 'goalies', imp: 'Import players', csv: 'Download the list (CSV)', noSal: '{n} with no salary',
       fit: '{s} picks for {p} players.', fitMore: '{n} players will be left with no team.', fitLess: 'There are {n} picks too many.',
-      random: 'Draw at random', rounds: 'Rounds', mode: 'Direction of the rounds', same: 'Always top to bottom', bounce: 'Round 2 bottom to top, the others top to bottom', snake: 'Every other round bottom to top', custom: 'Custom (round by round)', make: 'Create the order', remake: 'Replace the order', prevP: 'Tap a round to change its direction.', dirDown: 'top to bottom', dirUp: 'bottom to top', flip: 'Change the direction of round {n}', keepOrd: 'Keep the current order', roundRev: 'Reverse round {n}', swap: 'Swap its place with', confirmRemake: 'Replace the current order?',
+      random: 'Draw at random', rounds: 'Rounds', mode: 'Direction of the rounds', same: 'Always top to bottom', bounce: 'Round 2 bottom to top, the others top to bottom', snake: 'Snake (every other round bottom to top)', custom: 'Custom (round by round)', make: 'Create the order', remake: 'Replace the order', prevP: 'Tap a round to change its direction.', dirDown: 'top to bottom', dirUp: 'bottom to top', flip: 'Change the direction of round {n}', keepOrd: 'Keep the current order', roundRev: 'Reverse round {n}', swap: 'Swap its place with', confirmRemake: 'Replace the current order?',
       ordFile: 'Import an order (Excel, CSV or pasted cells)', ordFileHow: 'A table with “Round” and “Team”, one row or one column per round, or a plain list of teams.', file: 'Choose a file', ordTpl: 'Download an Excel template', ordTplP: 'The template already has the teams and the order shown above: change the teams, then import it.', c_no: 'CHOIX', read: 'Read', ordFound: '{n} picks in {r} rounds found.', ordNone: 'No order found.', ordMap: 'Names to link', ordUse: 'Use this order', ignore: 'Ignore',
       round: 'Round {n}', addSlot: '+ Pick',
       clockOn: 'Use a clock', clockBtn: 'Clock…', clock: 'Seconds per pick', clockNote: 'With no clock, no page shows any time. With a clock, time over is shown but blocks nothing. You can change your mind during the draft.', artH: 'Pictures of the night', artLogo: 'Draft logo', artBg: 'Background', artNote: 'For every draft of {s}.', e_image: 'This picture cannot be used. Choose it again.', salScreen: 'Show the salary of each player on the big screen', save: 'Save', saved: 'Saved.',
@@ -244,14 +244,15 @@
    * round by round. o = the editor's own copy; nothing is saved before "Créer l'ordre". After that every pick can be changed. */
   var DIR = { same: function () { return false; }, bounce: function (q) { return q === 2; }, snake: function (q) { return q % 2 === 0; } };
   var isUp = function (o, q) { return o.mode === 'custom' ? !!o.up[q] : DIR[o.mode](q); };
-  /* The pattern of n rounds: of(round) = its teams in order. When two patterns say the same so far, the first one wins. */
+  /* The pattern of n rounds: of(round) = its teams in order. When two patterns say the same so far, the first one wins:
+   * a new order is a snake (owner, 2026-12-27). */
   function dirs(of, n) {
     // a round goes up when more of its pairs of teams are in the reverse order of round 1: one pick moved by hand changes nothing
     var up = {}, one = of(1);
     for (var q = 2; q <= n; q++) { var at = of(q).map(function (id) { return one.indexOf(id); }).filter(function (i) { return i >= 0; }), c = 0; at.forEach(function (x, i) { at.slice(i + 1).forEach(function (y) { c += y < x ? 1 : y > x ? -1 : 0; }); }); if (c > 0) up[q] = true; }
     return { up: up, mode: modeOf(up, n) };
   }
-  function modeOf(up, n) { return ['same', 'bounce', 'snake'].filter(function (m) { for (var q = 1; q <= n; q++) if (DIR[m](q) !== !!up[q]) return false; return true; })[0] || 'custom'; }
+  function modeOf(up, n) { return ['snake', 'bounce', 'same'].filter(function (m) { for (var q = 1; q <= n; q++) if (DIR[m](q) !== !!up[q]) return false; return true; })[0] || 'custom'; }
   var lastRound = function () { return D.s.picks.reduce(function (a, k) { return Math.max(a, k.round); }, 0); };
   function ord() {
     var s = D.s, ids = s.teams.map(function (x) { return x.id; });
@@ -269,7 +270,7 @@
   function orderView() {
     var s = D.s, o = ord(), n = s.picks.length, dirty = !n || o.touched;
     if (!s.teams.length) return '<div class="dr-empty"><p>' + esc(t('noTeams')) + '</p><p><a class="ta-btn ta-btn-sm" href="' + esc(C.teamsHref) + '">' + esc(t('prepTeams')) + '</a></p></div>';
-    var modes = ['same', 'bounce', 'snake'].concat(o.mode === 'custom' ? ['custom'] : []);
+    var modes = ['snake', 'bounce', 'same'].concat(o.mode === 'custom' ? ['custom'] : []);
     return '<ol class="dr-list" data-dr-drag="teams">' + o.ids.map(function (id, i) {
       var tm = teamBy(id);
       return '<li data-dg="' + id + '"><button type="button" class="dr-grip" data-dr-grip="' + i + '" title="' + esc(t('drag')) + '" aria-label="' + esc(tm.name + ' : ' + t('drag')) + '">⠿</button><span class="dr-no">' + (i + 1) + '</span>' + crest(tm) + '<b>' + esc(tm.name) + '</b></li>';

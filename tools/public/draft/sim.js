@@ -14,12 +14,12 @@
     if (s.rules.m == null || s.rules.f == null) return Math.ceil(K.pool(s).length / s.teams.length);
     return Math.max(0, s.rules.m + s.rules.f + 1 - have);
   };
-  /* The order: the official one when the admins have made it, else the teams drawn at random, every round from top to bottom (as on the
-   * admin page). Never more picks than players. */
+  /* The order: the official one when the admins have made it, else the teams drawn at random, as a snake: every other round in reverse (owner, 2026-12-27; the same as a
+   * new order on the admin page). Never more picks than players. */
   var order = function (s, rnd) {
     if (s.picks.length) return s.picks.map(function (k) { return [k.round, k.team_id, k.orig_team || 0]; });
     var list = s.teams.map(function (tm) { return { id: tm.id, x: (rnd || Math.random)(), n: wanted(s, tm) }; }).sort(function (a, b) { return a.x - b.x; }), out = [], left = K.pool(s).length;
-    for (var r = 1; r <= 99 && list.some(function (z) { return z.n >= r; }); r++) list.forEach(function (z) { if (z.n >= r && left-- > 0) out.push([r, z.id, 0]); });
+    for (var r = 1; r <= 99 && list.some(function (z) { return z.n >= r; }); r++) (r % 2 ? list : list.slice().reverse()).forEach(function (z) { if (z.n >= r && left-- > 0) out.push([r, z.id, 0]); });
     return out;
   };
   /* The draft after the steps. A step that is not possible any more (the admins changed the list) ends the replay: sim.acts keeps what was
