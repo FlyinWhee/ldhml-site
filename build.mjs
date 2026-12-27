@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { THEMES, themeCss, cardCss } from './site/themes.mjs';
-import { peopleIndex } from './site/people.mjs';
+import { peopleIndex, playerStats } from './site/people.mjs';
 
 globalThis.DOMParser ??= class {}; // the parsers need a DOMParser only when they parse HTML
 await import('./shared/parsers.js');
@@ -321,4 +321,6 @@ await writeFile(path.join(toolsOut, 'data/people.json'), JSON.stringify({ season
   return { id: r.id, nid: r.nid, name: p ? p.name : nice(r.name), sex: r.sex, rank: p ? p.rank : null,
     st: p ? Object.fromEntries(Object.values(p.in).flatMap((inst) => Object.entries(inst.leagues).map(([slug, x]) => [slug, { teams: x.teams, s: x.s, g: x.g }]))) : {} };
 }) }));
+// One player in full (their leagues, every game): the window of the captains' view of the draft reads it when it opens.
+await writeFile(path.join(toolsOut, 'data/player-stats.json'), JSON.stringify(playerStats(cfg, leagues, people, nice)));
 console.log(`Built the home page, ${sections.length} sections (${sections.map((s) => s.path).join(', ')}) and ${leagues.length} leagues: ${leagues.map((l) => `${sectionLinks[l.lg.section].path}/${pathOf(l.lg)}`).join(', ')} (about ${(total / outDirs.length / leagues.length / 1024).toFixed(0)} KB each). ${Object.keys(people).length} people.`);

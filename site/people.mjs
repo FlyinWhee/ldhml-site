@@ -81,3 +81,31 @@ export function peopleIndex(cfg, leagues, reg, nice = (s) => s) {
   }
   return { people, missing: [...missing] };
 }
+
+/** What the tools show about one player (the captains' view of the draft): the season lines per league and every game, from the
+ *  box scores, newest first. people: from peopleIndex. Returns { season, playoffs, site, leagues, who: { uid: { st, log } } }.
+ *  st: [[league, [team codes], skater line or null, goalie line or null]]. log: [[league, date, playoffs 0/1, team, opponent,
+ *  goals for, goals against, "s", G, A, PIM] or [..., "g", GA]]. Our ids only: no name and no NBHPA number. */
+export function playerStats(cfg, leagues, people, nice = (s) => s) {
+  const byPid = new Map(Object.values(people).flatMap((p) => p.pids.map((pid) => [pid, p.id]))), pathOf = (lg) => lg.path || lg.slug, who = {}, out = { season: cfg.seasonName, playoffs: null, site: cfg.siteUrl, leagues: {}, who };
+  const at = (id) => (who[id] ??= { st: [], log: [] });
+  for (const { lg, data } of leagues) {
+    const abb = Object.fromEntries(data.teams.map((t) => [t.id, t.abb])), sec = cfg.sections.find((s) => s.key === lg.section);
+    out.leagues[lg.slug] = { name: lg.short, url: `${sec ? sec.path : lg.section}/${pathOf(lg)}/`, teams: Object.fromEntries(data.teams.map((t) => [t.abb, nice(t.name)])) };
+    for (const p of Object.values(people)) { const x = p.in[lg.section]?.leagues[lg.slug]; if (x && (x.s || x.g)) at(p.id).st.push([lg.slug, x.teams, x.s, x.g]); }
+    for (const [src, po] of [[data, 0], [data.po, 1]]) {
+      const games = Object.fromEntries((src?.games ?? []).map((g) => [g.id, g]));
+      if (po && src?.games?.length) out.playoffs = src.meta?.name || src.meta?.season || cfg.playoffs?.seasonName || null;
+      for (const [gid, b] of Object.entries(src?.box?.games ?? {})) {
+        const g = games[gid]; if (!g || g.cancelled || g.as == null || g.hs == null || b.t?.length !== 2) continue;
+        b.t.forEach((side, i) => {
+          const home = String(g.home) === String(side.id), base = [lg.slug, g.date, po, abb[side.id] ?? '', abb[b.t[1 - i].id] ?? '', home ? g.hs : g.as, home ? g.as : g.hs];
+          for (const r of side.sk) if (byPid.has(r[0])) at(byPid.get(r[0])).log.push([...base, 's', r[2], r[3], r[4]]);
+          for (const r of side.gk) if (byPid.has(r[0])) at(byPid.get(r[0])).log.push([...base, 'g', r[6]]);
+        });
+      }
+    }
+  }
+  for (const x of Object.values(who)) x.log.sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0));
+  return out;
+}

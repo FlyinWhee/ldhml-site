@@ -53,7 +53,7 @@ async function stateOf(env, url, data, d0, { salary = true, got = {} } = {}) {
   got.row = d;
   const players = rows.map((r) => {
     const sp = r.site_id ? st.by.get(r.site_id) : null;
-    const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id, rank: (sp && sp.rank && sp.rank[r.pos]) || null, last: lineOf(sp, d.league, r.pos) };
+    const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id, rank: (sp && sp.rank && sp.rank[r.pos]) || null, more: !!(sp && Object.keys(sp.st || {}).length), last: lineOf(sp, d.league, r.pos) };
     if (salary) o.salary = (r.pos === 'g' ? r.salary_g : r.salary_s) ?? null;
     return o;
   });

@@ -261,6 +261,16 @@ const open = async (file, hash, cookie) => {
   const sel = c.$('[data-f="team"]'); sel.value = String(scr.teams[0].id); sel.dispatchEvent(new c.w.Event('change', { bubbles: true })); assert.match(c.txt('button.dc-me'), /H \d.*F \d.*G \d/); c.$('button.dc-me').click(); assert.ok(c.txt('.dc-big').includes(scr.teams[0].name)); assert.equal(c.$('.dc-tabs [aria-pressed="true"]').getAttribute('data-v'), 'mine');
   c.$('[data-a="tab"][data-v="teams"]').click(); assert.equal(c.d.querySelectorAll('.dc-teams details').length, 3); c.$('[data-a="tab"][data-v="picks"]').click(); assert.ok(c.$('.dc-ev li')); c.$('[data-a="tab"][data-v="pool"]').click();
   assert.deepEqual(c.errors, []); c.w.close();
+  { // one player in full: only for those with stats; every league, every game; a refresh and the Back button
+    const st = JSON.parse(await readFile(path.join(root, 'dist-tools/data/player-stats.json'), 'utf8')), w = Object.entries(st.who).find(([, v]) => v.st.length > 1 && v.log.length > 3 && v.st[0][2]), was = cap.players.find((p) => !p.team_id);
+    assert.ok(!/"nid"|"name":"[A-Z][a-z]+ [A-Z]/.test(JSON.stringify(st.who)), 'our ids only: no name, no NBHPA number'); for (const v of Object.values(st.who)) for (const g of v.log) assert.ok(st.leagues[g[0]].teams[g[3]] && st.leagues[g[0]].teams[g[4]] && g.length === (g[7] === 's' ? 11 : 9));
+    const old = await env.DB.prepare('SELECT site_id FROM people WHERE id = ?').bind(was.id).first('site_id'); await env.DB.prepare('UPDATE people SET site_id = NULL WHERE site_id = ?').bind(w[0]).run(); await env.DB.prepare('UPDATE people SET site_id = ? WHERE id = ?').bind(w[0], was.id).run();
+    const i = await open('draft/index.html', '#' + k2.captain, ''); await wait(() => i.$('.dc-tbl .dc-i'), 'the icon'); { const now = (await pub(k2.captain)).data.players.filter((p) => !p.team_id && !p.left); assert.ok(now.some((p) => p.more)); assert.deepEqual([...i.d.querySelectorAll('.dc-tbl .dc-i')].map((x) => Number(x.getAttribute('data-v'))).sort(), now.filter((p) => p.more).map((p) => p.id).sort(), 'the icon only for the players with stats'); }
+    i.$('.dc-tbl .dc-i[data-v="' + was.id + '"]').click(); await wait(() => i.$('.dc-log'), 'every game'); assert.ok(i.txt('.dc-inf h2').includes(was.name)); assert.equal(i.d.querySelectorAll('.dc-log tbody tr').length, w[1].log.length); assert.ok(i.$('.dc-tot') && i.$('.dc-full').href.endsWith('#player-' + w[0]) && i.$('.dc-full').href.startsWith('https://ldhml.com/'));
+    i.d.dispatchEvent(new i.w.Event('visibilitychange')); await new Promise((z) => setTimeout(z, 150)); assert.ok(i.$('.dc-log'), 'a refresh of the draft does not close it'); i.w.history.back(); await wait(() => !i.$('.dc-inf'), 'closed by Back'); assert.ok(i.$('.dc-tbl'));
+    i.$('.dc-tbl tr[data-v="' + was.id + '"]').click(); assert.ok(i.$('.dc-log'), 'a tap on the row, at once this time'); i.$('.dc-inf [data-x]').click(); assert.ok(!i.$('.dc-inf')); assert.deepEqual(i.errors, []); i.w.close();
+    await env.DB.prepare('UPDATE people SET site_id = ? WHERE id = ?').bind(old, was.id).run();
+  }
   const bad = await open('draft/index.html', '#nope', ''); await wait(() => bad.$('.dn-msg'), 'a bad link'); bad.w.close();
 }
 await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'Omar Réserve', sex: 'm', pos: 's', salary: 2 }]);
