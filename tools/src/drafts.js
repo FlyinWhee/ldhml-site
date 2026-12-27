@@ -27,7 +27,7 @@ async function statsPeople(env, url) {
   if (statsCache.has(env.ASSETS)) return statsCache.get(env.ASSETS);
   const r = await env.ASSETS.fetch(new Request(new URL('/data/people.json', url.origin)));
   const d = r.ok ? await r.json() : { seasonName: '', people: [] };
-  const out = { season: d.seasonName, by: new Map(d.people.map((p) => [p.id, p])) };
+  const out = { season: d.seasonName, past: d.pastNames || [], by: new Map(d.people.map((p) => [p.id, p])), byNid: new Map(d.people.filter((p) => p.nid).map((p) => [p.nid, p])) };
   if (r.ok) statsCache.set(env.ASSETS, out);
   return out;
 }
@@ -49,7 +49,7 @@ async function stateOf(env, url, data, d0, { salary = true, got = {}, who = 'adm
     DB.prepare('SELECT salary_cap, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(sid, slug),
     DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(sid, slug),
     DB.prepare('SELECT k.id, k.no, k.round, k.team_id, k.orig_team, k.person_id, k.picked_at, k.passed_at FROM draft_picks k WHERE k.draft_id = ? ORDER BY k.no, k.id').bind(d0.id),
-    DB.prepare(`SELECT u.person_id, u.pos, u.hold, p.name, p.sex, p.site_id, sp.salary_s, sp.salary_g, r.team_id
+    DB.prepare(`SELECT u.person_id, u.pos, u.hold, p.name, p.sex, p.site_id, p.nid, sp.salary_s, sp.salary_g, r.team_id
       FROM league_players u JOIN people p ON p.id = u.person_id
       LEFT JOIN section_players sp ON sp.season_id = u.season_id AND sp.section = ? AND sp.person_id = u.person_id
       LEFT JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL
@@ -58,8 +58,8 @@ async function stateOf(env, url, data, d0, { salary = true, got = {}, who = 'adm
   const [[d], [{ draft_logo, draft_bg, ...season }], [rule = {}], teams, picks, rows, trades] = all.map((r) => r.results), lg = lg0 || base, cap = rule.salary_cap;
   got.row = d;
   const players = rows.map((r) => {
-    const sp = r.site_id ? st.by.get(r.site_id) : null;
-    const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id, rank: (sp && sp.rank && sp.rank[r.pos]) || null, more: !!(sp && Object.keys(sp.st || {}).length), last: lineOf(sp, d.league, r.pos) };
+    const sp = (r.site_id ? st.by.get(r.site_id) : r.nid ? st.byNid.get(String(r.nid)) : null) || null;   // not linked yet: the NBHPA no. (it is never sent)
+    const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id || (sp && sp.id) || null, rank: (sp && sp.rank && sp.rank[r.pos]) || null, more: !!(sp && (sp.old || Object.keys(sp.st || {}).length)), last: lineOf(sp, d.league, r.pos) };
     if (salary) o.salary = (r.pos === 'g' ? r.salary_g : r.salary_s) ?? null;
     return o;
   });
@@ -76,7 +76,7 @@ async function stateOf(env, url, data, d0, { salary = true, got = {}, who = 'adm
   const extra = who === 'screen' ? {} : { picks_on: !!d.captain_picks, sub: who === 'admin' || (sent && sent.team_id === team) ? sent : null, ...(who === 'admin' ? { public: !!d.public } : {}) };
   return {
     draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at, hold: !d.announce_at } : null, current: cur ? cur.id : null, ...extra },
-    art: { logo: draft_logo, bg: draft_bg }, now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
+    art: { logo: draft_logo, bg: draft_bg }, now: now(), season, stats_season: st.season, past_seasons: st.past, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
     league: { slug: lg.slug, name: lg.name, short: lg.short, theme: lg.theme, logo: lg.logo }, teams, players,
     picks: picks.map((k) => ({ id: k.id, no: k.no, round: k.round, team_id: k.team_id, orig_team: k.orig_team, person_id: k.person_id, passed: !!k.passed_at, at: k.picked_at || k.passed_at || null })),
     trades: trades.map((x) => ({ id: x.id, a: x.team_a, b: x.team_b, at: x.created_at, ...JSON.parse(x.detail) }))

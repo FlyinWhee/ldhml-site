@@ -13,7 +13,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), M
 const make = (o = {}) => {
   const players = [], add = (n, sex, pos, sal) => { for (let i = 0; i < n; i++) { const id = players.length + 1; players.push({ id, name: 'Joueur ' + id, sex, pos, team_id: null, hold: null, site_id: 'L' + id, rank: null, more: false, salary: sal(i), last: null }); } };
   add(4, 'm', 's', () => 5); players.forEach((p, i) => { p.team_id = i + 1; p.hold = 'captain'; }); add(8, 'm', 's', (i) => 8 - (i >> 1)); add(8, 'f', 's', (i) => 5 - (i >> 1)); add(4, null, 'g', () => 4);
-  return { view: 'captain', now: 1000, season: { name: 'Essai' }, stats_season: 'Avant', art: {}, salary: true, league: { slug: 'retro', name: 'Retro', short: 'Retro', theme: 'default' }, cap: 28, rules: { m: 3, f: 2 },
+  return { view: 'captain', now: 1000, season: { name: 'Essai' }, stats_season: 'Avant', past_seasons: ['Ete', 'Hiver'], art: {}, salary: true, league: { slug: 'retro', name: 'Retro', short: 'Retro', theme: 'default' }, cap: 28, rules: { m: 3, f: 2 },
     draft: { id: 7, status: 'setup', pick_seconds: 120, show_salary: true, rev: 1, reveal: null, clock_at: null, clock_left: null, announce: null, current: null, picks_on: true, sub: null },
     teams: [1, 2, 3, 4].map((id) => ({ id, name: 'Équipe ' + id, abb: 'EQ' + id, logo: null, pay: { total: 5, missing: 0 } })), players, picks: [], trades: [], ...o };
 };
@@ -57,6 +57,11 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   const m = M.marks(real), n = (p) => m[p.id].place; assert.deepEqual([a, c, b, d].map(n), [1, 2, 3, null], 'in a 4 on 4 draft, the 4 on 4 games count more; no game: no rank'); assert.deepEqual(M.METRICS.map((x) => x.k), ['pts', 'ptsPo', 'gaa', 'gaaPo', 'win', 'gp']);
   who[d.site_id] = st(['retro', 1, 9], ['3v3-b', 1, 9]); M.use({ who }); real.draft.rev = 11; assert.deepEqual([a, c, b, d].map((p) => M.marks(real)[p.id].place), [1, 2, 3, null], 'two games are not enough'); assert.deepEqual(M.ranked(M.build(real, { mode: 'all', team: 1, order: M.order(real), acts: [] })).find((x) => x.p.id === d.id).why.filter((y) => /few|none|pts/.test(y[0])), [['few', 2, 0]]);
   who[d.site_id] = st(['retro', 2, 18], ['3v3-b', 1, 9]); M.use({ who }); real.draft.rev = 12; assert.equal(M.marks(real)[d.id].place, 1, 'three are');
+  { // the older seasons: they count less and less, the numbers on the page are every season together, and the page knows how old they are
+    const old = (id, p, lg = 'retro') => ({ [id]: [[lg, line(10, p), null]], ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((i) => ['Z' + i, [[lg, line(10, 20), null]]])) }), v = (rev, past, x) => { real.draft.rev = rev; M.use({ who, past }); return M.marks(real)[x.id]; }; delete who[d.site_id];
+    assert.deepEqual([v(13, [], d).num.gp, v(14, [{ season: 'Ete', who: {} }, { season: 'Hiver', who: old(d.site_id, 60) }], d).num], [undefined, { at: 2, gp: 10, pts: 6, po: null, gaa: null, win: null }]); assert.equal(M.marks(real)[d.id].place, 1);
+    who[d.site_id] = st(['retro', 10, 30]); who[a.site_id] = st(['retro', 10, 20]); const hot = [{ season: 'Ete', who: { ...old(a.site_id, 30) } }]; assert.ok(v(15, hot, d).place < v(16, hot, a).place, 'the same numbers, but last season counts more'); assert.deepEqual([v(17, hot, a).num.gp, v(18, hot, a).num.pts, v(19, hot, a).num.at], [20, 2.5, 0]);
+  }
   M.use({ who: {} }); real.draft.rev = 10; assert.equal(M.marks(real)[a.id].place, null);
 }
 // ---------- the steps: undo, a trade, a list that changed since ----------
