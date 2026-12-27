@@ -28,6 +28,18 @@ Do it in the season to come, before the real list is ready:
 3. "Recommencer à zéro": the picks and trades are taken back.
 4. "Vider la liste des joueurs" (only for a season to come, with no pick made): everybody leaves the list, the captains too. The teams, the rules, the order and the people's records stay. Then import the real list.
 
+## The simulation: a captain practises alone (owner, 2026-12-27)
+"The goal is 100% solo for one captain to try stuff out", "for them to play all roles and see how a draft could play out". In the captains' view, **"Simulation"** under the header, **only while the draft is in preparation**, with the same code. Every draft has it (Hiver 2027 included); no switch, nothing to clean before the night.
+- **It never touches the server.** The page copies the state it already has and plays on it (`tools/public/draft/sim.js`, no DOM; the page part is "the simulation" in `draft.js`, classes `ds-`). `s` is then the simulated state and `real` the real one, which keeps coming in under it. A test fails on any write.
+- **The pages are the real ones:** the players, my team, the teams, the feed, and the big screen ("Grand écran"). The yellow band "Simulation" is always there. When the real draft starts, the band says so, with a button to go there.
+- **The other captains: automatic or by hand** (owner). Chosen at the start, and changed at any moment with "Autres : auto / à la main". Automatic: they pick one after the other; "À mon tour" goes there at once. By hand: the captain plays every team. "Choix auto" makes one pick.
+- **Trades** between any two teams, always accepted (never the captain of a team). **"Annuler"** takes back the last thing the captain did, with what the page picked after it. "Recommencer" goes back to the first page.
+- **Order:** the league's when it is made, else teams at random, from top to bottom, with the picks that each team needs. The page says which one.
+- **Kept on the device** (`localStorage`, `ldhml-draft-sim-<draft>`): the order and the steps, never the state. The state is made again from the real list each time, so a corrected salary or a new player shows at once. A step that is not possible any more ends the replay there.
+- **What makes a good pick is declared** (owner: "declaratively"): `METRICS` (points per game of the season, last five games, playoffs; goalies: goals against per game and wins; NBHPA rank; games played), each with a weight, and `PICK` (salary, stats, the last ones at a salary, luck, the cap). **At the same salary the best stats always win; a player with no stats comes last at that salary** (owner). Never shots or save percentage. Add a metric: one line in `METRICS` and its text `y_<key>` in `draft.js`, fr and en.
+- **It says why:** each automatic pick shows its reasons, and on my turn "Suggestions" gives the best player of each group that the team still needs. Suggestions are in the simulation only, not on the night.
+- A cap that is almost used: Rétro 2027 has 388M of players for 390M of room (10 teams at 39M), so one or two automatic teams end 1M or 2M over. That is the league's numbers, not a fault.
+
 ## The captains' picks (owner, 2026-12-27)
 "It's a very low risk situation, so security will be minimal." The captains send their picks; trades stay with the admins.
 - **One address, https://draft.ldhml.com/** (`DRAFT_URL`, the same Worker): a box for the **4-digit code** ("like Kahoot"), and one button per published draft for its big screen (`#ecran-<league>`, for the TVs). `#1234` is the code in a link. Only `/api/public/` answers on this address. The long links (`/draft/#<key>`) work on every address of the tools.

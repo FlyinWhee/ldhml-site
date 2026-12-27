@@ -31,6 +31,7 @@ public/            tool pages (admin/, captain/, shared/builder.js + .css: the r
                    copied into dist-tools/ by ../build.mjs with the site CSS, look.js and data/season.json (with the schedule)
 public/admin/pages.js + pages.css   the frame of the admin (the two bars, the search, cells edited in place) and Accueil, Ligues, Saisons, Gestion (`window.LDPages`);
 public/admin/images.js  the field to choose a picture; makes the sizes in the browser (`window.LDImages`, classes `pi-`)
+public/draft/sim.js     the simulation a captain plays alone before the draft: automatic picks, their reasons, undo (no server; docs/draft.md)
 public/admin/teams.js   the teams of a league (table, or all rosters side by side), one team, the players of a league and of a section, the player panel (`window.LDTeams`);
                    admin.js keeps the state, the routes, the windows and the other pages
 scripts/add-admin.mjs   add an admin (local or --remote); emails never go into the repo

@@ -1,10 +1,11 @@
 /* The draft, for everybody (docs/draft.md), at draft.ldhml.com. With nothing after the #: the entry page (the captains' code, the big
  * screens). #<4 digits>: the code, in a link. #ecran-<league>: the big screen of a published draft (also fine on a phone). #<key>: the
  * big screen or the captains' view (every player with their salary, filters, my team), where a captain can also send their pick.
- * It asks /api/public/draft?k=<key>&rev=<n> for changes, and keeps the last state on screen when the connection drops. */
+ * It asks /api/public/draft?k=<key>&rev=<n> for changes, and keeps the last state on screen when the connection drops.
+ * Before the draft, a captain can also play a simulation of it, alone, on their own device (sim.js). */
 (function () {
   'use strict';
-  var K = window.LDDraftCore, L = window.LDLook, main = document.getElementById('main');
+  var K = window.LDDraftCore, L = window.LDLook, M = window.LDDraftSim, main = document.getElementById('main');
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var STR = {
     fr: { draft: 'Repêchage', loading: 'Chargement…', offline: 'Connexion perdue. La page se remettra à jour seule.',
@@ -16,7 +17,10 @@
       codeH: 'Capitaines', codeP: 'Entrez le code à 4 chiffres donné par la ligue.', codeL: 'Code à 4 chiffres', enter: 'Entrer', codeBad: 'Ce code ne fonctionne pas. Vérifiez-le auprès d’un administrateur de la ligue.', codeOld: 'Le code a changé, ou ce lien ne fonctionne plus. Entrez le nouveau code.', net: 'Pas de connexion. Réessayez.', goOn: 'Continuer : {d}', screens: 'Grand écran', noScreens: 'Aucun repêchage à montrer pour l’instant.', st_setup: 'à venir', st_live: 'en direct', st_done: 'terminé',
       whoH: 'Quelle est votre équipe ?', look: 'Regarder sans choisir d’équipe', submit: 'Soumettre', submitL: 'Soumettre {n}', submitThis: 'Soumettre ce choix', sent: 'Envoyé', sentBar: 'Choix envoyé', unsend: 'Reprendre', askH: 'Envoyer ce choix ?', send: 'Envoyer', cancel: 'Annuler', askP: 'Le présentateur l’annonce avec vous. D’ici là, vous pouvez le changer.', backBar: 'Le présentateur vous a remis votre choix. Soumettez un joueur.', sayIt: 'Dites votre choix au présentateur.', chooseNow: 'Touchez « Soumettre » à côté d’un joueur.',
       afterP: 'Après ce choix', w_cap: 'Masse salariale de {total}M : {over}M de trop.', w_m: '{n} hommes, la règle est {max}.', w_f: '{n} femmes, la règle est {max}.', w_short: 'Il manque encore {what}, mais il reste seulement {left} choix.', w_nm: '{n} homme(s)', w_nf: '{n} femme(s)',
-      e_sub_off: 'Les choix par téléphone sont fermés. Dites votre choix au présentateur.', e_sub_turn: 'Ce n’est plus votre tour. La page se met à jour.', e_sub_taken: 'Ce joueur n’est plus disponible.' },
+      e_sub_off: 'Les choix par téléphone sont fermés. Dites votre choix au présentateur.', e_sub_turn: 'Ce n’est plus votre tour. La page se met à jour.', e_sub_taken: 'Ce joueur n’est plus disponible.',
+      s_t: 'Simulation', s_in: 'Essayez le repêchage avant la vraie soirée.', s_goOn: 'Continuer la simulation', s_p: 'Jouez le repêchage de la ligue sur votre appareil, avec les vrais joueurs et salaires. Rien n’est envoyé à la ligue, et personne d’autre ne le voit. Recommencez autant de fois que vous voulez.', s_one: 'Je choisis pour mon équipe', s_oneP: 'Les autres équipes sont automatiques : elles choisissent selon le salaire, les statistiques et le plafond.', s_all: 'Je choisis pour toutes les équipes', s_allP: 'Vous jouez tous les capitaines à la main, un choix après l’autre.', s_both: 'Vous pouvez changer d’idée pendant la simulation.', s_m_one: 'Autres : auto', s_m_all: 'Autres : à la main', s_mL: 'Les autres équipes : automatiques ou à la main', s_facts: '{t} équipes · {p} joueurs à repêcher · {r} rondes', s_noOrder: 'L’ordre officiel n’est pas encore fait : l’ordre des équipes est tiré au hasard à chaque nouvelle simulation.', s_order: 'L’ordre est celui de la ligue.', s_noCap: 'La ligue n’a pas encore fixé de plafond salarial.', s_team: 'Choisissez d’abord votre équipe.',
+      s_none: 'Rien n’est envoyé à la ligue', s_undo: 'Annuler', s_trade: 'Échange', s_auto: 'Choix auto', s_skip: 'À mon tour', s_end: 'Finir', s_pick: 'Choisir', s_screen: 'Grand écran', s_back: 'Joueurs', s_new: 'Recommencer', s_exit: 'Quitter', s_began: 'Le vrai repêchage a commencé.', s_join: 'Y aller', s_took: 'Choix {n} · {t} : {p}', s_askP: 'Simulation : le choix est fait tout de suite, sur votre appareil seulement.', s_over: 'Simulation terminée. « Grand écran » montre toutes les équipes.', s_tP: 'Dans la simulation, l’autre équipe accepte toujours.', s_do: 'Faire l’échange', s_noGive: 'Rien à échanger.', s_first: 'Le premier choix arrive.',
+      s_sug: 'Suggestions', s_sugP: 'Le meilleur choix par groupe, selon le salaire, les statistiques et le plafond', y_rare: 'Il en reste {n} à {m} ou plus', y_top: 'Plus haut salaire libre', y_pts: '{v} PTS/PJ', y_pts5: '{v} PTS/PJ aux {n} derniers matchs', y_ptsPo: '{v} PTS/PJ en séries', y_gaa: 'MOY {v}', y_gaa5: 'MOY {v} aux {n} derniers matchs', y_gaaPo: 'MOY {v} en séries', y_win: '{pc} % de victoires', y_rank: 'Rang {r}', y_gp: '{i} matchs joués', y_deal: 'Mieux que la moyenne à {m}', y_none: 'Pas de stats', y_room: 'Laisse {m} par choix' },
     en: { draft: 'Draft', loading: 'Loading…', offline: 'Connection lost. The page will update by itself.',
       soon: 'The draft starts soon', order1: 'Order of round 1', round: 'Round', pick: 'Pick', onClock: 'On the clock', theyHave: 'Already on the team', selects: 'selects',
       m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', s1: 'Player', next: 'Coming up', last: 'Latest events', teams: 'Teams', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'Nothing yet.', slot: 'R{r} · pick {n}',
@@ -26,7 +30,10 @@
       codeH: 'Captains', codeP: 'Enter the 4-digit code from the league.', codeL: '4-digit code', enter: 'Enter', codeBad: 'This code does not work. Check it with a league admin.', codeOld: 'The code has changed, or this link does not work any more. Enter the new code.', net: 'No connection. Try again.', goOn: 'Continue: {d}', screens: 'Big screen', noScreens: 'No draft to show right now.', st_setup: 'coming up', st_live: 'live', st_done: 'complete',
       whoH: 'Which team is yours?', look: 'Watch without a team', submit: 'Submit', submitL: 'Submit {n}', submitThis: 'Submit this pick', sent: 'Sent', sentBar: 'Pick sent', unsend: 'Take back', askH: 'Send this pick?', send: 'Send', cancel: 'Cancel', askP: 'The host announces it with you. Until then, you can change it.', backBar: 'The host gave your pick back. Submit a player.', sayIt: 'Tell the host your pick.', chooseNow: 'Tap “Submit” beside a player.',
       afterP: 'After this pick', w_cap: 'Payroll of {total}M: {over}M too much.', w_m: '{n} men, the rule is {max}.', w_f: '{n} women, the rule is {max}.', w_short: 'Still missing {what}, but only {left} pick(s) left.', w_nm: '{n} man/men', w_nf: '{n} woman/women',
-      e_sub_off: 'Picks by phone are closed. Tell the host your pick.', e_sub_turn: 'It is not your turn any more. The page is updating.', e_sub_taken: 'This player is not available any more.' }
+      e_sub_off: 'Picks by phone are closed. Tell the host your pick.', e_sub_turn: 'It is not your turn any more. The page is updating.', e_sub_taken: 'This player is not available any more.',
+      s_t: 'Simulation', s_in: 'Try the draft before the real night.', s_goOn: 'Continue the simulation', s_p: 'Play the draft of the league on your device, with the real players and salaries. Nothing is sent to the league, and nobody else sees it. Start again as often as you like.', s_one: 'I pick for my team', s_oneP: 'The other teams are automatic: they pick by salary, stats and cap.', s_all: 'I pick for every team', s_allP: 'You play every captain by hand, one pick after the other.', s_both: 'You can change this during the simulation.', s_m_one: 'Others: auto', s_m_all: 'Others: by hand', s_mL: 'The other teams: automatic or by hand', s_facts: '{t} teams · {p} players to draft · {r} rounds', s_noOrder: 'The official order is not made yet: the order of the teams is drawn at random for each new simulation.', s_order: 'The order is the one of the league.', s_noCap: 'The league has not set a salary cap yet.', s_team: 'Choose your team first.',
+      s_none: 'Nothing is sent to the league', s_undo: 'Undo', s_trade: 'Trade', s_auto: 'Auto pick', s_skip: 'To my turn', s_end: 'Finish', s_pick: 'Pick', s_screen: 'Big screen', s_back: 'Players', s_new: 'Start again', s_exit: 'Leave', s_began: 'The real draft has started.', s_join: 'Go there', s_took: 'Pick {n} · {t}: {p}', s_askP: 'Simulation: the pick is made at once, on your device only.', s_over: 'Simulation complete. “Big screen” shows every team.', s_tP: 'In the simulation, the other team always accepts.', s_do: 'Make the trade', s_noGive: 'Nothing to trade.', s_first: 'The first pick is coming.',
+      s_sug: 'Suggestions', s_sugP: 'The best pick of each group, by salary, stats and cap', y_rare: '{n} left at {m} or more', y_top: 'Highest salary left', y_pts: '{v} PTS/GP', y_pts5: '{v} PTS/GP in the last {n} games', y_ptsPo: '{v} PTS/GP in the playoffs', y_gaa: 'GAA {v}', y_gaa5: 'GAA {v} in the last {n} games', y_gaaPo: 'GAA {v} in the playoffs', y_win: '{pc}% wins', y_rank: 'Rank {r}', y_gp: '{i} games played', y_deal: 'Better than the average at {m}', y_none: 'No stats', y_room: 'Leaves {m} per pick' }
   };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* storage can be blocked */ } return null; };
   var lang = store('ldhml-lang') === 'en' ? 'en' : 'fr';
@@ -150,7 +157,7 @@
       if ((lo != null && !(p.salary >= lo)) || (hi != null && (p.salary == null || p.salary > hi))) return false;
       return !q || bare(p.name).indexOf(q) >= 0;
     });
-    list.sort(V.sort === 'name' ? K.byName : V.sort === 'pts' ? function (a, b) { return K.points(b) - K.points(a) || K.byName(a, b); } : V.sort === 'rank' ? function (a, b) { return (a.rank || 1e9) - (b.rank || 1e9) || K.byName(a, b); } : K.bySalary);
+    list.sort(V.sort === 'name' ? K.byName : V.sort === 'pts' ? function (a, b) { return K.points(b) - K.points(a) || K.byName(a, b); } : V.sort === 'rank' ? function (a, b) { return (M.level(a) || 99) - (M.level(b) || 99) || K.byName(a, b); } : K.bySalary);
     return list;
   }
   var sexTxt = function (p) { return p.pos === 'g' ? t('g1') : p.sex ? t(p.sex + '1') : t('s1'); };
@@ -164,6 +171,7 @@
   var subBtn = function (p) { return p.id === sentId() ? '<b class="dc-ok">✓ ' + esc(t('sent')) + '</b>' : p.team_id ? '' : '<button type="button" class="dc-go" data-a="ask" data-v="' + p.id + '" aria-label="' + esc(t('submitL', { n: p.name })) + '">' + esc(t('submit')) + '</button>'; };
   /* Under the header, on my turn: what I sent, or what to do now. */
   function sendBar() {
+    if (sim) return simLine();
     var tm = mineTm(), p = s.draft.sub && K.player(s, sentId()); if (!tm || !myTurn(tm)) return '';
     if (p) return '<div class="dc-sent" role="status"><p><small>' + esc(t('sentBar')) + '</small><b>' + esc(p.name) + '</b></p><button type="button" data-a="unsend">' + esc(t('unsend')) + '</button></div>';
     return '<div class="dc-sent dc-todo" role="status"><p>' + esc(t(!s.draft.picks_on ? 'sayIt' : V.back === s.draft.current ? 'backBar' : 'chooseNow')) + '</p></div>';
@@ -186,13 +194,13 @@
     return '<div class="dc-flt"><div class="dc-f1"><div class="dc-q"><input type="search" data-f="q" value="' + esc(V.q) + '" placeholder="' + esc(t('search')) + '" aria-label="' + esc(t('search')) + '" autocomplete="off" enterkeyhint="search"><button type="button" data-a="clear" aria-label="' + esc(t('clear')) + '" title="' + esc(t('clear')) + '">✕</button></div>' +
       '<button type="button" data-a="more" aria-expanded="' + V.more + '" aria-label="' + esc(t('filters')) + '"' + (active() ? ' class="dc-act"' : '') + '>' + (small() ? '' : esc(t('filters')) + ' ') + '<span aria-hidden="true">⚙</span></button></div><div class="dc-seg">' + chip('', t('all')) + chip('m', t('m')) + chip('f', t('f')) + chip('g', t('g')) + '</div>' +
       (V.more ? '<div class="dc-f2"><label>' + esc(t('sort')) + ' <select data-f="sort">' + ['salary', 'pts', 'rank', 'name'].map(function (k) { return opt(k, V.sort, t('by_' + k)); }).join('') + '</select></label><label>' + esc(t('sal')) + ' <span><input inputmode="decimal" data-f="min" value="' + esc(V.min) + '" placeholder="min" aria-label="' + esc(t('min')) + '"> – <input inputmode="decimal" data-f="max" value="' + esc(V.max) + '" placeholder="max" aria-label="' + esc(t('sal') + ' ' + t('max')) + '"></span></label>' +
-        '<label class="dc-chk"><input type="checkbox" data-f="taken"' + (V.taken ? ' checked' : '') + '> ' + esc(t('showTaken')) + '</label><button type="button" class="dc-lnk" data-a="reset">' + esc(t('reset')) + '</button></div>' : '') + '</div><div data-pool>' + poolRows() + '</div>';
+        '<label class="dc-chk"><input type="checkbox" data-f="taken"' + (V.taken ? ' checked' : '') + '> ' + esc(t('showTaken')) + '</label><button type="button" class="dc-lnk" data-a="reset">' + esc(t('reset')) + '</button></div>' : '') + '</div>' + simSug() + '<div data-pool>' + poolRows() + '</div>';
   }
   /* What a team has: { list, n (men, women, goalies), pay, room (null: no cap), next: its picks to come }. */
   function sums(tm) { var r = K.roster(s, tm.id), pay = K.payroll(r); return { list: r, n: K.count(r), pay: pay, room: s.cap == null ? null : Math.round((s.cap - pay.total) * 100) / 100, next: firstOf(tm) }; }
   var hfg = function (n) { return ['m', 'f', 'g'].map(function (g) { return (g !== 'g' && broken(n, g) ? '<b class="dn-over">' : '<span>') + esc(t(g + 'S') + ' ' + (g === 'g' ? n.g : ofRule(n, g))) + (g !== 'g' && broken(n, g) ? '</b>' : '</span>'); }).join(' · '); };
   var rosterRows = function (x) { return '<ul class="dc-pl dc-ros">' + x.list.map(function (p) { return '<li' + opens(p) + '><span class="dc-sal">' + esc(money(p.salary)) + '</span><div><b>' + esc(p.name) + '</b>' + tag(p, true) + '<small>' + esc(sexTxt(p)) + '</small></div>' + infoBtn(p) + '</li>'; }).join('') + '</ul>'; };
-  var pickTeam = function () { return '<label class="dc-team">' + esc(t('myTeam')) + ' <select data-f="team"><option value="0">' + esc(t('choose')) + '</option>' + s.teams.map(function (x) { return '<option value="' + x.id + '"' + (x.id === V.team ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>'; };
+  var pickTeam = function () { return sim && sim.mode === 'all' ? '' : '<label class="dc-team">' + esc(t('myTeam')) + ' <select data-f="team"><option value="0">' + esc(t('choose')) + '</option>' + s.teams.map(function (x) { return '<option value="' + x.id + '"' + (x.id === V.team ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>'; };
   var turnTxt = function (tm) { var n = K.turnIn(s, tm.id); return s.draft.status !== 'live' ? tm.name : n === 0 ? t('yourTurn') : n == null ? t('noMore') : t(small() ? 'inS' : 'inN', { n: n }); };
   var myTurn = function (tm) { return s.draft.status === 'live' && !s.draft.reveal && K.turnIn(s, tm.id) === 0; };
   /* My team in one line (phone), under the header. */
@@ -233,10 +241,11 @@
     var d = s.draft, cur = K.current(s), rev = K.pick(s, d.reveal), live = d.status === 'live', k = live && (rev || cur), tm = k && K.team(s, k.team_id), p = rev && K.player(s, rev.person_id), kick = k && t('slot', { r: k.round, n: k.no });
     var top = '<div class="dc-l1">' + (tm ? crest(tm, 'lg') : logo()) + '<p><small>' + esc(!k ? s.league.name + ' · ' + s.season.name : p ? kick + ' · ' + tm.name + ' ' + t('selects') : t('onClock') + ' · ' + kick) + '</small><b>' + esc(!k ? t(d.status === 'done' ? 'done' : live ? 'allMade' : small() ? 'soonS' : 'soon') : p ? p.name : tm.name) + '</b></p>' + (k && !p && d.pick_seconds ? '<span class="dn-clock" data-clock></span>' : '') + (small() ? '' : tools()) + night() + '</div>';
     var told = !flash ? '' : '<div class="dn-told" role="status"><b>' + esc(t('trade')) + '</b>' + K.trade(s, flash).map(function (x) { return '<span>' + esc(x.team.name + ' ' + t('gives') + ' : ' + (give(x).join(', ') || t('nothing'))) + '</span>'; }).join('') + '</div>';
+    if (sim && sim.start) return '<header class="dc-top">' + top + '</header>' + simStart();
     if (!mineTm() && !V.look) return '<header class="dc-top">' + top + '</header>' + chooser();
-    if (!small()) return '<header class="dc-top">' + top + sendBar() + '</header>' + told + '<div class="dc-cols"><section class="dc-box dc-my" data-scr="mine">' + myTeam() + '</section><section class="dc-box" data-scr="pool">' + poolView() + '</section><section class="dc-box" data-scr="teams">' + teamsView() + feed(9999) + '</section></div>';
+    if (!small()) return '<header class="dc-top">' + top + sendBar() + simIn() + '</header>' + told + '<div class="dc-cols"><section class="dc-box dc-my" data-scr="mine">' + myTeam() + '</section><section class="dc-box" data-scr="pool">' + poolView() + '</section><section class="dc-box" data-scr="teams">' + teamsView() + feed(9999) + '</section></div>';
     var TABS = [['pool', '☰', 'pool'], ['mine', '★', 'myTeam'], ['teams', '▦', 'teams'], ['picks', '⇄', 'follow']];
-    return '<header class="dc-top">' + top + myLine() + sendBar() + '</header>' + told + '<div class="dc-body">' + (V.tab === 'mine' ? myTeam() + tools() : V.tab === 'teams' ? teamsView() : V.tab === 'picks' ? feed(9999) : poolView()) + '</div>' +
+    return '<header class="dc-top">' + top + myLine() + sendBar() + simIn() + '</header>' + told + '<div class="dc-body">' + (V.tab === 'mine' ? myTeam() + tools() : V.tab === 'teams' ? teamsView() : V.tab === 'picks' ? feed(9999) : poolView()) + '</div>' +
       '<nav class="dc-tabs">' + TABS.map(function (x) { return '<button type="button" data-a="tab" data-v="' + x[0] + '" aria-pressed="' + (V.tab === x[0]) + '"><i aria-hidden="true">' + x[1] + '</i>' + esc(t(x[2])) + '</button>'; }).join('') + '</nav>';
   }
 
@@ -281,15 +290,16 @@
     var home = st[0] && lg(st[0][0]); if (home && home.url) out += '<p class="dc-pad"><a class="dc-full" href="' + esc(STATS.site + home.url + '#player-' + p.site_id) + '" target="_blank" rel="noopener noreferrer">' + esc(t('fullP')) + ' ↗</a></p>';
     return out;
   }
+  var warns = function (issues) { return '<ul class="dc-warn" role="alert">' + issues.map(function (x) { var v = Object.assign({}, x); if (x.k === 'short') v.what = ['m', 'f'].filter(function (g) { return x[g]; }).map(function (g) { return t('w_n' + g, { n: x[g] }); }).join(' ' + t('and') + ' '); return '<li>' + (x.who ? '<b>' + esc(x.who) + '</b> · ' : '') + esc(t('w_' + x.k, v)) + '</li>'; }).join('') + '</ul>'; };
   /* What the window shows under the player: the button to send them, or the question with what the team is after this pick. */
   function askBody(p) {
     var tm = mineTm(), cur = K.current(s), m = {}; if (!tm || !cur) return '';
     var then = K.roster(s, tm.id).concat([p]), pay = K.payroll(then), bad; m[p.id] = tm.id; bad = K.after(s, m, {}, cur.id).filter(function (x) { return x.team.id === tm.id; })[0];
     return '<div class="dc-ask"' + tc(tm) + '>' + crest(tm, 'lg') + '<p><small>' + esc(t('afterP')) + '</small><b>' + esc(s.cap == null ? money(pay.total) : t('ofCap', { v: money(pay.total), c: money(s.cap) })) + '</b><span>' + hfg(K.count(then)) + '</span></p></div>' +
-      (bad ? '<ul class="dc-warn" role="alert">' + bad.issues.map(function (x) { var v = Object.assign({}, x); if (x.k === 'short') v.what = ['m', 'f'].filter(function (g) { return x[g]; }).map(function (g) { return t('w_n' + g, { n: x[g] }); }).join(' ' + t('and') + ' '); return '<li>' + esc(t('w_' + x.k, v)) + '</li>'; }).join('') + '</ul>' : '') + '<p class="dn-note dc-pad">' + esc(t('askP')) + '</p>';
+      (bad ? warns(bad.issues) : '') + '<p class="dn-note dc-pad">' + esc(t(sim ? 's_askP' : 'askP')) + '</p>';
   }
   function foot() {
-    if (!info) return; var p = K.player(s, info.id), can = p && !p.team_id && canSend(), f = info.box.querySelector('footer'), out = '';
+    if (!info || info.trade) return; var p = K.player(s, info.id), can = p && !p.team_id && canSend(), f = info.box.querySelector('footer'), out = '';
     if (info.ask) out = '<button type="button" class="dc-no" data-x>' + esc(t('cancel')) + '</button><button type="button" class="dc-go" data-send' + (can && !info.busy ? '' : ' disabled') + '>' + esc(t('send')) + '</button>';
     else if (can) out = p.id === sentId() ? subBtn(p) : '<button type="button" class="dc-go" data-ask>' + esc(t('submitThis')) + '</button>';
     if (info.err) out = '<p class="dc-err" role="alert">' + esc(info.err) + '</p>' + out;
@@ -297,6 +307,7 @@
   }
   function toAsk(p) { info.ask = true; info.err = ''; info.box.querySelector('.dc-inf-c').innerHTML = askBody(p); info.box.firstChild.classList.add('dc-inf-ask'); foot(); info.box.querySelector('[data-send]').focus(); }
   function send(id, done) {
+    if (sim) { done(null); simPick(id); return; }
     fetch('/api/public/draft/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, team_id: V.team, pick_id: s.draft.current, person_id: id }) }).then(function (r) { return r.ok ? null : r.json().then(function (d) { return STR.fr['e_' + d.error] ? t('e_' + d.error) : t('net'); }); }).catch(function () { return t('net'); }).then(function (err) { V.back = 0; V.own = true; done(err); due = Date.now(); load(); });
   }
   function openInfo(id, asking) {
@@ -306,19 +317,116 @@
     box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('[data-x]')) closeInfo();
       else if (e.target.closest('[data-ask]')) toAsk(p);
       else if (e.target.closest('[data-send]') && !info.busy) { info.busy = true; info.err = ''; foot(); send(p.id, function (err) { if (!info || info.box !== box) return; info.busy = false; if (err) { info.err = err; foot(); } else closeInfo(); }); } });
-    document.body.appendChild(box); main.inert = true; html.classList.add('dc-lock'); box.firstChild.focus();
-    history.pushState({ info: id }, ''); if (asking) { toAsk(p); return; } foot();
+    showBox(box, id); if (asking) { toAsk(p); return; } foot();
     if (STATS && STATS !== 'bad') return;
     STATS = null; var fill = function () { if (info && info.box === box) box.querySelector('.dc-inf-c').innerHTML = infoBody(p); };
-    fill(); fetch('/data/player-stats.json').then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) { STATS = d; fill(); }).catch(function () { STATS = 'bad'; fill(); });
+    fill(); getStats(fill);
   }
+  function getStats(then) { fetch('/data/player-stats.json').then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) { STATS = d; M.use(d); then(); }).catch(function () { STATS = 'bad'; then(); }); }
+  function showBox(box, id) { document.body.appendChild(box); main.inert = bar.inert = true; html.classList.add('dc-lock'); box.firstChild.focus(); history.pushState({ info: id }, ''); }
   function closeInfo(back) {
-    if (!info) return; var i = info; info = null; i.box.remove(); main.inert = false; html.classList.remove('dc-lock');
+    if (!info) return; var i = info; info = null; i.box.remove(); main.inert = bar.inert = false; html.classList.remove('dc-lock');
     if (i.from) { var b = main.querySelector('button[data-a="info"][data-v="' + i.id + '"]'); if (b) b.focus({ preventScroll: true }); }
     if (!back && history.state && history.state.info) history.back();
+    simNext();
   }
   window.addEventListener('popstate', function () { closeInfo(true); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeInfo(); });
+
+  /* ---------- the simulation (owner, 2026-12-27) ----------
+   * Before the draft, a captain plays all of it alone: their team or every team, trades, the big screen. sim.js makes the state (s) from the
+   * real one (real) and the steps; the pages above draw it as they draw the real draft. Nothing goes to the server. The band at the top
+   * is always there. Classes ds-. */
+  var sim = null, real = null, simT = 0, bar = document.createElement('div');   // sim: { start } or { mode, team, order, acts }, with view, show, ret (the page only)
+  bar.className = 'dn ds-bar'; bar.hidden = true; document.body.insertBefore(bar, main);
+  var simKey = function () { return 'ldhml-draft-sim-' + (real || s).draft.id; }, simFlag = function (v) { try { if (v === undefined) return sessionStorage.getItem('ldhml-draft-sim') === String(s.draft.id); if (v) sessionStorage.setItem('ldhml-draft-sim', String(real.draft.id)); else sessionStorage.removeItem('ldhml-draft-sim'); } catch (e) { /* storage can be blocked */ } return false; };
+  var simSaved = function () {   // the one of this device, when its teams are still there
+    try { var x = JSON.parse(store(simKey())), at = real || s, ok = function (id) { return !!K.one(at.teams, id); }; return x && x.order.length && x.order.every(function (k) { return ok(k[1]); }) && (x.mode === 'all' || ok(x.team)) ? { mode: x.mode, team: x.team, order: x.order, acts: x.acts } : null; } catch (e) { return null; }
+  };
+  var simCan = function () { return !sim && s.view === 'captain' && s.draft.status === 'setup' && s.teams.length > 1 && K.pool(s).length > 0; };
+  /* Under the header of the real page, until the draft starts. */
+  function simIn() { return simCan() ? '<div class="dc-sent dc-todo ds-in"><p>' + esc(t('s_in')) + '</p><button type="button" data-a="sim">' + esc(t(simSaved() ? 's_goOn' : 's_t')) + '</button></div>' : ''; }
+  function simOpen() { if (!simCan()) return; clearTimeout(flashEnd); flash = null; queue = []; real = s; sim = simSaved() || { start: true }; sim.view = 'captain'; simFlag(true); V.tab = 'pool'; simSync(); draw(); window.scrollTo(0, 0); simNext(); if (!STATS || STATS === 'bad') getStats(function () { if (sim) draw(); }); }
+  function simExit() { if (!sim) return; closeInfo(); clearTimeout(simT); clearTimeout(flashEnd); flash = null; queue = []; simFlag(false); s = real; sim = real = null; V.team = Number(store('ldhml-draft-team-' + s.draft.id)) || 0; V.tab = 'pool'; V.asT = -1; draw(); window.scrollTo(0, 0); due = Date.now(); load(); }
+  function simSync() {
+    if (sim.start) { s = real; return; }
+    s = M.build(real, sim, sim.show); s.view = sim.view; got = Date.now();
+    var c = K.current(s); V.team = sim.mode === 'one' ? sim.team : c && !s.draft.reveal ? c.team_id : V.team;
+  }
+  function simDraw() { store(simKey(), JSON.stringify({ mode: sim.mode, team: sim.team, order: sim.order, acts: sim.acts })); simSync(); draw(); simNext(); }
+  function simStart() {
+    var saved = simSaved(), o = M.order(real), tm = mineTm(), go = function (v) { return '<li><button type="button" data-a="sim-go" data-v="' + v + '"' + (v === 'one' && !tm ? ' disabled' : '') + '><b>' + esc(t('s_' + v)) + '</b><small>' + esc(t(v === 'one' && !tm ? 's_team' : 's_' + v + 'P')) + '</small></button></li>'; };
+    return '<section class="dc-who ds-start"><h1>' + esc(t('s_t')) + '</h1><p>' + esc(t('s_p')) + '</p>' + (saved ? '<p><button type="button" class="dc-go" data-a="sim-on">' + esc(t('s_goOn')) + '</button></p>' : '') + '<div>' + pickTeam() + '</div><ul>' + go('one') + go('all') + '</ul>' +
+      '<p class="dn-note">' + esc(t('s_both')) + '</p><p class="dn-note"><b>' + esc(t('s_facts', { t: real.teams.length, p: K.pool(real).length, r: o.reduce(function (a, k) { return Math.max(a, k[0]); }, 0) })) + '</b><br>' + esc(t(real.picks.length ? 's_order' : 's_noOrder')) + (real.cap == null ? '<br>' + esc(t('s_noCap')) : '') + '</p></section>';
+  }
+  /* Why a player is a good pick, in words: the keys come from sim.js (METRICS and ranked). */
+  var whyTxt = function (list, p, max) { return (list || []).slice(0, max || 9).map(function (y) { return t('y_' + y[0], { v: avg(y[1]), i: y[1], m: money(y[1]), pc: Math.round(y[1] * 100), n: y[2], r: p.rank }); }).join(' · '); };
+  /* What I could pick, on my turn: one player per group that the team needs. Closed with one tap. */
+  function simSug() {
+    if (!sim || sim.start || !M.mine(s, sim)) return ''; var l = M.suggest(s); if (!l.length) return '';
+    return '<details class="ds-sug" data-sug' + (V.noSug ? '' : ' open') + '><summary title="' + esc(t('s_sugP')) + '">✦ ' + esc(t('s_sug')) + '</summary><ul class="dc-pl">' + l.map(function (x) { return '<li' + opens(x.p) + '><span class="dc-sal">' + esc(money(x.p.salary)) + '</span><div><b>' + esc(x.p.name) + '</b><small>' + esc(sexTxt(x.p) + ' · ' + whyTxt(x.why, x.p, small() ? 2 : 9)) + '</small></div><p>' + subBtn(x.p) + '</p>' + infoBtn(x.p) + '</li>'; }).join('') + '</ul></details>';
+  }
+  /* The line under the header: what to do on my turn, else the last pick and why. */
+  function simLine() {
+    var k = K.made(s).slice(-1)[0], p = k && K.player(s, k.person_id), txt = s.draft.status === 'done' ? t('s_over') : M.mine(s, sim) ? t('chooseNow') : k ? t('s_took', { n: k.no, t: K.team(s, k.team_id).abb, p: p ? p.name : '?' }) : t('s_first');
+    var last = sim.acts[sim.acts.length - 1], why = p && last && last[0] === 'p' && s.draft.status !== 'done' && !M.mine(s, sim) ? [money(p.salary), whyTxt(last[3], p, 2)].filter(Boolean).join(' · ') : '';
+    return '<div class="dc-sent dc-todo ds-line"><p>' + esc(txt) + (why ? '<small>' + esc(why) + '</small>' : '') + '</p>' + (s.draft.status === 'done' ? '' : '<button type="button" data-a="sim-mode" title="' + esc(t('s_mL')) + '">' + esc(t('s_m_' + sim.mode)) + ' <span aria-hidden="true">⇅</span></button>') + '</div>';
+  }
+  function simBar() {
+    html.classList.toggle('dc-simon', !!sim); bar.hidden = !sim; if (!sim) { bar.innerHTML = ''; return; }
+    var b = function (k, icon, label, dis, cls) { return '<button type="button" data-s="' + k + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '><i aria-hidden="true">' + icon + '</i>' + esc(t(label)) + '</button>'; }, began = real.draft.status !== 'setup', out = '';
+    if (!sim.start) {
+      var over = s.draft.status === 'done', my = M.mine(s, sim), scr = sim.view === 'screen', more = sim.mode === 'one' && K.turnIn(s, sim.team) != null;
+      out = '<div class="ds-act">' + b('undo', '↶', 's_undo', !M.canUndo(sim)) + b('trade', '⇄', 's_trade', over) + (my && scr ? b('pick', '★', 's_pick', false, 'ds-hot') : my || over || s.draft.reveal ? b('auto', '✦', 's_auto', !my) : b('skip', '»', more ? 's_skip' : 's_end')) + b('view', scr ? '☰' : '▣', scr ? 's_back' : 's_screen') + '</div>';
+    }
+    out = '<p class="ds-t"><b>' + esc(t('s_t')) + '</b><span>' + esc(t(began ? 's_began' : 's_none')) + '</span></p>' + (began ? '<button type="button" class="ds-join" data-s="exit">' + esc(t('s_join')) + '</button>' : '') + out + '<div class="ds-end">' + (sim.start ? '' : '<button type="button" data-s="new">' + esc(t('s_new')) + '</button>') + (began ? '' : '<button type="button" data-s="exit">' + esc(t('s_exit')) + '</button>') + '</div>';
+    bar.className = 'dn ds-bar' + (began ? ' ds-began' : '') + (sim.start ? ' ds-first' : '');
+    if (bar.was !== out) { var f = document.activeElement, k = f && bar.contains(f) && f.getAttribute('data-s'); bar.innerHTML = bar.was = out; if (k && (f = bar.querySelector('[data-s="' + k + '"]'))) f.focus(); }
+    html.style.setProperty('--sb', bar.offsetHeight + 'px');
+  }
+  /* The page plays by itself: the other teams pick, a pick leaves the big screen. It waits while a window is open or a trade is shown. */
+  function simNext() {
+    clearTimeout(simT); if (!sim || sim.start || info || flash || s.draft.status === 'done') return;
+    var shown = !!s.draft.reveal; if (!shown && M.mine(s, sim)) return;
+    simT = setTimeout(function () { if (document.hidden) { simNext(); return; } if (shown) { sim.show = false; simDraw(); } else simAuto(1); }, shown ? 4000 : sim.view === 'screen' ? 1800 : 900);
+  }
+  function simAct(a) { if (sim.ret) { sim.view = 'screen'; sim.ret = false; } sim.acts.push(a); sim.show = sim.view === 'screen'; simDraw(); }
+  function simAuto(byPage) { var x = M.choose(s); if (x) simAct(['p', x.p.id, byPage, x.why]); }
+  function simPick(id) { if (M.mine(s, sim)) simAct(['p', id, 0]); }
+  function simSkip() { for (sim.show = false, simSync(); s.draft.status !== 'done' && !M.mine(s, sim); simSync()) { var x = M.choose(s); sim.acts.push(['p', x.p.id, 1, x.why]); } simDraw(); }
+  /* A trade between any two teams: a tick on what each one gives. */
+  function simTrade() {
+    if (info || s.draft.status === 'done') return; var side = { a: mineTm() ? V.team : s.teams[0].id }, on = {}, box = document.createElement('div'); clearTimeout(simT); if (s.draft.reveal) { sim.show = false; simSync(); draw(); }
+    side.b = s.teams.filter(function (x) { return x.id !== side.a; })[0].id; info = { box: box, id: 0, trade: true }; box.className = 'dn dc-inf';
+    box.innerHTML = '<section class="dc-inf-b" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="dc-inf-t"><header><div><h2 id="dc-inf-t">' + esc(t('s_trade')) + '</h2><p>' + esc(t('s_tP')) + '</p></div><button type="button" data-x aria-label="' + esc(t('close')) + '">✕</button></header><div class="dc-inf-c"></div><footer><button type="button" class="dc-no" data-x>' + esc(t('cancel')) + '</button><button type="button" class="dc-go" data-do>' + esc(t('s_do')) + '</button></footer></section>';
+    var has = function (z) { var tm = side[z]; return { p: K.roster(s, tm).filter(function (p) { return p.hold !== 'captain'; }), k: s.picks.filter(function (k) { return k.team_id === tm && !K.used(k); }) }; }, ids = function (z, w) { return has(z)[w].map(function (x) { return x.id; }).filter(function (id) { return on[w + id]; }); };
+    var col = function (z) {
+      var h = has(z), row = function (k, a, b) { return '<label><input type="checkbox" data-on="' + k + '"' + (on[k] ? ' checked' : '') + '> <span>' + esc(a) + '</span><em>' + esc(b) + '</em></label>'; };
+      return '<div class="ds-col"><select data-side="' + z + '" aria-label="' + esc(t('teams')) + '">' + s.teams.map(function (x) { return '<option value="' + x.id + '"' + (x.id === side[z] ? ' selected' : '') + (x.id === side[z === 'a' ? 'b' : 'a'] ? ' disabled' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><p class="dn-note">' + esc(t('gives')) + '</p>' +
+        h.p.map(function (p) { return row('p' + p.id, p.name, money(p.salary)); }).join('') + h.k.map(function (k) { return row('k' + k.id, t('slot', { r: k.round, n: k.no }), ''); }).join('') + (h.p.length + h.k.length ? '' : '<p class="dn-note">' + esc(t('s_noGive')) + '</p>') + '</div>';
+    };
+    var fill = function () {
+      var c = box.querySelector('.dc-inf-c'), y = c.scrollTop, moves = {}, slots = {}; ids('a', 'p').forEach(function (id) { moves[id] = side.b; }); ids('b', 'p').forEach(function (id) { moves[id] = side.a; }); ids('a', 'k').forEach(function (id) { slots[id] = side.b; }); ids('b', 'k').forEach(function (id) { slots[id] = side.a; });
+      var any = Object.keys(moves).length + Object.keys(slots).length, bad = any ? K.after(s, moves, slots, null).reduce(function (a, x) { return a.concat(x.issues.map(function (i) { return Object.assign({ who: x.team.name }, i); })); }, []) : [], f = document.activeElement, fk = f && box.contains(f) && (f.getAttribute('data-on') || f.getAttribute('data-side'));
+      c.innerHTML = '<div class="ds-cols">' + col('a') + col('b') + '</div>' + (bad.length ? warns(bad) : ''); c.scrollTop = y; box.querySelector('[data-do]').disabled = !any; if (fk && (f = c.querySelector('[data-on="' + fk + '"],[data-side="' + fk + '"]'))) f.focus();
+    };
+    box.addEventListener('change', function (e) { var k = e.target.getAttribute('data-on'), z = e.target.getAttribute('data-side'); if (k) on[k] = e.target.checked; else if (z) { side[z] = Number(e.target.value); on = {}; } fill(); });
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target.closest('[data-x]')) closeInfo();
+      else if (e.target.closest('[data-do]')) { var a = ['t', side.a, side.b, ids('a', 'p'), ids('b', 'p'), ids('a', 'k'), ids('b', 'k')]; closeInfo(); sim.acts.push(a); sim.show = false; simSync(); queue = [sim.acts.length]; showTrade(); simDraw(); }
+    });
+    fill(); showBox(box, -1);
+  }
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-s]'), a = b && b.getAttribute('data-s'); if (!b || !sim || info) return;
+    if (a === 'exit') simExit();
+    else if (a === 'new') { clearTimeout(simT); clearTimeout(flashEnd); flash = null; sim = { start: true, view: 'captain' }; V.team = Number(store('ldhml-draft-team-' + real.draft.id)) || 0; simSync(); draw(); window.scrollTo(0, 0); }
+    else if (a === 'trade') simTrade();
+    else if (a === 'auto') simAuto(0);
+    else if (a === 'skip') { clearTimeout(flashEnd); flash = null; simSkip(); }
+    else if (a === 'undo') { clearTimeout(flashEnd); flash = null; if (M.undo(sim)) { sim.show = false; simDraw(); } }
+    else if (a === 'view' || a === 'pick') { sim.ret = a === 'pick'; sim.view = sim.view === 'screen' ? 'captain' : 'screen'; sim.show = false; if (a === 'pick') V.tab = 'pool'; simDraw(); window.scrollTo(0, 0); }
+  });
 
   /* ---------- drawing and data ---------- */
   /* ---------- the entry page: the captains' code, then the big screens ---------- */
@@ -347,7 +455,7 @@
 
   function draw() {
     main.setAttribute('data-ready', '1');   // shared/guard.js: the page started
-    document.documentElement.lang = lang;
+    document.documentElement.lang = lang; simBar();
     if (home) { homePage(); return; }
     if (!s) { main.className = 'dn'; main.innerHTML = '<p class="dn-msg">' + esc(t('loading')) + '</p>'; return; }
     document.title = t('draft') + ' | ' + s.league.name;
@@ -355,7 +463,7 @@
     main.className = 'dn dn-' + s.view + ' dn-st-' + s.draft.status + (moves() ? ' dn-move' : '');
     if (s.art && s.art.bg) main.style.setProperty('--art', 'url(' + L.logoSrc(s.art.bg) + ')'); else main.style.removeProperty('--art');
     var at2 = {}; [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { at2[n.getAttribute('data-scr')] = n.scrollTop; });   // each column keeps its place
-    var page = (s.view === 'captain' ? captain() : screen()) + (off ? '<p class="dn-off" role="alert">' + esc(t('offline')) + '</p>' : ''), was = moves() && main.querySelector('.dn-scene') ? places() : null;
+    var page = (s.view === 'captain' ? captain() : screen()) + (off && !sim ? '<p class="dn-off" role="alert">' + esc(t('offline')) + '</p>' : ''), was = moves() && main.querySelector('.dn-scene') ? places() : null;
     if (s.view === 'captain') main.innerHTML = page; else put(page);
     [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { n.scrollTop = at2[n.getAttribute('data-scr')] || 0; });
     var h = main.querySelector('.dn-hero'); if (was) slide(was); if (moves() && h && h.getAttribute('data-k') !== hk) enter(h, was || {});   // a new moment comes in with a movement; a refresh of the same one does not
@@ -419,23 +527,25 @@
   function showTrade() {
     clearTimeout(flashEnd); flash = null;
     while (queue.length && !flash) flash = K.one(s.trades, queue.shift());
-    if (flash && (queue.length || flash.id !== heldId())) flashEnd = setTimeout(function () { showTrade(); draw(); }, queue.length ? 7000 : s.draft.status === 'live' && !s.draft.announce ? 5000 : 12000);
+    if (flash && (queue.length || flash.id !== heldId())) flashEnd = setTimeout(function () { showTrade(); draw(); simNext(); }, queue.length ? 7000 : s.draft.status === 'live' && !s.draft.announce ? 5000 : 12000);
   }
   function load() {
     if (bad || home) return; if (busy) { again = true; return; } busy = true; beats++;
     var stop = window.AbortController && new AbortController(), late = setTimeout(function () { if (stop) stop.abort(); }, 8000), over = function () { busy = false; clearTimeout(late); if (again) { again = false; setTimeout(load, 0); } };   // an answer lost on a bad Wi-Fi never blocks the next one
-    var forT = V.team; fetch('/api/public/draft?' + ask + (forT ? '&t=' + forT : '') + (s && beats % 20 && V.asT === forT ? '&rev=' + s.draft.rev : ''), stop ? { signal: stop.signal } : {}).then(function (r) { if (r.status === 404) return { gone: true }; if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) {
+    var forT = sim ? 0 : V.team, at0 = real || s; fetch('/api/public/draft?' + ask + (forT ? '&t=' + forT : '') + (at0 && beats % 20 && V.asT === forT ? '&rev=' + at0.draft.rev : ''), stop ? { signal: stop.signal } : {}).then(function (r) { if (r.status === 404) return { gone: true }; if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) {
       over(); var was = off; off = false;
-      if (d.gone) { bad = true; keep(kept().filter(function (x) { return x.key !== key; })); closeInfo(); s = null; goHome('codeOld'); return; }
-      if (forT !== V.team) { load(); return; }   // another team was chosen since: ask again
+      if (d.gone) { bad = true; keep(kept().filter(function (x) { return x.key !== key; })); closeInfo(); s = sim = real = null; clearTimeout(simT); goHome('codeOld'); return; }
+      if (!sim && forT !== V.team) { load(); return; }   // another team was chosen since: ask again
       V.asT = forT;
       if (d.same) { if (was) draw(); return; }
-      var strip = function (x) { return x && JSON.stringify(x, function (k, v) { return k === 'now' ? 0 : v; }); }, changed = strip(s) !== strip(d);
+      var strip = function (x) { return x && JSON.stringify(x, function (k, v) { return k === 'now' ? 0 : v; }); }, changed = strip(real || s) !== strip(d);
+      if (sim) { var began = real.draft.status === 'setup' && d.draft.status !== 'setup'; real = d; if (began && sim.start) simExit(); else if (changed) { simSync(); draw(); simNext(); } return; }   // the real draft goes on under the simulation
       var wasHeld = s && heldId(), sub0 = s && s.draft.sub, first = !s; s = d; got = Date.now();
       if (sub0 && !s.draft.sub && !V.own && s.draft.current === sub0.pick && !s.draft.reveal) V.back = sub0.pick; V.own = false;   // an admin gave the pick back
       if (first && s.view === 'captain') {
         keep([{ key: key, name: s.league.name }].concat(kept().filter(function (x) { return x.key !== key; })));
         V.team = Number(store('ldhml-draft-team-' + s.draft.id)) || 0; if (V.team) load();
+        if (simFlag()) { simOpen(); return; }   // the page was loaded again during a simulation
       }
       // a trade just made, or announced again by an admin: shown for a while on every draft page. Two or three in a row wait for their turn.
       var an = s.draft.announce, at = an ? an.at : 0, fresh = seen ? s.trades.filter(function (x) { return !seen[x.id]; }).map(function (x) { return x.id; }) : [];
@@ -454,7 +564,7 @@
   var due = 0;
   setInterval(function () {
     tick(); if (document.hidden) return;
-    var every = !s || s.draft.status === 'live' ? (s && (s.view === 'captain' || small()) ? 3000 : 1000) : 10000;
+    var every = !s || (real || s).draft.status === 'live' ? (s && (s.view === 'captain' || small()) ? 3000 : 1000) : 10000;
     if (Date.now() - due >= every - 50) { due = Date.now(); load(); }
   }, 500);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { due = Date.now(); load(); wake(); } });
@@ -478,11 +588,15 @@
     else if (a === 'ask') openInfo(Number(v), true);
     else if (a === 'unsend') { b.disabled = true; send(null, function () {}); }
     else if (a === 'team') setTeam(Number(v));
+    else if (a === 'sim') simOpen();
+    else if (a === 'sim-on') { sim = simSaved() || sim; sim.view = 'captain'; simDraw(); window.scrollTo(0, 0); }
+    else if (a === 'sim-go') { sim = { mode: v, team: V.team, order: M.order(real), acts: [], view: 'captain' }; V.tab = 'pool'; simDraw(); window.scrollTo(0, 0); }
+    else if (a === 'sim-mode') { sim.mode = sim.mode === 'one' ? 'all' : 'one'; if (!sim.team) sim.team = V.team; simDraw(); }   // the other captains: automatic, or by hand (owner, 2026-12-27)
     else if (a === 'look') { V.look = true; draw(); }
     else if (a === 'grp') { V.grp = v; draw(); }
     else if (a === 'reset') { V.q = V.grp = V.min = V.max = ''; V.taken = false; draw(); }
   });
-  var setTeam = function (id) { V.team = id; s.draft.sub = null; store('ldhml-draft-team-' + s.draft.id, String(id)); draw(); window.scrollTo(0, 0); load(); };   // a new question: the pick sent for a team shows to that team only
+  var setTeam = function (id) { if (sim && !sim.start) { if (id) { sim.team = id; simDraw(); } return; } V.team = id; s.draft.sub = null; store('ldhml-draft-team-' + s.draft.id, String(id)); draw(); window.scrollTo(0, 0); load(); };   // a new question: the pick sent for a team shows to that team only
   main.addEventListener('submit', function (e) { e.preventDefault(); var v = main.querySelector('[data-c]').value.replace(/\D/g, ''); if (v.length === 4) enterCode(v); });
   var field = function (e) {
     var x = e.target, k = x.getAttribute('data-f'); if (e.type === 'input' && x.hasAttribute('data-c') && /^\d{4}$/.test(x.value)) { enterCode(x.value); return; } if (!k) return;
@@ -490,7 +604,7 @@
     V[k] = x.type === 'checkbox' ? x.checked : x.value;
     var box = main.querySelector('[data-pool]'); if (box) box.innerHTML = poolRows();
   };
-  main.addEventListener('toggle', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-team'); if (id) V.open[id] = e.target.open; }, true);
+  main.addEventListener('toggle', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-team'); if (e.target.hasAttribute && e.target.hasAttribute('data-sug')) V.noSug = !e.target.open; if (id) V.open[id] = e.target.open; }, true);
   main.addEventListener('input', field); main.addEventListener('change', field);
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
   document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.remove(); }, true);

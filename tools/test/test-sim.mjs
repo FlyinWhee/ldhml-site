@@ -1,0 +1,91 @@
+// The simulation of the draft (tools/public/draft/sim.js and its part of draft.js): the automatic picks, then the page of a captain in jsdom.
+// Invented players only. No Worker: the page gets its answers from here, and any write is a failure. Needs a build.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { JSDOM, VirtualConsole } from 'jsdom';
+import '../public/shared/draft-core.js';
+import '../public/draft/sim.js';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), M = globalThis.LDDraftSim, K = globalThis.LDDraftCore;
+
+/* 4 teams of 3 men, 2 women and a goalie; each team has its captain already. */
+const make = (o = {}) => {
+  const players = [], add = (n, sex, pos, sal) => { for (let i = 0; i < n; i++) { const id = players.length + 1; players.push({ id, name: 'Joueur ' + id, sex, pos, team_id: null, hold: null, site_id: 'L' + id, rank: null, more: false, salary: sal(i), last: null }); } };
+  add(4, 'm', 's', () => 5); players.forEach((p, i) => { p.team_id = i + 1; p.hold = 'captain'; }); add(8, 'm', 's', (i) => 8 - (i >> 1)); add(8, 'f', 's', (i) => 5 - (i >> 1)); add(4, null, 'g', () => 4);
+  return { view: 'captain', now: 1000, season: { name: 'Essai' }, stats_season: 'Avant', art: {}, salary: true, league: { slug: 'retro', name: 'Retro', short: 'Retro', theme: 'default' }, cap: 28, rules: { m: 3, f: 2 },
+    draft: { id: 7, status: 'setup', pick_seconds: 120, show_salary: true, rev: 1, reveal: null, clock_at: null, clock_left: null, announce: null, current: null, picks_on: true, sub: null },
+    teams: [1, 2, 3, 4].map((id) => ({ id, name: 'Équipe ' + id, abb: 'EQ' + id, logo: null, pay: { total: 5, missing: 0 } })), players, picks: [], trades: [], ...o };
+};
+const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real, sim) => { let s = M.build(real, sim); while (s.draft.current) { sim.acts.push(['p', M.choose(s).p.id, 1]); s = M.build(real, sim); } return s; };
+
+// ---------- the order, and a whole draft that plays by itself ----------
+{
+  const real = make(), before = JSON.stringify(real), o = M.order(real);
+  assert.equal(o.length, 20, '5 players missing in each of the 4 teams'); assert.deepEqual(o.slice(0, 4).map((k) => k[1]), o.slice(4, 8).map((k) => k[1]), 'every round from top to bottom');
+  assert.deepEqual(M.order(make({ picks: [{ id: 91, no: 1, round: 1, team_id: 3, orig_team: 2 }, { id: 92, no: 2, round: 1, team_id: 1, orig_team: null }] })), [[1, 3, 2], [1, 1, 0]], 'the order of the league when there is one, with its trades');
+  const seen = new Set();
+  for (let i = 0; i < 20; i++) {
+    const sim = { mode: 'all', team: 1, order: M.order(real), acts: [] }, s = run(real, sim); seen.add(s.picks.map((k) => k.team_id + ':' + k.person_id).join());
+    assert.equal(s.draft.status, 'done'); for (const t of s.teams) { assert.deepEqual(K.count(K.roster(s, t.id)), { m: 3, f: 2, g: 1 }, 'every team is complete'); assert.equal(t.pay.total, K.payroll(K.roster(s, t.id)).total); }
+  }
+  assert.ok(seen.size > 10, 'two simulations are not the same'); assert.equal(JSON.stringify(real), before, 'the real draft never changes');
+}
+// ---------- the same salary: the stats decide; no stats goes last; a cap that is almost used ----------
+{
+  const real = make({ cap: null }); real.draft.rev = 5; const men = real.players.filter((p) => p.sex === 'm' && !p.team_id); men.forEach((p) => { p.salary = 5; }); men[1].last = skater(6, 10); men[4].last = skater(25, 10); men[6].last = skater(12, 10);
+  const mk = M.marks(real); assert.ok(mk[men[4].id].score > mk[men[6].id].score && mk[men[6].id].score > mk[men[1].id].score && mk[men[1].id].score > mk[men[0].id].score && mk[men[0].id].score === 0);
+  const s = M.build(real, { mode: 'all', team: 1, order: M.order(real), acts: [] });
+  for (let i = 0; i < 30; i++) { const l = M.ranked(s, Math.random).filter((x) => K.group(x.p) === 'm').map((x) => x.p.id); assert.deepEqual(l.slice(0, 3), [men[4].id, men[6].id, men[1].id], 'luck never goes against the stats at one salary'); }
+  assert.deepEqual(M.suggest(s).map((x) => K.group(x.p)).sort(), ['f', 'g', 'm'], 'one suggestion per group'); assert.ok(M.suggest(s).find((x) => x.p.id === men[4].id).why.some((y) => y[0] === 'pts' && y[1] === 2.5), 'and it says why');
+  // goalies: fewer goals against is better; the ranks; no save percentage anywhere
+  const r2 = make({ cap: null }), g = r2.players.filter((p) => p.pos === 'g'); g[0].last = { gp: 10, ga: 60, w: 2, l: 8 }; g[2].last = { gp: 10, ga: 30, w: 8, l: 2 }; r2.draft.rev = 2; assert.ok(M.marks(r2)[g[2].id].score > M.marks(r2)[g[0].id].score);
+  assert.deepEqual([M.level({ sex: 'm', rank: 'H8' }), M.level({ sex: 'f', rank: 'W7+' }), M.level({ sex: 'm', rank: 'N/C' }), M.level({ sex: 'f', rank: 'H9' })], [8, 6.5, null, null]); assert.ok(!/save|shot|sv/i.test(M.METRICS.map((m) => m.k + m.get).join()));
+  // every metric and every reason has its text, in both languages
+  const js = await readFile(path.join(root, 'tools/public/draft/draft.js'), 'utf8'); for (const k of [...M.METRICS.map((m) => m.k), 'rare', 'top', 'deal', 'none', 'room']) assert.equal(js.split(' y_' + k + ': ').length, 3, 'the text of ' + k);
+}
+// ---------- the steps: undo, a trade, a list that changed since ----------
+{
+  const real = make(), sim = { mode: 'one', team: 1, order: [[1, 2, 0], [1, 1, 0], [1, 3, 0], [2, 2, 0], [2, 1, 0]], acts: [['p', 5, 1], ['p', 6, 0], ['p', 13, 1], ['p', 14, 1]] };
+  let s = M.build(real, sim); assert.ok(M.mine(s, sim)); assert.equal(K.player(s, 6).team_id, 1);
+  assert.ok(M.undo(sim)); assert.equal(sim.acts.length, 1, 'my pick, and what the page chose after it'); assert.ok(!M.undo(sim), 'nothing of mine is left'); assert.equal(sim.acts.length, 1);
+  sim.acts.push(['p', 6, 0], ['t', 1, 2, [6], [5], [5], []]); s = M.build(real, sim); assert.deepEqual([K.player(s, 6).team_id, K.player(s, 5).team_id, s.picks[4].team_id, s.picks[4].orig_team], [2, 1, 2, 1]); assert.equal(K.trade(s, s.trades[0])[0].players[0].id, 6);
+  assert.ok(M.undo(sim)); assert.equal(M.build(real, sim).picks[4].team_id, 1, 'the trade is taken back');
+  real.players.find((p) => p.id === 6).left = true; s = M.build(real, sim); assert.equal(sim.acts.length, 1, 'a player who left the league: the simulation goes on from there'); assert.ok(s.draft.current);
+}
+
+// ---------- the page ----------
+const wait = async (f, what) => { for (let i = 0; i < 500; i++) { if (f()) return; await new Promise((z) => setTimeout(z, 10)); } assert.fail('timeout: ' + what); };
+const KEY = 'k'.repeat(24), writes = [], server = { state: make() };
+const open = async (keep = {}) => {
+  const html = await readFile(path.join(root, 'dist-tools/draft/index.html'), 'utf8'), src = {}; for (const m of html.matchAll(/<script src="([^"]+)"/g)) src[m[1]] = await readFile(path.join(root, 'dist-tools' + m[1]), 'utf8');
+  const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', (e) => { if (!/Not implemented/.test(String(e))) errors.push(String(e.stack || e)); });
+  const w = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + src[x] + '</script>'), { runScripts: 'dangerously', url: 'https://draft.example.test/draft/#' + KEY, virtualConsole: vc, pretendToBeVisual: true, beforeParse(x) {
+    x.scrollTo = () => {}; for (const [k, v] of Object.entries(keep.local || {})) x.localStorage.setItem(k, v); for (const [k, v] of Object.entries(keep.session || {})) x.sessionStorage.setItem(k, v);
+    x.fetch = async (u, o = {}) => { if (o.method && o.method !== 'GET') writes.push(u); const ok = (d) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(d)) }); return /player-stats/.test(u) ? { ok: false, status: 404, json: async () => ({}) } : ok(u.includes('rev=' + server.state.draft.rev) ? { same: true, now: 1000 } : server.state); };
+  } }).window, d = w.document;
+  return { w, d, errors, $: (q) => d.querySelector(q), txt: (q) => (d.querySelector(q) || {}).textContent || '', all: (q) => [...d.querySelectorAll(q)], poll: () => d.dispatchEvent(new w.Event('visibilitychange')) };
+};
+{
+  const p = await open({ local: { 'ldhml-draft-team-7': '2' } }), click = (q) => { assert.ok(p.$(q), q); p.$(q).click(); };
+  await wait(() => p.$('[data-a="sim"]'), 'the button before the draft'); assert.ok(!p.$('[data-a="ask"]') && p.$('.ds-bar').hidden);
+  click('[data-a="sim"]'); assert.match(p.txt('.ds-bar'), /Simulation.*Rien n’est envoyé/); assert.match(p.txt('.ds-start'), /4 équipes · 20 joueurs à repêcher · 5 rondes/); assert.match(p.txt('.ds-start'), /au hasard/); assert.equal(p.all('[data-a="sim-go"]').length, 2);
+  // my team only: the others pick by themselves, with their reasons; my turn has suggestions
+  click('[data-a="sim-go"][data-v="one"]'); if (p.$('[data-s="skip"]')) click('[data-s="skip"]'); await wait(() => p.$('[data-a="ask"]'), 'my turn'); assert.match(p.txt('.ds-line'), /Autres : auto/); assert.equal(p.all('.ds-sug li').length, 3); assert.match(p.txt('.ds-sug'), /par choix/);
+  const id = Number(p.$('.ds-sug [data-a="ask"]').getAttribute('data-v')); click('.ds-sug [data-a="ask"]'); assert.match(p.txt('.dc-inf'), /Après ce choix.*sur votre appareil seulement/); click('.dc-inf [data-send]'); assert.ok(!p.$('.dc-inf'));
+  const saved = () => JSON.parse(p.w.localStorage.getItem('ldhml-draft-sim-7')); assert.ok(saved().acts.some((a) => a[1] === id && !a[2]), 'the pick is made at once, and kept on this device');
+  { const n = saved().acts.length; if (!p.$('[data-a="ask"]')) { await wait(() => saved().acts.length > n, 'the next team picks by itself'); assert.match(p.txt('.ds-line'), /Choix \d+ · EQ\d : Joueur \d+/); } }
+  // the other captains by hand: the page waits; then automatic again
+  click('[data-a="sim-mode"]'); assert.match(p.txt('.ds-line'), /à la main/); { const n = saved().acts.length; assert.ok(p.$('[data-a="ask"]')); await new Promise((z) => setTimeout(z, 1100)); assert.equal(saved().acts.length, n, 'nobody picks for them'); click('[data-s="auto"]'); assert.equal(saved().acts.length, n + 1, 'one pick by the page, on demand'); click('[data-s="undo"]'); assert.equal(saved().acts.length, n); }
+  // a trade, from the big screen too
+  click('[data-s="trade"]'); assert.ok(p.$('[data-do]').disabled); const tick = (q) => { const n = p.all(q)[0]; n.checked = true; n.dispatchEvent(new p.w.Event('change', { bubbles: true })); }; assert.ok(!/Joueur [1-4]\b/.test(p.txt('.ds-cols')), 'the captains are not traded'); tick('.ds-col:first-child [data-on^="k"]'); tick('.ds-col:last-child [data-on^="k"]'); click('[data-do]'); assert.match(p.txt('.dn-told'), /Échange/); assert.equal(saved().acts.at(-1)[0], 't');
+  click('[data-s="view"]'); assert.ok(p.$('.dn-scene') && p.$('.dn-is-trade') && !p.$('.ds-bar').hidden, 'the real big screen, under the band'); click('[data-s="undo"]'); assert.ok(p.$('.dn-is-clock')); click('[data-s="pick"]'); assert.ok(p.$('[data-a="ask"]')); click('.dc-tbl [data-a="ask"]'); click('.dc-inf [data-send]'); assert.ok(p.$('.dn-is-pick'), 'back on the big screen with the pick'); click('[data-s="view"]');
+  click('[data-a="sim-mode"]'); for (let i = 0; i < 40 && !/terminé/.test(p.txt('.dc-l1')); i++) (p.$('[data-s="skip"]') || p.$('[data-s="auto"]')).click(); assert.match(p.txt('.dc-l1'), /Repêchage terminé/); click('[data-s="view"]'); assert.equal(p.all('.dn-rosters article').length, 4, 'every team at the end');
+  // the page loaded again: the same simulation; leave: the real page, with my team
+  const again = await open({ local: Object.fromEntries(Object.entries({ ...p.w.localStorage })), session: { 'ldhml-draft-sim': '7' } }); await wait(() => /Repêchage terminé/.test(again.txt('.dc-l1')) && !again.$('.ds-bar').hidden, 'the same simulation'); again.$('[data-s="new"]').click(); assert.ok(again.$('[data-a="sim-on"]'), 'the last one can go on'); assert.match(again.txt('.dc-team'), /Équipe 2/); again.$('[data-s="exit"]').click(); assert.ok(again.$('.ds-bar').hidden && /bientôt/.test(again.txt('.dc-l1')) && again.txt('.dc-big').includes('Équipe 2')); assert.match(again.txt('[data-a="sim"]'), /Continuer/); assert.deepEqual(again.errors, []); again.w.close();
+  // the real draft starts during a simulation
+  server.state = make(); Object.assign(server.state.draft, { status: 'live', rev: 2, current: 1, pick_seconds: null }); server.state.picks = [{ id: 1, no: 1, round: 1, team_id: 2, orig_team: null, person_id: null, passed: false, at: null }]; p.poll(); await wait(() => p.$('.ds-began'), 'the captain is told'); assert.match(p.txt('.ds-bar'), /Le vrai repêchage a commencé/); click('.ds-join'); assert.ok(p.$('.ds-bar').hidden && !p.$('[data-a="sim"]')); await wait(() => p.$('[data-a="ask"]'), 'the real turn');
+  assert.deepEqual(writes, [], 'a simulation never writes to the server'); assert.deepEqual(p.errors, []); p.w.close();
+}
+console.log('simulation ok');
+process.exit(0);
