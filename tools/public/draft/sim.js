@@ -56,7 +56,7 @@
    * METRICS: the numbers of a player against everybody of their group. of: the groups; w: the weight; low: a small number is good; min: games
    * needed; get: [total, games] for a number per game, or [value]; say: the number to show when it is not that one. No number: the middle, and no game at all: last at that salary. Not here (owner, 2026-12-27): the last five games, the NBHPA rank, older seasons. The shots and the save percentage never count here:
    * they are not recorded well (owner, 2026-12-26). The key is also the text that says why (y_<key> in draft.js). */
-  var FORMAT = { retro: 4, '4v4-b': 4, draft: 3, 'draft-recre': 3, vintage: 3, '3v3-a': 3, '3v3-b': 3 }, OTHER = .5;
+  var FORMAT = { retro: 4, '4v4-b': 4, draft: 3, 'draft-recre': 3, vintage: 3, '3v3-a': 3, '3v3-b': 3 }, OTHER = .5, MIN = 3;   // MIN: games of the season, every league, to have a rank (owner, 2026-12-27): one big night is not a rank
   var METRICS = [
     { k: 'pts', of: 'mf', w: 4, get: function (f) { return [f.xs, f.ws]; }, say: function (f) { return f.p / f.gp; } },      // points per game of the season, every league
     { k: 'ptsPo', of: 'mf', w: 1, min: 2, get: function (f) { return [f.xPo, f.nPo]; }, say: function (f) { return f.pPo / f.nPo; } },   // the playoffs
@@ -88,17 +88,18 @@
     var po = log.filter(function (x) { return x[2]; }), got = function (x) { return g ? x[8] : x[8] + x[9]; }; f.nPo = po.length; f[g ? 'gaPo' : 'pPo'] = po.reduce(function (a, x) { return a + got(x); }, 0); f.xPo = po.reduce(function (a, x) { return a + against(got(x), x[0]); }, 0);
     return f;
   };
-  /* Every player's marks: { place: their stats rank in their group, 1 = the best (null: no stats), score: 0 to 1 (0 = no stats), by: { metric: { at: 0 to 1, v: the number, n: games } } }. Two games more at the middle of the
+  /* Every player's marks: { place: their stats rank in their group, 1 = the best (null: no stats), score: 0 to 1 (0 = no stats), by: { metric: { at: 0 to 1, v: the number, n: games, place, of: how many have it } },
+   * num: the numbers as they are, for the page (no minimum): { gp, pts, po, gaa, win } }. Two games more at the middle of the
    * group, so one good night does not make the best player. */
   var marks = function (s) {
     var key = [s.draft.id, s.draft.rev, s.players.length, !!STATS].join(); if (memo.key === key) return memo.out;
-    var out = {}, sum = {}; s.players.forEach(function (p) { out[p.id] = { score: 0, place: null, by: {} }; sum[p.id] = [0, 0]; });
+    var out = {}, sum = {}; s.players.forEach(function (p) { out[p.id] = { score: 0, place: null, by: {}, num: {} }; sum[p.id] = [0, 0]; });
     GROUPS.forEach(function (g) {
-      var l = s.players.filter(function (p) { return !p.left && K.group(p) === g; }).map(function (p) { return { id: p.id, f: facts(p, s.league.slug) }; });
+      var l = s.players.filter(function (p) { return !p.left && K.group(p) === g; }).map(function (p) { return { id: p.id, f: facts(p, s.league.slug) }; }).filter(function (o) { var f = o.f, z = g === 'g'; if (f.gp) out[o.id].num = { gp: f.gp, pts: z ? null : f.p / f.gp, po: f.nPo ? (z ? f.gaPo : f.pPo) / f.nPo : null, gaa: z ? f.ga / f.gp : null, win: z ? f.w / f.gp : null }; if (o.f.gp && o.f.gp < MIN) out[o.id].few = o.f.gp; return o.f.gp >= MIN; });
       METRICS.filter(function (m) { return m.of.indexOf(g) >= 0; }).forEach(function (m) {
         var x = l.map(function (o) { var v = m.get(o.f); return v && (v.length < 2 || v[1] >= (m.min || 1)) ? { id: o.id, t: v[0], n: v[1], say: m.say ? m.say(o.f) : null, gp: m.k === 'pts' || m.k === 'gaa' ? o.f.gp : v[1] } : null; }).filter(Boolean), tot = function (k) { return x.reduce(function (a, o) { return a + (o[k] || 0); }, 0); }, mid = tot('n') ? tot('t') / tot('n') : 0;
         x.forEach(function (o) { o.v = o.n == null ? o.t : o.t / o.n; o.c = (o.n == null ? o.t : (o.t + 2 * mid) / (o.n + 2)) * (m.low ? -1 : 1); });
-        x.forEach(function (o) { var lo = 0, eq = 0; x.forEach(function (y) { if (y.c < o.c) lo++; else if (y.c === o.c) eq++; }); out[o.id].by[m.k] = { at: x.length > 1 ? (lo + (eq - 1) / 2) / (x.length - 1) : .5, v: o.say == null ? o.v : o.say, n: o.gp }; });
+        x.forEach(function (o) { var lo = 0, eq = 0; x.forEach(function (y) { if (y.c < o.c) lo++; else if (y.c === o.c) eq++; }); out[o.id].by[m.k] = { at: x.length > 1 ? (lo + (eq - 1) / 2) / (x.length - 1) : .5, v: o.say == null ? o.v : o.say, n: o.gp, place: x.length - lo - eq + 1, of: x.length }; });
         l.forEach(function (o) { var y = out[o.id].by[m.k]; sum[o.id][0] += m.w * (y ? y.at : .5); sum[o.id][1] += m.w; });
       });
     });
@@ -130,7 +131,7 @@
       if (z && z.rare) out.push(['rare', p.salary, z.n]); else if (top && p.salary != null) out.push(['top', p.salary, 0]);
       METRICS.filter(function (x) { return m.by[x.k] && m.by[x.k].at >= .7; }).sort(function (x, y) { return y.w * m.by[y.k].at - x.w * m.by[x.k].at; }).slice(0, 2).forEach(function (x) { out.push([x.k, round(m.by[x.k].v), m.by[x.k].n || 0]); });
       if (up.length > 1 && m.by.gp && good(p) > .6 && good(p) > up.reduce(function (a, q) { return a + good(q); }, 0) / up.length) out.push(['deal', p.salary + 1, 0]);
-      if (!m.by.gp) out.push(['none', 0, 0]);
+      if (!m.by.gp) out.push(m.few ? ['few', m.few, 0] : ['none', 0, 0]);
       if (room != null && left > 1) out.push(['room', round((room - (p.salary || 0)) / (left - 1)), left - 1]);
       return out;
     }
@@ -144,5 +145,5 @@
   /* One step back: the last thing the captain did, with what the page chose after it. False: nothing to take back. */
   var canUndo = function (sim) { return sim.acts.some(function (a) { return !a[2] || a[0] === 't'; }); };
   var undo = function (sim) { if (!canUndo(sim)) return false; for (var a = sim.acts.pop(); a[0] === 'p' && a[2]; a = sim.acts.pop()); return true; };
-  root.LDDraftSim = { METRICS: METRICS, PICK: PICK, FORMAT: FORMAT, use: use, level: level, marks: marks, wanted: wanted, order: order, build: build, mine: mine, ranked: ranked, choose: choose, suggest: suggest, canUndo: canUndo, undo: undo };
+  root.LDDraftSim = { METRICS: METRICS, PICK: PICK, FORMAT: FORMAT, MIN: MIN, use: use, level: level, marks: marks, wanted: wanted, order: order, build: build, mine: mine, ranked: ranked, choose: choose, suggest: suggest, canUndo: canUndo, undo: undo };
 })(typeof window !== 'undefined' ? window : globalThis);
