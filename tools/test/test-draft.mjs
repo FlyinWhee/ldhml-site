@@ -290,7 +290,7 @@ const open = async (file, hash, cookie) => {
   // a phone: the players first, the other parts in tabs at the bottom, my team in one line at the top; a refresh keeps the search
   c.$('[data-a="reset"]').click(); c.w.innerWidth = 390; c.w.dispatchEvent(new c.w.Event('resize')); assert.equal(c.d.querySelectorAll('.dc-tabs button').length, 4); assert.ok(c.$('ul.dc-pl') && !c.$('.dc-tbl') && c.$('.dc-me [data-f="team"]'));
   const sel = c.$('[data-f="team"]'); sel.value = String(scr.teams[0].id); sel.dispatchEvent(new c.w.Event('change', { bubbles: true })); assert.match(c.txt('button.dc-me'), /H \d.*F \d.*G \d/); c.$('button.dc-me').click(); assert.ok(c.txt('.dc-big').includes(scr.teams[0].name)); assert.equal(c.$('.dc-tabs [aria-pressed="true"]').getAttribute('data-v'), 'mine');
-  c.$('[data-a="tab"][data-v="teams"]').click(); assert.equal(c.d.querySelectorAll('.dc-teams details').length, 3); c.$('[data-a="tab"][data-v="picks"]').click(); assert.ok(c.$('.dc-ev li')); c.$('[data-a="tab"][data-v="pool"]').click();
+  c.$('[data-a="tab"][data-v="teams"]').click(); assert.equal(c.d.querySelectorAll('.dc-teams details').length, 3); c.$('[data-a="tab"][data-v="picks"]').click(); assert.ok(c.$('.dc-hi li')); assert.match(c.txt('.dc-hist h3'), /Ronde \d/); c.$('[data-a="tab"][data-v="pool"]').click();
   assert.deepEqual(c.errors, []); c.w.close();
   { // one player in full: only for those with stats; every league, every game; a refresh and the Back button
     const st = JSON.parse(await readFile(path.join(root, 'dist-tools/data/player-stats.json'), 'utf8')), w = Object.entries(st.who).find(([, v]) => v.st.length > 1 && v.log.length > 3 && v.st[0][2]), was = cap.players.find((p) => !p.team_id);
