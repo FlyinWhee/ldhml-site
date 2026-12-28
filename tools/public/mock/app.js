@@ -163,7 +163,7 @@
   var hasInfo = function (p) { return p.more || OLDS.some(function (y) { return y.who[p.id]; }); };
   var opens = function (p) { return hasInfo(p) ? ' data-a="info" data-v="' + p.id + '"' : ''; };
   var infoBtn = function (p) { return hasInfo(p) ? '<button type="button" class="dc-i" data-a="info" data-v="' + p.id + '" aria-label="' + esc(t('infoOf', { n: p.name })) + '" title="' + esc(t('infoOf', { n: p.name })) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z"/></svg></button>' : ''; };
-  var toTop = function () { var b = main.querySelector('.dc-body'); if (b) b.scrollTop = 0; window.scrollTo(0, 0); };
+  var toTop = function () { window.scrollTo(0, 0); };
   var mineTm = function () { return K.one(s.teams, V.team); };
   var canSend = function () { var tm = mineTm(); return !!(sim && !sim.start && s.view === 'captain' && tm && myTurn(tm)); };
   /* The rules of the league that this player would break in my team, now. The captain cannot send them (owner, 2026-12-28: "they shouldn't be able to create an invalid team").
@@ -256,7 +256,7 @@
     if (sim.start) return '<header class="dc-top">' + top + '</header>' + simStart();
     if (!small()) return '<header class="dc-top">' + top + simLine() + '</header>' + told + '<div class="dc-cols"><section class="dc-box dc-my" data-scr="mine">' + myTeam() + '</section><section class="dc-box dc-mid" data-scr="' + (V.tab === 'picks' ? 'picks' : 'pool') + '"><div class="dc-two">' + ['pool', 'picks'].map(function (k) { return '<button type="button" data-a="tab" data-v="' + k + '" aria-pressed="' + ((V.tab === 'picks') === (k === 'picks')) + '">' + (k === 'picks' ? histTab() : esc(t(k))) + '</button>'; }).join('') + '</div>' + (V.tab === 'picks' ? histView() : poolView()) + '</section><section class="dc-box" data-scr="teams">' + teamsView() + upNext() + '</section></div>';
     var TABS = [['pool', '☰', 'pool'], ['mine', '★', 'myTeam'], ['teams', '▦', 'teams'], ['picks', '↺', 'picks']];
-    return '<header class="dc-top">' + top + myLine() + simLine() + '</header>' + told + '<div class="dc-body" data-scr="' + V.tab + '">' + (V.tab === 'mine' ? myTeam() + tools() : V.tab === 'teams' ? teamsView() + upNext() : V.tab === 'picks' ? histView() : poolView()) + '</div>' +
+    return '<header class="dc-top">' + top + myLine() + simLine() + told + '</header><div class="dc-body" data-scr="' + V.tab + '">' + (V.tab === 'mine' ? myTeam() + tools() : V.tab === 'teams' ? teamsView() + upNext() : V.tab === 'picks' ? histView() : poolView()) + '</div>' +
       '<nav class="dc-tabs">' + TABS.map(function (x) { return '<button type="button" data-a="tab" data-v="' + x[0] + '" aria-pressed="' + (V.tab === x[0]) + '"><i aria-hidden="true">' + x[1] + '</i>' + (x[0] === 'picks' ? histTab() : esc(t(x[2]))) + '</button>'; }).join('') + '</nav>';
   }
 
@@ -328,7 +328,7 @@
     else if (can) out = '<button type="button" class="dc-go" data-ask>' + esc(t('submitThis')) + '</button>';
     if (f.innerHTML !== out) { f.innerHTML = out; f.hidden = !out; }
   }
-  function toAsk(p) { info.ask = true; info.box.querySelector('.dc-inf-c').innerHTML = askBody(p); info.box.firstChild.classList.add('dc-inf-ask'); foot(); info.box.querySelector('[data-send]').focus(); }
+  function toAsk(p) { info.ask = true; info.box.querySelector('.dc-inf-c').innerHTML = askBody(p); info.box.firstChild.classList.add('dc-inf-ask'); foot(); info.box.querySelector('[data-send]').focus({ preventScroll: true }); }
   function openInfo(id, asking) {
     var p = K.player(s, id); if (!p || (!hasInfo(p) && !asking) || info) return;
     var tm = p.team_id && K.team(s, p.team_id), from = document.activeElement, box = document.createElement('div'); info = { box: box, id: id, from: from && from.getAttribute('data-a') === 'info' };
@@ -342,9 +342,10 @@
     fill(); getStats(function () { M.use(STATS === 'bad' ? { who: {} } : STATS, OLDS); fill(); });
   }
   function getStats(then) { fetch('/data/player-stats.json').then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) { STATS = d; then(); }).catch(function () { STATS = 'bad'; then(); }); }
-  function showBox(box, id) { document.body.appendChild(box); main.inert = bar.inert = true; html.classList.add('dc-lock'); box.firstChild.focus(); history.pushState({ info: id }, ''); }
+  function showBox(box, id) { document.body.appendChild(box); main.inert = bar.inert = !small();   // on a phone the window covers the page: nothing to switch off, and nothing to switch on again
+    box.firstChild.focus({ preventScroll: true }); history.pushState({ info: id }, ''); }
   function closeInfo(back) {
-    if (!info) return; var i = info; info = null; i.box.remove(); main.inert = bar.inert = false; html.classList.remove('dc-lock');
+    if (!info) return; var i = info; info = null; i.box.remove(); main.inert = bar.inert = false;
     if (i.from) { var b = main.querySelector('button[data-a="info"][data-v="' + i.id + '"]'); if (b) b.focus({ preventScroll: true }); }
     if (!back && history.state && history.state.info) history.back();
     simNext();
@@ -459,10 +460,14 @@
   }
 
   /* ---------- drawing and data ---------- */
+  var onScr = '';
+  // the search line sticks right under the bar: its height can change at any time (the fonts, the clock, the phone turns), so it is watched
+  function barH() { var hd = main.querySelector('.dc-top'); if (hd) main.style.setProperty('--top', hd.offsetHeight + 'px'); }
+  var barRo = window.ResizeObserver ? new ResizeObserver(barH) : null;
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // the page keeps its place itself: the browser must not move it when a window closes
   function draw() {
     main.setAttribute('data-ready', '1');   // shared/guard.js: the page started
     document.documentElement.lang = lang; simBar();
-    if (home || !s) html.classList.remove('dc-app');
     if (home) { homePage(); return; }
     if (!s) { main.className = 'dn'; main.innerHTML = '<p class="dn-msg">' + esc(t(lost ? 'net' : 'loading')) + '</p>'; return; }
     document.title = t('s_t') + ' | ' + s.league.name;
@@ -471,7 +476,8 @@
     var at2 = {}; [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { at2[n.getAttribute('data-scr')] = n.scrollTop; });   // each column keeps its place
     var page = (s.view === 'captain' ? captain() : screen()), was = moves() && main.querySelector('.dn-scene') ? places() : null;
     if (s.view === 'captain') putList(page); else put(page);
-    html.classList.toggle('dc-app', !!main.querySelector('.dc-tabs'));
+    var bd = main.querySelector('.dc-body'), now = bd ? bd.getAttribute('data-scr') : ''; barH(); if (barRo) { barRo.disconnect(); var hd = main.querySelector('.dc-top'); if (hd) barRo.observe(hd); }
+    if (now !== onScr) { onScr = now; if (bd) toTop(); }   // another part of the page starts at its top; the same part keeps its place
     [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { var y = at2[n.getAttribute('data-scr')] || 0; if (n.scrollTop !== y) n.scrollTop = y; });
     var h = main.querySelector('.dn-hero'); if (was) slide(was); if (moves() && h && h.getAttribute('data-k') !== hk) enter(h, was || {});   // a new moment comes in with a movement; a refresh of the same one does not
     if (fk) { var n = main.querySelector('[data-f="' + fk + '"]'); if (n) { n.focus({ preventScroll: true }); if (at != null && n.setSelectionRange) n.setSelectionRange(at, at); } }
@@ -483,7 +489,7 @@
   var EASE = 'cubic-bezier(.2, .8, .2, 1)', BACK = 'cubic-bezier(.3, 1.35, .5, 1)';
   var moves = function () { return !!s && s.view === 'screen' && !small() && !!main.animate && store('ldhml-sim-still') !== '1'; };
   var play = function (el, from, ms, delay, ease) { return el && el.animate(from, { duration: ms, delay: delay || 0, easing: ease || EASE, fill: 'backwards' }); };
-  /* On a phone the list scrolls inside the page: its box stays the same one, so a pick that comes in does not stop a finger that scrolls. */
+  /* On a phone the box of the list stays the same one, so a pick that comes in does not stop a finger that scrolls. */
   function putList(page) {
     var a = main.querySelector('.dc-body'), box = document.createElement('div'), b; box.innerHTML = page; b = box.querySelector('.dc-body');
     if (!a || !b || a.getAttribute('data-scr') !== b.getAttribute('data-scr')) { main.innerHTML = page; return; }
@@ -569,22 +575,23 @@
     else if (a === 'sim-on') { sim = simSaved() || sim; sim.view = 'captain'; simDraw(); toTop(); }
     else if (a === 'sim-go') { sim = { mode: v, team: V.team, order: M.order(real), acts: [], view: 'captain' }; V.tab = 'pool'; simDraw(); toTop(); }
     else if (a === 'sim-mode') { sim.mode = sim.mode === 'one' ? 'all' : 'one'; if (!sim.team) sim.team = V.team; simDraw(); }   // the other captains: automatic, or by hand (owner, 2026-12-27)
-    else if (a === 'grp') { V.grp = v; draw(); }
+    else if (a === 'grp') { V.grp = v; draw(); if (small()) toTop(); }
     else if (a === 'reset') { V.q = V.grp = V.min = V.max = ''; V.taken = false; draw(); }
   });
   var setTeam = function (id) { if (!sim.start) { if (id) { sim.team = id; simDraw(); } return; } V.team = id; store(myKey(), String(id)); draw(); };
   main.addEventListener('submit', function (e) { e.preventDefault(); var v = main.querySelector('[data-c]').value.replace(/\D/g, ''); if (v.length === 4) enterCode(v); });
   var field = function (e) {
-    var x = e.target, k = x.getAttribute('data-f'); if (e.type === 'input' && x.hasAttribute('data-c') && /^\d{4}$/.test(x.value)) { enterCode(x.value); return; } if (!k) return;
+    var x = e.target, k = x.getAttribute('data-f'); if (e.type === 'change' && x.tagName === 'INPUT' && x.type !== 'checkbox') return;   // already done at each letter; to draw the list again when the field loses the focus loses the tap on a player
+     if (e.type === 'input' && x.hasAttribute('data-c') && /^\d{4}$/.test(x.value)) { enterCode(x.value); return; } if (!k) return;
     if (k === 'team') { setTeam(Number(x.value)); return; }
     V[k] = x.type === 'checkbox' ? x.checked : x.value;
-    var box = main.querySelector('[data-pool]'); if (box) box.innerHTML = poolRows();
+    var box = main.querySelector('[data-pool]'); if (box) { box.innerHTML = poolRows(); if (small()) toTop(); }
   };
   main.addEventListener('toggle', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-team'); if (e.target.hasAttribute && e.target.hasAttribute('data-sug')) V.noSug = !e.target.open; if (id) V.open[id] = e.target.open; }, true);
   main.addEventListener('input', field); main.addEventListener('change', field);
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('ok'); }, true);
   document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.remove(); }, true);
   window.addEventListener('hashchange', function () { location.reload(); });
-  var wasSmall = small(); window.addEventListener('resize', function () { if (small() !== wasSmall) { wasSmall = small(); draw(); } });
+  var wasSmall = small(); window.addEventListener('resize', function () { if (small() !== wasSmall) { wasSmall = small(); draw(); } else barH(); });
   if (valid) { draw(); load(); } else { goHome({ err: key && !/^\d{4}$/.test(key) ? 'codeBad' : '' }); if (/^\d{4}$/.test(key)) enterCode(key); }
 })();

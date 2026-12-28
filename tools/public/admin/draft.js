@@ -132,6 +132,9 @@
   function stop() { document.documentElement.classList.remove('dr-hosting'); clearInterval(timer); clearInterval(tick); timer = tick = null; }
 
   /* ---------- the page ---------- */
+  // the presenter: the search line sticks right under the clock; its height can change at any time (the fonts, the clock, the phone turns), so it is watched
+  function barH() { var hh = el && el.querySelector('.dr-host header'); if (hh) document.documentElement.style.setProperty('--hh', hh.offsetHeight + 'px'); }
+  var barRo = window.ResizeObserver ? new ResizeObserver(barH) : null;
   function draw() {
     if (!el) return;
     var f = document.activeElement, kf = f && el.contains(f) ? (f.hasAttribute('data-dr-q') ? '[data-dr-q]' : f.hasAttribute('data-dr-rounds') ? '[data-dr-rounds]' : null) : null, keep = kf ? f.selectionStart : null;
@@ -144,7 +147,8 @@
     [].forEach.call(el.querySelectorAll('[data-dr-scroll]'), function (n) { n.scrollTop = at[n.getAttribute('data-dr-scroll')] || 0; });
     if (D.dlg) refreshWarn();
     if (keep != null) { var q = el.querySelector(kf); if (q) { q.focus(); q.setSelectionRange(keep, keep); } }
-    var step = C.host && s && [s.draft.status, s.draft.reveal, s.draft.current, (s.draft.sub || {}).person_id, D.hp && D.hp.person, D.choose, D.ht && D.ht.step].join(); if (step !== D.step) { D.step = step; D.stepAt = Date.now(); }
+    var step = C.host && s && [s.draft.status, s.draft.reveal, s.draft.current, (s.draft.sub || {}).person_id, D.hp && D.hp.person, D.choose, D.ht && D.ht.step].join(); if (step !== D.step) { D.step = step; D.stepAt = Date.now(); if (step) window.scrollTo(0, 0); }   // the presenter: another question starts at its top
+    barH(); if (barRo) { barRo.disconnect(); var hh = el.querySelector('.dr-host header'); if (hh) barRo.observe(hh); }
     if (D.dlg || el.querySelector('.dr-hold')) { var b = el.querySelector('.ta-modal [data-first]'); if (b) b.focus(); }
     clockTick();
   }
@@ -402,7 +406,7 @@
     };
     var who = function (p) { return '<p class="dr-hv">' + esc(t('hostPicks')) + '</p><h2>' + esc(p.name) + '</h2><p class="dr-hf">' + esc(facts(p)) + '</p>'; };
     if (tm) { var c = K.roster(s, tm.id).filter(function (p) { return p.hold === 'captain'; })[0]; team = '<div class="dr-ht"><p class="dr-hslot">' + esc(at) + '</p>' + crest(tm, 'lg') + '<h1>' + esc(tm.name) + '</h1>' + (c && !rev ? '<p>' + esc(t('hostCap', { n: c.name })) + '</p>' : '') + '</div>'; }
-    if (D.choose) return hostHead() + '<div class="dr-hsearch"><p class="dr-hslot">' + esc(tm.name + ' · ' + at) + '</p><input class="ctl" type="search" data-dr-q placeholder="' + esc(t('search')) + '" aria-label="' + esc(t('search')) + '" value="' + esc(D.q) + '" autocomplete="off"><span class="dr-chips">' + [['', 'all'], ['m', 'm'], ['f', 'f'], ['g', 'g']].map(function (x) { return '<button type="button" class="dr-chip" data-dr="grp" data-v="' + x[0] + '" aria-pressed="' + (D.grp === x[0]) + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</span></div>' +
+    if (D.choose) return hostHead() + '<div class="dr-hsearch dr-hstick"><p class="dr-hslot">' + esc(tm.name + ' · ' + at) + '</p><input class="ctl" type="search" data-dr-q placeholder="' + esc(t('search')) + '" aria-label="' + esc(t('search')) + '" value="' + esc(D.q) + '" autocomplete="off"><span class="dr-chips">' + [['', 'all'], ['m', 'm'], ['f', 'f'], ['g', 'g']].map(function (x) { return '<button type="button" class="dr-chip" data-dr="grp" data-v="' + x[0] + '" aria-pressed="' + (D.grp === x[0]) + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</span></div>' +
       '<div class="dr-hlist" data-dr-scroll="host" data-dr-pool>' + hostRows() + '</div><footer class="dr-hfoot">' + big('host-back', t('hostBack'), '', ' dr-hq') + '</footer></div>';
     if (D.ht) return hostHead() + hostTrade(at, big) + '</div>';
     if (held) {
@@ -442,7 +446,7 @@
       body = tradeCards(x) + bad.map(function (y) { return issueBox(y.team, y); }).join('') + (stop ? '<p class="dr-hw">' + esc(t('htSteps')) + '</p>' : '');
       go = big('ht-go', t('htGo'), stop ? ' disabled' : '', ' dr-hgreen');
     }
-    return '<div class="dr-htop"><p class="dr-hslot">' + esc(g.step === 2 ? t('htEven', { n: x.a_players.length + x.a_slots.length }) : t('trade') + ' · ' + at) + '</p><h2>' + (g.step === 1 || g.step === 2 ? crest(tm, '') + '<span>' + esc(t('gives', { t: tm.name })) + '</span>' : '<span>' + esc(t(g.step ? 'htCheck' : 'htWith')) + '</span>') + '</h2></div>' +
+    return '<div class="dr-htop dr-hstick"><p class="dr-hslot">' + esc(g.step === 2 ? t('htEven', { n: x.a_players.length + x.a_slots.length }) : t('trade') + ' · ' + at) + '</p><h2>' + (g.step === 1 || g.step === 2 ? crest(tm, '') + '<span>' + esc(t('gives', { t: tm.name })) + '</span>' : '<span>' + esc(t(g.step ? 'htCheck' : 'htWith')) + '</span>') + '</h2></div>' +
       '<div class="dr-hlist' + (g.step === 3 ? ' dr-hrev' : '') + '" data-dr-scroll="ht' + g.step + '">' + body + '</div><footer class="dr-hfoot' + (go ? ' dr-hduo' : '') + '">' + big('ht-back', t('hostBack'), '', ' dr-hq') + go + '</footer>';
   }
   /* The top bar is the clock and its buttons, nothing else: any text there breaks the bar on a small phone (owner, 2026-12-28). To leave: the
