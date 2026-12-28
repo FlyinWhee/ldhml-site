@@ -123,6 +123,8 @@
     GROUPS.forEach(function (g) { var f = full(s, g); need[g] = f == null ? null : Math.max(0, f - n[g]); total += need[g] || 0; });
     var by = function (f) { var x = pool.filter(f); return x.length ? x : null; };
     var fits = (total >= left ? by(function (p) { return need[K.group(p)] > 0; }) : null) || by(function (p) { return need[K.group(p)] !== 0; }) || by(function (p) { return p.pos !== 'g'; }) || pool;
+    var can = fits.filter(function (p) { return !K.full(s, p.id, cur.team_id); }); if (can.length) fits = can;
+    var legal = fits.filter(function (p) { return !K.breaks(s, p.id, cur.team_id, cur.id).length; }); if (legal.length) fits = legal;   // the rules a captain cannot break on the night (owner, 2026-12-28)
     // what the players still missing will cost: the usual price of what is left in each group
     var mean = function (l) { var k = l.filter(function (p) { return p.salary != null; }); return k.length ? k.reduce(function (a, p) { return a + p.salary; }, 0) / k.length : 0; }, usual = {}; GROUPS.forEach(function (g) { usual[g] = mean(pool.filter(function (p) { return K.group(p) === g; })); });
     var all = mean(pool), room = s.cap == null ? null : s.cap - K.payroll(list).total, later = function (p) { var sum = 0, m = 0; GROUPS.forEach(function (g) { var q = Math.max(0, (need[g] || 0) - (K.group(p) === g ? 1 : 0)); m += q; sum += q * usual[g]; }); return sum + Math.max(0, left - 1 - m) * all; };

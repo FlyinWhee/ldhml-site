@@ -64,7 +64,7 @@ export default {
       if (req.method === 'GET' && url.pathname === '/api/public/sim') return await simData(env, url, () => seasonData(env, url));   // the simulation only (public/mock/)
       if (req.method === 'GET' && url.pathname === '/api/public/drafts') return await publicDrafts(env, () => seasonData(env, url));
       if (req.method === 'POST' && url.pathname === '/api/public/draft/code') return await draftCode(req, env);
-      if (req.method === 'POST' && url.pathname === '/api/public/draft/submit') return await submitPick(req, env);
+      if (req.method === 'POST' && url.pathname === '/api/public/draft/submit') return await submitPick(req, env, url, () => seasonData(env, url));
       return fail(404, 'not_found');
     } catch (e) {
       console.error(e);

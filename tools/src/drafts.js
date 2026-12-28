@@ -4,8 +4,8 @@
 //   public  /api/public/draft?k=<key>   the big screen, or the captains' view; ?league=<slug>: the big screen of a published draft
 //           /api/public/drafts          the published drafts (draft.ldhml.com, and the league pages of ldhml.com)
 //           /api/public/draft/code      4 digits -> the key of the captains' view;  /submit: a captain sends (or takes back) their pick
-// A pick writes the roster at once. The pool = the league's sign-ups with no team. Light for the admins: over the cap or out of
-// time is shown, never refused. Every change answers with the whole new state, and raises "rev".
+// A pick writes the roster at once. The pool = the league's sign-ups with no team. Light for the admins: for an admin, over the cap or out of
+// time is shown, never refused; one man, woman or goalie too many is refused to everybody. A captain cannot send a pick that breaks any rule. Every change answers with the whole new state, and raises "rev".
 import { json, fail, readJson, now } from './http.js';
 import { isArchived } from './seasons.js';
 import { freezePast } from './lineups.js';
@@ -13,6 +13,9 @@ import { copyTeams } from './carry.js';
 import { leagueIn } from './leagues.js';
 import { imageOk } from './images.js';
 import { dropInscription, ensureInscriptions } from './payments.js';
+import '../public/shared/draft-core.js';   // the rules of a team, the same code as the pages (it sets globalThis.LDDraftCore)
+
+const K = globalThis.LDDraftCore;
 
 const MAX_SLOTS = 600;
 const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, '-').replace(/\//g, '_');
@@ -104,7 +107,7 @@ const unsend = (d) => {
 };
 /** POST /api/public/draft/submit { k, team_id, pick_id, person_id }: a captain sends the pick of the team on the clock, changes it, or takes it
  * back (person_id null). Nothing is picked: an admin presents it. The clock stops while it waits (owner, 2026-12-27). */
-export async function submitPick(req, env) {
+export async function submitPick(req, env, url, seasonData) {
   const DB = env.DB, b = await readJson(req) || {}, k = String(b.k || ''), pid = b.person_id == null ? null : Number(b.person_id) || 0;
   const d = KEY.test(k) && await DB.prepare('SELECT d.*, s.status AS season FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.captain_key = ?').bind(k).first();
   if (!d) return fail(404, 'draft');
@@ -117,6 +120,8 @@ export async function submitPick(req, env) {
   else {
     if (!await DB.prepare(`SELECT 1 FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = ?3
       AND NOT EXISTS (SELECT 1 FROM rosters r WHERE r.season_id = ?1 AND r.league = ?2 AND r.person_id = ?3 AND r.removed_at IS NULL)`).bind(d.season_id, d.league, pid).first()) return fail(409, 'sub_taken');
+    // a captain cannot make an invalid team (owner, 2026-12-28): over the cap, too many men or women, or no way to end well. An admin still can, with a warning.
+    if (K.breaks(await stateOf(env, url, await seasonData(), d), pid, cur.team_id, cur.id).length) return fail(409, 'sub_rules');
     set = 'sub_pick = ?, sub_team = ?, sub_person = ?, sub_at = ?, sub_ran = ?' + (d.clock_at ? ', clock_left = ?, clock_at = NULL' : '');
     v = [cur.id, cur.team_id, pid, now(), d.clock_at || (had && d.sub_ran) ? 1 : 0, ...(d.clock_at ? [Math.max(0, d.pick_seconds - (now() - d.clock_at))] : [])];
   }
@@ -125,6 +130,17 @@ export async function submitPick(req, env) {
   if (!r.meta.changes) return fail(409, 'sub_turn');
   await DB.prepare("INSERT INTO audit (at, actor_kind, action, target, detail) VALUES (?, 'captain', ?, ?, ?)").bind(now(), pid === null ? 'draft.unsubmit' : 'draft.submit', 'draft:' + d.id, JSON.stringify({ no: cur.no, team: cur.team_id, person: pid })).run();
   return json({ ok: true });
+}
+
+/** A change that would give a team one man, woman or goalie too many (owner, 2026-12-28: "that's just not an option"): the answer to send, or null.
+ * moves: { person: team or null }. */
+async function overFull(DB, d, moves) {
+  const [rule, all, teams] = (await DB.batch([DB.prepare('SELECT team_m AS m, team_f AS f FROM season_leagues WHERE season_id = ? AND league = ?').bind(d.season_id, d.league),
+    DB.prepare(`SELECT u.person_id AS id, u.pos, p.sex, r.team_id FROM league_players u JOIN people p ON p.id = u.person_id
+      LEFT JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL WHERE u.season_id = ? AND u.league = ?`).bind(d.season_id, d.league),
+    DB.prepare('SELECT id, name FROM teams WHERE season_id = ? AND league = ?').bind(d.season_id, d.league)])).map((r) => r.results);
+  const x = K.tooMany({ rules: rule[0] || {}, players: all, teams }, moves)[0];
+  return x ? fail(409, 'draft_full', { team: x.team.name }) : null;
 }
 
 /** GET /api/public/draft?k=<key>[&t=<team>][&rev=<n>], or ?league=<slug>: the big screen or the captains' view. Nothing new since rev: a short answer. */
@@ -411,6 +427,12 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
       const list = (v) => [...new Set((Array.isArray(v) ? v : []).map(Number))];
       a = Number(b.a); bb = Number(b.b); det = { a_players: list(b.a_players), b_players: list(b.b_players), a_slots: list(b.a_slots), b_slots: list(b.b_slots) };
       if (a === bb || !await teamOk(a) || !await teamOk(bb) || !Object.values(det).some((v) => v.length) || Object.values(det).some((v) => v.length > 60)) return fail(400, 'draft_trade');
+      // as many things on each side, so every team ends with the same number of players; and never a captain (owner, 2026-12-28)
+      if (!K.balanced(det)) return fail(409, 'draft_trade_balance');
+      if (await DB.prepare(`SELECT 1 FROM league_players u JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL
+        WHERE u.season_id = ? AND u.league = ? AND u.hold = 'captain' AND u.person_id IN (SELECT value FROM json_each(?))`).bind(d.season_id, d.league, JSON.stringify([...det.a_players, ...det.b_players])).first()) return fail(409, 'draft_trade_captain');
+      // one man, woman or goalie too many: refused, unless the full admin page asks for it (steps: true), for a trade between several teams made in steps
+      if (b.steps !== true) { const mv = {}; det.a_players.forEach((p) => { mv[p] = bb; }); det.b_players.forEach((p) => { mv[p] = a; }); const no = await overFull(DB, d, mv); if (no) return no; }
     } else {
       old = await DB.prepare('SELECT * FROM draft_trades WHERE id = ? AND draft_id = ?').bind(Number(b.trade_id) || 0, id).first();
       if (!old) return fail(404, 'draft_trade');
@@ -466,6 +488,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     if (!u) return fail(400, 'draft_not_in_pool');
     const on = await DB.prepare('SELECT t.name FROM rosters r JOIN teams t ON t.id = r.team_id WHERE r.season_id = ? AND r.league = ? AND r.person_id = ? AND r.removed_at IS NULL').bind(d.season_id, d.league, pid).first();
     if (on) return fail(409, 'already_on_roster', { team: on.name });
+    const no = await overFull(DB, d, { [pid]: k.team_id }); if (no) return no;
     await freezePast(DB, k.team_id);
     const at = now();
     // one transaction; two admins at the same time: the second one changes nothing (the slot, or the roster index, refuses it)
@@ -495,6 +518,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const on = await DB.prepare('SELECT t.name FROM rosters r JOIN teams t ON t.id = r.team_id WHERE r.season_id = ? AND r.league = ? AND r.person_id = ? AND r.removed_at IS NULL AND r.id <> ?').bind(d.season_id, d.league, pid, r ? r.id : 0).first();
     if (on) return fail(409, 'already_on_roster', { team: on.name });
     const at = now(), dest = r && r.team_id !== k.team_id ? r.team_id : to;
+    if (pid !== was) { const no = await overFull(DB, d, { [was]: null, [pid]: dest }); if (no) return no; }
     for (const x2 of new Set([dest, r && r.team_id])) if (x2) await freezePast(DB, x2);
     const stmts = [r ? DB.prepare('UPDATE rosters SET jersey = CASE WHEN person_id = ?1 THEN jersey END, person_id = ?1, pos = ?2, team_id = ?3 WHERE id = ?4').bind(pid, u.pos, dest, r.id)
       : DB.prepare('INSERT INTO rosters (season_id, league, team_id, person_id, pos, added_at, added_by) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(d.season_id, d.league, dest, pid, u.pos, at, admin.id),
