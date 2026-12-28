@@ -332,7 +332,7 @@
   }
   function toAsk(p) { info.ask = true; info.err = ''; info.box.querySelector('.dc-inf-c').innerHTML = askBody(p); info.box.firstChild.classList.add('dc-inf-ask'); foot(); info.box.querySelector('[data-send]').focus({ preventScroll: true }); }
   function send(id, done) {
-    fetch('/api/public/draft/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, team_id: V.team, pick_id: s.draft.current, person_id: id }) }).then(function (r) { return r.ok ? null : r.json().then(function (d) { return STR.fr['e_' + d.error] ? t('e_' + d.error) : t('net'); }); }).catch(function () { return t('net'); }).then(function (err) { V.back = 0; V.own = true; if (!err) { s.draft.sub = { pick: s.draft.current, team_id: V.team, person_id: id }; V.tab = 'pool'; V.past = ''; draw(); } done(err); due = Date.now(); load(); });
+    fetch('/api/public/draft/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, team_id: V.team, pick_id: s.draft.current, person_id: id }) }).then(function (r) { return r.ok ? null : r.json().then(function (d) { return STR.fr['e_' + d.error] ? t('e_' + d.error) : t('net'); }); }).catch(function () { return t('net'); }).then(function (err) { V.back = 0; V.own = true; if (!err) { s.draft.sub = { pick: s.draft.current, team_id: V.team, person_id: id }; V.tab = 'pool'; V.q = ''; V.past = ''; draw(); } done(err); due = Date.now(); load(); });
   }
   function openInfo(id, asking) {
     var p = K.player(s, id); if (!p || (!hasInfo(p) && !asking) || info) return;

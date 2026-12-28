@@ -335,7 +335,7 @@
     box.className = 'dn dc-inf'; box.innerHTML = '<section class="dc-inf-b" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="dc-inf-t"><header>' + (tm ? crest(tm) : '') + '<div><h2 id="dc-inf-t">' + esc(p.name) + '</h2><p>' + esc([sexTxt(p), p.rank ? t('ranked', { r: p.rank }) : '', p.salary != null ? money(p.salary) : '', tm ? tm.name : ''].filter(Boolean).join(' · ')) + '</p></div><button type="button" data-x aria-label="' + esc(t('close')) + '" title="' + esc(t('close')) + '">✕</button></header><div class="dc-inf-c">' + (asking ? '' : infoBody(p)) + '</div><footer hidden></footer></section>';
     box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('[data-x]')) closeInfo();
       else if (e.target.closest('[data-ask]')) toAsk(p);
-      else if (e.target.closest('[data-send]')) { closeInfo(); simPick(p.id); } });
+      else if (e.target.closest('[data-send]')) { closeInfo(); V.q = ''; simPick(p.id); } });
     showBox(box, id); if (asking) { toAsk(p); return; } foot();
     if (STATS && STATS !== 'bad') return;
     STATS = null; var fill = function () { if (info && info.box === box) box.querySelector('.dc-inf-c').innerHTML = infoBody(p); };
