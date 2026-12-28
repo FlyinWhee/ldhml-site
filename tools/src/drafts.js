@@ -3,7 +3,7 @@
 //                                       and correct anything at any time: fix, slot, slot-add, round-add, place, leave, reset
 //   public  /api/public/draft?k=<key>   the big screen, or the captains' view; ?league=<slug>: the big screen of a published draft
 //           /api/public/drafts          the published drafts (draft.ldhml.com, and the league pages of ldhml.com)
-//           /api/public/draft/code      4 digits -> the key of the captains' view;  /submit: a captain sends (or takes back) their pick
+//           /api/public/draft/code      4 digits -> the key of the captains' view;  /submit: a captain sends their pick
 // A pick writes the roster at once. The pool = the league's sign-ups with no team. Light for the admins: for an admin, over the cap or out of
 // time is shown, never refused; one man, woman or goalie too many is refused to everybody. A captain cannot send a pick that breaks any rule. Every change answers with the whole new state, and raises "rev".
 import { json, fail, readJson, now } from './http.js';
@@ -100,35 +100,34 @@ export async function draftCode(req, env) {
   const d = /^\d{4}$/.test(code) && await env.DB.prepare("SELECT d.captain_key AS key FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.code = ? AND s.status <> 'archived'").bind(code).first();
   return d ? json({ key: d.key }) : fail(404, 'draft_code');
 }
-/** What takes a sent pick back. The clock goes on where it was, when the pick had stopped it. */
+/** What gives a sent pick back. The clock goes on where it was, when the pick had stopped it. */
 const unsend = (d) => {
   const run = d.sub_ran && d.pick_seconds && !d.clock_at && !d.reveal_pick && !(d.announce_trade && !d.announce_at);
   return ['sub_person = NULL, sub_ran = 0' + (run ? ', clock_at = ?, clock_left = NULL' : ''), run ? [now() - (d.pick_seconds - (d.clock_left ?? d.pick_seconds))] : []];
 };
-/** POST /api/public/draft/submit { k, team_id, pick_id, person_id }: a captain sends the pick of the team on the clock, changes it, or takes it
- * back (person_id null). Nothing is picked: an admin presents it. The clock stops while it waits (owner, 2026-12-27). */
+/** POST /api/public/draft/submit { k, team_id, pick_id, person_id }: a captain sends the pick of the team on the clock, once: only the
+ * presenter gives it back (owner, 2026-12-28). Nothing is picked: an admin presents it. The clock stops while it waits (owner, 2026-12-27). */
 export async function submitPick(req, env, url, seasonData) {
-  const DB = env.DB, b = await readJson(req) || {}, k = String(b.k || ''), pid = b.person_id == null ? null : Number(b.person_id) || 0;
+  const DB = env.DB, b = await readJson(req) || {}, k = String(b.k || ''), pid = Number(b.person_id) || 0;
   const d = KEY.test(k) && await DB.prepare('SELECT d.*, s.status AS season FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.captain_key = ?').bind(k).first();
   if (!d) return fail(404, 'draft');
   if (!d.captain_picks || d.season === 'archived') return fail(409, 'sub_off');
   const cur = d.status === 'live' && !d.reveal_pick && await DB.prepare('SELECT id, no, team_id FROM draft_picks WHERE draft_id = ? AND person_id IS NULL AND passed_at IS NULL ORDER BY no, id LIMIT 1').bind(d.id).first();
   if (!cur || cur.id !== Number(b.pick_id) || cur.team_id !== Number(b.team_id)) return fail(409, 'sub_turn');
   const had = d.sub_person && d.sub_pick === cur.id && d.sub_team === cur.team_id;
-  let set, v;
-  if (pid === null) { if (!had) return json({ ok: true }); [set, v] = unsend(d); }
-  else {
-    if (!await DB.prepare(`SELECT 1 FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = ?3
-      AND NOT EXISTS (SELECT 1 FROM rosters r WHERE r.season_id = ?1 AND r.league = ?2 AND r.person_id = ?3 AND r.removed_at IS NULL)`).bind(d.season_id, d.league, pid).first()) return fail(409, 'sub_taken');
-    // a captain cannot make an invalid team (owner, 2026-12-28): over the cap, too many men or women, or no way to end well. An admin still can, with a warning.
-    if (K.breaks(await stateOf(env, url, await seasonData(), d), pid, cur.team_id, cur.id).length) return fail(409, 'sub_rules');
-    set = 'sub_pick = ?, sub_team = ?, sub_person = ?, sub_at = ?, sub_ran = ?' + (d.clock_at ? ', clock_left = ?, clock_at = NULL' : '');
-    v = [cur.id, cur.team_id, pid, now(), d.clock_at || (had && d.sub_ran) ? 1 : 0, ...(d.clock_at ? [Math.max(0, d.pick_seconds - (now() - d.clock_at))] : [])];
-  }
+  const free = (id) => DB.prepare(`SELECT 1 FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = ?3
+      AND NOT EXISTS (SELECT 1 FROM rosters r WHERE r.season_id = ?1 AND r.league = ?2 AND r.person_id = ?3 AND r.removed_at IS NULL)`).bind(d.season_id, d.league, id).first();
+  // a sent pick stays (the same one again is fine: the answer was lost on the way), unless its player is not there any more
+  if (had && await free(d.sub_person)) return d.sub_person === pid ? json({ ok: true }) : fail(409, 'sub_sent');
+  if (!await free(pid)) return fail(409, 'sub_taken');
+  // a captain cannot make an invalid team (owner, 2026-12-28): over the cap, too many men or women, or no way to end well. An admin still can, with a warning.
+  if (K.breaks(await stateOf(env, url, await seasonData(), d), pid, cur.team_id, cur.id).length) return fail(409, 'sub_rules');
+  const set = 'sub_pick = ?, sub_team = ?, sub_person = ?, sub_at = ?, sub_ran = ?' + (d.clock_at ? ', clock_left = ?, clock_at = NULL' : '');
+  const v = [cur.id, cur.team_id, pid, now(), d.clock_at || (had && d.sub_ran) ? 1 : 0, ...(d.clock_at ? [Math.max(0, d.pick_seconds - (now() - d.clock_at))] : [])];
   // only when nothing changed since we read it (an admin may have gone on)
   const r = await DB.prepare(`UPDATE drafts SET rev = rev + 1, ${set} WHERE id = ? AND rev = ?`).bind(...v, d.id, d.rev).run();
   if (!r.meta.changes) return fail(409, 'sub_turn');
-  await DB.prepare("INSERT INTO audit (at, actor_kind, action, target, detail) VALUES (?, 'captain', ?, ?, ?)").bind(now(), pid === null ? 'draft.unsubmit' : 'draft.submit', 'draft:' + d.id, JSON.stringify({ no: cur.no, team: cur.team_id, person: pid })).run();
+  await DB.prepare("INSERT INTO audit (at, actor_kind, action, target, detail) VALUES (?, 'captain', ?, ?, ?)").bind(now(), 'draft.submit', 'draft:' + d.id, JSON.stringify({ no: cur.no, team: cur.team_id, person: pid })).run();
   return json({ ok: true });
 }
 
