@@ -17,8 +17,8 @@
       codeP: 'Entrez le code à 4 chiffres donné par la ligue.', codeL: 'Code à 4 chiffres', enter: 'Entrer', codeBad: 'Ce code ne fonctionne pas. Vérifiez-le auprès d’un administrateur de la ligue.', net: 'Pas de connexion. Réessayez.', 
       submit: 'Choisir', submitL: 'Choisir {n}', submitThis: 'Choisir ce joueur', send: 'Choisir', cancel: 'Annuler', chooseNow: 'Touchez « Choisir » à côté d’un joueur.',
       afterP: 'Après ce choix', w_cap: 'Masse salariale de {total}M : {over}M de trop.', w_m: '{n} hommes, la règle est {max}.', w_f: '{n} femmes, la règle est {max}.', w_short: 'Il manque encore {what}, mais il reste seulement {left} choix.', w_g: '{n} gardiens, la règle est {max}.', w_ng: '{n} gardien(s)', w_finish: 'Il resterait {room}M pour {left} choix. Les joueurs les moins chers coûtent {min}M.', notOk: 'Impossible', isFull: 'Complet', askNo: 'Ce choix ne respecte pas les règles de la ligue. Choisissez un autre joueur.', w_nm: '{n} homme(s)', w_nf: '{n} femme(s)',
-      s_t: 'Simulation', s_goOn: 'Continuer la simulation', s_p: 'Jouez le repêchage de la ligue sur votre appareil, avec les vrais joueurs et salaires. Rien n’est envoyé à la ligue, et personne d’autre ne le voit. Recommencez autant de fois que vous voulez.', s_one: 'Je choisis pour mon équipe', s_oneP: 'Les autres équipes sont automatiques : elles choisissent selon le salaire, les statistiques et le plafond.', s_all: 'Je choisis pour toutes les équipes', s_allP: 'Vous jouez tous les capitaines à la main, un choix après l’autre.', s_both: 'Vous pouvez changer d’idée pendant la simulation.', s_m_one: 'Autres : auto', s_m_all: 'Autres : à la main', s_mL: 'Les autres équipes : automatiques ou à la main', s_facts: '{t} équipes · {p} joueurs à repêcher · {r} rondes', s_snake: 'L’ordre des équipes est tiré au hasard à chaque nouvelle simulation, en serpentin (une ronde sur deux à l’envers).', s_order: 'L’ordre des équipes est tiré au hasard à chaque nouvelle simulation. Le sens des rondes est celui de la ligue.', s_noCap: 'La ligue n’a pas encore fixé de plafond salarial.', s_team: 'Choisissez d’abord votre équipe.',
-      s_even: 'Chaque équipe donne autant qu’elle reçoit : {a} contre {b} pour l’instant.', s_none: 'Rien n’est envoyé à la ligue', s_undo: 'Annuler', s_trade: 'Échange', s_auto: 'Choix auto', s_skip: 'À mon tour', s_end: 'Finir', s_pick: 'Choisir', s_screen: 'Grand écran', s_back: 'Joueurs', s_new: 'Recommencer', s_exit: 'Quitter', s_began: 'Le vrai repêchage a commencé.', s_join: 'Y aller', s_closed: 'La simulation sert à s’exercer avant le repêchage. Elle est fermée, parce que le vrai repêchage a commencé.', s_real: 'Page du repêchage', s_took: 'Choix {n} · {t} : {p}', s_askP: 'Simulation : le choix est fait tout de suite, sur votre appareil seulement.', s_over: 'Simulation terminée. « Grand écran » montre toutes les équipes.', s_tP: 'Dans la simulation, l’autre équipe accepte toujours. Autant d’un côté que de l’autre, jamais un capitaine.', s_do: 'Faire l’échange', s_noGive: 'Rien à échanger.', s_first: 'Le premier choix arrive.',
+      s_t: 'Simulation', s_goOn: 'Continuer la simulation', s_p: 'Jouez le repêchage de la ligue sur votre appareil, avec les vrais joueurs et salaires. Rien n’est envoyé à la ligue, et personne d’autre ne le voit. Recommencez autant de fois que vous voulez.', s_one: 'Je choisis pour mon équipe', s_oneP: 'Comme le soir du repêchage : après votre choix, ceux des autres équipes passent sur le grand écran. Votre liste de joueurs revient à votre tour.', s_all: 'Je choisis pour toutes les équipes', s_allP: 'Vous jouez tous les capitaines à la main, un choix après l’autre.', s_both: 'Vous pouvez changer d’idée pendant la simulation.', s_m_one: 'Autres : auto', s_m_all: 'Autres : à la main', s_mL: 'Les autres équipes : automatiques ou à la main', s_facts: '{t} équipes · {p} joueurs à repêcher · {r} rondes', s_snake: 'L’ordre des équipes est tiré au hasard à chaque nouvelle simulation, en serpentin (une ronde sur deux à l’envers).', s_order: 'L’ordre des équipes est tiré au hasard à chaque nouvelle simulation. Le sens des rondes est celui de la ligue.', s_noCap: 'La ligue n’a pas encore fixé de plafond salarial.', s_team: 'Choisissez d’abord votre équipe.',
+      s_even: 'Chaque équipe donne autant qu’elle reçoit : {a} contre {b} pour l’instant.', s_none: 'Rien n’est envoyé à la ligue', s_undo: 'Annuler', s_trade: 'Échange', s_auto: 'Choix auto', s_skip: 'À mon tour', s_end: 'Finir', s_next: 'Suivant', s_screen: 'Grand écran', s_back: 'Joueurs', s_new: 'Recommencer', s_exit: 'Quitter', s_began: 'Le vrai repêchage a commencé.', s_join: 'Y aller', s_closed: 'La simulation sert à s’exercer avant le repêchage. Elle est fermée, parce que le vrai repêchage a commencé.', s_real: 'Page du repêchage', s_took: 'Choix {n} · {t} : {p}', s_askP: 'Simulation : le choix est fait tout de suite, sur votre appareil seulement.', s_over: 'Simulation terminée. « Grand écran » montre toutes les équipes.', s_tP: 'Dans la simulation, l’autre équipe accepte toujours. Autant d’un côté que de l’autre, jamais un capitaine.', s_do: 'Faire l’échange', s_noGive: 'Rien à échanger.', s_first: 'Le premier choix arrive.',
       s_sug: 'Suggestions', s_sugP: 'Le meilleur choix par groupe, selon le salaire, les statistiques et le plafond', y_rare: 'Il en reste {n} à {m} ou plus', y_top: 'Plus haut salaire libre', y_pts: '{v} PTS/PJ', y_gaa: 'MOY {v}', y_deal: 'Mieux que la moyenne à {m}', y_none: 'Pas de stats', y_few: 'Seulement {i} PJ', y_room: 'Laisse {m} par choix', s_no: 'n° {n}', by_place: 'Rang stats', by_n_val: 'Valeur', val: 'Valeur', y_val: 'Valeur {i}', by_n_pts: 'Points par match', by_n_gaa: 'Moyenne (gardiens)', by_n_win: '% de victoires (gardiens)', by_n_gp: 'Matchs joués', n_win: '% V', n_one: '{s} : toutes les ligues LDHML ensemble, séries comprises.', n_old: 'dernière saison jouée : {s}', olds: 'Saisons passées', how: 'Comment la valeur est calculée', howB: 'Comment c’est calculé ?', v_vs: '100 = un joueur moyen', v_on: 'sur {n}', v_few: 'Il faut au moins {min} matchs pour avoir une valeur et un rang.', v_avg: 'Moy. ligue', v_k: 'Compte', v_all: 'Avec ces poids, plus {n} matchs moyens', v_po: 'dont {n} PJ en séries', v_none: 'Rien dans nos ligues pendant ces saisons.', s_place: 'Chaque joueur a une valeur (100 = un joueur moyen) et un rang dans son groupe («\u00a0Femme n°\u00a03\u00a0»), selon ses statistiques dans nos ligues. Ils ne changent rien aux salaires.' },
     en: { loading: 'Loading…', 
       round: 'Round', pick: 'Pick', onClock: 'On the clock', theyHave: 'Already on the team', selects: 'selects',
@@ -29,8 +29,8 @@
       codeP: 'Enter the 4-digit code from the league.', codeL: '4-digit code', enter: 'Enter', codeBad: 'This code does not work. Check it with a league admin.', net: 'No connection. Try again.', 
       submit: 'Pick', submitL: 'Pick {n}', submitThis: 'Pick this player', send: 'Pick', cancel: 'Cancel', chooseNow: 'Tap “Pick” beside a player.',
       afterP: 'After this pick', w_cap: 'Payroll of {total}M: {over}M too much.', w_m: '{n} men, the rule is {max}.', w_f: '{n} women, the rule is {max}.', w_short: 'Still missing {what}, but only {left} pick(s) left.', w_g: '{n} goalies, the rule is {max}.', w_ng: '{n} goalie(s)', w_finish: '{room}M would be left for {left} pick(s). The cheapest players cost {min}M.', notOk: 'Not possible', isFull: 'Full', askNo: 'This pick breaks the rules of the league. Choose another player.', w_nm: '{n} man/men', w_nf: '{n} woman/women',
-      s_t: 'Simulation', s_goOn: 'Continue the simulation', s_p: 'Play the draft of the league on your device, with the real players and salaries. Nothing is sent to the league, and nobody else sees it. Start again as often as you like.', s_one: 'I pick for my team', s_oneP: 'The other teams are automatic: they pick by salary, stats and cap.', s_all: 'I pick for every team', s_allP: 'You play every captain by hand, one pick after the other.', s_both: 'You can change this during the simulation.', s_m_one: 'Others: auto', s_m_all: 'Others: by hand', s_mL: 'The other teams: automatic or by hand', s_facts: '{t} teams · {p} players to draft · {r} rounds', s_snake: 'The order of the teams is drawn at random for each new simulation, as a snake (every other round in reverse).', s_order: 'The order of the teams is drawn at random for each new simulation. The direction of the rounds is the one of the league.', s_noCap: 'The league has not set a salary cap yet.', s_team: 'Choose your team first.',
-      s_even: 'Each team gives as many as it gets: {a} for {b} so far.', s_none: 'Nothing is sent to the league', s_undo: 'Undo', s_trade: 'Trade', s_auto: 'Auto pick', s_skip: 'To my turn', s_end: 'Finish', s_pick: 'Pick', s_screen: 'Big screen', s_back: 'Players', s_new: 'Start again', s_exit: 'Leave', s_began: 'The real draft has started.', s_join: 'Go there', s_closed: 'The simulation is for practice before the draft. It is closed, because the real draft has started.', s_real: 'Draft page', s_took: 'Pick {n} · {t}: {p}', s_askP: 'Simulation: the pick is made at once, on your device only.', s_over: 'Simulation complete. “Big screen” shows every team.', s_tP: 'In the simulation, the other team always accepts. As many on each side, never a captain.', s_do: 'Make the trade', s_noGive: 'Nothing to trade.', s_first: 'The first pick is coming.',
+      s_t: 'Simulation', s_goOn: 'Continue the simulation', s_p: 'Play the draft of the league on your device, with the real players and salaries. Nothing is sent to the league, and nobody else sees it. Start again as often as you like.', s_one: 'I pick for my team', s_oneP: 'As on draft night: after your pick, those of the other teams go by on the big screen. Your list of players comes back on your turn.', s_all: 'I pick for every team', s_allP: 'You play every captain by hand, one pick after the other.', s_both: 'You can change this during the simulation.', s_m_one: 'Others: auto', s_m_all: 'Others: by hand', s_mL: 'The other teams: automatic or by hand', s_facts: '{t} teams · {p} players to draft · {r} rounds', s_snake: 'The order of the teams is drawn at random for each new simulation, as a snake (every other round in reverse).', s_order: 'The order of the teams is drawn at random for each new simulation. The direction of the rounds is the one of the league.', s_noCap: 'The league has not set a salary cap yet.', s_team: 'Choose your team first.',
+      s_even: 'Each team gives as many as it gets: {a} for {b} so far.', s_none: 'Nothing is sent to the league', s_undo: 'Undo', s_trade: 'Trade', s_auto: 'Auto pick', s_skip: 'To my turn', s_end: 'Finish', s_next: 'Next', s_screen: 'Big screen', s_back: 'Players', s_new: 'Start again', s_exit: 'Leave', s_began: 'The real draft has started.', s_join: 'Go there', s_closed: 'The simulation is for practice before the draft. It is closed, because the real draft has started.', s_real: 'Draft page', s_took: 'Pick {n} · {t}: {p}', s_askP: 'Simulation: the pick is made at once, on your device only.', s_over: 'Simulation complete. “Big screen” shows every team.', s_tP: 'In the simulation, the other team always accepts. As many on each side, never a captain.', s_do: 'Make the trade', s_noGive: 'Nothing to trade.', s_first: 'The first pick is coming.',
       s_sug: 'Suggestions', s_sugP: 'The best pick of each group, by salary, stats and cap', y_rare: '{n} left at {m} or more', y_top: 'Highest salary left', y_pts: '{v} PTS/GP', y_gaa: 'GAA {v}', y_deal: 'Better than the average at {m}', y_none: 'No stats', y_few: 'Only {i} GP', y_room: 'Leaves {m} per pick', s_no: 'no. {n}', by_place: 'Stats rank', by_n_val: 'Value', val: 'Value', y_val: 'Value {i}', by_n_pts: 'Points per game', by_n_gaa: 'Average (goalies)', by_n_win: 'Win % (goalies)', by_n_gp: 'Games played', n_win: 'W %', n_one: '{s}: every LDHML league together, playoffs included.', n_old: 'last season played: {s}', olds: 'Past seasons', how: 'How the value is calculated', howB: 'How is it calculated?', v_vs: '100 = an average player', v_on: 'of {n}', v_few: 'It takes at least {min} games to have a value and a rank.', v_avg: 'League avg', v_k: 'Counts', v_all: 'With these weights, plus {n} average games', v_po: '{n} GP in the playoffs', v_none: 'Nothing in our leagues in these seasons.', s_place: 'Each player has a value (100 = an average player) and a rank in their group (“Woman no. 3”), from their stats in our leagues. They do not change the salaries.' }
   };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* storage can be blocked */ } return null; };
@@ -380,12 +380,17 @@
   var simSaved = function () {   // the one of this device, when its teams are still there
     try { var x = JSON.parse(store(simKey())), ok = function (id) { return !!K.one(real.teams, id); }; return x && x.order.length && x.order.every(function (k) { return ok(k[1]); }) && (x.mode === 'all' || ok(x.team)) ? { mode: x.mode, team: x.team, order: x.order, acts: x.acts } : null; } catch (e) { return null; }
   };
+  /* Which page shows is not a choice, it follows the draft (owner, 2026-12-28: "a very fun draft day style experience"): my turn = the players; anything
+   * else = the big screen, one pick after the other, then the teams at the end. look: the captain went to the players while the others pick (until
+   * their turn); back: the same after the last pick. */
   function simSync() {
     if (sim.start) { s = real; return; }
-    s = M.build(real, sim, sim.show); s.view = sim.view;
+    s = M.build(real, sim, sim.show); var over = s.draft.status === 'done', my = M.mine(s, sim); if (my) sim.look = false;
+    s.view = sim.view = (over ? sim.back : (my && !flash) || sim.look) ? 'captain' : 'screen';
     var c = K.current(s); V.team = sim.mode === 'one' ? sim.team : c && !s.draft.reveal ? c.team_id : V.team;
   }
-  function simDraw() { store(simKey(), JSON.stringify({ mode: sim.mode, team: sim.team, order: sim.order, acts: sim.acts })); simSync(); draw(); simNext(); }
+  var turnedAt = 0;   // when the page changed: the second tap of a double tap does not skip the pick that has just come
+  function simDraw() { var was = sim.view; store(simKey(), JSON.stringify({ mode: sim.mode, team: sim.team, order: sim.order, acts: sim.acts })); simSync(); if (was !== sim.view && sim.view === 'captain' && M.mine(s, sim)) V.tab = 'pool'; draw(); if (was !== sim.view) { toTop(); turnedAt = Date.now(); } simNext(); }
   function simStart() {
     var saved = simSaved(), o = M.order(real), tm = mineTm(), go = function (v) { return '<li><button type="button" data-a="sim-go" data-v="' + v + '"' + (v === 'one' && !tm ? ' disabled' : '') + '><b>' + esc(t('s_' + v)) + '</b><small>' + esc(t(v === 'one' && !tm ? 's_team' : 's_' + v + 'P')) + '</small></button></li>'; };
     return '<section class="dc-who ds-start"><h1>' + esc(t('s_t')) + '</h1><p>' + esc(t('s_p')) + '</p>' + (saved ? '<p><button type="button" class="dc-go" data-a="sim-on">' + esc(t('s_goOn')) + '</button></p>' : '') + '<div>' + pickTeam() + '</div><ul>' + go('one') + go('all') + '</ul>' +
@@ -408,21 +413,27 @@
     html.classList.toggle('dc-simon', !!sim); bar.hidden = !sim; if (!sim) return;
     var b = function (k, icon, label, dis, cls) { return '<button type="button" data-s="' + k + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '><i aria-hidden="true">' + icon + '</i>' + esc(t(label)) + '</button>'; }, out = '';
     if (!sim.start) {
-      var over = s.draft.status === 'done', my = M.mine(s, sim), scr = sim.view === 'screen', more = sim.mode === 'one' && K.turnIn(s, sim.team) != null;
-      out = '<div class="ds-act">' + b('undo', '↶', 's_undo', !M.canUndo(sim)) + b('trade', '⇄', 's_trade', over) + (my && scr ? b('pick', '★', 's_pick', false, 'ds-hot') : my || over || s.draft.reveal ? b('auto', '✦', 's_auto', !my) : b('skip', '»', more ? 's_skip' : 's_end')) + b('view', scr ? '☰' : '▣', scr ? 's_back' : 's_screen') + '</div>';
+      var over = s.draft.status === 'done', my = M.mine(s, sim), scr = sim.view === 'screen', undo = b('undo', '↶', 's_undo', !M.canUndo(sim)), view = b('view', scr ? '☰' : '▣', scr ? 's_back' : 's_screen');
+      var skip = b('skip', '»', sim.mode === 'all' || K.turnIn(s, sim.team) != null ? 's_skip' : 's_end');
+      out = '<div class="ds-act">' + undo + (over ? view : my && !scr ? b('trade', '⇄', 's_trade') + b('auto', '✦', 's_auto') : scr ? view + b('next', '›', 's_next') + skip : b('trade', '⇄', 's_trade') + view + skip) + '</div>';
     }
     out = '<p class="ds-t"><b>' + esc(t('s_t')) + '</b><span>' + esc(t(began ? 's_began' : 's_none')) + '</span></p>' + (began ? '<a class="ds-join" href="' + esc(realUrl()) + '">' + esc(t('s_join')) + '</a>' : '') + out + '<div class="ds-end">' + (sim.start ? '' : '<button type="button" data-s="new">' + esc(t('s_new')) + '</button>') + (began ? '' : '<a href="' + esc(realUrl()) + '">' + esc(t('s_exit')) + '</a>') + '</div>';
     bar.className = 'dn ds-bar' + (began ? ' ds-began' : '') + (sim.start ? ' ds-first' : '');
     if (bar.was !== out) { var f = document.activeElement, k = f && bar.contains(f) && f.getAttribute('data-s'); bar.innerHTML = bar.was = out; if (k && (f = bar.querySelector('[data-s="' + k + '"]'))) f.focus(); }
     html.style.setProperty('--sb', bar.offsetHeight + 'px');
   }
-  /* The page plays by itself: the other teams pick, a pick leaves the big screen. It waits while a window is open or a trade is shown. */
+  /* The page plays by itself: a pick stays on the big screen a few seconds, then the next team is on the clock, then its pick, until my turn. It
+   * waits while a window is open. "Suivant" or a tap on the big screen: at once. */
+  var PACE = { pick: 3600, clock: 1200, pickS: 2600, clockS: 800, list: 900, trade: 6000 };   // S: no movement, so the name is there at once
   function simNext() {
     clearTimeout(simT); if (!sim || sim.start || info || flash || s.draft.status === 'done') return;
-    var shown = !!s.draft.reveal; if (!shown && M.mine(s, sim)) return;
-    simT = setTimeout(function () { if (document.hidden) { simNext(); return; } if (shown) { sim.show = false; simDraw(); } else simAuto(1); }, shown ? 4000 : sim.view === 'screen' ? 1800 : 900);
+    var shown = !!s.draft.reveal, slow = enters() ? '' : 'S'; if (!shown && M.mine(s, sim)) return;
+    simT = setTimeout(function () { if (document.hidden) simNext(); else simStep(); }, sim.view !== 'screen' ? PACE.list : PACE[(shown ? 'pick' : 'clock') + slow]);
   }
-  function simAct(a) { if (sim.ret) { sim.view = 'screen'; sim.ret = false; } sim.acts.push(a); sim.show = sim.view === 'screen'; simDraw(); }
+  function simStep() {
+    if (flash) { showTrade(); simDraw(); } else if (s.draft.reveal) { sim.show = false; simDraw(); } else if (!M.mine(s, sim)) simAuto(1);
+  }
+  function simAct(a) { sim.acts.push(a); sim.show = !sim.look; simDraw(); }
   function simAuto(byPage) { var x = M.choose(s); if (x) simAct(['p', x.p.id, byPage, x.why]); }
   function simPick(id) { if (M.mine(s, sim)) simAct(['p', id, 0]); }
   function simSkip() { for (sim.show = false, simSync(); s.draft.status !== 'done' && !M.mine(s, sim); simSync()) { var x = M.choose(s); sim.acts.push(['p', x.p.id, 1, x.why]); } simDraw(); }
@@ -454,9 +465,10 @@
     if (a === 'new') { clearTimeout(simT); clearTimeout(flashEnd); flash = null; sim = { start: true, view: 'captain' }; V.team = Number(store(myKey())) || 0; simSync(); draw(); toTop(); }
     else if (a === 'trade') simTrade();
     else if (a === 'auto') simAuto(0);
+    else if (a === 'next') simStep();
     else if (a === 'skip') { clearTimeout(flashEnd); flash = null; simSkip(); }
-    else if (a === 'undo') { clearTimeout(flashEnd); flash = null; if (M.undo(sim)) { sim.show = false; simDraw(); } }
-    else if (a === 'view' || a === 'pick') { sim.ret = a === 'pick'; sim.view = sim.view === 'screen' ? 'captain' : 'screen'; sim.show = false; if (a === 'pick') V.tab = 'pool'; simDraw(); toTop(); }
+    else if (a === 'undo') { clearTimeout(flashEnd); flash = null; if (M.undo(sim)) { sim.show = sim.back = false; simDraw(); } }
+    else if (a === 'view') { if (s.draft.status === 'done') sim.back = !sim.back; else sim.look = !sim.look; sim.show = false; simDraw(); }
   });
 
   /* ---------- no key: the captains' code. The real draft has started: the way to it ---------- */
@@ -495,7 +507,7 @@
     var bd = main.querySelector('.dc-body'), now = bd ? bd.getAttribute('data-scr') : ''; barH(); if (barRo) { barRo.disconnect(); var hd = main.querySelector('.dc-top'); if (hd) barRo.observe(hd); }
     if (now !== onScr) { onScr = now; if (bd) toTop(); }   // another part of the page starts at its top; the same part keeps its place
     [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { var y = at2[n.getAttribute('data-scr')] || 0; if (n.scrollTop !== y) n.scrollTop = y; });
-    var h = main.querySelector('.dn-hero'); if (was) slide(was); if (moves() && h && h.getAttribute('data-k') !== hk) enter(h, was || {});   // a new moment comes in with a movement; a refresh of the same one does not
+    var h = main.querySelector('.dn-hero'); if (was) slide(was); if (enters() && h && h.getAttribute('data-k') !== hk) enter(h, was || {});   // a new moment comes in with a movement; a refresh of the same one does not
     if (fk) { var n = main.querySelector('[data-f="' + fk + '"]'); if (n) { n.focus({ preventScroll: true }); if (at != null && n.setSelectionRange) n.setSelectionRange(at, at); } }
     foot();
   }
@@ -504,6 +516,8 @@
    * computer asks for less motion (Windows with its effects off, as on many projector laptops): it is a show; the button ✦ stops them. */
   var EASE = 'cubic-bezier(.2, .8, .2, 1)', BACK = 'cubic-bezier(.3, 1.35, .5, 1)';
   var moves = function () { return !!s && s.view === 'screen' && !small() && !!main.animate && store('ldhml-sim-still') !== '1'; };
+  /* On a phone (the simulation only): a new moment comes in with a movement too, but nothing flies or slides, and a phone that asks for less motion has none. */
+  var enters = function () { return moves() || (!!s && s.view === 'screen' && small() && !!main.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)); };
   var play = function (el, from, ms, delay, ease) { return el && el.animate(from, { duration: ms, delay: delay || 0, easing: ease || EASE, fill: 'backwards' }); };
   /* On a phone the box of the list stays the same one, so a pick that comes in does not stop a finger that scrolls. */
   function putList(page) {
@@ -554,19 +568,20 @@
     play(q('.dn-name strong'), [{ opacity: 0, transform: 'translateX(18%) skewX(-14deg)' }, { opacity: 1, transform: 'none' }], 700, t0 + (h.classList.contains('dn-is-pick') ? 700 : 350));
     all('.dn-tiles span, .dn-mini span, .dn-clock, .dn-have li, .dn-kind, .dn-give li').forEach(function (n, i) { play(n, [{ opacity: 0, transform: 'translateY(50%)' }, { opacity: 1, transform: 'none' }], 450, t0 + (h.classList.contains('dn-is-pick') ? 1150 : 650) + 60 * i); });
   }
-  /* A trade on the page: 12 seconds, 7 when another one waits. */
+  /* A trade on the page, a few seconds. */
   function showTrade() {
     clearTimeout(flashEnd); flash = null;
     while (queue.length && !flash) flash = K.one(s.trades, queue.shift());
-    if (flash) flashEnd = setTimeout(function () { showTrade(); draw(); simNext(); }, queue.length ? 7000 : 12000);
+    if (flash) flashEnd = setTimeout(function () { showTrade(); simDraw(); }, PACE.trade);
   }
   /* Asked once: the players and the teams. Then one short question a minute: did the real draft start? */
+  var logos = document.createElement('div');   // never on the page: the logos are loaded before the big screen needs them
   var lost = false, asked = 0, get = function (more) { return fetch('/api/public/sim?k=' + encodeURIComponent(key) + more).then(function (r) { if (r.status === 404) return { gone: true }; if (!r.ok) throw new Error('http'); return r.json(); }); };
   function load() {
     get('').then(function (d) {
       lost = false; if (d.gone) { valid = false; goHome({ err: 'codeBad' }); return; } if (d.closed) { goHome({ closed: true }); return; }
-      real = d.state; if (d.who) D = d; M.use(D); asked = Date.now(); V.team = Number(store(myKey())) || 0; if (!K.one(real.teams, V.team)) V.team = 0;
-      sim = simSaved() || { start: true }; sim.view = 'captain'; simSync(); draw(); toTop(); simNext();
+      real = d.state; if (d.who) D = d; M.use(D); asked = Date.now(); logos.innerHTML = real.teams.map(function (tm) { return L.crest({ abb: tm.abb, logo: tm.logo }, real.league.slug, 'lg'); }).join(''); V.team = Number(store(myKey())) || 0; if (!K.one(real.teams, V.team)) V.team = 0;
+      sim = simSaved() || { start: true, view: 'captain' }; simSync(); draw(); toTop(); simNext();
     }).catch(function () { lost = true; draw(); setTimeout(load, 5000); });
   }
   function check() { if (!real || began || document.hidden || Date.now() - asked < 60000) return; asked = Date.now(); get('&check=1').then(function (d) { if (d.closed) { began = true; draw(); } }).catch(function () { /* the simulation needs no connection */ }); }
@@ -577,7 +592,7 @@
   document.addEventListener('pointermove', seenMouse); document.addEventListener('pointerdown', seenMouse);
 
   main.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
+    var b = e.target.closest('[data-a]'); if (!b) { if (sim && !sim.start && !info && s.view === 'screen' && e.target.closest('.dn-scene') && Date.now() - turnedAt > 600) simStep(); return; } var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
     if (a === 'lang') { lang = lang === 'fr' ? 'en' : 'fr'; store('ldhml-lang', lang); draw(); }
     else if (a === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
     else if (a === 'tab') { V.tab = v; draw(); toTop(); }
@@ -589,8 +604,8 @@
     else if (a === 'info') openInfo(Number(v));
     else if (a === 'ask') openInfo(Number(v), true);
     else if (a === 'how') openHow();
-    else if (a === 'sim-on') { sim = simSaved() || sim; sim.view = 'captain'; simDraw(); toTop(); }
-    else if (a === 'sim-go') { sim = { mode: v, team: V.team, order: M.order(real), acts: [], view: 'captain' }; V.tab = 'pool'; simDraw(); toTop(); }
+    else if (a === 'sim-on') { sim = simSaved() || sim; simDraw(); toTop(); }
+    else if (a === 'sim-go') { sim = { mode: v, team: V.team, order: M.order(real), acts: [] }; V.tab = 'pool'; simDraw(); toTop(); }
     else if (a === 'sim-mode') { sim.mode = sim.mode === 'one' ? 'all' : 'one'; if (!sim.team) sim.team = V.team; simDraw(); }   // the other captains: automatic, or by hand (owner, 2026-12-27)
     else if (a === 'grp') { V.grp = v; draw(); if (small()) toTop(); }
     else if (a === 'reset') { V.q = V.grp = V.min = V.max = ''; V.taken = false; draw(); }
