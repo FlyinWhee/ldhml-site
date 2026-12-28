@@ -146,6 +146,14 @@ body { margin: 0; }
 .dc-tabs { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid #223049; background: #0A101B; }
 .dc-tabs button { min-width: 0; padding: 8px 0 9px; border: 0; border-top: 3px solid transparent; background: none; color: var(--d-mut); font-size: 12px; font-weight: 700; cursor: pointer; } .dc-tabs i { display: block; font-size: 17px; line-height: 1.15; } .dc-tabs [aria-pressed="true"] { border-color: var(--d-pink); color: #fff; }
 .dc-pad { padding: 8px 12px !important; } .dn .dc-h { padding: 14px 12px 6px; font-size: 16px; } .dc-h small { color: var(--d-mut); font: 500 12px/1.2 var(--f-text); text-transform: none; }
+/* A phone (owner, 2026-12-28: the tabs were under the edge of the screen): the page is a frame as high as what is in sight (dvh), only the
+   list scrolls. So the tabs are there whatever the bars of the browser do. Not on a phone held sideways: too low, the page scrolls there. */
+@media (max-width: 899px) and (min-height: 480px) {
+  html.dc-app, .dc-app body { height: 100%; overflow: hidden; overscroll-behavior: none; } .dc-app body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 0; }
+  .dc-app .ds-bar { flex: none; } .dc-app main.dn-captain { flex: 1; display: flex; flex-direction: column; min-height: 0 !important; overflow: hidden; }
+  .dc-app .dc-top, .dc-app .dn-told { position: relative; top: 0 !important; flex: none; } .dc-app .dc-body { flex: 1; min-height: 0; padding-bottom: 12px; overflow: auto; overscroll-behavior: contain; }
+  .dc-app .dc-tabs { position: static; flex: none; } .dc-app .dn-off { bottom: 74px; }
+}
 /* search and filters: one line; the rest behind the wheel */
 .dc-flt { background: #0A101B; } .dc-f1 { display: flex; gap: 6px; padding: 8px 12px; } .dc-f1 button { flex: none; min-width: 40px; min-height: 42px; padding: 0 11px; border: 1px solid #2A364C; background: none; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
 .dc-f1 [aria-expanded="true"], .dc-f1 .dc-act { border-color: var(--d-sky); color: var(--d-sky); }

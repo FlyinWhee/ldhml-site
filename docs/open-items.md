@@ -12,6 +12,7 @@ Status as of 2026-10-15.
 - **The live database was filled on 2026-12-25** from the league's files (Automne 2026: six leagues with teams, rosters and salaries; the ratings list; no payments). Season "Pratique" (Retro, captains placed) is for mock drafts: when done, "Recommencer à zéro", "Vider la liste des joueurs", then delete it in Configuration.
 - **To confirm with the league:** the Maniacs line-up (the left one was used), Barbares (3v3 B), the players with no salary, and a few people with several rows or two NBHPA numbers (the owner has the list; no names here, the repo is public).
 - **New data to come from the owner:** Hiver 2027 with NBHPA nos. and birth years; leagues that change identity and new leagues.
+- **The captain belongs to the team, not to the sign-up** (owner, 2026-12-28; planned, waits for a yes): move `league_players.hold` to `rosters` (a migration that copies the open ones; `src/roster-api.js`, `carry.js`, `drafts.js`, `import.js`; the pages do not change). After the drafts of 2027-01-03.
 - **Next seasons:** protected players flagged by the captains, and the expansion team rules (`docs/draft.md` "Next seasons"): write the rules with the owner first.
 - **To confirm with the league:** number of rounds, order of round 1 (**drawn live on the night**, then a full snake for Rétro; owner, 2026-12-27), clock or not, men and women per team and the cap for each league (Retro: 4 and 4; cap below), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
 - **Later:** ratings on the draft pages, our own sign-up form.

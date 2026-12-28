@@ -182,9 +182,15 @@ select.wk-in { min-width: 170px; text-align: left; }
 .wk-t.ta-roster td { padding: 0 10px; height: 34px; }
 .wk-t.ta-roster td.wk-ed > button { min-height: 33px; }
 .wk-t tfoot td { background: var(--panel-2); font-weight: 600; }
-.wk-addp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.wk-addp { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-top: 8px; }
 .wk-addp .ctl { height: 34px; padding-block: 0; font-size: 14px; }
-.wk-addp input.ctl { flex: 0 1 260px; min-width: 0; }
+.wk-addp .wk-pk { flex: 0 1 300px; }
+/* a person to choose (pick.js): the list is part of the page, under its field, so it is never cut by a window nor under the bottom bar */
+.wk-pk { display: block; min-width: 0; scroll-margin-top: 112px; } .wk-pk .ctl { width: 100%; min-width: 0; }
+.wk-pkl { max-height: 270px; margin: 2px 0 0; padding: 0; overflow: auto; overscroll-behavior: contain; list-style: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font: 400 15px/1.25 var(--f-text); letter-spacing: 0; text-transform: none; } .wk-pkl[hidden] { display: none; }
+.wk-pkl li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); } .wk-pkl li:last-child { border-bottom: 0; } .wk-pkl b { font-weight: 600; } .wk-pkl small, .wk-pkl .wk-pkn { color: var(--muted); font-size: 13px; } .wk-pkl .wk-warn { color: #FFC24D; }
+.wk-pkl [data-pk] { cursor: pointer; } .wk-pkl [data-pk]:hover, .wk-pkl [aria-selected="true"] { background: var(--panel); box-shadow: inset 3px 0 var(--accent, #EB297B); }
+@media (max-width: 899px) { .wk-addp .wk-pk { flex: 1 1 100%; } .wk-addp .ctl, .wk-addp .wk-b { height: 44px; font-size: 16px; } .wk-addp select.ctl { flex: 1; } .wk-pkl li { align-items: center; min-height: 44px; } }   /* under 16 px a phone zooms in on the field */
 /* the rosters side by side */
 .wk-side { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr)); gap: 10px; align-items: start; }
 .wk-side section { min-width: 0; padding-bottom: 8px; border: 1px solid var(--line); border-top: 4px solid var(--tc); background: var(--surface); }

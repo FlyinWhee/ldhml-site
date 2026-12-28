@@ -63,8 +63,9 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     const { results: ros } = await DB.prepare(`SELECT r.id, r.person_id, r.league, r.pos, t.id AS team_id, t.name AS team_name, t.abb, t.nbhpa_team_id
       FROM rosters r JOIN teams t ON t.id = r.team_id WHERE r.season_id = ? AND r.removed_at IS NULL`).bind(s.id).all();
     const { results: ups } = await DB.prepare('SELECT id, person_id, league, pos, hold FROM league_players WHERE season_id = ?').bind(s.id).all();
+    const onTeam = new Set(ros.map((r) => r.league + ' ' + r.person_id));   // captain or protected = of a team: never shown for a player with no team
     return json({ players: list.map((p) => ({ ...p, rosters: ros.filter((r) => r.person_id === p.id && leagues.includes(r.league)),
-      signups: ups.filter((u) => u.person_id === p.id && leagues.includes(u.league)).map((u) => ({ id: u.id, league: u.league, pos: u.pos, hold: u.hold })) })) });
+      signups: ups.filter((u) => u.person_id === p.id && leagues.includes(u.league)).map((u) => ({ id: u.id, league: u.league, pos: u.pos, hold: onTeam.has(u.league + ' ' + p.id) ? u.hold : null })) })) });
   }
   if (m === 'POST' && path === '/people') {
     const b = await readJson(req) || {}, f = personFields(b);
@@ -253,7 +254,7 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     const r = await DB.prepare('INSERT INTO rosters (season_id, league, team_id, person_id, pos, added_at, added_by) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .bind(t.season_id, t.league, t.id, p.id, b.pos, now(), admin.id).run();
     await DB.prepare(`INSERT INTO league_players (season_id, league, person_id, pos, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)
-      ON CONFLICT (season_id, league, person_id) DO UPDATE SET pos = excluded.pos, updated_at = excluded.created_at, updated_by = excluded.created_by`)
+      ON CONFLICT (season_id, league, person_id) DO UPDATE SET pos = excluded.pos, hold = NULL, updated_at = excluded.created_at, updated_by = excluded.created_by`)
       .bind(t.season_id, t.league, p.id, b.pos, now(), admin.id).run();
     await ensureInscription(DB, { season_id: t.season_id, league: t.league, person_id: p.id }, admin.id);   // what they owe (payments.js)
     await audit('roster.add', 'team:' + t.id, { person: p.id, pos: b.pos });
@@ -308,6 +309,8 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     const r = await DB.prepare('UPDATE rosters SET removed_at = ?, removed_by = ? WHERE id = ? AND removed_at IS NULL').bind(now(), admin.id, Number(x[1])).run();
     if (!r.meta.changes) return fail(404, 'roster');
     await reopenSlot(DB, Number(x[1]));   // picked in a draft that is running: the slot opens again (drafts.js)
+    // captain or protected is about this team: it ends with it (owner, 2026-12-28: a captain taken off the team kept the mark in the player list)
+    await DB.prepare('UPDATE league_players SET hold = NULL WHERE season_id = ? AND league = ? AND person_id = ?').bind(ro.season_id, ro.league, ro.person_id).run();
     // a team league: off the team = out of the league; a draft league: back in the draft pool
     if ((leagueOf(ro.league) || {}).section !== 'draft') {
       await DB.prepare('DELETE FROM league_players WHERE season_id = ? AND league = ? AND person_id = ?').bind(ro.season_id, ro.league, ro.person_id).run();

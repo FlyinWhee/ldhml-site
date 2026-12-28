@@ -68,6 +68,13 @@ assert.equal((await A('/seasons/' + sid + '/carry', { leagues: ['retro'], player
 assert.equal((await one('SELECT hold FROM league_players WHERE season_id = ? AND person_id = ?', sid, lc)).hold, 'captain');
 { const x = (await A('/seasons/' + sid + '/carry?league=retro')).data.people.find((p) => p.id === l1); assert.deepEqual([x.here, !!x.here_team, x.salary], [true, true, 5]); }
 assert.equal(await n("SELECT COUNT(*) AS n FROM audit WHERE action = 'season.carry'"), 8, 'every change is logged');
+{ // the captain mark is about a team: off the team, it is gone everywhere, and it does not come back with the player (owner, 2026-12-28)
+  const row = () => one("SELECT id, team_id FROM rosters WHERE season_id = ? AND league = 'retro' AND person_id = ? AND removed_at IS NULL", sid, lc), hold = async () => (await one("SELECT hold FROM league_players WHERE season_id = ? AND league = 'retro' AND person_id = ?", sid, lc)).hold;
+  const seen = async () => (await A('/people?season=' + sid + '&section=draft')).data.players.find((p) => p.id === lc).signups.find((u) => u.league === 'retro').hold, was = await row(); assert.equal(await seen(), 'captain');
+  assert.equal((await A('/rosters/' + was.id + '/remove', {})).status, 200); assert.deepEqual([await hold(), await seen()], [null, null], 'off the team: no captain mark');
+  await DB.prepare("UPDATE league_players SET hold = 'captain' WHERE season_id = ? AND league = 'retro' AND person_id = ?").bind(sid, lc).run(); assert.equal(await seen(), null, 'an old mark is never shown with no team');
+  assert.equal((await A('/rosters', { team_id: was.team_id, person_id: lc, pos: 's' })).status, 201); assert.equal(await hold(), null, 'nor taken to the next team');
+  assert.equal((await A('/rosters/' + (await row()).id + '/captain', { on: true })).status, 200); assert.equal(await seen(), 'captain'); }
 
 // ---------- the order, and a practice season outside it ----------
 assert.equal((await A('/seasons', { name: 'Autre hiver', seq: 202701 })).data.error, 'season_seq_used'); assert.equal((await A('/seasons', { name: 'Autre hiver', seq: 12 })).data.error, 'season_seq');

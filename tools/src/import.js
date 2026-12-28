@@ -150,6 +150,9 @@ export async function importApi({ req, env, url, path, m, admin, audit, seasonDa
     const off = J(on.map((r) => ({ t: r.team, p: r.pid })));
     if (on.length) stmts.push(DB.prepare(`UPDATE rosters SET removed_at = ?, removed_by = ? WHERE season_id = ? AND league = ? AND removed_at IS NULL AND id NOT IN (SELECT roster_id FROM draft_picks WHERE roster_id IS NOT NULL)
       AND EXISTS (SELECT 1 FROM json_each(?) j WHERE j.value ->> 'p' = rosters.person_id AND j.value ->> 't' <> rosters.team_id)`).bind(at, admin.id, sid, lg.slug, off));
+    // the captain mark is about the team they leave; the file gives the new captains below
+    if (on.length) stmts.push(DB.prepare(`UPDATE league_players SET hold = NULL WHERE season_id = ?1 AND league = ?2 AND hold IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM rosters r WHERE r.season_id = ?1 AND r.league = ?2 AND r.person_id = league_players.person_id AND r.removed_at IS NULL)`).bind(sid, lg.slug));
     const rosterAt = stmts.length;
     if (on.length) stmts.push(DB.prepare(`INSERT OR IGNORE INTO rosters (season_id, league, team_id, person_id, pos, added_at, added_by)
       SELECT ?1, ?2, j.value ->> 't', j.value ->> 'p', COALESCE(j.value ->> 'pos', (SELECT u.pos FROM league_players u WHERE u.season_id = ?1 AND u.league = ?2 AND u.person_id = j.value ->> 'p'), 's'), ?3, ?4 FROM json_each(?5) j`).bind(sid, lg.slug, at, admin.id, J(on.map((r) => ({ t: r.team, p: r.pid, pos: r.pos })))));

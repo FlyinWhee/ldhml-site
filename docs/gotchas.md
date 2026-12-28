@@ -82,3 +82,7 @@ The admin refresh of 7 December saved no playoffs, although the playoff steps we
 
 ## Tools pages: blocks that touch each other (2026-12-25)
 `tools/site-classic.css` resets every margin, and its hub part sets `main#main { padding-block: 0 }`. So a new block in the admin had no room unless its own class gave it. The rules are now in one place, at the end of `tools/public/admin/admin.css` ("The vertical rhythm"): do not add margins block by block. A rule of one class loses to them on purpose (`main.ta-body > * + *`).
+
+## Real phones (2026-12-28)
+- **Never `<datalist>` to choose a person in the tools** (owner, 2026-12-28): on a phone the browser's list did not show, so nobody could add a player to a team; it also ignores accents badly. Use `LDPick.field` (`tools/public/admin/pick.js`). Test every form on a phone, not only its size on a computer.
+- **A bar at the bottom of a phone page:** `position: fixed; bottom: 0` was under the edge of the owner's phone in the draft pages (2026-12-28; no test browser shows it). The captains' view is a frame of `100dvh` there (class `dc-app` on `html`): only `.dc-body` scrolls, and its box is kept between two draws (`putList`).

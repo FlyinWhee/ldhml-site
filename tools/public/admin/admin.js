@@ -920,7 +920,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   /* ---------- modals: every add and edit form ----------
    * S.modal = { kind, id?, team? }. One modal at a time; Escape, the backdrop or the close button closes it. */
   var peopleList = function () { return S.data ? S.data.people.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }); }) : []; };
-  var capPeople = function () { return '<datalist id="ta-people">' + peopleList().map(function (p) { return '<option value="' + esc(p.name + ' · ' + p.id) + '">'; }).join('') + '</datalist>'; };
+  var capPeople = function (value) { return window.LDPick.field('people', peopleList().map(function (p) { return { v: p.name + ' · ' + p.id, n: p.name }; }), { value: value }); };
   var btns = '<div class="ta-modal-f"><button type="button" class="lnk ta-linkbtn" data-act="close-modal">' + 'CANCEL' + '</button><button class="ta-btn" type="submit">' + 'SAVE' + '</button></div>';
   var footer = function (saveLabel) { return btns.replace('CANCEL', t('cancel')).replace('SAVE', saveLabel || t('save')); };
   function modalBody(m) {
@@ -930,12 +930,12 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var l = leagueOf(S.league);
     if (m.kind === 'cap-new') return { title: t('newCaptain'), body: '<form id="f-cap" class="ta-form ta-col">' +
       '<label>' + t('name') + '<input class="ctl" name="name" required maxlength="80"></label><label>' + t('email') + '<input class="ctl" type="email" name="email" required></label>' +
-      '<label>' + t('player') + '<input class="ctl" name="person" list="ta-people" autocomplete="off"></label><p class="note">' + t('playerHint') + '</p>' + capPeople() + footer(t('create')) + '</form>' };
+      '<label>' + t('player') + capPeople() + '</label><p class="note">' + t('playerHint') + '</p>' + footer(t('create')) + '</form>' };
     if (m.kind === 'cap-edit' && cap) return { title: t('editCaptainTitle'), body: '<form class="ta-form ta-col" data-edit="' + cap.id + '">' +
       '<label>' + t('name') + '<input class="ctl" name="name" required maxlength="80" value="' + esc(cap.name) + '"></label>' +
       '<label>' + t('email') + '<input class="ctl" type="email" name="email" required value="' + esc(cap.email) + '"></label>' +
-      '<label>' + t('player') + '<input class="ctl" name="person" list="ta-people" autocomplete="off" value="' + esc(cap.person_id ? personName(cap.person_id) + ' · ' + cap.person_id : '') + '"></label>' +
-      '<p class="note">' + t('editEmailNote') + '</p>' + capPeople() + footer() + '</form>' };
+      '<label>' + t('player') + capPeople(cap.person_id ? personName(cap.person_id) + ' · ' + cap.person_id : '') + '</label>' +
+      '<p class="note">' + t('editEmailNote') + '</p>' + footer() + '</form>' };
     if (m.kind === 'access') {
       var teams = S.teams, mt = m.team && teams.filter(function (x) { return x.id === m.team; })[0];
       /* From a team: pick an existing captain, or create a new one (created, then given the access, in one step). */
@@ -944,7 +944,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
           return '<option value="' + c.id + '">' + esc(c.name) + ' · ' + esc(c.email) + '</option>'; }).join('') + '</select></label>' +
           '<fieldset class="ta-or"><legend>' + t('orNewCaptain') + '</legend>' +
           '<label>' + t('name') + '<input class="ctl" name="name" maxlength="80"></label><label>' + t('email') + '<input class="ctl" type="email" name="email"></label>' +
-          '<label>' + t('player') + '<input class="ctl" name="person" list="ta-people" autocomplete="off"></label>' + capPeople() + '</fieldset>';
+          '<label>' + t('player') + capPeople() + '</label></fieldset>';
       var teamField = mt ? '<input type="hidden" name="team" value="' + mt.id + '"><p>' + teamHead(mt) + '</p>'
         : '<label>' + t('team') + '<select class="ctl" name="team" required><option value="">' + t('chooseTeam') + '</option>' + S.data.leagues.filter(function (x) { return !leagueOff(x.slug); }).map(function (x) {
           var ts = teams.filter(function (y) { return y.league === x.slug; });
@@ -955,8 +955,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     }
     if (m.kind === 'list-add') {
       var inList = {}; S.players.forEach(function (p) { inList[p.id] = 1; });
-      return { title: t('addToList'), body: '<form id="f-addlist" class="ta-form ta-col"><label>' + t('personField') + '<input class="ctl" name="person" list="ta-allpeople" autocomplete="off" required></label>' + salaryFields() +
-        '<datalist id="ta-allpeople">' + S.allPeople.filter(function (p) { return !inList[p.id]; }).map(function (p) { return '<option value="' + esc(p.name + ' · #' + p.id) + '">'; }).join('') + '</datalist>' + footer(t('add')) + '</form>' };
+      return { title: t('addToList'), body: '<form id="f-addlist" class="ta-form ta-col"><label>' + t('personField') + window.LDPick.field('allpeople', S.allPeople.filter(function (p) { return !inList[p.id]; }).map(function (p) { return { v: p.name + ' · #' + p.id, n: p.name }; }), { required: true }) + '</label>' + salaryFields() + footer(t('add')) + '</form>' };
     }
     if (m.kind === 'person-new') return { title: t('newPersonTitle'), body: '<form id="f-newperson" class="ta-form ta-col">' + personFields() + salaryFields() + footer(t('create')) + '</form>' };
     var p = m.id && S.players.filter(function (x) { return x.id === m.id; })[0];

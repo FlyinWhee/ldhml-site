@@ -30,6 +30,7 @@ migrations/        D1 schema (SQL). Add a new numbered file; never edit an appli
 public/            tool pages (admin/, captain/, shared/builder.js + .css: the replacement builder used by both),
                    copied into dist-tools/ by ../build.mjs with the site CSS, look.js and data/season.json (with the schedule)
 public/admin/pages.js + pages.css   the frame of the admin (the two bars, the search, cells edited in place) and Accueil, Ligues, Saisons, Gestion (`window.LDPages`);
+public/admin/pick.js    the field to choose a person (type, tap; `window.LDPick`, classes `wk-pk`): never a `<datalist>`, it does not work on every phone
 public/admin/images.js  the field to choose a picture; makes the sizes in the browser (`window.LDImages`, classes `pi-`)
 public/draft/sim.js     the simulation a captain plays alone before the draft: automatic picks, their reasons, undo (no server; docs/draft.md)
 public/admin/teams.js   the teams of a league (table, or all rosters side by side), one team, the players of a league and of a section, the player panel (`window.LDTeams`);

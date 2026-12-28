@@ -11,14 +11,14 @@ window.LDTeams = function (x) {
   x.strings({
     fr: {
       tmTable: 'Tableau', tmSide: 'Alignements', tmView: 'Affichage', tmCap: 'Plafond {c}', tmMix: '{m} hommes et {f} femmes par équipe', tmCode: 'Code', tmCaptain: 'Capitaine', tmNoCap: 'à choisir', tmPay: 'Masse salariale', tmLeft: 'Reste', tmNid: 'No NBHPA',
-      tmPlus: '+ Équipe', tmPl: '+ Joueur', tmFiles: 'Importer / exporter', tmOpen: 'Voir l’alignement de {n}', tmMen: 'Hommes', tmWomen: 'Femmes', tmGoalies: 'Gardiens', tmH: 'H', tmF: 'F', tmG: 'G', tmPlayer: 'Joueur', tmPos: 'Position', tmSal: 'Salaire',
+      tmPlus: '+ Équipe', tmPl: '+ Joueur', tmNotUp: 'pas inscrit à cette ligue', tmFiles: 'Importer / exporter', tmOpen: 'Voir l’alignement de {n}', tmMen: 'Hommes', tmWomen: 'Femmes', tmGoalies: 'Gardiens', tmH: 'H', tmF: 'F', tmG: 'G', tmPlayer: 'Joueur', tmPos: 'Position', tmSal: 'Salaire',
       tmTeam: 'Équipe', tmLogo: 'Changer le logo', tmOff: 'Sans équipe', tmNext: 'Alignement · {d}', tmMissing: 'manquant', tmData: 'À compléter', tmAllData: 'Toutes les données', tmAccess: 'Accès au site des capitaines', tmFile: 'Ouvrir la fiche complète', tmDelP: 'Supprimer la personne', tmRest: 'Retirer',
       tmAddT: 'Ajouter un joueur · {l}', tmAddP: 'Personne déjà connue', tmAddHint: 'Tapez quelques lettres du nom, puis choisissez dans la liste.', tmAddNew: 'Ou une nouvelle personne', tmAddTeam: 'Équipe', tmNeedWho: 'Choisissez une personne, ou écrivez le nom d’une nouvelle personne.', tmNeedTeam: 'Choisissez une équipe.',
       tmGoalie1: 'gardien', tmMenN: '{n} hommes', tmWomenN: '{n} femmes', tmGoaliesN: '{n} gardiens', tmPool: '{n} sans équipe', tmSalNote: 'Le salaire vaut pour toute la section.', tmMissSal: '{n} sans salaire', tmOutLg: 'Retirer de la ligue', tmTot: 'Total', tmTeams: 'Équipes cette saison'
     },
     en: {
       tmTable: 'Table', tmSide: 'Rosters', tmView: 'View', tmCap: 'Cap {c}', tmMix: '{m} men and {f} women per team', tmCode: 'Code', tmCaptain: 'Captain', tmNoCap: 'to choose', tmPay: 'Payroll', tmLeft: 'Left', tmNid: 'NBHPA no.',
-      tmPlus: '+ Team', tmPl: '+ Player', tmFiles: 'Import / export', tmOpen: 'See the roster of {n}', tmMen: 'Men', tmWomen: 'Women', tmGoalies: 'Goalies', tmH: 'M', tmF: 'W', tmG: 'G', tmPlayer: 'Player', tmPos: 'Position', tmSal: 'Salary',
+      tmPlus: '+ Team', tmPl: '+ Player', tmNotUp: 'not signed up in this league', tmFiles: 'Import / export', tmOpen: 'See the roster of {n}', tmMen: 'Men', tmWomen: 'Women', tmGoalies: 'Goalies', tmH: 'M', tmF: 'W', tmG: 'G', tmPlayer: 'Player', tmPos: 'Position', tmSal: 'Salary',
       tmTeam: 'Team', tmLogo: 'Change the logo', tmOff: 'No team', tmNext: 'Lineup · {d}', tmMissing: 'missing', tmData: 'To complete', tmAllData: 'All the data', tmAccess: 'Access to the captain site', tmFile: 'Open the full page', tmDelP: 'Delete the person', tmRest: 'Remove',
       tmAddT: 'Add a player · {l}', tmAddP: 'Person already known', tmAddHint: 'Type a few letters of the name, then choose in the list.', tmAddNew: 'Or a new person', tmAddTeam: 'Team', tmNeedWho: 'Choose a person, or write the name of a new person.', tmNeedTeam: 'Choose a team.',
       tmGoalie1: 'goalie', tmMenN: '{n} men', tmWomenN: '{n} women', tmGoaliesN: '{n} goalies', tmPool: '{n} with no team', tmSalNote: 'The salary is the same in the whole section.', tmMissSal: '{n} with no salary', tmOutLg: 'Remove from the league', tmTot: 'Total', tmTeams: 'Teams this season'
@@ -103,8 +103,13 @@ window.LDTeams = function (x) {
   }
   function addForm(tm) {
     var on = {}; teamsOf(tm.league).forEach(function (y) { y.roster.forEach(function (r) { on[r.person_id] = 1; }); });
-    return S.ro ? '' : '<datalist id="ta-free">' + S.players.filter(function (p) { return !on[p.id]; }).map(function (p) { return '<option value="' + esc(p.name + ' · #' + p.id) + '">'; }).join('') + '</datalist>' +
-      '<form class="wk-addp" data-addroster="' + tm.id + '"><input class="ctl" name="person" list="ta-free" autocomplete="off" required aria-label="' + esc(t('personField')) + '" placeholder="' + esc(t('tmPl')) + '…">' +
+    if (S.ro) return '';
+    // the players of this league come first, with their position; then the rest of the list of the section
+    var free = S.players.filter(function (p) { return !on[p.id]; }).map(function (p) {
+      var up = (p.signups || []).filter(function (u) { return u.league === tm.league; })[0], pos = up ? up.pos : p.salary_g != null && p.salary_s == null ? 'g' : '', sal = pos === 'g' ? p.salary_g : p.salary_s;
+      return { v: p.name + ' · #' + p.id, n: p.name, pos: pos, up: up ? 0 : 1, i: [pos === 'g' ? t('posG') : sexTxt(p.sex), sal == null ? '' : x.money(sal), up ? '' : t('tmNotUp')].filter(Boolean).join(' · ') };
+    }).sort(function (a, b) { return a.up - b.up || a.n.localeCompare(b.n, 'fr'); });
+    return '<form class="wk-addp" data-addroster="' + tm.id + '">' + window.LDPick.field('free-' + tm.league, free, { id: tm.id, required: true, label: t('personField'), hint: t('tmPl') + '…' }) +
       '<select class="ctl" name="pos" aria-label="' + esc(t('pos')) + '"><option value="s">' + t('posS') + '</option><option value="g">' + t('posG') + '</option></select><button class="wk-b" type="submit">' + t('add') + '</button></form>';
   }
   var subBtn = function (tm) { return x.on('subs') && !S.ro ? '<button type="button" class="wk-b" data-sub-team="' + tm.id + '">' + esc(t('subForTeam')) + '…</button>' : ''; };
@@ -261,8 +266,7 @@ window.LDTeams = function (x) {
   }
   function addWindow(slug) {
     var l = x.leagueOf(slug), dr = x.isDraft(l), here = {}; S.players.forEach(function (p) { if (inLeague(p.rosters, slug) || inLeague(p.signups, slug)) here[p.id] = 1; });
-    return { title: t('tmAddT', { l: l.short }), body: '<form class="ta-form ta-col" data-lg-newp="' + esc(slug) + '"><label>' + esc(t('tmAddP')) + '<input class="ctl" name="person" list="ta-lgfree" autocomplete="off"></label><p class="note">' + esc(t('tmAddHint')) + '</p>' +
-      '<datalist id="ta-lgfree">' + (S.allPeople || []).filter(function (p) { return !here[p.id]; }).map(function (p) { return '<option value="' + esc(p.name + ' · #' + p.id) + '">'; }).join('') + '</datalist>' +
+    return { title: t('tmAddT', { l: l.short }), body: '<form class="ta-form ta-col" data-lg-newp="' + esc(slug) + '"><label>' + esc(t('tmAddP')) + window.LDPick.field('lgfree', (S.allPeople || []).filter(function (p) { return !here[p.id]; }).map(function (p) { return { v: p.name + ' · #' + p.id, n: p.name, i: p.sex ? sexTxt(p.sex) : '' }; })) + '</label><p class="note">' + esc(t('tmAddHint')) + '</p>' +
       '<details class="ta-fold"><summary>' + esc(t('tmAddNew')) + '</summary><div class="ta-form ta-col">' + (x.personFields() + x.salaryFields()).replace(/ required/g, '') + '</div></details>' +
       '<span class="ta-pair"><label>' + esc(t('tmPos')) + '<select class="ctl" name="pos"><option value="s">' + t('posS') + '</option><option value="g">' + t('posG') + '</option></select></label><label>' + esc(t('tmAddTeam')) + '<select class="ctl" name="team"><option value="">' + esc(dr ? t('tmOff') : t('chooseTeam')) + '</option>' + teamsOf(slug).map(function (y) { return '<option value="' + y.id + '">' + esc(y.name) + '</option>'; }).join('') + '</select></label></span>' + x.footer(t('add')) + '</form>' };
   }

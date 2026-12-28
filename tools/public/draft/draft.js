@@ -172,6 +172,7 @@
   var opens = function (p) { return p.more ? ' data-a="info" data-v="' + p.id + '"' : ''; };
   var infoBtn = function (p) { return p.more ? '<button type="button" class="dc-i" data-a="info" data-v="' + p.id + '" aria-label="' + esc(t('infoOf', { n: p.name })) + '" title="' + esc(t('infoOf', { n: p.name })) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z"/></svg></button>' : ''; };
   /* ---- a captain sends the pick (owner, 2026-12-27): only on their turn, and only when the admin allows it ---- */
+  var toTop = function () { var b = main.querySelector('.dc-body'); if (b) b.scrollTop = 0; window.scrollTo(0, 0); };
   var mineTm = function () { return K.one(s.teams, V.team); };
   var canSend = function () { var tm = mineTm(); return !!(s && s.view === 'captain' && s.draft.picks_on && tm && myTurn(tm)); };
   var sentId = function () { return s.draft.sub ? s.draft.sub.person_id : 0; };
@@ -274,7 +275,7 @@
     if (!mineTm() && !V.look) return '<header class="dc-top">' + top + '</header>' + chooser();
     if (!small()) return '<header class="dc-top">' + top + sendBar() + simIn() + '</header>' + told + '<div class="dc-cols"><section class="dc-box dc-my" data-scr="mine">' + myTeam() + '</section><section class="dc-box dc-mid" data-scr="' + (V.tab === 'picks' ? 'picks' : 'pool') + '"><div class="dc-two">' + ['pool', 'picks'].map(function (k) { return '<button type="button" data-a="tab" data-v="' + k + '" aria-pressed="' + ((V.tab === 'picks') === (k === 'picks')) + '">' + (k === 'picks' ? histTab() : esc(t(k))) + '</button>'; }).join('') + '</div>' + (V.tab === 'picks' ? histView() : poolView()) + '</section><section class="dc-box" data-scr="teams">' + teamsView() + upNext() + '</section></div>';
     var TABS = [['pool', '☰', 'pool'], ['mine', '★', 'myTeam'], ['teams', '▦', 'teams'], ['picks', '↺', 'picks']];
-    return '<header class="dc-top">' + top + myLine() + sendBar() + simIn() + '</header>' + told + '<div class="dc-body">' + (V.tab === 'mine' ? myTeam() + tools() : V.tab === 'teams' ? teamsView() + upNext() : V.tab === 'picks' ? histView() : poolView()) + '</div>' +
+    return '<header class="dc-top">' + top + myLine() + sendBar() + simIn() + '</header>' + told + '<div class="dc-body" data-scr="' + V.tab + '">' + (V.tab === 'mine' ? myTeam() + tools() : V.tab === 'teams' ? teamsView() + upNext() : V.tab === 'picks' ? histView() : poolView()) + '</div>' +
       '<nav class="dc-tabs">' + TABS.map(function (x) { return '<button type="button" data-a="tab" data-v="' + x[0] + '" aria-pressed="' + (V.tab === x[0]) + '"><i aria-hidden="true">' + x[1] + '</i>' + (x[0] === 'picks' ? histTab() : esc(t(x[2]))) + '</button>'; }).join('') + '</nav>';
   }
 
@@ -388,8 +389,8 @@
   var simCan = function () { return !sim && s.view === 'captain' && s.draft.status === 'setup' && s.teams.length > 1 && K.pool(s).length > 0; };
   /* Under the header of the real page, until the draft starts. */
   function simIn() { return simCan() ? '<div class="dc-sent dc-todo ds-in"><p>' + esc(t('s_in')) + '</p><button type="button" data-a="sim">' + esc(t(simSaved() ? 's_goOn' : 's_t')) + '</button></div>' : ''; }
-  function simOpen() { if (!simCan()) return; clearTimeout(flashEnd); flash = null; queue = []; real = s; sim = simSaved() || { start: true }; sim.view = 'captain'; simFlag(true); V.tab = 'pool'; simSync(); draw(); window.scrollTo(0, 0); simNext(); if (!STATS || STATS === 'bad') getStats(function () { if (sim) draw(); }); }
-  function simExit() { if (!sim) return; closeInfo(); clearTimeout(simT); clearTimeout(flashEnd); flash = null; queue = []; simFlag(false); s = real; sim = real = null; if (V.sort === 'place' || /^n_/.test(V.sort)) V.sort = 'salary'; V.team = Number(store('ldhml-draft-team-' + s.draft.id)) || 0; V.tab = 'pool'; V.asT = -1; draw(); window.scrollTo(0, 0); due = Date.now(); load(); }
+  function simOpen() { if (!simCan()) return; clearTimeout(flashEnd); flash = null; queue = []; real = s; sim = simSaved() || { start: true }; sim.view = 'captain'; simFlag(true); V.tab = 'pool'; simSync(); draw(); toTop(); simNext(); if (!STATS || STATS === 'bad') getStats(function () { if (sim) draw(); }); }
+  function simExit() { if (!sim) return; closeInfo(); clearTimeout(simT); clearTimeout(flashEnd); flash = null; queue = []; simFlag(false); s = real; sim = real = null; if (V.sort === 'place' || /^n_/.test(V.sort)) V.sort = 'salary'; V.team = Number(store('ldhml-draft-team-' + s.draft.id)) || 0; V.tab = 'pool'; V.asT = -1; draw(); toTop(); due = Date.now(); load(); }
   function simSync() {
     if (sim.start) { s = real; return; }
     s = M.build(real, sim, sim.show); s.view = sim.view; got = Date.now();
@@ -462,12 +463,12 @@
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('[data-s]'), a = b && b.getAttribute('data-s'); if (!b || !sim || info) return;
     if (a === 'exit') simExit();
-    else if (a === 'new') { clearTimeout(simT); clearTimeout(flashEnd); flash = null; sim = { start: true, view: 'captain' }; V.team = Number(store('ldhml-draft-team-' + real.draft.id)) || 0; simSync(); draw(); window.scrollTo(0, 0); }
+    else if (a === 'new') { clearTimeout(simT); clearTimeout(flashEnd); flash = null; sim = { start: true, view: 'captain' }; V.team = Number(store('ldhml-draft-team-' + real.draft.id)) || 0; simSync(); draw(); toTop(); }
     else if (a === 'trade') simTrade();
     else if (a === 'auto') simAuto(0);
     else if (a === 'skip') { clearTimeout(flashEnd); flash = null; simSkip(); }
     else if (a === 'undo') { clearTimeout(flashEnd); flash = null; if (M.undo(sim)) { sim.show = false; simDraw(); } }
-    else if (a === 'view' || a === 'pick') { sim.ret = a === 'pick'; sim.view = sim.view === 'screen' ? 'captain' : 'screen'; sim.show = false; if (a === 'pick') V.tab = 'pool'; simDraw(); window.scrollTo(0, 0); }
+    else if (a === 'view' || a === 'pick') { sim.ret = a === 'pick'; sim.view = sim.view === 'screen' ? 'captain' : 'screen'; sim.show = false; if (a === 'pick') V.tab = 'pool'; simDraw(); toTop(); }
   });
 
   /* ---------- drawing and data ---------- */
@@ -498,6 +499,7 @@
   function draw() {
     main.setAttribute('data-ready', '1');   // shared/guard.js: the page started
     document.documentElement.lang = lang; simBar();
+    if (home || !s) html.classList.remove('dc-app');
     if (home) { homePage(); return; }
     if (!s) { main.className = 'dn'; main.innerHTML = '<p class="dn-msg">' + esc(t('loading')) + '</p>'; return; }
     document.title = t('draft') + ' | ' + s.league.name;
@@ -506,10 +508,11 @@
     if (s.art && s.art.bg) main.style.setProperty('--art', 'url(' + L.logoSrc(s.art.bg) + ')'); else main.style.removeProperty('--art');
     var at2 = {}; [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { at2[n.getAttribute('data-scr')] = n.scrollTop; });   // each column keeps its place
     var page = (s.view === 'captain' ? captain() : screen()) + (off && !sim ? '<p class="dn-off" role="alert">' + esc(t('offline')) + '</p>' : ''), was = moves() && main.querySelector('.dn-scene') ? places() : null;
-    if (s.view === 'captain') main.innerHTML = page; else put(page);
-    [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { n.scrollTop = at2[n.getAttribute('data-scr')] || 0; });
+    if (s.view === 'captain') putList(page); else put(page);
+    html.classList.toggle('dc-app', !!main.querySelector('.dc-tabs'));
+    [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { var y = at2[n.getAttribute('data-scr')] || 0; if (n.scrollTop !== y) n.scrollTop = y; });
     var h = main.querySelector('.dn-hero'); if (was) slide(was); if (moves() && h && h.getAttribute('data-k') !== hk) enter(h, was || {});   // a new moment comes in with a movement; a refresh of the same one does not
-    if (fk) { var n = main.querySelector('[data-f="' + fk + '"]'); if (n) { n.focus(); if (at != null && n.setSelectionRange) n.setSelectionRange(at, at); } }
+    if (fk) { var n = main.querySelector('[data-f="' + fk + '"]'); if (n) { n.focus({ preventScroll: true }); if (at != null && n.setSelectionRange) n.setSelectionRange(at, at); } }
     foot(); tick();
   }
   /* ---------- the movements of the big screen (owner, 2026-12-27) ----------
@@ -518,6 +521,15 @@
   var EASE = 'cubic-bezier(.2, .8, .2, 1)', BACK = 'cubic-bezier(.3, 1.35, .5, 1)';
   var moves = function () { return !!s && s.view === 'screen' && !small() && !!main.animate && store('ldhml-draft-still') !== '1'; };
   var play = function (el, from, ms, delay, ease) { return el && el.animate(from, { duration: ms, delay: delay || 0, easing: ease || EASE, fill: 'backwards' }); };
+  /* On a phone the list scrolls inside the page: its box stays the same one, so a pick that comes in does not stop a finger that scrolls. */
+  function putList(page) {
+    var a = main.querySelector('.dc-body'), box = document.createElement('div'), b; box.innerHTML = page; b = box.querySelector('.dc-body');
+    if (!a || !b || a.getAttribute('data-scr') !== b.getAttribute('data-scr')) { main.innerHTML = page; return; }
+    [].slice.call(main.children).forEach(function (n) { if (n !== a) main.removeChild(n); });
+    while (box.firstChild !== b) main.insertBefore(box.firstChild, a);
+    while (b.nextSibling) main.appendChild(b.nextSibling);
+    a.innerHTML = b.innerHTML;
+  }
   /* Only the parts that changed are replaced, so the others keep their pictures and their movement. */
   function put(html) {
     var box = document.createElement('div'); box.innerHTML = html;
@@ -621,8 +633,8 @@
     var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
     if (a === 'lang') { lang = lang === 'fr' ? 'en' : 'fr'; store('ldhml-lang', lang); draw(); }
     else if (a === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); lock(); }
-    else if (a === 'tab') { V.tab = v; draw(); window.scrollTo(0, 0); }
-    else if (a === 'hist') { V.hist = V.hist === Number(v) ? 0 : Number(v); draw(); if (small()) window.scrollTo(0, 0); else main.querySelector('.dc-mid').scrollTop = 0; }
+    else if (a === 'tab') { V.tab = v; draw(); toTop(); }
+    else if (a === 'hist') { V.hist = V.hist === Number(v) ? 0 : Number(v); draw(); if (small()) toTop(); else main.querySelector('.dc-mid').scrollTop = 0; }
     else if (a === 'still') { store('ldhml-draft-still', moves() ? '1' : '0'); draw(); }
     else if (a === 'clear') { var qi = main.querySelector('[data-f="q"]'); V.q = qi.value = ''; main.querySelector('[data-pool]').innerHTML = poolRows(); qi.focus(); }
     else if (a === 'more') { V.more = !V.more; draw(); }
@@ -632,14 +644,14 @@
     else if (a === 'unsend') { b.disabled = true; send(null, function () {}); }
     else if (a === 'team') setTeam(Number(v));
     else if (a === 'sim') simOpen();
-    else if (a === 'sim-on') { sim = simSaved() || sim; sim.view = 'captain'; simDraw(); window.scrollTo(0, 0); }
-    else if (a === 'sim-go') { sim = { mode: v, team: V.team, order: M.order(real), acts: [], view: 'captain' }; V.tab = 'pool'; simDraw(); window.scrollTo(0, 0); }
+    else if (a === 'sim-on') { sim = simSaved() || sim; sim.view = 'captain'; simDraw(); toTop(); }
+    else if (a === 'sim-go') { sim = { mode: v, team: V.team, order: M.order(real), acts: [], view: 'captain' }; V.tab = 'pool'; simDraw(); toTop(); }
     else if (a === 'sim-mode') { sim.mode = sim.mode === 'one' ? 'all' : 'one'; if (!sim.team) sim.team = V.team; simDraw(); }   // the other captains: automatic, or by hand (owner, 2026-12-27)
     else if (a === 'look') { V.look = true; draw(); }
     else if (a === 'grp') { V.grp = v; draw(); }
     else if (a === 'reset') { V.q = V.grp = V.min = V.max = ''; V.taken = false; draw(); }
   });
-  var setTeam = function (id) { if (sim && !sim.start) { if (id) { sim.team = id; simDraw(); } return; } V.team = id; s.draft.sub = null; store('ldhml-draft-team-' + s.draft.id, String(id)); draw(); window.scrollTo(0, 0); load(); };   // a new question: the pick sent for a team shows to that team only
+  var setTeam = function (id) { if (sim && !sim.start) { if (id) { sim.team = id; simDraw(); } return; } V.team = id; s.draft.sub = null; store('ldhml-draft-team-' + s.draft.id, String(id)); draw(); toTop(); load(); };   // a new question: the pick sent for a team shows to that team only
   main.addEventListener('submit', function (e) { e.preventDefault(); var v = main.querySelector('[data-c]').value.replace(/\D/g, ''); if (v.length === 4) enterCode(v); });
   var field = function (e) {
     var x = e.target, k = x.getAttribute('data-f'); if (e.type === 'input' && x.hasAttribute('data-c') && /^\d{4}$/.test(x.value)) { enterCode(x.value); return; } if (!k) return;

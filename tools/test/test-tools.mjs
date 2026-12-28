@@ -845,7 +845,7 @@ const scripts = { '/assets/look.js': await readFile(path.join(root, 'dist-tools/
   '/shared/guard.js': await readFile(path.join(root, 'dist-tools/shared/guard.js'), 'utf8'), '/shared/scroll.js': await readFile(path.join(root, 'dist-tools/shared/scroll.js'), 'utf8'),
   '/assets/parsers.js': await readFile(path.join(root, 'dist-tools/assets/parsers.js'), 'utf8'), '/assets/refresh.js': await readFile(path.join(root, 'dist-tools/assets/refresh.js'), 'utf8'),
   '/admin/refresh-run.js': await readFile(path.join(root, 'dist-tools/admin/refresh-run.js'), 'utf8') };
-for (const f of ['/shared/playerfile.js', '/shared/draft-core.js', '/admin/images.js', '/admin/import.js', '/admin/draft.js', '/admin/pages.js', '/admin/teams.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
+for (const f of ['/shared/playerfile.js', '/shared/draft-core.js', '/admin/images.js', '/admin/import.js', '/admin/draft.js', '/admin/pick.js', '/admin/pages.js', '/admin/teams.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
 const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
 const jar = {};
 // Outside the Worker: raw.githubusercontent.com serves this checkout; admin.nbhpa.com is a fake league server (set per test).
@@ -1417,6 +1417,22 @@ assert.ok([...d.querySelectorAll('.ta-roster a.lnk')].every((x) => x.getAttribut
   w.location.hash = hL(tl0, 'teams') + '/' + tid; await wait(300);
   assert.ok(d.querySelector('.wk-tpage[data-team="' + tid + '"] .ta-roster [data-cell]') && d.querySelector('.wk-tpage [data-addroster="' + tid + '"]') && d.querySelector('.wk-tabs a[href="' + hL(tl0, 'teams') + '"][aria-current="page"]') && d.querySelectorAll('#wk-dteam .wk-pop a').length > 1, 'a team page: its card, schedule and replacements; Teams stays lit');
   assert.ok(!d.querySelector('#main a[href*="#team-"]:not(.ta-ext)'), 'no plain link to the stats site; only the "Statistiques publiques" link');
+  { // add a player: our own list under the field, the same on a phone (owner, 2026-12-28: nothing came up on a phone)
+    const F = () => d.querySelector('[data-addroster="' + tid + '"]'), I = () => F().querySelector('[data-pkf]'), L = () => [...F().querySelectorAll('.wk-pkl [data-pk]')], type = (v) => { I().value = v; I().dispatchEvent(new w.Event('input', { bubbles: true })); }, key = (k) => I().dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    const go = async () => { F().dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(300); }, on = (pid) => DB.prepare('SELECT id, pos FROM rosters WHERE team_id = ? AND person_id = ? AND removed_at IS NULL').bind(tid, pid).first();
+    assert.ok(!d.querySelector('#main datalist'), 'never the list of the browser');
+    const p0 = await DB.prepare("SELECT r.id, r.pos, p.id AS pid, p.name FROM rosters r JOIN people p ON p.id = r.person_id WHERE r.team_id = ? AND r.removed_at IS NULL AND r.pos = 's' ORDER BY r.id DESC LIMIT 1").bind(tid).first();
+    await DB.prepare('UPDATE people SET name = ? WHERE id = ?').bind('Zoé Thébèrge-Essai', p0.pid).run();
+    d.querySelector('[data-roster-remove="' + p0.id + '"]').click(); await wait(400); assert.equal(await on(p0.pid), null);
+    I().dispatchEvent(new w.FocusEvent('focusin', { bubbles: true })); assert.ok(L().length && I().getAttribute('aria-expanded') === 'true', 'the names show before anything is typed');
+    type('theberge zo'); assert.deepEqual(L().map((n) => n.querySelector('b').textContent), ['Zoé Thébèrge-Essai'], 'no accents, any order');
+    key('Escape'); assert.ok(!L().length && I().value === 'theberge zo');
+    type('zzz'); assert.match(F().querySelector('.wk-pkl').textContent, /Aucun joueur/); await go(); assert.equal(I().value, 'zzz', 'nothing sent, the text stays');
+    type(''); type('e'); const many = L().length; assert.ok(many > 1); await go(); assert.match(F().querySelector('.wk-pkl').textContent, /Touchez le nom/);
+    type('zoe theberge'); L()[0].click(); assert.ok(/#\d+$/.test(I().value) && !L().length, 'tapped: in the field, the list closes'); await go(); assert.equal((await on(p0.pid)).pos, 's', 'on the team');
+    d.querySelector('[data-roster-remove="' + (await on(p0.pid)).id + '"]').click(); await wait(400); type('zoe theberge'); await go(); assert.ok(await on(p0.pid), 'one name fits: "Ajouter" is enough');
+    await DB.prepare('UPDATE people SET name = ? WHERE id = ?').bind(p0.name, p0.pid).run();
+  }
   w.location.hash = hL(tl0, 'teams'); await wait(200);
 }
 assert.ok(!d.querySelector('#main [data-del-team]'), 'a team is deleted from the settings only');
