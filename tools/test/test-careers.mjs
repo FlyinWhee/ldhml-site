@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import '../../scraper/lib.mjs';
 import worker from '../src/worker.js';
-import { careerSql, careerOf } from '../src/careers.js';
+import { careerSql, careerOf, valueOf, valueSeasons, weightOf, VALUE } from '../src/careers.js';
 import { makeD1, makeAssets } from './d1-shim.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), ORIGIN = 'http://localhost:8787', quiet = console.log;
@@ -60,7 +60,19 @@ assert.throws(() => careerSql({ ...old, players: [["1'", 1, 0, 0, 0, 0]] }, 9));
 const me = await careerOf(DB, '71'); assert.deepEqual(me.map((x) => [x.season, x.league, x.gp, x.po, x.p, x.exp]), [['Automne 2026', 'retro', 12, 2, 22, 11], ['Hiver 2023', null, 2, 0, 1, 1], ['Hiver 2023', null, 5, 0, 2, 5]], 'the season and its playoffs together, each with its own average');
 assert.deepEqual((await careerOf(DB, '73')).map((x) => [x.pos, x.gp, x.w, x.ga, x.exp]), [['g', 10, 6, 30, 40]]); assert.deepEqual(await careerOf(DB, ''), []);
 const id = (await A('/people', { name: 'Zoé Inventée', sex: 'f', nid: '71' })).data.id, none = (await A('/people', { name: 'Léo Inventé', sex: 'm' })).data.id;
-assert.equal((await A('/people/' + id)).data.career.length, 3, 'a new player has their career at once'); assert.deepEqual((await A('/people/' + none)).data.career, []);
+assert.equal((await A('/people/' + id)).data.career.length, 3, 'a new player has their career at once');
+
+// ---------- the value: 100 = an average player (owner, 2026-12-28) ----------
+{
+  const ys = [{ seq: 5 }, { seq: 4 }, { seq: 3 }, { seq: 2 }], row = (o) => ({ seq: 5, league: 'retro', name: 'RETRO', pos: 's', gp: 20, p: 40, ga: 0, exp: 40, ...o }), v = (...l) => valueOf(l.map(row), 's', 'retro', 4, ys);
+  assert.deepEqual([v({}), v({ p: 80 }), v({ p: 0 }), v({ gp: 2, p: 9, exp: 4 }), v()], [100, 180, 20, null, null], '5 average games more for everybody; 3 games at least'); assert.equal(v({ gp: 3, p: 12, exp: 6 }), 138, 'few games: closer to 100');
+  assert.deepEqual([{}, { league: null, name: '4vs4 A' }, { league: '3v3-b', name: '3vs3 B' }, { league: null, name: '3vs3 D' }, { seq: 4 }, { seq: 2, league: '4v4-b' }, { seq: 1 }].map((o) => weightOf(row(o), 'retro', 4, ys)), [1, .75, .5, .5, .5, .75 * .25, 0], 'this league, as many a side, the others; the newest seasons');
+  assert.equal(weightOf(row({ league: 'new', name: 'Neuve 3x3' }), 'draft', 3, ys), .75, 'a new league: its name says how many a side'); assert.equal(weightOf(row({}), 'new', null, ys), .5);
+  const old = v({ p: 40 }, { seq: 4, p: 80 }), other = v({ p: 40 }, { league: '3v3-b', p: 80 }), both = v({ p: 40 }, { p: 80 }); assert.ok(both > old && both > other && old > 100);
+  assert.ok(valueOf([row({ pos: 'g', ga: 60, exp: 100 })], 'g', 'retro', 4, ys) > 100 && valueOf([row({ pos: 'g', ga: 140, exp: 100 })], 'g', 'retro', 4, ys) < 100, 'a goalie: fewer goals, a higher value'); assert.ok(valueOf([row({ pos: 'g', ga: 0, exp: 100 })], 'g', 'retro', 4, ys) < 1000, 'no goal at all: still a number');
+  assert.deepEqual((await valueSeasons(DB, null)).map((y) => y.name), ['Automne 2026', 'Hiver 2023']); assert.deepEqual((await valueSeasons(DB, 202603)).map((y) => y.name), ['Hiver 2023'], 'never the season that is prepared, or a later one'); assert.equal(VALUE.past.length, 4);
+  const x = (await A('/people/' + id)).data.values; assert.deepEqual(x.seasons, ['Automne 2026', 'Hiver 2023']); assert.ok(x.list.some((y) => y.league === 'retro' && y.pos === 's' && y.v > 120) && x.list.every((y) => y.pos === 's'));
+} assert.deepEqual((await A('/people/' + none)).data.career, []);
 
 // ---------- the admin pages ----------
 const wait = async (f, what) => { for (let i = 0; i < 300; i++) { if (f()) return; await new Promise((x) => setTimeout(x, 20)); } throw new Error('timeout: ' + what); };
@@ -76,8 +88,9 @@ const w = new JSDOM(html, { runScripts: 'dangerously', url: ORIGIN + '/admin/#/d
 } }).window, d = w.document, $ = (q) => d.querySelector(q);
 w.LDParsers.parsePlayers = w.LDParsers.parseGoalies = (h) => JSON.parse(h);
 await wait(() => $('.cr-t'), 'the career'); { const c = () => [...d.querySelectorAll('.cr-t tbody tr')].filter((y) => !y.hidden).map((y) => y.textContent); assert.equal(c().length, 2, 'one line per season'); assert.match(c()[0], /Automne 2026.*dont 2 PJ en séries12.*221,830,92\+100 %/); assert.match(c()[1], /▸?Hiver 2023 2 ligues7.*0,430,86−50 %/); assert.match($('.cr-t tfoot').textContent, /Total 2 saisons19/);
+  assert.match($('.cr-v').textContent, /^Valeur 100 = un joueur moyen/); assert.ok(d.querySelectorAll('.cr-v li b').length >= 2, 'one value per league of the section'); assert.match($('.cr-v details').textContent, /Comment la valeur est calculée.*Autre ligue avec autant de joueurs75 %.*Automne 2026100 %Hiver 202350 %/);
   $('[data-cr-x]').click(); assert.equal(c().length, 4, 'the leagues of the season open under it'); assert.match(c()[2] + c()[3], /4vs4 A d'essai5.*0,401,00−60 %/); $('[data-cr-x]').click(); assert.equal(c().length, 2); }
-w.location.hash = '#/draft/players/' + none; await wait(() => $('.cr-p') && !$('.cr-t'), 'nobody with that number'); assert.match($('.cr-p').textContent, /Il faut le no NBHPA/);
+w.location.hash = '#/draft/players/' + none; await wait(() => $('.cr-p') && !$('.cr-t'), 'nobody with that number'); assert.match($('.cr-p').textContent, /Il faut le no NBHPA/); assert.ok(!$('.cr-v'));
 w.location.hash = '#/ligues'; await wait(() => $('[data-lg-row="retro"] [data-cell="n:retro"]'), 'the numbers'); assert.equal($('[data-cell="n:retro"]').textContent, '6796');
 w.location.hash = '#/saisons'; await wait(() => $('[data-cr-keep]'), 'the seasons'); assert.equal(d.querySelectorAll('[data-cr-keep]').length, 1, 'not for a season in preparation'); assert.match($('[data-cr-keep]').textContent, /1 ligue/);
 $('[data-cr-keep]').click(); assert.match(asked[0], /séries sont-elles terminées/); await wait(() => /Statistiques gardées : 2 listes/.test(($('#wk-toast') || {}).textContent || ''), 'kept'); assert.equal(nb.length, 24, 'six leagues, the season and its playoffs, two pages each'); assert.ok(nb.every((u) => /^https:\/\/admin\.nbhpa\.com\/sites\/site_stats_(players|goalies)\.php/.test(u)));

@@ -2,7 +2,7 @@
  *   window.LDCareers(x) -> { load(), seasonCell(s), numberCell(l, cls), table(rows) }. x: see the call in admin.js.
  * Saisons: "Garder" reads the season and its playoffs in this browser (LDRefresh.readLines, two requests per league, a pause between them;
  * the Worker never reads NBHPA), then saves them at once. Ligues: the NBHPA number of each league. A player's page: their career, each line
- * beside the average of the same games. Class prefix: cr-. */
+ * beside the average of the same games, and their value in each league (shared/value.js says how it is made). Class prefix: cr-. */
 window.LDCareers = function (x) {
   'use strict';
   var S = x.S, t = x.t, esc = x.esc, run = null, open = {};   // open: the seasons opened in a career
@@ -11,13 +11,13 @@ window.LDCareers = function (x) {
       crAsk: '{s} : la saison et ses séries sont-elles terminées ?\n\nLa page va lire les statistiques de chaque ligue sur NBHPA (environ une minute), puis garder une ligne par joueur. Laissez cette page ouverte.',
       crRun: 'Lecture {i} de {n}…', crDone: 'Statistiques gardées : {n} listes.', crSkip: 'Rien de nouveau pour : {l}.', crStop: 'NBHPA demande de ralentir. Réessayez dans quelques minutes. Rien n’a changé.', crFail: 'NBHPA ne répond pas. Rien n’a changé.',
       crH: 'Carrière dans nos ligues', crNone: 'Aucune saison trouvée pour ce joueur.', crNoNid: 'Il faut le no NBHPA de ce joueur pour voir sa carrière.', crSeason: 'Saison', crLgs: '{n} ligues', crSeasons: '{n} saisons', crGP: 'PJ', crG: 'B', crA: 'P', crP: 'PTS', crPim: 'PUN', crPg: 'PTS/PJ', crAvg: 'Moy. ligue', crVs: 'Comparé',
-      crW: 'V', crL: 'D', crT: 'N', crGa: 'BC', crSo: 'BL', crGaa: 'MOY', crTot: 'Total', crPo: 'dont {n} PJ en séries', crGoal: 'Comme gardien', crSk: 'Comme joueur', crNote: '« Moy. ligue » : ce qu’un joueur moyen a fait dans les mêmes matchs (même ligue, même saison). « Comparé » : + = mieux que la moyenne. Les séries comptent comme la saison.',
+      crW: 'V', crL: 'D', crT: 'N', crGa: 'BC', crSo: 'BL', crGaa: 'MOY', crTot: 'Total', crPo: 'dont {n} PJ en séries', crV: 'Valeur', crVas: 'gardien', crVp: '100 = un joueur moyen', crHow: 'Comment la valeur est calculée', crGoal: 'Comme gardien', crSk: 'Comme joueur', crNote: '« Moy. ligue » : ce qu’un joueur moyen a fait dans les mêmes matchs (même ligue, même saison). « Comparé » : + = mieux que la moyenne. Les séries comptent comme la saison.',
       e_career_season: 'Cette saison doit avoir un ordre et un no NBHPA, et être commencée.', e_career_lists: 'Les statistiques reçues ne sont pas complètes. Rien n’a changé.', e_career_empty: 'NBHPA n’a rien de plus que ce que nous avons déjà. Rien n’a changé.', e_nb_no: 'Le no NBHPA est un nombre entier.', e_nb_used: 'Une autre ligue a déjà ce no NBHPA.' },
     en: { crCol: 'Careers', crNo: 'NBHPA no.', crKeep: 'Keep', crKeepL: 'Keep the stats of {s}', crKept: '✓ {n} leagues', crKept1: '✓ 1 league', crAt: 'Read on {d}. Click to read them again.', crPoMiss: 'playoffs to read',
       crAsk: '{s}: are the season and its playoffs finished?\n\nThe page will read the stats of each league at NBHPA (about one minute), then keep one line per player. Leave this page open.',
       crRun: 'Reading {i} of {n}…', crDone: 'Stats kept: {n} lists.', crSkip: 'Nothing new for: {l}.', crStop: 'NBHPA asks us to slow down. Try again in a few minutes. Nothing changed.', crFail: 'NBHPA does not answer. Nothing changed.',
       crH: 'Career in our leagues', crNone: 'No season found for this player.', crNoNid: 'This player’s NBHPA no. is needed to see their career.', crSeason: 'Season', crLgs: '{n} leagues', crSeasons: '{n} seasons', crGP: 'GP', crG: 'G', crA: 'A', crP: 'PTS', crPim: 'PIM', crPg: 'PTS/GP', crAvg: 'League avg', crVs: 'Compared',
-      crW: 'W', crL: 'L', crT: 'T', crGa: 'GA', crSo: 'SO', crGaa: 'GAA', crTot: 'Total', crPo: '{n} GP in the playoffs', crGoal: 'As a goalie', crSk: 'As a player', crNote: '“League avg”: what an average player did in the same games (same league, same season). “Compared”: + = better than the average. The playoffs count as the season.',
+      crW: 'W', crL: 'L', crT: 'T', crGa: 'GA', crSo: 'SO', crGaa: 'GAA', crTot: 'Total', crPo: '{n} GP in the playoffs', crV: 'Value', crVas: 'goalie', crVp: '100 = an average player', crHow: 'How the value is calculated', crGoal: 'As a goalie', crSk: 'As a player', crNote: '“League avg”: what an average player did in the same games (same league, same season). “Compared”: + = better than the average. The playoffs count as the season.',
       e_career_season: 'This season needs an order and an NBHPA no., and must have started.', e_career_lists: 'The stats received are not complete. Nothing changed.', e_career_empty: 'NBHPA has nothing more than what we already have. Nothing changed.', e_nb_no: 'The NBHPA no. is a whole number.', e_nb_used: 'Another league already has this NBHPA no.' }
   });
   var EMPTY = x.P.EMPTY, day = function (at) { return new Date(at * 1000).toLocaleDateString(x.lang() === 'fr' ? 'fr-CA' : 'en-CA', { day: 'numeric', month: 'long', year: 'numeric' }); };
@@ -79,10 +79,17 @@ window.LDCareers = function (x) {
         return tr('<button type="button" class="cr-s cr-x" data-cr-x="' + k + '" aria-expanded="' + on + '">' + esc(l[0].season) + '</button> <span class="cr-n">' + esc(t('crLgs', { n: l.length })) + '</span>' + po(a), a) + l.map(function (r) { return tr(lg(r) + po(r), r, ' class="cr-in" data-cr-in="' + k + '"' + (on ? '' : ' hidden')); }).join('');
       }).join('') + (seasons.length > 1 ? '</tbody><tfoot>' + tr(esc(t('crTot')) + ' <span class="cr-n">' + esc(t('crSeasons', { n: seasons.length })) + '</span>', sum(rows)) + '</tfoot>' : '</tbody>') + '</table></div>';
   }
-  function table(rows, hasNo) {
+  /* What the player is worth in each league of the section, 100 = an average player (valueOf in src/careers.js); a click says how it is made. */
+  function valueLine(rows, vals, inSec) {
+    var gp = { s: 0, g: 0 }; rows.forEach(function (r) { gp[r.pos] += r.gp; }); var main = gp.g > gp.s ? 'g' : 's';
+    var l = ((vals && vals.list) || []).filter(function (v) { return inSec(v.league) && x.leagueOf(v.league); }).sort(function (a, b) { return (b.pos === main) - (a.pos === main); }); if (!l.length) return '';
+    return '<div class="cr-v"><h3 class="ta-h3">' + esc(t('crV')) + ' <small>' + esc(t('crVp')) + '</small></h3><ul>' + l.map(function (v) { return '<li>' + x.leagueOnly(x.leagueOf(v.league), false) + '<b>' + v.v + '</b>' + (v.pos !== main ? '<small>' + esc(v.pos === 'g' ? t('crVas') : t('crSk').toLowerCase()) + '</small>' : '') + '</li>'; }).join('') + '</ul>' +
+      '<details><summary>' + esc(t('crHow')) + '</summary>' + window.LDValue.how({ lang: x.lang(), rule: vals.rule, seasons: vals.seasons, side: null, league: '' }) + '</details></div>';
+  }
+  function table(rows, hasNo, vals, inSec) {
     var sk = rows.filter(function (r) { return r.pos === 's'; }), gk = rows.filter(function (r) { return r.pos === 'g'; }), gp = function (l) { return l.reduce(function (a, r) { return a + r.gp; }, 0); };
     var parts = [[sk, false], [gk, true]].filter(function (y) { return y[0].length; }).sort(function (a, b) { return gp(b[0]) - gp(a[0]); }), two = parts.length > 1;
-    return '<section class="ta-panel cr-p"><h2 class="ta-ph">' + esc(t('crH')) + '</h2>' + (parts.length ? parts.map(function (y) { return (two ? '<h3 class="ta-h3">' + esc(t(y[1] ? 'crGoal' : 'crSk')) + '</h3>' : '') + one(y[0], y[1]); }).join('') + '<p class="note">' + esc(t('crNote')) + '</p>' : '<p class="note">' + esc(t(hasNo ? 'crNone' : 'crNoNid')) + '</p>') + '</section>';
+    return '<section class="ta-panel cr-p"><h2 class="ta-ph">' + esc(t('crH')) + '</h2>' + valueLine(rows, vals, inSec) + (parts.length ? parts.map(function (y) { return (two ? '<h3 class="ta-h3">' + esc(t(y[1] ? 'crGoal' : 'crSk')) + '</h3>' : '') + one(y[0], y[1]); }).join('') + '<p class="note">' + esc(t('crNote')) + '</p>' : '<p class="note">' + esc(t(hasNo ? 'crNone' : 'crNoNid')) + '</p>') + '</section>';
   }
   return { load: load, numberCell: numberCell, seasonCell: seasonCell, table: table };
 };

@@ -28,7 +28,7 @@ export function careerSql(x, at) {
 
 const cleanName = (s) => String(s).replace(/^LDHML\s*/i, '').replace(/\s*-([A-Z]+)-\s*$/, ' $1').trim();
 /** How many a side: 3, 4 or null (the name says it, or our league). */
-export const formatOf = (name) => { const m = /\b([34])\s*vs?\s*[34]/i.exec(name); return m ? Number(m[1]) : null; };
+export const formatOf = (name) => { const m = /\b([34])\s*(?:vs?|x)\s*[34]/i.exec(name); return m ? Number(m[1]) : null; };
 /** A list as we show it: { league: our league or null, key, name, format }. */
 export const leagueOfList = (r) => ({ league: r.league || null, key: r.league || 'n' + r.nb_category, name: cleanName(r.name), format: formatOf(r.name) });
 export const LINES = `SELECT x.nid, x.pos, ${KEYS.map((k) => 'x.' + k).join(', ')}, y.nb_season, y.nb_category, y.playoffs, y.season_name, y.seq, y.name, y.sk_gp, y.sk_p, y.gk_gp, y.gk_ga, n.league
@@ -40,19 +40,53 @@ export async function nidOf(env, url, p) {
   const r = await env.ASSETS.fetch(new Request(new URL('/data/people.json', url.origin))), one = r.ok && (await r.json()).people.find((x) => x.id === p.site_id);
   return String((one && one.nid) || '');
 }
-/** The career of one NBHPA number: one row per season, league and position, the newest first, the season and its playoffs together (a playoff
- * game counts the same). po = the playoff games in it. exp = what an average player of these same games would have (points, or goals against for
- * a goalie): the season and the playoffs each have their own average, so a player who goes far does not lose for it. */
-export async function careerOf(DB, nid) {
-  if (!nid) return [];
-  const { results } = await DB.prepare(LINES + ' WHERE x.nid = ? ORDER BY y.seq DESC, y.nb_category, x.pos DESC, y.playoffs').bind(String(nid)).all(), by = new Map();
+/** The careers of these NBHPA numbers: { number: rows }. One row per season, league and position, the newest first, the season and its playoffs
+ * together (a playoff game counts the same). po = the playoff games in it. exp = what an average player of these same games would have (points, or
+ * goals against for a goalie): the season and the playoffs each have their own average, so a player who goes far does not lose for it. */
+export async function careersOf(DB, nids, from = 0, before = 1e9) {
+  const list = [...new Set(nids.map(String).filter(Boolean))], by = new Map(), out = {}; if (!list.length) return out;
+  const { results } = await DB.prepare(LINES + ' WHERE x.nid IN (SELECT value FROM json_each(?)) AND y.seq >= ? AND y.seq < ? ORDER BY y.seq DESC, y.nb_category, x.pos DESC, y.playoffs').bind(JSON.stringify(list), from, before).all();
   for (const r of results) {
-    const lg = leagueOfList(r), id = [r.seq, r.nb_category, r.pos].join(), g = r.pos === 'g', n = g ? r.gk_gp : r.sk_gp;
-    if (!by.has(id)) by.set(id, { season: r.season_name, seq: r.seq, league: lg.league, name: lg.name, pos: r.pos, po: 0, exp: 0, ...Object.fromEntries((g ? GK : SK).map((k) => [k, 0])) });
+    const lg = leagueOfList(r), id = [r.nid, r.seq, r.nb_category, r.pos].join(), g = r.pos === 'g', n = g ? r.gk_gp : r.sk_gp;
+    if (!by.has(id)) { const o = { season: r.season_name, seq: r.seq, league: lg.league, key: lg.key, name: lg.name, pos: r.pos, po: 0, exp: 0, ...Object.fromEntries((g ? GK : SK).map((k) => [k, 0])) }; by.set(id, o); (out[r.nid] ??= []).push(o); }
     const o = by.get(id); for (const k of g ? GK : SK) o[k] += r[k] || 0;
     if (r.playoffs) o.po += r.gp; o.exp += n ? r.gp * (g ? r.gk_ga : r.sk_p) / n : 0;
   }
-  return [...by.values()].map((o) => ({ ...o, exp: Math.round(o.exp * 100) / 100 }));
+  for (const o of by.values()) o.exp = Math.round(o.exp * 100) / 100;
+  return out;
+}
+export const careerOf = async (DB, nid) => (await careersOf(DB, [nid || '']))[String(nid)] || [];
+
+/* ---------- the value of a player for a league (owner, 2026-12-28: "a point system value for players, on top of the ranking") ----------
+ * 100 = an average player: the points of the player against those of an average player in the same games; a goalie: the goals against, the other
+ * way (fewer = higher). Never stored: made from the careers each time. The text that explains it: public/shared/value.js, with these same numbers.
+ * near: what a game counts for: this league, another league with as many players a side, the others (owner: "always prioritize the data of the
+ * league we're playing in"). past: the last season, then the ones before. min: games needed. add: average games given to everybody, so one big
+ * night is not a value. The weights were tested on the past seasons (docs/decisions.md). */
+export const VALUE = { near: [1, .75, .5], past: [1, .5, .35, .25], min: 3, add: 5 };
+const SIDE = { retro: 4, '4v4-b': 4, draft: 3, 'draft-recre': 3, vintage: 3, '3v3-a': 3, '3v3-b': 3 };
+/** How many a side in a league of ours or of a career row; null = not known. */
+export const sideOf = (league, name) => SIDE[league] || formatOf(name || '');
+/** The seasons that count, the newest first: [{ seq, name }]. before: the order of the season that is prepared (null: every season). */
+export async function valueSeasons(DB, before) {
+  const { results } = await DB.prepare('SELECT seq, MAX(season_name) AS name FROM stat_lists WHERE seq < ? GROUP BY seq ORDER BY seq DESC LIMIT ?').bind(before || 1e9, VALUE.past.length).all(); return results;
+}
+/** What a game of this row counts for in the value for a league (0 = too old). */
+export function weightOf(r, league, side, seasons) {
+  const i = seasons.findIndex((y) => y.seq === r.seq), n = r.league === league ? 0 : side && sideOf(r.league, r.name) === side ? 1 : 2; return i < 0 ? 0 : VALUE.near[n] * VALUE.past[i];
+}
+/** The value, or null (not enough games). pos: 's' or 'g'. */
+export function valueOf(rows, pos, league, side, seasons) {
+  const g = pos === 'g'; let got = 0, exp = 0, w = 0, gp = 0;
+  for (const r of rows) { const n = r.pos === pos ? weightOf(r, league, side, seasons) : 0; if (n) { got += n * (g ? r.ga : r.p); exp += n * r.exp; w += n * r.gp; gp += r.gp; } }
+  if (gp < VALUE.min || !exp) return null;
+  const more = VALUE.add * exp / w, x = (got + more) / (exp + more); return Math.round(100 * (g ? 1 / x : x));
+}
+/** For a player's page: { rule, seasons: [names], list: [{ league, pos, v }] }, one value per league of ours and position played. */
+export async function valuesFor(DB, rows, leagues) {
+  const seasons = await valueSeasons(DB), list = [];
+  for (const l of leagues) for (const pos of ['s', 'g']) { const v = valueOf(rows, pos, l.slug, sideOf(l.slug, l.name), seasons); if (v !== null) list.push({ league: l.slug, pos, v }); }
+  return { rule: VALUE, seasons: seasons.map((y) => y.name), list };
 }
 
 export async function careersApi({ req, env, path, m, audit, seasonData }) {

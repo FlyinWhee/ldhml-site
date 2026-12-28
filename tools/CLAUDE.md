@@ -17,10 +17,10 @@ src/admins.js      admin accounts: super admins (SUPER_ADMINS secret), the admin
 src/publish.js     the stats site refresh: GET /refresh/base, POST /refresh/publish (checks, then one GitHub commit), GET /refresh/status (super admins)
 src/leagues.js     the leagues: the snapshot + those made in the admin, their name, colour and logo per season (docs/tools.md "Seasons and leagues per season")
 src/champions.js   the champion of each league, for any season (the table `champions`); the season of the site is also written to leagues.json
-src/careers.js     the careers: one summary line per player, league and finished season, and the league average (docs/tools.md "The careers")
+src/careers.js     the careers: one summary line per player, league and finished season, and the league average; the value of a player, 100 = average (docs/tools.md "The careers")
 src/images.js      our own pictures (team, league and draft logos): upload, the public address /img/<id>, the cleaning (docs/tools.md)
 src/drafts.js      the draft night: order, picks, trades, and the public answer by private link (docs/draft.md)
-src/sim.js         what the simulation needs (GET /api/public/sim, read only, captains' code): players, teams, older seasons; never the real order
+src/sim.js         what the simulation needs (GET /api/public/sim, read only, captains' code): players, teams, their careers and value; never the real order
 src/carry.js       what a season takes from the last one, league by league (teams, captains, players); the captain mark of a roster
 src/import.js      player lists and the ratings list from the league files (the file is the truth), one transaction; the same layouts back
 src/features.js    parts of the admin hidden until used (replacements, calendar, payments, captains)
@@ -34,6 +34,7 @@ public/            tool pages (admin/, captain/, shared/builder.js + .css: the r
 public/admin/pages.js + pages.css   the frame of the admin (the two bars, the search, cells edited in place) and Accueil, Ligues, Saisons, Gestion (`window.LDPages`);
 public/admin/pick.js    the field to choose a person (type, tap; `window.LDPick`, classes `wk-pk`): never a `<datalist>`, it does not work on every phone
 public/admin/careers.js  the careers: "Garder" in Saisons, the NBHPA number of a league, the table of a player's page (`window.LDCareers`, classes `cr-`)
+public/shared/value.js  the text that explains the value of a player (`window.LDValue`, class `vl-how`): admin and simulation
 public/admin/images.js  the field to choose a picture; makes the sizes in the browser (`window.LDImages`, classes `pi-`)
 public/mock/       the simulation a captain plays alone before the draft (engine.js, app.js, app.css): a page of its own (docs/draft.md, sim/CLAUDE.md)
 public/admin/teams.js   the teams of a league (table, or all rosters side by side), one team, the players of a league and of a section, the player panel (`window.LDTeams`);

@@ -52,74 +52,31 @@
   };
   /* Whose choice it is now: the captain's, or the page's. */
   var mine = function (s, sim) { var c = K.current(s); return !!c && !s.draft.reveal && (sim.mode === 'all' || c.team_id === sim.team); };
-  /* ---------- what makes a good pick, declared (owner, 2026-12-27): change a weight or add a line here, nothing else ----------
-   * NEAR: what a game counts for (owner, 2026-12-28: "always prioritize the data of the league we're playing in"): this league 1, another
-   * league with as many players a side (FORMAT) .75, the others .5.
-   * PAST: a game of an older season (the careers, the newest first) counts for this part of a game of last season (owner, 2026-12-27: a rank
-   * "based on their data for that type of activity"). **A playoff game counts the same as a season game** (owner, 2026-12-28). Points and
-   * goals against are always compared with the average of the same games (league, season, playoffs or not): two points a game are not worth
-   * the same everywhere, and a player who goes far in the playoffs, where fewer goals are scored, does not lose for it.
-   * METRICS: the numbers of a player against everybody of their group. of: the groups; w: the weight; low: a small number is good; min: games
-   * needed; get: [total, games] for a number per game, or [value]; say: the number to show when it is not that one. No number: the middle, and no game at all: last at that salary. Not here (owner, 2026-12-27): the last five games, the NBHPA rank. The shots and the save percentage never count here:
-   * they are not recorded well (owner, 2026-12-26). The key is also the text that says why (y_<key> in app.js). */
-  var FORMAT = { retro: 4, '4v4-b': 4, draft: 3, 'draft-recre': 3, vintage: 3, '3v3-a': 3, '3v3-b': 3 }, NEAR = [1, .75, .5], PAST = [.5, .35, .25], MIN = 3;   // MIN: games, every league and season, to have a rank (owner, 2026-12-27): one big night is not a rank
-  var METRICS = [
-    { k: 'pts', of: 'mf', w: 4, get: function (f) { return [f.xs, f.ws]; }, say: function (f) { return f.p / f.gp; } },      // points per game, every league and season, playoffs too
-    { k: 'gaa', of: 'g', w: 4, low: true, get: function (f) { return [f.xs, f.ws]; }, say: function (f) { return f.ga / f.gp; } },   // goals against per game
-    { k: 'win', of: 'g', w: 2, get: function (f) { return [f.xw, f.ws]; }, say: function (f) { return f.w / f.gp; } },
-    { k: 'gp', of: 'mfg', w: .5, get: function (f) { return f.gp ? [f.gp] : null; } }           // somebody who plays a lot
-  ];
+  /* ---------- what makes a good pick, declared (owner, 2026-12-27): change a weight here, nothing else ----------
+   * The stats of a player are one number: their value (100 = an average player), made by the server from the careers (src/careers.js). */
   /* PICK: what counts between two players. salary: 1M more; stats: from the worst numbers to the best ones; rare: the last ones at this
    * salary in their group before the next turn; luck: so two simulations are never the same (the same for a group at one salary, so
    * **at the same salary the best stats always win**; owner, 2026-12-27). spare: for each player still
    * missing, how much less than the usual price a team thinks it can pay later: bold in the first rounds, careful in the last ones.
    * few: rare = as many players as this part of the teams that pick before the next turn. */
   var PICK = { salary: 1, stats: 1.2, rare: .8, luck: 1.5, spare: .03, few: .5 };
-  var STATS = null, OLD = [], GEN = 0, AVG = {}, SIDE = {}, memo = {};   // SIDE: how many a side in the leagues of the past; STATS: data/player-stats.json, given by the page when it is there; without it, the line of last season. OLD: the older seasons, from /api/public/sim
-  /* The playoffs of last season come from the game sheets (log): one line per league. */
-  var playoffs = function (w, pos) {
-    var by = {}; w.log.forEach(function (x) { if (!x[2] || x[7] !== pos) return; var o = by[x[0]] = by[x[0]] || { gp: 0, p: 0, ga: 0, w: 0 }; o.gp++; if (pos === 'g') { o.ga += x[8]; o.w += x[5] > x[6] ? 1 : 0; } else o.p += x[8] + x[9]; });
-    return Object.keys(by).map(function (k) { return [k, by[k]]; });
-  };
-  /* The average of each league and season, per player and game: { league: [points, goals against] }; "<league> 0" is the newest older season; the playoffs have their own ("<league> po", "<league> 0 po"). */
-  var use = function (d, past, leagues) {
-    var z = {}, one = function (k, sk, gk) { var o = z[k] = z[k] || [0, 0, 0, 0]; if (sk) { o[0] += sk.p; o[1] += sk.gp; } if (gk) { o[2] += gk.ga; o[3] += gk.gp; } };
-    Object.keys(d.who).forEach(function (id) { var w = d.who[id]; w.st.forEach(function (x) { one(x[0], x[2], x[3]); }); playoffs(w, 's').forEach(function (x) { one(x[0] + ' po', x[1]); }); playoffs(w, 'g').forEach(function (x) { one(x[0] + ' po', null, x[1]); }); });
-    OLD = past || []; SIDE = {}; Object.keys(leagues || {}).forEach(function (k) { SIDE[k] = leagues[k][1]; }); GEN++;
-    OLD.forEach(function (y, i) { Object.keys(y.all).forEach(function (k) { var po = / po$/.test(k); z[(po ? k.slice(0, -3) : k) + ' ' + i + (po ? ' po' : '')] = y.all[k]; }); });
-    AVG = {}; Object.keys(z).forEach(function (k) { AVG[k] = [z[k][1] ? z[k][0] / z[k][1] : 0, z[k][3] ? z[k][2] / z[k][3] : 0]; }); STATS = d;
-  };
-  var side = function (lg) { return FORMAT[lg] || SIDE[lg] || null; };
-  var facts = function (p, slug) {
-    var g = p.pos === 'g', w = STATS && STATS.who[p.site_id], f = { gp: 0, p: 0, ga: 0, w: 0, xs: 0, ws: 0, xw: 0, at: null };
-    // f.at: the newest season with games, 0 = last season, 1 = the one before, …
-    var add = function (lg, x, i, po) {
-      if (!x || !x.gp) return; ['gp', 'p', 'ga', 'w'].forEach(function (k) { f[k] += x[k] || 0; });
-      var n = NEAR[lg === slug ? 0 : side(lg) && side(lg) === side(slug) ? 1 : 2] * (i ? PAST[i - 1] || 0 : 1), a = AVG[lg + (i ? ' ' + (i - 1) : '') + (po ? ' po' : '')], v = (g ? x.ga : x.p) || 0; a = a && a[g ? 1 : 0];
-      f.xs += n * (a ? v / a : v); f.ws += n * x.gp; f.xw += n * (x.w || 0); if (f.at == null) f.at = i;
-    };
-    (w ? w.st.map(function (x) { return [x[0], x[g ? 3 : 2]]; }) : p.last ? [[p.last.league, p.last]] : []).forEach(function (y) { add(y[0], y[1], 0); });
-    if (w) playoffs(w, p.pos).forEach(function (y) { add(y[0], y[1], 0, 1); });
-    OLD.forEach(function (y, i) { (y.who[p.id] || []).forEach(function (x) { add(x[0], x[g ? 2 : 1], i + 1, x[3]); }); });
-    return f;
-  };
-  /* Every player's marks: { place: their stats rank in their group, 1 = the best (null: no stats), score: 0 to 1 (0 = no stats), by: { metric: { at: 0 to 1, v: the number, n: games, place, of: how many have it } },
-   * num: the numbers as they are, for the page (no minimum), every season together, playoffs too: { gp, pts, gaa, win, at: the newest season with games, 0 = last season } }. Two games more at the middle of the
-   * group, so one good night does not make the best player. */
+  var NONE = { seasons: [], who: {}, rule: { min: 3 }, leagues: {} }, DATA = NONE, GEN = 0, memo = {};
+  /* The careers of the players, as /api/public/sim gives them (tools/src/sim.js): { seasons, who, rule, leagues }. */
+  var use = function (d) { DATA = d && d.who ? d : NONE; GEN++; };
+  /* Every player's marks: { v: their value or null, place: their rank in their group, 1 = the best value (null: no value), score: 0 to 1, their place as a part of the group (0 = no value), few: their games when
+   * there are not enough of them, num: the numbers as they are, at their position, every season together, playoffs too: { val, gp, pts, gaa, win, at: the newest season with games, 0 = the last one } }. */
   var marks = function (s) {
-    var key = [s.draft.id, s.draft.rev, s.players.length, GEN].join(); if (memo.key === key) return memo.out;
-    var out = {}, sum = {}; s.players.forEach(function (p) { out[p.id] = { score: 0, place: null, by: {}, num: {} }; sum[p.id] = [0, 0]; });
-    GROUPS.forEach(function (g) {
-      var l = s.players.filter(function (p) { return !p.left && K.group(p) === g; }).map(function (p) { return { id: p.id, f: facts(p, s.league.slug) }; }).filter(function (o) { var f = o.f, z = g === 'g'; if (f.gp) out[o.id].num = { at: f.at, gp: f.gp, pts: z ? null : f.p / f.gp, gaa: z ? f.ga / f.gp : null, win: z ? f.w / f.gp : null }; if (o.f.gp && o.f.gp < MIN) out[o.id].few = o.f.gp; return o.f.gp >= MIN; });
-      METRICS.filter(function (m) { return m.of.indexOf(g) >= 0; }).forEach(function (m) {
-        var x = l.map(function (o) { var v = m.get(o.f); return v && (v.length < 2 || v[1] >= (m.min || 1)) ? { id: o.id, t: v[0], n: v[1], say: m.say ? m.say(o.f) : null, gp: m.k === 'pts' || m.k === 'gaa' ? o.f.gp : v[1] } : null; }).filter(Boolean), tot = function (k) { return x.reduce(function (a, o) { return a + (o[k] || 0); }, 0); }, mid = tot('n') ? tot('t') / tot('n') : 0;
-        x.forEach(function (o) { o.v = o.n == null ? o.t : o.t / o.n; o.c = (o.n == null ? o.t : (o.t + 2 * mid) / (o.n + 2)) * (m.low ? -1 : 1); });
-        x.forEach(function (o) { var lo = 0, eq = 0; x.forEach(function (y) { if (y.c < o.c) lo++; else if (y.c === o.c) eq++; }); out[o.id].by[m.k] = { at: x.length > 1 ? (lo + (eq - 1) / 2) / (x.length - 1) : .5, v: o.say == null ? o.v : o.say, n: o.gp, place: x.length - lo - eq + 1, of: x.length }; });
-        l.forEach(function (o) { var y = out[o.id].by[m.k]; sum[o.id][0] += m.w * (y ? y.at : .5); sum[o.id][1] += m.w; });
-      });
+    var key = [s.draft.id, s.draft.rev, s.players.length, GEN].join(); if (memo.key === key) return memo.out; var out = {};
+    s.players.forEach(function (p) {
+      var w = DATA.who[p.id], z = p.pos === 'g', gp = 0, got = 0, win = 0, at = null;
+      (w ? w.rows : []).forEach(function (r) { if (r[2] !== p.pos) return; gp += r[6]; got += z ? r[10] : r[9]; win += z ? r[7] : 0; if (at == null || r[0] < at) at = r[0]; });
+      var v = w ? w.v[p.pos] : null; if (v == null) v = null;
+      out[p.id] = { v: v, place: null, score: 0, few: gp && gp < DATA.rule.min ? gp : 0, num: gp ? { val: v, at: at, gp: gp, pts: z ? null : got / gp, gaa: z ? got / gp : null, win: z ? win / gp : null } : {} };
     });
-    s.players.forEach(function (p) { out[p.id].score = out[p.id].by.gp && sum[p.id][1] ? sum[p.id][0] / sum[p.id][1] : 0; });
-    GROUPS.forEach(function (g) { var l = s.players.filter(function (p) { return !p.left && K.group(p) === g && out[p.id].by.gp; }).map(function (p) { return out[p.id]; }).sort(function (a, b) { return b.score - a.score; }); l.forEach(function (m, i) { m.place = i && m.score === l[i - 1].score ? l[i - 1].place : i + 1; }); });
+    GROUPS.forEach(function (g) {
+      var l = s.players.filter(function (p) { return !p.left && K.group(p) === g && out[p.id].v != null; }).map(function (p) { return out[p.id]; });
+      l.forEach(function (m) { var lo = 0, eq = 0; l.forEach(function (y) { if (y.v < m.v) lo++; else if (y.v === m.v) eq++; }); m.place = l.length - lo - eq + 1; m.score = (lo + (eq + 1) / 2) / (l.length + 1); });
+    });
     memo = { key: key, out: out }; return out;
   };
   var round = function (v) { return Math.round(v * 100) / 100; };
@@ -146,9 +103,9 @@
     function why(p) {
       var g = K.group(p), out = [], z = tier && tier[same(p)], m = mk[p.id], top = pool.filter(function (q) { return K.group(q) === g && q.salary > p.salary; }).length === 0, up = s.players.filter(function (q) { return K.group(q) === g && q.salary === p.salary + 1; });
       if (z && z.rare) out.push(['rare', p.salary, z.n]); else if (top && p.salary != null) out.push(['top', p.salary, 0]);
-      METRICS.filter(function (x) { return m.by[x.k] && m.by[x.k].at >= .7; }).sort(function (x, y) { return y.w * m.by[y.k].at - x.w * m.by[x.k].at; }).slice(0, 2).forEach(function (x) { out.push([x.k, round(m.by[x.k].v), m.by[x.k].n || 0]); });
-      if (up.length > 1 && m.by.gp && good(p) > .6 && good(p) > up.reduce(function (a, q) { return a + good(q); }, 0) / up.length) out.push(['deal', p.salary + 1, 0]);
-      if (!m.by.gp) out.push(m.few ? ['few', m.few, 0] : ['none', 0, 0]);
+      if (m.v != null) { if (m.score >= .7) out.push(['val', m.v, 0]); out.push([g === 'g' ? 'gaa' : 'pts', round(g === 'g' ? m.num.gaa : m.num.pts), m.num.gp]); }
+      if (up.length > 1 && m.v != null && good(p) > .6 && good(p) > up.reduce(function (a, q) { return a + good(q); }, 0) / up.length) out.push(['deal', p.salary + 1, 0]);
+      if (m.v == null) out.push(m.few ? ['few', m.few, 0] : ['none', 0, 0]);
       if (room != null && left > 1) out.push(['room', round((room - (p.salary || 0)) / (left - 1)), left - 1]);
       return out;
     }
@@ -162,5 +119,5 @@
   /* One step back: the last thing the captain did, with what the page chose after it. False: nothing to take back. */
   var canUndo = function (sim) { return sim.acts.some(function (a) { return !a[2] || a[0] === 't'; }); };
   var undo = function (sim) { if (!canUndo(sim)) return false; for (var a = sim.acts.pop(); a[0] === 'p' && a[2]; a = sim.acts.pop()); return true; };
-  root.LDDraftSim = { METRICS: METRICS, PICK: PICK, FORMAT: FORMAT, MIN: MIN, use: use, marks: marks, wanted: wanted, snake: snake, order: order, build: build, mine: mine, ranked: ranked, choose: choose, suggest: suggest, canUndo: canUndo, undo: undo };
+  root.LDDraftSim = { PICK: PICK, use: use, marks: marks, wanted: wanted, snake: snake, order: order, build: build, mine: mine, ranked: ranked, choose: choose, suggest: suggest, canUndo: canUndo, undo: undo };
 })(typeof window !== 'undefined' ? window : globalThis);

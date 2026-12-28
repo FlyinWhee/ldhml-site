@@ -19,7 +19,7 @@
       afterP: 'Après ce choix', w_cap: 'Masse salariale de {total}M : {over}M de trop.', w_m: '{n} hommes, la règle est {max}.', w_f: '{n} femmes, la règle est {max}.', w_short: 'Il manque encore {what}, mais il reste seulement {left} choix.', w_g: '{n} gardiens, la règle est {max}.', w_ng: '{n} gardien(s)', w_finish: 'Il resterait {room}M pour {left} choix. Les joueurs les moins chers coûtent {min}M.', notOk: 'Impossible', isFull: 'Complet', askNo: 'Ce choix ne respecte pas les règles de la ligue. Choisissez un autre joueur.', w_nm: '{n} homme(s)', w_nf: '{n} femme(s)',
       s_t: 'Simulation', s_goOn: 'Continuer la simulation', s_p: 'Jouez le repêchage de la ligue sur votre appareil, avec les vrais joueurs et salaires. Rien n’est envoyé à la ligue, et personne d’autre ne le voit. Recommencez autant de fois que vous voulez.', s_one: 'Je choisis pour mon équipe', s_oneP: 'Les autres équipes sont automatiques : elles choisissent selon le salaire, les statistiques et le plafond.', s_all: 'Je choisis pour toutes les équipes', s_allP: 'Vous jouez tous les capitaines à la main, un choix après l’autre.', s_both: 'Vous pouvez changer d’idée pendant la simulation.', s_m_one: 'Autres : auto', s_m_all: 'Autres : à la main', s_mL: 'Les autres équipes : automatiques ou à la main', s_facts: '{t} équipes · {p} joueurs à repêcher · {r} rondes', s_snake: 'L’ordre des équipes est tiré au hasard à chaque nouvelle simulation, en serpentin (une ronde sur deux à l’envers).', s_order: 'L’ordre des équipes est tiré au hasard à chaque nouvelle simulation. Le sens des rondes est celui de la ligue.', s_noCap: 'La ligue n’a pas encore fixé de plafond salarial.', s_team: 'Choisissez d’abord votre équipe.',
       s_even: 'Chaque équipe donne autant qu’elle reçoit : {a} contre {b} pour l’instant.', s_none: 'Rien n’est envoyé à la ligue', s_undo: 'Annuler', s_trade: 'Échange', s_auto: 'Choix auto', s_skip: 'À mon tour', s_end: 'Finir', s_pick: 'Choisir', s_screen: 'Grand écran', s_back: 'Joueurs', s_new: 'Recommencer', s_exit: 'Quitter', s_began: 'Le vrai repêchage a commencé.', s_join: 'Y aller', s_closed: 'La simulation sert à s’exercer avant le repêchage. Elle est fermée, parce que le vrai repêchage a commencé.', s_real: 'Page du repêchage', s_took: 'Choix {n} · {t} : {p}', s_askP: 'Simulation : le choix est fait tout de suite, sur votre appareil seulement.', s_over: 'Simulation terminée. « Grand écran » montre toutes les équipes.', s_tP: 'Dans la simulation, l’autre équipe accepte toujours. Autant d’un côté que de l’autre, jamais un capitaine.', s_do: 'Faire l’échange', s_noGive: 'Rien à échanger.', s_first: 'Le premier choix arrive.',
-      s_sug: 'Suggestions', s_sugP: 'Le meilleur choix par groupe, selon le salaire, les statistiques et le plafond', y_rare: 'Il en reste {n} à {m} ou plus', y_top: 'Plus haut salaire libre', y_pts: '{v} PTS/PJ', y_gaa: 'MOY {v}', y_win: '{pc} % de victoires', y_gp: '{i} matchs joués', y_deal: 'Mieux que la moyenne à {m}', y_none: 'Pas de stats', y_few: 'Seulement {i} PJ', y_room: 'Laisse {m} par choix', s_no: 'n° {n}', by_place: 'Rang stats', by_n_pts: 'Points par match', by_n_gaa: 'Moyenne (gardiens)', by_n_win: '% de victoires (gardiens)', by_n_gp: 'Matchs joués', n_win: '% V', n_all: '{s}, {o} : toutes les ligues LDHML ensemble, séries comprises.', n_one: '{s} : toutes les ligues LDHML ensemble, séries comprises.', n_old: 'dernière saison : {s}', olds: 'Saisons passées', m_h: 'Rang stats', m_of: 'n° {n} sur {of}', m_on: 'sur {n}', m_w: 'Poids', m_v: 'Chiffre', m_p: 'Place', m_pts: 'Points par match', m_gaa: 'Buts accordés par match', m_win: 'Victoires', m_gp: 'Matchs joués', m_note: 'Chaque match est comparé à la moyenne de sa ligue. Les matchs de cette ligue et des saisons récentes comptent plus. Un match de séries compte comme un match de saison. La place peut donc être différente de l’ordre des chiffres.', m_few: 'Il faut au moins {min} matchs pour avoir un rang.', s_place: 'Rang stats (« Femme n° 3 ») : la place de chaque joueur dans son groupe, calculée avec ses statistiques : {s}. Un match de séries compte comme un match de saison. Les saisons récentes comptent plus. Les matchs de cette ligue comptent le plus, puis ceux des autres ligues à {f} contre {f}. Il faut au moins {min} matchs. Il ne change rien aux salaires.' },
+      s_sug: 'Suggestions', s_sugP: 'Le meilleur choix par groupe, selon le salaire, les statistiques et le plafond', y_rare: 'Il en reste {n} à {m} ou plus', y_top: 'Plus haut salaire libre', y_pts: '{v} PTS/PJ', y_gaa: 'MOY {v}', y_deal: 'Mieux que la moyenne à {m}', y_none: 'Pas de stats', y_few: 'Seulement {i} PJ', y_room: 'Laisse {m} par choix', s_no: 'n° {n}', by_place: 'Rang stats', by_n_val: 'Valeur', val: 'Valeur', y_val: 'Valeur {i}', by_n_pts: 'Points par match', by_n_gaa: 'Moyenne (gardiens)', by_n_win: '% de victoires (gardiens)', by_n_gp: 'Matchs joués', n_win: '% V', n_one: '{s} : toutes les ligues LDHML ensemble, séries comprises.', n_old: 'dernière saison jouée : {s}', olds: 'Saisons passées', how: 'Comment la valeur est calculée', howB: 'Comment c’est calculé ?', v_vs: '100 = un joueur moyen', v_on: 'sur {n}', v_few: 'Il faut au moins {min} matchs pour avoir une valeur et un rang.', v_avg: 'Moy. ligue', v_k: 'Compte', v_all: 'Avec ces poids, plus {n} matchs moyens', v_po: 'dont {n} PJ en séries', v_none: 'Rien dans nos ligues pendant ces saisons.', s_place: 'Chaque joueur a une valeur (100 = un joueur moyen) et un rang dans son groupe («\u00a0Femme n°\u00a03\u00a0»), selon ses statistiques dans nos ligues. Ils ne changent rien aux salaires.' },
     en: { loading: 'Loading…', 
       round: 'Round', pick: 'Pick', onClock: 'On the clock', theyHave: 'Already on the team', selects: 'selects',
       m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', s1: 'Player', next: 'Coming up', last: 'Latest events', teams: 'Teams', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'Nothing yet.', slot: 'R{r} · pick {n}',
@@ -31,7 +31,7 @@
       afterP: 'After this pick', w_cap: 'Payroll of {total}M: {over}M too much.', w_m: '{n} men, the rule is {max}.', w_f: '{n} women, the rule is {max}.', w_short: 'Still missing {what}, but only {left} pick(s) left.', w_g: '{n} goalies, the rule is {max}.', w_ng: '{n} goalie(s)', w_finish: '{room}M would be left for {left} pick(s). The cheapest players cost {min}M.', notOk: 'Not possible', isFull: 'Full', askNo: 'This pick breaks the rules of the league. Choose another player.', w_nm: '{n} man/men', w_nf: '{n} woman/women',
       s_t: 'Simulation', s_goOn: 'Continue the simulation', s_p: 'Play the draft of the league on your device, with the real players and salaries. Nothing is sent to the league, and nobody else sees it. Start again as often as you like.', s_one: 'I pick for my team', s_oneP: 'The other teams are automatic: they pick by salary, stats and cap.', s_all: 'I pick for every team', s_allP: 'You play every captain by hand, one pick after the other.', s_both: 'You can change this during the simulation.', s_m_one: 'Others: auto', s_m_all: 'Others: by hand', s_mL: 'The other teams: automatic or by hand', s_facts: '{t} teams · {p} players to draft · {r} rounds', s_snake: 'The order of the teams is drawn at random for each new simulation, as a snake (every other round in reverse).', s_order: 'The order of the teams is drawn at random for each new simulation. The direction of the rounds is the one of the league.', s_noCap: 'The league has not set a salary cap yet.', s_team: 'Choose your team first.',
       s_even: 'Each team gives as many as it gets: {a} for {b} so far.', s_none: 'Nothing is sent to the league', s_undo: 'Undo', s_trade: 'Trade', s_auto: 'Auto pick', s_skip: 'To my turn', s_end: 'Finish', s_pick: 'Pick', s_screen: 'Big screen', s_back: 'Players', s_new: 'Start again', s_exit: 'Leave', s_began: 'The real draft has started.', s_join: 'Go there', s_closed: 'The simulation is for practice before the draft. It is closed, because the real draft has started.', s_real: 'Draft page', s_took: 'Pick {n} · {t}: {p}', s_askP: 'Simulation: the pick is made at once, on your device only.', s_over: 'Simulation complete. “Big screen” shows every team.', s_tP: 'In the simulation, the other team always accepts. As many on each side, never a captain.', s_do: 'Make the trade', s_noGive: 'Nothing to trade.', s_first: 'The first pick is coming.',
-      s_sug: 'Suggestions', s_sugP: 'The best pick of each group, by salary, stats and cap', y_rare: '{n} left at {m} or more', y_top: 'Highest salary left', y_pts: '{v} PTS/GP', y_gaa: 'GAA {v}', y_win: '{pc}% wins', y_gp: '{i} games played', y_deal: 'Better than the average at {m}', y_none: 'No stats', y_few: 'Only {i} GP', y_room: 'Leaves {m} per pick', s_no: 'no. {n}', by_place: 'Stats rank', by_n_pts: 'Points per game', by_n_gaa: 'Average (goalies)', by_n_win: 'Win % (goalies)', by_n_gp: 'Games played', n_win: 'W %', n_all: '{s}, {o}: every LDHML league together, playoffs included.', n_one: '{s}: every LDHML league together, playoffs included.', n_old: 'last season: {s}', olds: 'Past seasons', m_h: 'Stats rank', m_of: 'no. {n} of {of}', m_on: 'of {n}', m_w: 'Weight', m_v: 'Number', m_p: 'Place', m_pts: 'Points per game', m_gaa: 'Goals against per game', m_win: 'Wins', m_gp: 'Games played', m_note: 'Each game is compared with the average of its league. The games of this league and of the latest seasons count more. A playoff game counts as a season game. So the place can be different from the order of the numbers.', m_few: 'It takes at least {min} games to have a rank.', s_place: 'Stats rank (“Woman no. 3”): the place of each player in their group, from their stats: {s}. A playoff game counts as a season game. The latest seasons count more. The games of this league count the most, then those of the other {f}-on-{f} leagues. It takes at least {min} games. It does not change the salaries.' }
+      s_sug: 'Suggestions', s_sugP: 'The best pick of each group, by salary, stats and cap', y_rare: '{n} left at {m} or more', y_top: 'Highest salary left', y_pts: '{v} PTS/GP', y_gaa: 'GAA {v}', y_deal: 'Better than the average at {m}', y_none: 'No stats', y_few: 'Only {i} GP', y_room: 'Leaves {m} per pick', s_no: 'no. {n}', by_place: 'Stats rank', by_n_val: 'Value', val: 'Value', y_val: 'Value {i}', by_n_pts: 'Points per game', by_n_gaa: 'Average (goalies)', by_n_win: 'Win % (goalies)', by_n_gp: 'Games played', n_win: 'W %', n_one: '{s}: every LDHML league together, playoffs included.', n_old: 'last season played: {s}', olds: 'Past seasons', how: 'How the value is calculated', howB: 'How is it calculated?', v_vs: '100 = an average player', v_on: 'of {n}', v_few: 'It takes at least {min} games to have a value and a rank.', v_avg: 'League avg', v_k: 'Counts', v_all: 'With these weights, plus {n} average games', v_po: '{n} GP in the playoffs', v_none: 'Nothing in our leagues in these seasons.', s_place: 'Each player has a value (100 = an average player) and a rank in their group (“Woman no. 3”), from their stats in our leagues. They do not change the salaries.' }
   };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* storage can be blocked */ } return null; };
   var lang = store('ldhml-lang') === 'en' ? 'en' : 'fr';
@@ -151,16 +151,17 @@
     list.sort(V.sort === 'name' ? K.byName : /^n_/.test(V.sort) ? function (a, b) { var k = V.sort.slice(2), x = numOf(a)[k], y = numOf(b)[k], low = k === 'gaa' ? 1 : -1; return (x == null) - (y == null) || (x - y) * low || K.bySalary(a, b); } : V.sort === 'pts' ? function (a, b) { return K.points(b) - K.points(a) || K.byName(a, b); } : V.sort === 'place' ? function (a, b) { return (placeOf(a) || 1e9) - (placeOf(b) || 1e9) || K.bySalary(a, b); } : V.sort === 'rank' ? function (a, b) { return (K.level(a) || 99) - (K.level(b) || 99) || K.byName(a, b); } : K.bySalary);
     return list;
   }
-  /* In the simulation: also the stats rank in the group, "Femme n° 3" (sim.js, marks). */
+  /* The rank in the group, "Femme n° 3", and the numbers with the value (engine.js, marks). The careers of the players: D, from the server. */
+  var D = { seasons: [], who: {}, rule: { min: 3 }, leagues: {} };
   var placeOf = function (p) { return sim && !sim.start ? (M.marks(real)[p.id] || {}).place : null; };
-  /* The numbers behind that rank, every league of last season together (owner, 2026-12-27: "see the player by those numbers"). */
   var numOf = function (p) { return sim && !sim.start ? (M.marks(real)[p.id] || {}).num || {} : {}; }, pct = function (v) { return Math.round(v * 100) + (lang === 'fr' ? ' %' : '%'); };
-  var numTxt = function (p) { var n = numOf(p); return !n.gp ? t('noStats') : [p.pos === 'g' ? t('GAA') + ' ' + avg(n.gaa) : avg(n.pts) + ' ' + t('perG'), n.win == null ? '' : pct(n.win) + ' ' + t('W'), n.gp + ' ' + t('GP'), oldTxt(p)].filter(Boolean).join(' · '); };
-  var oldTxt = function (p) { var i = numOf(p).at; return i ? t('n_old', { s: (OLDS[i - 1] || {}).season || '' }) : ''; };   // nothing last season: say how old the numbers are
-  var years = function (list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' ' + t('and') + ' ' + list[list.length - 1]; }, allTxt = function () { var l = OLDS.map(function (y) { return y.season; }); return t(l.length ? 'n_all' : 'n_one', { s: s.stats_season, o: years(l) }); };
+  var numTxt = function (p) { var n = numOf(p); return !n.gp ? t('noStats') : [n.val == null ? '' : t('val') + ' ' + n.val, p.pos === 'g' ? t('GAA') + ' ' + avg(n.gaa) : avg(n.pts) + ' ' + t('perG'), n.gp + '\u00a0' + t('GP'), oldTxt(p)].filter(Boolean).join(' · '); };
+  var oldTxt = function (p) { var i = numOf(p).at; return i ? t('n_old', { s: D.seasons[i] || '' }) : ''; };   // nothing last season: say how old the numbers are
+  var years = function (list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' ' + t('and') + ' ' + list[list.length - 1]; }, allTxt = function () { return D.seasons.length ? t('n_one', { s: years(D.seasons) }) : ''; };
+  var howBtn = function () { return D.seasons.length ? '<button type="button" class="dc-lnk" data-a="how">' + esc(t('howB')) + '</button>' : ''; };
   var sexTxt = function (p) { var n = placeOf(p); return (p.pos === 'g' ? t('g1') : p.sex ? t(p.sex + '1') : t('s1')) + (n ? ' ' + t('s_no', { n: n }) : ''); };
   /* A player with stats: the icon at the end of the row, or a tap anywhere on it, opens their stats (owner, 2026-12-27). */
-  var hasInfo = function (p) { return p.more || OLDS.some(function (y) { return y.who[p.id]; }); };
+  var hasInfo = function (p) { return p.more || !!D.who[p.id]; };
   var opens = function (p) { return hasInfo(p) ? ' data-a="info" data-v="' + p.id + '"' : ''; };
   var infoBtn = function (p) { return hasInfo(p) ? '<button type="button" class="dc-i" data-a="info" data-v="' + p.id + '" aria-label="' + esc(t('infoOf', { n: p.name })) + '" title="' + esc(t('infoOf', { n: p.name })) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z"/></svg></button>' : ''; };
   var toTop = function () { window.scrollTo(0, 0); };
@@ -179,20 +180,20 @@
     var list = poolList(), wide = !small(), go = canSend();
     if (!list.length) return '<p class="dn-note dc-pad">' + esc(t('none')) + '</p>';
     var th = function (k, label, cls) { return '<th class="' + (cls || '') + '"' + (V.sort === k ? ' aria-sort="descending"' : '') + '>' + (k ? '<button type="button" data-a="sort" data-v="' + k + '">' + esc(label) + '</button>' : esc(label)) + '</th>'; }, td = function (v) { return '<td class="num' + (v == null ? ' dn-nil' : '') + '">' + esc(v == null ? '—' : v) + '</td>'; };
-    if (wide) return '<table class="dc-tbl ds-tbl"><thead><tr>' + th('salary', t('sal')) + th('place', t('by_place')) + th('n_gp', t('GP'), 'num') + th('n_pts', t('perG'), 'num') + th('n_gaa', t('GAA'), 'num') + th('n_win', t('n_win'), 'num') + (go ? '<td></td>' : '') + '<td></td></tr></thead><tbody>' + list.map(function (p) {
+    if (wide) return '<table class="dc-tbl ds-tbl"><thead><tr>' + th('salary', t('sal')) + th('place', t('by_place')) + th('n_val', t('val'), 'num') + th('n_gp', t('GP'), 'num') + th('n_pts', t('perG'), 'num') + th('n_gaa', t('GAA'), 'num') + th('n_win', t('n_win'), 'num') + (go ? '<td></td>' : '') + '<td></td></tr></thead><tbody>' + list.map(function (p) {
       var n = numOf(p), tm = p.team_id && K.team(s, p.team_id), f = function (v) { return td(v == null ? null : avg(v)); };
-      return '<tr' + (tm ? ' class="dn-taken"' : '') + opens(p) + '><td class="dc-sal">' + esc(money(p.salary)) + '</td><th scope="row">' + esc(p.name) + ' <small>' + [sexTxt(p), oldTxt(p), tm ? tm.name : ''].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</small></th>' + td(n.gp) + f(n.pts) + f(n.gaa) + td(n.win == null ? null : pct(n.win)) + (go ? '<td class="dc-gc">' + subBtn(p) + '</td>' : '') + '<td class="dc-ic">' + infoBtn(p) + '</td></tr>';
-    }).join('') + '</tbody></table><p class="dn-note dc-pad">' + esc(allTxt()) + '</p>';
+      return '<tr' + (tm ? ' class="dn-taken"' : '') + opens(p) + '><td class="dc-sal">' + esc(money(p.salary)) + '</td><th scope="row">' + esc(p.name) + ' <small>' + [sexTxt(p), oldTxt(p), tm ? tm.name : ''].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</small></th><td class="num ds-val">' + esc(n.val == null ? '—' : n.val) + '</td>' + td(n.gp) + f(n.pts) + f(n.gaa) + td(n.win == null ? null : pct(n.win)) + (go ? '<td class="dc-gc">' + subBtn(p) + '</td>' : '') + '<td class="dc-ic">' + infoBtn(p) + '</td></tr>';
+    }).join('') + '</tbody></table><p class="dn-note dc-pad">' + esc(allTxt()) + ' ' + howBtn() + '</p>';
     return '<ul class="dc-pl">' + list.map(function (p) {
       var tm = p.team_id && K.team(s, p.team_id);
       return '<li' + (tm ? ' class="dn-taken"' : '') + opens(p) + '><span class="dc-sal">' + esc(money(p.salary)) + '</span><div><b>' + esc(p.name) + '</b><small>' + esc((tm ? tm.name + ' · ' : '') + sexTxt(p)) + '<br>' + esc(numTxt(p)) + '</small></div>' + (go ? '<p>' + subBtn(p) + '</p>' : '') + infoBtn(p) + '</li>';
-    }).join('') + '</ul><p class="dn-note dc-pad">' + esc(t('count', { n: list.length })) + ' · ' + esc(allTxt()) + '</p>';
+    }).join('') + '</ul><p class="dn-note dc-pad">' + esc(t('count', { n: list.length })) + ' · ' + esc(allTxt()) + ' ' + howBtn() + '</p>';
   }
   function poolView() {
     var chip = function (v, label) { return '<button type="button" data-a="grp" data-v="' + v + '" aria-pressed="' + (V.grp === v) + '">' + esc(label) + '</button>'; }, opt = function (v, cur, label) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>'; };
     return '<div class="dc-flt"><div class="dc-f1"><div class="dc-q"><input type="search" data-f="q" value="' + esc(V.q) + '" placeholder="' + esc(t('search')) + '" aria-label="' + esc(t('search')) + '" autocomplete="off" enterkeyhint="search"><button type="button" data-a="clear" aria-label="' + esc(t('clear')) + '" title="' + esc(t('clear')) + '">✕</button></div>' +
       '<button type="button" data-a="more" aria-expanded="' + V.more + '" aria-label="' + esc(t('filters')) + '"' + (active() ? ' class="dc-act"' : '') + '>' + (small() ? '' : esc(t('filters')) + ' ') + '<span aria-hidden="true">⚙</span></button></div><div class="dc-seg">' + chip('', t('all')) + chip('m', t('m')) + chip('f', t('f')) + chip('g', t('g')) + '</div>' +
-      (V.more ? '<div class="dc-f2"><label>' + esc(t('sort')) + ' <select data-f="sort">' + ['salary', 'rank', 'place', 'n_pts', 'n_gaa', 'n_win', 'n_gp', 'name'].map(function (k) { return opt(k, V.sort, t('by_' + k)); }).join('') + '</select></label><label>' + esc(t('sal')) + ' <span><input inputmode="decimal" data-f="min" value="' + esc(V.min) + '" placeholder="min" aria-label="' + esc(t('min')) + '"> – <input inputmode="decimal" data-f="max" value="' + esc(V.max) + '" placeholder="max" aria-label="' + esc(t('sal') + ' ' + t('max')) + '"></span></label>' +
+      (V.more ? '<div class="dc-f2"><label>' + esc(t('sort')) + ' <select data-f="sort">' + ['salary', 'rank', 'place', 'n_val', 'n_pts', 'n_gaa', 'n_win', 'n_gp', 'name'].map(function (k) { return opt(k, V.sort, t('by_' + k)); }).join('') + '</select></label><label>' + esc(t('sal')) + ' <span><input inputmode="decimal" data-f="min" value="' + esc(V.min) + '" placeholder="min" aria-label="' + esc(t('min')) + '"> – <input inputmode="decimal" data-f="max" value="' + esc(V.max) + '" placeholder="max" aria-label="' + esc(t('sal') + ' ' + t('max')) + '"></span></label>' +
         '<label class="dc-chk"><input type="checkbox" data-f="taken"' + (V.taken ? ' checked' : '') + '> ' + esc(t('showTaken')) + '</label><button type="button" class="dc-lnk" data-a="reset">' + esc(t('reset')) + '</button></div>' : '') + '</div>' + simSug() + '<div data-pool>' + poolRows() + '</div>';
   }
   /* What a team has: { list, n (men, women, goalies), pay, room (null: no cap), next: its picks to come }. */
@@ -264,26 +265,46 @@
    * A window over the captains' view: last season in every league, the playoffs, every game. It is outside of <main>, so a pick that comes in
    * does not close it. On a phone it comes from the bottom and leaves the clock and my turn in sight; the Back button closes it. The data is one
    * file of the build (data/player-stats.json, the public stats with our ids), asked once, when the first window opens. */
-  var info = null, STATS = null, OLDS = [], LGS = {}, sum = function (l, i) { return l.reduce(function (a, x) { return a + (x[i] || 0); }, 0); };
+  var info = null, STATS = null, sum = function (l, i) { return l.reduce(function (a, x) { return a + (x[i] || 0); }, 0); };
   function statTable(rows, g, total) {   // rows: [label, line, teams]
     var cols = g ? [['GP', 'gp'], ['W', 'w'], ['Lo', 'l'], ['T', 't'], ['GAA', K.gaa], ['SO', 'so']] : [['GP', 'gp'], ['G', 'g'], ['A2', 'a'], ['P', 'p'], ['perG', function (x) { return x.gp ? x.p / x.gp : null; }], ['PIM', function (x) { return Math.round(x.pim / 60); }]];
     var all = total && rows.length > 1 ? rows.reduce(function (a, r) { Object.keys(r[1]).forEach(function (k) { a[k] = (a[k] || 0) + r[1][k]; }); return a; }, {}) : null;
     var tr = function (label, x, cls) { return '<tr' + (cls || '') + '><th scope="row">' + label + '</th>' + cols.map(function (c) { var v = typeof c[1] === 'function' ? c[1](x) : x[c[1]]; return '<td' + (c[0] === 'P' || c[0] === 'GAA' ? ' class="dc-key"' : '') + '>' + esc(c[0] === 'GAA' || c[0] === 'perG' ? avg(v) : v == null ? '—' : v) + '</td>'; }).join('') + '</tr>'; };
     return '<table class="dc-st"><thead><tr><th>' + esc(t('league')) + '</th>' + cols.map(function (c) { return '<th scope="col">' + esc(t(c[0])) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return tr(r[0], r[1]); }).join('') + (all ? tr(esc(t('total')), all, ' class="dc-tot"') : '') + '</tbody></table>';
   }
-  /* In the simulation, first in the window: the numbers of the stats rank, the place for each one, and what it counts for. */
+  /* First in the window: the value, the rank, and the seasons it is made of, each with what it counts for. */
+  var dec = function (v) { return v == null || !isFinite(v) ? '—' : v.toFixed(2); }, lgName = function (k) { return D.leagues[k] || k; }, LINES = { s: ['g', 'a', 'p', 'pim'], g: ['w', 'l', 't', 'ga', 'so'] };
+  /* The careers of a player at a position: { y: the season, lg, k: what a game counts for, po, exp, gp, …the line }, this league first in each season. */
+  var rowsOf = function (p, pos) { return ((D.who[p.id] || {}).rows || []).filter(function (r) { return r[2] === pos; }).map(function (r) { var o = { y: r[0], lg: r[1], k: r[3], po: r[4], exp: r[5], gp: r[6] }; LINES[pos].forEach(function (n, i) { o[n] = r[7 + i]; }); return o; }).sort(function (a, b) { return a.y - b.y || (b.lg === s.league.slug) - (a.lg === s.league.slug) || b.k - a.k; }); };
+  var poTxt = function (r) { return r.po ? ' · ' + t('v_po', { n: r.po }) : ''; };
+  /* The last row gives the value: the player's number ÷ the average (a goalie: the average ÷ their number). */
   function rankBox(p) {
-    var m = M.marks(real)[p.id], g = K.group(p); if (!m || !m.num.gp) return '';
-    if (!m.place) return '<h3>' + esc(t('m_h')) + '</h3><p class="dn-note dc-pad">' + esc(numTxt(p) + '. ' + t('m_few', { min: M.MIN })) + '</p>';
-    var all = real.players.filter(function (q) { return K.group(q) === g && placeOf(q); }).length;
-    return '<h3>' + esc(t('m_h') + ' · ' + sexTxt(p) + ' ' + t('m_on', { n: all })) + '</h3><table class="dc-st ds-mk"><thead><tr><th></th><th scope="col">' + esc(t('m_v')) + '</th><th scope="col">' + esc(t('m_p')) + '</th><th scope="col">' + esc(t('m_w')) + '</th></tr></thead><tbody>' + M.METRICS.filter(function (x) { return x.of.indexOf(g) >= 0; }).map(function (x) {
-      var y = m.by[x.k], v = !y ? '—' : x.k === 'win' ? pct(y.v) : x.k === 'gp' ? y.v : avg(y.v); return '<tr><th scope="row">' + esc(t('m_' + x.k)) + '</th><td class="dc-key">' + esc(v) + '</td><td>' + esc(y ? t('m_of', { n: y.place, of: y.of }) : '—') + '</td><td>' + esc(String(x.w).replace('.', lang === 'fr' ? ',' : '.')) + '</td></tr>';
-    }).join('') + '</tbody></table><p class="dn-note dc-pad">' + esc(t('m_note')) + '</p>';
+    var m = M.marks(real)[p.id], g = p.pos === 'g', rows = rowsOf(p, p.pos), key = g ? 'ga' : 'p'; if (!m || !D.seasons.length) return ''; if (!rows.length) return '<p class="dn-note dc-pad">' + esc(t('v_none')) + '</p>';
+    var all = real.players.filter(function (q) { return K.group(q) === K.group(p) && placeOf(q); }).length, tr = function (h, gp, a, b, k, c) { return '<tr' + (c || '') + '><th scope="row">' + h + '</th><td>' + gp + '</td><td class="dc-key">' + dec(a) + '</td><td>' + dec(b) + '</td><td>' + k + '</td></tr>'; };
+    var tot = rows.reduce(function (a, r) { a.gp += r.gp; a.w += r.k * r.gp; a.x += r.k * r[key]; a.e += r.k * r.exp; return a; }, { gp: 0, w: 0, x: 0, e: 0 });
+    return (m.v == null ? '<p class="dn-note dc-pad">' + esc(t('v_few', { min: D.rule.min })) + '</p>' : '<div class="ds-v"><b>' + m.v + '</b><p><strong>' + esc(t('val') + ' · ' + sexTxt(p) + ' ' + t('v_on', { n: all })) + '</strong><small>' + esc(t('v_vs')) + '</small></p></div>') +
+      '<table class="dc-st ds-mk"><thead><tr><th></th><th scope="col">' + esc(t('GP')) + '</th><th scope="col">' + esc(t(g ? 'GAA' : 'perG')) + '</th><th scope="col">' + esc(t('v_avg')) + '</th><th scope="col">' + esc(t('v_k')) + '</th></tr></thead><tbody>' +
+      rows.map(function (r) { return tr(esc(lgName(r.lg)) + '<small>' + esc(D.seasons[r.y] + poTxt(r)) + '</small>', r.gp, r[key] / r.gp, r.exp / r.gp, esc(pct(r.k))); }).join('') + (m.v != null ? tr(esc(t('v_all', { n: D.rule.add })), tot.gp, (tot.x + D.rule.add * tot.e / tot.w) / (tot.w + D.rule.add), tot.e / tot.w, '', ' class="dc-tot"') : '') + '</tbody></table>' +
+      '<details class="ds-how"><summary>' + esc(t('howB')) + '</summary>' + howBody() + '</details>';
+  }
+  var howBody = function () { return window.LDValue.how({ lang: lang, rule: D.rule, seasons: D.seasons, side: D.side, league: real.league.name, rank: true }); };
+  /* The same explanation in a window of its own (the first page and the list open it). */
+  function openHow() {
+    if (info) return; var from = document.activeElement, box = document.createElement('div'); info = { box: box, id: 0, trade: true };
+    box.className = 'dn dc-inf'; box.innerHTML = '<section class="dc-inf-b" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="dc-inf-t"><header><div><h2 id="dc-inf-t">' + esc(t('how')) + '</h2></div><button type="button" data-x aria-label="' + esc(t('close')) + '" title="' + esc(t('close')) + '">✕</button></header><div class="dc-inf-c">' + howBody() + '</div></section>';
+    box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('[data-x]')) { closeInfo(); if (from && from.isConnected) from.focus({ preventScroll: true }); } }); showBox(box, -1);
+  }
+  /* The seasons before the one of the stats file: goals, assists, wins. */
+  function oldBox(p) {
+    return (p.pos === 'g' ? ['g', 's'] : ['s', 'g']).map(function (pos) {
+      var g = pos === 'g', rows = rowsOf(p, pos).filter(function (r) { return !p.more || D.seasons[r.y] !== real.stats_season; }).map(function (r) { return [esc(lgName(r.lg)) + '<small>' + esc(D.seasons[r.y] + poTxt(r)) + '</small>', r]; });
+      return rows.length ? '<h3>' + esc(t('olds') + (p.pos !== pos ? ' · ' + t(g ? 'g1' : 's1') : '')) + '</h3>' + statTable(rows, g, true) : '';
+    }).join('');
   }
   function infoBody(p) {
-    if (STATS === 'bad') return '<p class="dn-note dc-pad">' + esc(t('noInfo')) + '</p>'; if (!STATS) return '<p class="dn-note dc-pad">' + esc(t('loading')) + '</p>';
-    var old = OLDS.map(function (y) { return [y.season, y.who[p.id] || []]; }).filter(function (y) { return y[1].length; }), w = STATS.who[p.site_id] || (old.length ? { st: [], log: [] } : null); if (!w) return '<p class="dn-note dc-pad">' + esc(t('noStats')) + '</p>';
-    var mine = function (a, b) { return (b[0] === s.league.slug) - (a[0] === s.league.slug); }, lg = function (k) { return STATS.leagues[k] || { name: (LGS[k] || [k])[0], teams: {}, url: '' }; }, st = w.st.slice().sort(mine), many = {}, out = rankBox(p);
+    var top = rankBox(p) + oldBox(p), say = function (k) { return top + '<p class="dn-note dc-pad">' + esc(t(k)) + '</p>'; }; if (!p.more) return top || say('noStats'); if (STATS === 'bad') return say('noInfo'); if (!STATS) return say('loading');
+    var w = STATS.who[p.site_id]; if (!w) return top || say('noStats');
+    var mine = function (a, b) { return (b[0] === s.league.slug) - (a[0] === s.league.slug); }, lg = function (k) { return STATS.leagues[k] || { name: lgName(k), teams: {}, url: '' }; }, st = w.st.slice().sort(mine), many = {}, out = rankBox(p);
     var clubs = {}; w.log.forEach(function (x) { many[x[0]] = 1; (clubs[x[0]] = clubs[x[0]] || {})[x[3]] = 1; }); many = Object.keys(many).length > 1;
     var name = function (k, teams) { return esc(lg(k).name) + (teams.length ? '<small>' + esc(teams.map(function (a) { return lg(k).teams[a] || a; }).join(', ')) + '</small>' : ''); };
     (p.pos === 'g' ? ['g', 's'] : ['s', 'g']).forEach(function (pos) {
@@ -296,10 +317,7 @@
       });
       if (rows.length) out += head(t('po')) + statTable(rows, g, true);
     });
-    (p.pos === 'g' ? ['g', 's'] : ['s', 'g']).forEach(function (pos) {   // the older seasons (the careers), a line per season and league, the playoffs under their season
-      var g = pos === 'g', rows = []; old.forEach(function (y) { y[1].slice().sort(function (a, b) { return mine(a, b) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[3] - b[3]); }).forEach(function (x) { if (x[g ? 2 : 1]) rows.push([esc(y[0]) + '<small>' + esc(lg(x[0]).name + (x[3] ? ' · ' + t('po') : '')) + '</small>', x[g ? 2 : 1]]); }); });
-      if (rows.length) out += '<h3>' + esc(t('olds') + (p.pos !== pos ? ' · ' + t(g ? 'g1' : 's1') : '')) + '</h3>' + statTable(rows, g, true);
-    });
+    out += oldBox(p);
     if (w.log.length) {
       var day = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-CA', { day: 'numeric', month: 'short' }); }, td = function (v, c) { return '<td' + (c ? ' class="' + c + '"' : '') + '>' + v + '</td>'; };
       (p.pos === 'g' ? ['g', 's'] : ['s', 'g']).forEach(function (pos) {   // the games as a goalie are a list of their own
@@ -337,9 +355,9 @@
       else if (e.target.closest('[data-ask]')) toAsk(p);
       else if (e.target.closest('[data-send]')) { closeInfo(); V.q = ''; simPick(p.id); } });
     showBox(box, id); if (asking) { toAsk(p); return; } foot();
-    if (STATS && STATS !== 'bad') return;
+    if (!p.more || (STATS && STATS !== 'bad')) return;
     STATS = null; var fill = function () { if (info && info.box === box) box.querySelector('.dc-inf-c').innerHTML = infoBody(p); };
-    fill(); getStats(function () { M.use(STATS === 'bad' ? { who: {} } : STATS, OLDS, LGS); fill(); });
+    fill(); getStats(fill);
   }
   function getStats(then) { fetch('/data/player-stats.json').then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) { STATS = d; then(); }).catch(function () { STATS = 'bad'; then(); }); }
   function showBox(box, id) { document.body.appendChild(box); main.inert = bar.inert = !small();   // on a phone the window covers the page: nothing to switch off, and nothing to switch on again
@@ -362,8 +380,6 @@
   var simSaved = function () {   // the one of this device, when its teams are still there
     try { var x = JSON.parse(store(simKey())), ok = function (id) { return !!K.one(real.teams, id); }; return x && x.order.length && x.order.every(function (k) { return ok(k[1]); }) && (x.mode === 'all' || ok(x.team)) ? { mode: x.mode, team: x.team, order: x.order, acts: x.acts } : null; } catch (e) { return null; }
   };
-  /* The numbers: last season (the file of the page) and the older seasons (they come with the players). Each one can be missing. */
-  function simStats() { getStats(function () { M.use(STATS === 'bad' ? { who: {} } : STATS, OLDS, LGS); if (s) { draw(); simNext(); } }); }
   function simSync() {
     if (sim.start) { s = real; return; }
     s = M.build(real, sim, sim.show); s.view = sim.view;
@@ -373,10 +389,10 @@
   function simStart() {
     var saved = simSaved(), o = M.order(real), tm = mineTm(), go = function (v) { return '<li><button type="button" data-a="sim-go" data-v="' + v + '"' + (v === 'one' && !tm ? ' disabled' : '') + '><b>' + esc(t('s_' + v)) + '</b><small>' + esc(t(v === 'one' && !tm ? 's_team' : 's_' + v + 'P')) + '</small></button></li>'; };
     return '<section class="dc-who ds-start"><h1>' + esc(t('s_t')) + '</h1><p>' + esc(t('s_p')) + '</p>' + (saved ? '<p><button type="button" class="dc-go" data-a="sim-on">' + esc(t('s_goOn')) + '</button></p>' : '') + '<div>' + pickTeam() + '</div><ul>' + go('one') + go('all') + '</ul>' +
-      '<p class="dn-note">' + esc(t('s_both')) + '</p><p class="dn-note"><b>' + esc(t('s_facts', { t: real.teams.length, p: K.pool(real).length, r: o.reduce(function (a, k) { return Math.max(a, k[0]); }, 0) })) + '</b><br>' + esc(t(M.snake(real) ? 's_snake' : 's_order')) + (real.cap == null ? '<br>' + esc(t('s_noCap')) : '') + '</p>' + (M.FORMAT[real.league.slug] ? '<p class="dn-note">' + esc(t('s_place', { s: years([real.stats_season].concat(OLDS.map(function (y) { return y.season; }))), min: M.MIN, f: M.FORMAT[real.league.slug] })) + '</p>' : '') + '</section>';
+      '<p class="dn-note">' + esc(t('s_both')) + '</p><p class="dn-note"><b>' + esc(t('s_facts', { t: real.teams.length, p: K.pool(real).length, r: o.reduce(function (a, k) { return Math.max(a, k[0]); }, 0) })) + '</b><br>' + esc(t(M.snake(real) ? 's_snake' : 's_order')) + (real.cap == null ? '<br>' + esc(t('s_noCap')) : '') + '</p>' + (D.seasons.length ? '<p class="dn-note">' + esc(t('s_place')) + ' ' + howBtn() + '</p>' : '') + '</section>';
   }
-  /* Why a player is a good pick, in words: the keys come from sim.js (METRICS and ranked). */
-  var whyTxt = function (list, p, max) { return (list || []).slice(0, max || 9).map(function (y) { return t('y_' + y[0], { v: avg(y[1]), i: y[1], m: money(y[1]), pc: Math.round(y[1] * 100), n: y[2] }); }).join(' · '); };
+  /* Why a player is a good pick, in words: the keys come from engine.js (ranked). */
+  var whyTxt = function (list, p, max) { return (list || []).slice(0, max || 9).map(function (y) { return t('y_' + y[0], { v: avg(y[1]), i: y[1], m: money(y[1]), n: y[2] }); }).join(' · '); };
   /* What I could pick, on my turn: one player per group that the team needs. Closed with one tap. */
   function simSug() {
     if (sim.start || !M.mine(s, sim)) return ''; var l = M.suggest(s); if (!l.length) return '';
@@ -549,8 +565,8 @@
   function load() {
     get('').then(function (d) {
       lost = false; if (d.gone) { valid = false; goHome({ err: 'codeBad' }); return; } if (d.closed) { goHome({ closed: true }); return; }
-      real = d.state; OLDS = d.past || []; LGS = d.leagues || {}; asked = Date.now(); V.team = Number(store(myKey())) || 0; if (!K.one(real.teams, V.team)) V.team = 0;
-      sim = simSaved() || { start: true }; sim.view = 'captain'; simSync(); draw(); toTop(); simStats();
+      real = d.state; if (d.who) D = d; M.use(D); asked = Date.now(); V.team = Number(store(myKey())) || 0; if (!K.one(real.teams, V.team)) V.team = 0;
+      sim = simSaved() || { start: true }; sim.view = 'captain'; simSync(); draw(); toTop(); simNext();
     }).catch(function () { lost = true; draw(); setTimeout(load, 5000); });
   }
   function check() { if (!real || began || document.hidden || Date.now() - asked < 60000) return; asked = Date.now(); get('&check=1').then(function (d) { if (d.closed) { began = true; draw(); } }).catch(function () { /* the simulation needs no connection */ }); }
@@ -572,6 +588,7 @@
     else if (a === 'sort') { V.sort = v; draw(); }
     else if (a === 'info') openInfo(Number(v));
     else if (a === 'ask') openInfo(Number(v), true);
+    else if (a === 'how') openHow();
     else if (a === 'sim-on') { sim = simSaved() || sim; sim.view = 'captain'; simDraw(); toTop(); }
     else if (a === 'sim-go') { sim = { mode: v, team: V.team, order: M.order(real), acts: [], view: 'captain' }; V.tab = 'pool'; simDraw(); toTop(); }
     else if (a === 'sim-mode') { sim.mode = sim.mode === 'one' ? 'all' : 'one'; if (!sim.team) sim.team = V.team; simDraw(); }   // the other captains: automatic, or by hand (owner, 2026-12-27)

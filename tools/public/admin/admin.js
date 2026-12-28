@@ -770,7 +770,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       hist.map(function (r) { return '<tr' + (r.removed_at ? ' class="ta-off"' : '') + '><td>' + esc(r.season_name) + '</td><td>' + teamBadge(r.league, r.abb, r.team_name, r.team_id) + '</td><td class="ta-c-sm" colspan="2">' + esc(fmt(r.added_at)) + (r.removed_at ? ' → ' + esc(fmt(r.removed_at)) : '') + '</td></tr>'; }).join('') +
       '</tbody></table></div>' : '<p class="note">—</p>') + '</section>';
     return back + '<h1 class="ph">' + esc(p.name) + '</h1><p class="ta-subline">' + (sec ? '<span class="note">' + esc(nameOf(sec)) + '</span>' : '') + pub + '</p>' +
-      '<div class="ta-grid2"><div class="ta-col">' + seasonP + payP + subsP + '</div><div class="ta-col">' + who + histP + '</div></div>' + CR.table(x.career || [], !!(p.nid || dp));
+      '<div class="ta-grid2"><div class="ta-col">' + seasonP + payP + subsP + '</div><div class="ta-col">' + who + histP + '</div></div>' + CR.table(x.career || [], !!(p.nid || dp), x.values, inSec);
   }
   /* ---------- Payments (owner, 2026-11-21): what each player of the league owes this season, what they paid ---------- */
   var cad = function (c) { if (c == null) return '—'; return (c / 100).toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }); };

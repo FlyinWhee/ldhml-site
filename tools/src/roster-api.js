@@ -6,7 +6,7 @@ import { isArchived } from './seasons.js';
 import { freezePast } from './lineups.js';
 import { reopenSlot, forgetPerson } from './drafts.js';
 import { imageOk } from './images.js';
-import { careerOf, nidOf } from './careers.js';
+import { careerOf, nidOf, valuesFor } from './careers.js';
 import { ensureInscription, dropInscription, deleteFor, personPayments } from './payments.js';
 
 const num = (v) => (v === '' || v == null ? null : Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : NaN);
@@ -96,7 +96,8 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
       FROM replacement_lines l JOIN replacements q ON q.id = l.replacement_id JOIN teams t ON t.id = q.team_id
       LEFT JOIN people pa ON pa.id = l.absent_id LEFT JOIN people ps ON ps.id = l.sub_id
       WHERE l.absent_id = ? OR l.sub_id = ? ORDER BY q.game_date DESC, q.id DESC LIMIT 40`).bind(id, id).all();
-    return json({ person: p, lists, rosters, signups, captain: captain || null, lines, inscriptions: await personPayments(DB, id), career: await careerOf(DB, await nidOf(env, url, p)) });
+    const career = await careerOf(DB, await nidOf(env, url, p));
+    return json({ person: p, lists, rosters, signups, captain: captain || null, lines, inscriptions: await personPayments(DB, id), career, values: await valuesFor(DB, career, (data && data.leagues) || []) });
   }
   if (m === 'POST' && x) {
     const id = Number(x[1]), b0 = await readJson(req) || {}, cur = await DB.prepare('SELECT site_id, nid, name, sex, birth_year, birth_month FROM people WHERE id = ?').bind(id).first();
