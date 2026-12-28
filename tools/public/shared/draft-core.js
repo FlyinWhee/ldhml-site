@@ -8,8 +8,10 @@
   var pick = function (s, id) { return id ? one(s.picks, id) : null; };
   var current = function (s) { return pick(s, s.draft.current); };
   var used = function (k) { return !!(k.person_id || k.passed); };
+  /* The picks that can still be made. None when the draft is at its end with turns left over (goesOn). */
+  var open = function (s) { return s.draft.status === 'live' && !s.draft.current ? [] : s.picks.filter(function (k) { return !used(k); }); };
   /* The slots still to come after the current one, in order. */
-  var upcoming = function (s) { return s.picks.filter(function (k) { return !used(k) && k.id !== s.draft.current; }); };
+  var upcoming = function (s) { return open(s).filter(function (k) { return k.id !== s.draft.current; }); };
   var made = function (s) { return s.picks.filter(function (k) { return k.person_id; }); };
   var pool = function (s) { return s.players.filter(function (p) { return !p.team_id && !p.left; }); };
   /* m, f, g: the three groups of a league list (men, women, goalies), in the admins' order. */
@@ -80,6 +82,9 @@
     }).filter(function (x) { return x.issues.length; });
   };
   var full = function (s, id, tm) { var m = {}; m[id] = tm; return tooMany(s, m).length > 0; };
+  /* Can one of the picks left still get a player? No player left, or only players that no team can take: the draft is at its end, like after the last
+   * pick (owner, 2026-12-28: "if no players left? we go to conclusion"). The Worker asks it for each state, so a late player opens the turns again. */
+  var goesOn = function (s) { var free = pool(s), seen = {}; return s.picks.some(function (k) { if (used(k) || seen[k.team_id]) return false; seen[k.team_id] = 1; return free.some(function (p) { return !full(s, p.id, k.team_id); }); }); };
   /* The same rules after a change that is not made yet. moves: { person: team or null }, slots: { pick: new team }, usedId: the pick it uses.
    * Answers one line per team that changes and breaks a rule: [{ team, issues }]. */
   var after = function (s, moves, slots, usedId) {
@@ -110,6 +115,6 @@
   var gaa = function (x) { return x.gp ? x.ga / x.gp : null; };   // goals against per game; never a save percentage: the shots are not recorded well (owner, 2026-12-26)
   /* The NBHPA level as a number, lower is stronger: H8 = 8, W7+ = 6.5. Only on the scale of the group (H or W). */
   var level = function (p) { var m = /^([A-Z])(\d+)(\+?)$/.exec(p.rank || ''); return m && m[1] === (p.sex === 'f' ? 'W' : 'H') ? Number(m[2]) - (m[3] ? .5 : 0) : null; };
-  root.LDDraftCore = { level: level, one: one, team: team, player: player, pick: pick, current: current, used: used, upcoming: upcoming, made: made, pool: pool, group: group, count: count, byName: byName, bySalary: bySalary,
+  root.LDDraftCore = { level: level, one: one, team: team, player: player, pick: pick, current: current, used: used, open: open, goesOn: goesOn, upcoming: upcoming, made: made, pool: pool, group: group, count: count, byName: byName, bySalary: bySalary,
     roster: roster, payroll: payroll, points: points, clock: clock, mmss: mmss, turnIn: turnIn, trade: trade, events: events, issues: issues, after: after, would: would, breaks: breaks, tooMany: tooMany, full: full, sizes: sizes, balanced: balanced, tradable: tradable, gaa: gaa };
 })(typeof window !== 'undefined' ? window : globalThis);

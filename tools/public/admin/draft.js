@@ -22,7 +22,7 @@
       sentH: '{t} a soumis son choix', present: 'Présenter', presentAny: 'Présenter quand même', refuse: 'Refuser', confirmRefuse: 'Remettre ce choix à {t} ?', waitSub: 'en attente du choix du capitaine',
       start: 'Démarrer le repêchage', startNo: 'Créez l’ordre avant de démarrer.', del: 'Supprimer ce repêchage', confirmDel: 'Supprimer ce repêchage et son ordre ? Les équipes et les joueurs restent.', back: 'Retour à la préparation',
       onClock: 'Au tour de', pickNo: 'Ronde {r} · Choix {n}', pause: 'Pause', resume: 'Reprendre', reset: 'Repartir l’horloge', plus: '+1 min', plusT: 'Ajouter une minute à l’horloge', holdH: 'Échange annoncé', holdP: 'L’échange est affiché sur le grand écran. Rien n’avance avant votre clic.', holdClock: 'L’horloge est arrêtée à {v}.', holdMoved: 'C’est maintenant au tour de {t} (ronde {r}, choix {n}).', holdSame: 'C’est toujours au tour de {t} (ronde {r}, choix {n}).', holdOn: 'Échange affiché à l’écran', go: 'Continuer', goLeft: 'Reprendre à {v}', goFull: 'Repartir à {v}', undoTrade: 'Annuler l’échange', undone: 'Échange annulé.', undoneStop: 'Échange annulé. L’horloge est arrêtée : « Reprendre » la relance.', pass: 'Passer ce tour', confirmPass: 'Passer le tour de {t} ?', trade: 'Échange', newTrade: 'Faire un échange', tradeH: 'Échange entre deux équipes', trades: 'Échanges', gives: '{t} donne', nothing: 'rien', tradeGo: 'Confirmer l’échange', tradeHow: 'Cochez ce que chaque équipe donne : des joueurs, des choix à venir, ou les deux. Autant d’un côté que de l’autre.', even: 'Il en faut autant de chaque côté : {a} contre {b} pour l’instant.', noPlayers: 'Aucun joueur pour l’instant.', slotShort: 'R{r} · choix {n}', players: 'Joueurs', slots: 'Choix à venir', confirmTradeUndo: 'Annuler cet échange ? Les joueurs et les choix retournent à leur équipe d’avant.', editSlot: 'Changer l’équipe', next: 'Prochain choix →', undo: 'Annuler', undoThis: 'Annuler ce choix', confirmUndo: 'Annuler le choix de {t} : {p} ?', picked: '{t} choisit',
-      last: 'Tous les choix sont faits.', finish: 'Terminer le repêchage', confirmFinish: 'Terminer le repêchage ? Vous pourrez le rouvrir.', reopen: 'Rouvrir',
+      last: 'Tous les choix sont faits.', noneLeft: 'Plus aucun joueur à repêcher.', finish: 'Terminer le repêchage', confirmFinish: 'Terminer le repêchage ? Vous pourrez le rouvrir.', reopen: 'Rouvrir',
       search: 'Chercher un joueur', all: 'Tous', by_name: 'Nom', noMatch: 'Aucun joueur.', confirmH: 'Confirmer le choix', confirmGo: 'Confirmer', cancel: 'Annuler', chooses: 'choisit', payAfter: 'Après ce choix : masse salariale {v}', capIs: 'plafond {c}', warnH: '{t} : ne respecte pas les règles', w_cap: 'Masse salariale de {total}M : {over}M de trop.', w_m: '{n} hommes, la règle est {max}.', w_f: '{n} femmes, la règle est {max}.', w_g: '{n} gardiens, la règle est {max}.', w_ng: '{n} gardien(s)', w_finish: 'Il resterait {room}M pour {left} choix. Les joueurs les moins chers coûtent {min}M.', w_short: 'Il manque encore {what}, mais il reste seulement {left} choix.', w_nm: '{n} homme(s)', w_nf: '{n} femme(s)', anyway: '{x} quand même', warnP: 'Vous pouvez quand même continuer.',
       recent: 'Historique', recentNo: 'Rien pour l’instant.', picksLeft: '{n} choix à venir', rulesNo: 'Aucune règle : rien ne sera signalé.', rulesCap: 'plafond de {c}', rulesM: '{n} hommes', rulesF: '{n} femmes', rulesP: 'par équipe, sans compter le gardien. Un choix ou un échange qui ne respecte pas une règle est signalé, jamais bloqué.', noSex: '{n} sans sexe', take: 'Reprendre les joueurs de', takeGo: 'Reprendre', taken: '{n} joueurs ajoutés au bassin.', takeP: 'Pour essayer avec de vrais joueurs, ou pour partir de la liste de la dernière saison (avec les salaires).', clearP: 'Vider la liste des joueurs', confirmClear: 'Retirer les {n} joueurs de la liste de cette saison, les capitaines aussi ? Les équipes, l’ordre et les fiches des personnes restent.', cleared: 'La liste est vide.', skater: 'Joueur', teams: 'Équipes', passed: 'passé', via: 'de {t}', slotH: 'Ronde {r} · Choix {n}', slotTeam: 'Équipe', slotDel: 'Retirer ce choix', close: 'Fermer', fillSlot: 'Choisir maintenant', filling: 'Vous choisissez pour :', stopFill: 'Revenir au choix en cours',
       noCap: 'Sans capitaine : {t}', addCap: '+ Capitaine', addProt: '+ Joueur protégé', placeCap: 'Capitaine de l’équipe {t}', placeProt: 'Joueur protégé de l’équipe {t}', placeH: 'Placer un joueur sans choix', reason: 'Pourquoi', r_captain: 'Capitaine', r_protected: 'Joueur protégé', r_other: 'Autre raison', takeOff: 'Retirer de l’équipe', h_captain: 'Capitaine', h_protected: 'Protégé', player: 'Joueur',
@@ -50,7 +50,7 @@
       sentH: '{t} submitted their pick', present: 'Present', presentAny: 'Present anyway', refuse: 'Refuse', confirmRefuse: 'Give this pick back to {t}?', waitSub: 'waiting for the captain’s pick',
       start: 'Start the draft', startNo: 'Create the order before you start.', del: 'Delete this draft', confirmDel: 'Delete this draft and its order? The teams and the players stay.', back: 'Back to preparation',
       onClock: 'On the clock', pickNo: 'Round {r} · Pick {n}', pause: 'Pause', resume: 'Resume', reset: 'Restart the clock', plus: '+1 min', plusT: 'Add one minute to the clock', holdH: 'Trade announced', holdP: 'The trade is on the big screen. Nothing moves before your click.', holdClock: 'The clock is stopped at {v}.', holdMoved: 'It is now the turn of {t} (round {r}, pick {n}).', holdSame: 'It is still the turn of {t} (round {r}, pick {n}).', holdOn: 'Trade on the screen', go: 'Continue', goLeft: 'Resume at {v}', goFull: 'Restart at {v}', undoTrade: 'Undo the trade', undone: 'Trade undone.', undoneStop: 'Trade undone. The clock is stopped: “Resume” starts it again.', pass: 'Pass this turn', confirmPass: 'Pass the turn of {t}?', trade: 'Trade', newTrade: 'Make a trade', tradeH: 'Trade between two teams', trades: 'Trades', gives: '{t} gives', nothing: 'nothing', tradeGo: 'Confirm the trade', tradeHow: 'Tick what each team gives: players, coming picks, or both. As many on each side.', even: 'As many are needed on each side: {a} for {b} so far.', noPlayers: 'No player yet.', slotShort: 'R{r} · pick {n}', players: 'Players', slots: 'Coming picks', confirmTradeUndo: 'Undo this trade? The players and the picks go back to the team they had before.', editSlot: 'Change the team', next: 'Next pick →', undo: 'Undo', undoThis: 'Undo this pick', confirmUndo: 'Undo the pick of {t}: {p}?', picked: '{t} picks',
-      last: 'Every pick is made.', finish: 'End the draft', confirmFinish: 'End the draft? You can open it again.', reopen: 'Open again',
+      last: 'Every pick is made.', noneLeft: 'No player left to draft.', finish: 'End the draft', confirmFinish: 'End the draft? You can open it again.', reopen: 'Open again',
       search: 'Search a player', all: 'All', by_name: 'Name', noMatch: 'No player.', confirmH: 'Confirm the pick', confirmGo: 'Confirm', cancel: 'Cancel', chooses: 'picks', payAfter: 'After this pick: payroll {v}', capIs: 'cap {c}', warnH: '{t}: breaks the rules', w_cap: 'Payroll of {total}M: {over}M too much.', w_m: '{n} men, the rule is {max}.', w_f: '{n} women, the rule is {max}.', w_g: '{n} goalies, the rule is {max}.', w_ng: '{n} goalie(s)', w_finish: '{room}M would be left for {left} pick(s). The cheapest players cost {min}M.', w_short: 'Still missing {what}, but only {left} pick(s) left.', w_nm: '{n} man/men', w_nf: '{n} woman/women', anyway: '{x} anyway', warnP: 'You can still go on.',
       recent: 'History', recentNo: 'Nothing yet.', picksLeft: '{n} picks to come', rulesNo: 'No rule: nothing will be flagged.', rulesCap: 'cap of {c}', rulesM: '{n} men', rulesF: '{n} women', rulesP: 'per team, the goalie not counted. A pick or a trade that breaks a rule is flagged, never blocked.', noSex: '{n} with no sex', take: 'Take the players of', takeGo: 'Take', taken: '{n} players added to the pool.', takeP: 'To try with real players, or to start from the list of last season (with the salaries).', clearP: 'Empty the player list', confirmClear: 'Take the {n} players off the list of this season, the captains too? The teams, the order and the records of the people stay.', cleared: 'The list is empty.', skater: 'Player', teams: 'Teams', passed: 'passed', via: 'from {t}', slotH: 'Round {r} · Pick {n}', slotTeam: 'Team', slotDel: 'Remove this pick', close: 'Close', fillSlot: 'Pick now', filling: 'You are picking for:', stopFill: 'Back to the current pick',
       noCap: 'No captain: {t}', addCap: '+ Captain', addProt: '+ Protected player', placeCap: 'Captain of {t}', placeProt: 'Protected player of {t}', placeH: 'Place a player without a pick', reason: 'Why', r_captain: 'Captain', r_protected: 'Protected player', r_other: 'Another reason', takeOff: 'Take off the team', h_captain: 'Captain', h_protected: 'Protected', player: 'Player',
@@ -74,10 +74,13 @@
   var posTxt = function (p) { return p.pos === 'g' ? t('goalie') : t('skater'); };   // players and goalies, nothing else (owner)
   /* "3/4 hommes · 2/4 femmes · 1 gardiens": the make-up of a team, against the league's rule when there is one. */
   var compTxt = function (list) { var n = K.count(list), r = D.s.rules; return ['m', 'f', 'g'].map(function (g) { return n[g] + (r[g] != null ? '/' + r[g] : '') + ' ' + (g === 'g' && n.g === 1 ? t(g).replace(/s$/, '') : t(g)); }).join(' · '); };
-  var openOf = function (id) { return D.s.picks.filter(function (k) { return !K.used(k) && k.team_id === id; }); };
+  var openOf = function (id) { return K.open(D.s).filter(function (k) { return k.team_id === id; }); };
   var sexTxt = function (p) { return p.sex ? t('sx_' + p.sex) : '—'; };
 
   /* ---------- data ---------- */
+  /* Every request has a limit (2026-12-28): an answer lost on a bad Wi-Fi held the page of the presenter until a reload. After it: a message, the true
+   * state, and the buttons work again; the same click twice changes nothing twice (the server checks the pick, the trade and the turn). */
+  var ask = function (path, method, body) { return C.api(path, method, body, /import|\/players-/.test(path) ? 30000 : 8000); };
   function got(r) {
     if (r.data.same) { D.off = false; return false; }
     if (!r.ok) return false;
@@ -86,19 +89,19 @@
     return true;
   }
   var jumped = false;   // once per page load: open the season that has the draft, not the live season; then the admin's choice stands
-  function loadState() { return C.api('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)).then(function (r) { if (!r.ok) { D.loaded = true; D.msg = { bad: true, text: errOf(r) }; } else { got(r); var o = r.data.other; if (!D.s && o && !jumped && C.seasons.some(function (x) { return x.id === o; })) { jumped = true; C.onSeason(o); return; } jumped = true; } if (!D.dlg || !el.querySelector('.ta-modal')) draw(); }); }   // an open window keeps what was typed or chosen in it
+  function loadState() { return ask('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)).then(function (r) { if (!r.ok) { D.loaded = true; D.msg = { bad: true, text: errOf(r) }; } else { got(r); var o = r.data.other; if (!D.s && o && !jumped && C.seasons.some(function (x) { return x.id === o; })) { jumped = true; C.onSeason(o); return; } jumped = true; } if (!D.dlg || !el.querySelector('.ta-modal')) draw(); }); }   // an open window keeps what was typed or chosen in it
   var errOf = function (r) { var e = r.data && r.data.error; return STR.fr['e_' + e] ? t('e_' + e, r.data) : C.err(r); };
   function call(path, body, ok) {
     if (D.busy) return Promise.resolve(null);
     D.busy = true; D.msg = null; el.classList.add('dr-busy');
-    return C.api(path, 'POST', body || {}).then(function (r) {
+    return ask(path, 'POST', body || {}).then(function (r) {
       D.busy = false; el.classList.remove('dr-busy'); if (r.ok) tell();
       if (r.ok) { if (r.data.state !== undefined) got(r); if (ok) D.msg = { text: typeof ok === 'function' ? ok(r) : ok }; D.dlg = null; draw(); return r; }
       D.msg = { bad: true, text: errOf(r) };
       return loadStateQuiet().then(function () { draw(); return r; });   // somebody else may have changed it: show the truth
     });
   }
-  function loadStateQuiet() { return C.api('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)).then(got); }
+  function loadStateQuiet() { return ask('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)).then(got); }
   var act = function (a, body, ok) { return call('/drafts/' + D.s.draft.id + '/' + a, body, ok); };
   /* The buttons of the clock work at once on the page; the server follows, in the order of the clicks (owner, 2026-12-27: "register slowly"). */
   function clock(what) {
@@ -106,18 +109,19 @@
     var set = function (v, run) { D.got = Date.now(); d.clock_left = run ? null : v; d.clock_at = run ? s.now - d.pick_seconds + v : null; };
     if (what === 'pause') set(Math.max(0, left), false); else if (what === 'resume') set(left, true); else if (what === 'reset') set(d.pick_seconds, true); else set(Math.min(3600, Math.max(0, left) + 60), !!d.clock_at);
     D.clicks = (D.clicks || 0) + 1; draw();
-    D.line = (D.line || Promise.resolve()).then(function () { return C.api('/drafts/' + id + '/clock', 'POST', { do: what }); }).then(function (r) {
+    D.line = (D.line || Promise.resolve()).then(function () { return ask('/drafts/' + id + '/clock', 'POST', { do: what }); }).then(function (r) {
       at.state.clicks--; if (r.ok) tell(); if (D !== at.state || D.clicks || D.busy) return;   // the last answer counts
       if (r.ok) { got(r); if (!D.dlg) draw(); } else { D.msg = { bad: true, text: errOf(r) }; loadStateQuiet().then(function () { if (!D.dlg) draw(); }); }
     });
   }
-  /* While it runs: ask for changes every 2 s (a captain's pick must show soon), only when the page is visible; the whole state every 30 s (a change made on another page). */
+  /* Ask for changes every 2 s (a captain's pick must show soon; the start made on the presenter's phone too), only when the page is visible and nothing
+   * is being dragged; the whole state every 30 s (a change made on another page). */
   var beats = 0;
   function beat() {
     if (!el || !document.contains(el)) { stop(); return; }
-    if (document.hidden || D.busy || D.clicks || !D.s || (D.s.draft.status !== 'live' && !C.host)) return;
+    if (document.hidden || D.busy || D.clicks || !D.s || document.documentElement.classList.contains('dr-dragging')) return;
     beats++;
-    C.api('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug) + (beats % 15 ? '&rev=' + D.s.draft.rev : '')).then(function (r) {
+    ask('/drafts?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug) + (beats % 15 ? '&rev=' + D.s.draft.rev : '')).then(function (r) {
       if (!el || D.busy || D.clicks) return;
       if (!r.ok) { if (!D.off) { D.off = true; if (!D.dlg) draw(); } return; }
       var was = D.off, before = JSON.stringify([D.s && D.s.players, D.s && D.s.draft.rev]);
@@ -395,6 +399,7 @@
   /* ---------- the presenter's page (owner, 2026-12-27) ----------
    * For the phone of the person on the stage, with the same data and the same steps as the full page: the team on the clock, the pick they sent,
    * and one big button at the bottom ("Présenter", then "Prochain choix"). No pick came in: a search, then the same button. */
+  var atEnd = function () { return !K.current(D.s) && D.s.picks.some(function (k) { return !K.used(k); }); };   // turns are left, and no player for them
   function hostPage() {
     var s = D.s, d = s.draft, cur = K.current(s), rev = K.pick(s, d.reveal), held = heldTrade(), live = d.status === 'live', k = live && (rev || cur), tm = k && teamBy(k.team_id), mid = '', foot = '', small = '', team = '', at = k ? t('round', { n: k.round }) + ' · ' + t('hostNo', { n: k.no }) : '';
     if (D.hp && (!cur || rev || D.hp.pick !== cur.id || (K.player(s, D.hp.person) || {}).team_id)) D.hp = null;   // the draft went on
@@ -422,7 +427,7 @@
         mid = team + who(p) + (bad ? issueBox(tm, bad) : ''); foot = big('present', t(bad ? 'presentAny' : 'present'), ' data-id="' + p.id + '" data-pick="' + cur.id + '"', ' dr-hgreen');
         small = link('host-choose', t('hostOther')) + (D.hp ? link('host-clear', t('hostUndoSel')) : link('refuse', t('refuse'))) + link('host-trade', t('trade'));
       } else { mid = team + '<p class="dr-hw">' + esc(t(d.picks_on ? 'hostWait' : 'hostAsk')) + '</p>'; foot = big('host-choose', t('hostPick'), '', ' dr-hq'); small = link('host-trade', t('trade')); }
-    } else if (live) { mid = '<h2>' + esc(t('last')) + '</h2>'; foot = big('finish', t('finish')); }
+    } else if (live) { mid = '<h2>' + esc(t(atEnd() ? 'noneLeft' : 'last')) + '</h2>'; foot = big('finish', t('finish')); }
     else if (d.status === 'setup') { mid = '<h2>' + esc(t('hostSoon')) + '</h2>'; foot = big('start', t('startS'), s.picks.length ? '' : ' disabled'); }
     else { mid = '<h2>' + esc(t('hostDone')) + '</h2>'; small = '<a class="dr-hl" href="' + esc(C.draftHref) + '">' + esc(t('hostOut')) + '</a>'; }
     if (!tm) mid = '<p class="dr-hslot">' + esc(C.league.name) + '</p>' + mid;
@@ -481,7 +486,7 @@
       var c = teamBy(cur.team_id), list = K.roster(s, c.id), pay = K.payroll(list);
       out = sentCard(c) + bar(c, no(cur), [cur.orig_team ? t('via', { t: teamBy(cur.orig_team).name }) : '', s.draft.picks_on && !s.draft.sub ? t('waitSub') : ''].filter(Boolean).join(' · '), c.name, '<p class="dr-need">' + esc(money(pay.total) + (s.cap != null ? ' / ' + money(s.cap) : '')) + '<br>' + esc(compTxt(list)) + '</p>' + (K.clock(s, D.got) == null ? '' : '<div class="dr-clk">' + (held ? '' : ico(s.draft.clock_at ? 'pause' : 'resume', ' dr-ico-b')) + '<b class="dr-clock' + (s.draft.clock_at ? '' : ' dr-paused') + '" data-dr-clock></b>' + (held ? '' : '<button type="button" class="dr-ico" data-dr="clock" data-do="add" title="' + esc(t('plusT')) + '">' + esc(t('plus')) + '</button>' + ico('reset')) + '</div>'),
         btn('trade-new', t('trade'), 'ta-ghost', ' data-team="' + cur.team_id + '"'));
-    } else out = bar(null, '', K.pool(s).length ? t('leftOver', { n: K.pool(s).length }) : '', t('last'), '', (K.pool(s).length ? btn('round-add', t('addRound'), 'ta-ghost') : '') + btn('trade-new', t('trade'), 'ta-ghost') + btn('finish', t('finish')));
+    } else out = bar(null, '', K.pool(s).length ? t('leftOver', { n: K.pool(s).length }) : '', t(atEnd() ? 'noneLeft' : 'last'), '', (K.pool(s).length && !atEnd() ? btn('round-add', t('addRound'), 'ta-ghost') : '') + btn('trade-new', t('trade'), 'ta-ghost') + btn('finish', t('finish')));
     if (held) out += '<p class="ta-msg dr-heldbar"><b>' + esc(t('holdOn')) + '</b> <span class="dr-acts">' + goBtns('') + '</span></p>';
     if (fill) out += '<p class="ta-msg">' + esc(t('filling')) + ' <b>' + esc(teamBy(fill.team_id).name) + '</b> (' + no(fill) + ') <button type="button" class="lnk ta-linkbtn" data-dr="stop-fill">' + esc(t('stopFill')) + '</button></p>';
     return out;
@@ -627,7 +632,7 @@
     if (g.id) { send(null); return; }
     if (g.ask) { send(who === 'new' ? null : g.ask[Number(who)]); return; }
     if (D.busy) return; D.busy = true; D.msg = null;
-    Promise.all([C.api('/import/base?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)), fetch('/data/people.json').then(function (r) { return r.ok ? r.json() : { people: [] }; }).catch(function () { return { people: [] }; })]).then(function (r) {
+    Promise.all([ask('/import/base?season=' + C.season.id + '&league=' + encodeURIComponent(C.league.slug)), fetch('/data/people.json').then(function (r) { return r.ok ? r.json() : { people: [] }; }).catch(function () { return { people: [] }; })]).then(function (r) {
       D.busy = false; if (!r[0].ok) { D.msg = { bad: true, text: errOf(r[0]) }; draw(); return; }
       var m = F.match({ name: v.name, sex: v.sex || null, nid: null }, F.index(F.known(r[0].data.people, r[1].people)));
       if (m.to || m.how === 'new') { send(m.to); return; }

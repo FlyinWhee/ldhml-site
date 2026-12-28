@@ -384,10 +384,12 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   function keepSeason() { var c = curSeason(); try { if (c && c.status === 'upcoming') localStorage.setItem('ldhml-admin-season', c.id); else localStorage.removeItem('ldhml-admin-season'); } catch (e) { /* ignore */ } }
   function saveScope() { try { localStorage.setItem('ldhml-admin-scope', JSON.stringify({ section: S.section, league: S.league })); } catch (e) { /* ignore */ } }
 
-  function api(path, method, body) {
-    return fetch('/api/admin' + path, { method: method || 'GET', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); },
-        function () { return { ok: false, status: 0, data: { error: 'net' } }; });
+  /* ms: how long to wait for the answer (the draft pages: a request lost on a bad Wi-Fi must not hold the page). Without it: as long as it takes. */
+  function api(path, method, body, ms) {
+    var stop = ms && window.AbortController ? new AbortController() : null, late = stop && setTimeout(function () { stop.abort(); }, ms), none = { ok: false, status: 0, data: { error: 'net' } };
+    return fetch('/api/admin' + path, { signal: stop ? stop.signal : undefined, method: method || 'GET', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return stop && stop.signal.aborted ? none : { ok: r.ok, status: r.status, data: d }; }); }, function () { return none; })
+      .then(function (x) { clearTimeout(late); return x; });
   }
   var errMsg = function (r) { return t('e_' + ((r.data && r.data.error) || 'server'), r.data || {}); };
   function say(kind, text) { S.msg = { kind: kind, text: text }; }

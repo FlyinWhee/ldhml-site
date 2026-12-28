@@ -406,7 +406,7 @@ await imp([{ name: 'Olive Réserve', sex: 'f', pos: 's', salary: 2 }, { name: 'O
   q.$('[data-dr="next"]').click(); await wait(() => !q.$('[data-dr="next"]'), 'the next team');
   q.tab('hist'); assert.match(q.txt('.dr-hist'), /⇄/); assert.ok(q.$('.dr-hist [data-dr="slot"]') && q.$('.dr-hist [data-dr="trade-undo"]'), 'picks and trades in one history, each with its corrections'); q.tab('players');
   // a rule is broken: a warning, and the pick still goes through
-  await A('/rules', { season_id: sid, league: 'retro', salary_cap: 1, team_m: 0, team_f: 0 }); await A('/drafts/' + did + '/options', { pick_seconds: null }); q.$('[data-dr="clock-dlg"]').click(); assert.ok(q.$('.ta-modal [data-dr-clk]')); q.$('.ta-modal [data-dr="options"]').click(); await wait(() => !q.$('.ta-modal'), 'the clock saved');
+  await A('/rules', { season_id: sid, league: 'retro', salary_cap: 1, team_m: 4, team_f: 4 }); await A('/drafts/' + did + '/options', { pick_seconds: null }); q.$('[data-dr="clock-dlg"]').click(); assert.ok(q.$('.ta-modal [data-dr-clk]')); q.$('.ta-modal [data-dr="options"]').click(); await wait(() => !q.$('.ta-modal'), 'the clock saved');
   q.$('[data-dr="choose"]').click(); assert.match(q.txt('.dr-warn'), /ne respecte pas les règles/); assert.match(q.txt('.dr-warn'), /de trop/); assert.equal(q.txt('.ta-modal [data-go]'), 'Confirmer quand même'); q.$('[data-dr="close"]').click();
   await A('/rules', { season_id: sid, league: 'retro', salary_cap: 41, team_m: 4, team_f: 4 });
   q.$('[data-dr="trade-new"]').click(); assert.ok(q.$('.dr-tcols')); q.$('[data-dr="close"]').click(); assert.ok(!q.$('.ta-modal'));
@@ -560,6 +560,37 @@ for (const tb of ['drafts', 'draft_picks', 'draft_trades']) assert.equal((await 
   p.$('[data-im="send"]').click(); await wait(() => /Import terminé/.test(p.txt('#ta-import')), 'the ratings import'); assert.match(p.txt('#ta-import'), /Personne n’a été inscrit/); assert.deepEqual(p.errors, []); p.w.close();
   // deleting the person takes the ratings with them
   assert.equal((await A('/people/' + (await one("SELECT id FROM people WHERE name = 'Rose Cotée'")).id + '/delete', {})).status, 200);
+}
+
+// ---------- the rehearsal of 2026-12-28: the end with turns left over, the start seen on every page, an answer that never comes ----------
+{
+  const s9 = (await A('/seasons', { name: 'Répétition 2028', status: 'upcoming' })).data.id; await A('/teams/copy', { from_season: old, season_id: s9, league: 'retro' }); await A('/rules', { season_id: s9, league: 'retro', salary_cap: null, team_m: 1, team_f: 1 });
+  const row = (n, sex, pos = 's') => ({ name: n + ' Répété', sex, pos, ...(pos === 'g' ? { salary_g: 2 } : { salary: 2 }) }), T9 = (await A('/import/base?season=' + s9 + '&league=retro')).data.teams.map((x) => x.id);
+  assert.equal((await A('/import/players', { season_id: s9, league: 'retro', source: 'test', rows: ['Abel', 'Boris', 'Carl', 'Denis', 'Émile'].map((n) => row(n, 'm')).concat(['Flore', 'Gisèle', 'Huguette'].map((n) => row(n, 'f')), ['Igor', 'Jules', 'Karl'].map((n) => row(n, 'm', 'g'))) })).status, 200);
+  let g = (await A('/drafts', { season_id: s9, league: 'retro' })).data; const d9 = g.state.draft.id, keys = g.keys, D = async (a, b = {}) => { const x = await A('/drafts/' + d9 + '/' + a, b); assert.equal(x.status, 200, a + ' ' + JSON.stringify(x.data).slice(0, 80)); g = x.data; return g.state; }, now9 = async () => (await A('/drafts?season=' + s9 + '&league=retro')).data.state;
+  await D('order', { picks: [1, 2, 3, 4].flatMap((q) => T9.map((t) => ({ round: q, team_id: t }))) });   // one round too many: a team has three places
+  const kept = (w) => w.localStorage.setItem('ldhml-admin-season', String(s9)), page = async (h) => { const p = await open('admin/index.html', '', jar); kept(p.w); p.w.location.hash = h; return p; };
+  const adm = await page('#/draft/retro/draft'); await wait(() => adm.$('.dr-st-setup') && adm.$('[data-dr="start"]'), 'the admin page before the start');
+  // the presenter starts on a phone: the other admin page sees it; "Démarrer" there, a moment too late, does not lose the pick a captain sent
+  let q = await D('status', { status: 'live' }); const first = q.players.find((p) => p.sex === 'f'), K = globalThis.LDDraftCore;
+  assert.equal((await call('/api/public/draft/submit', { k: keys.captain, team_id: K.current(q).team_id, pick_id: q.draft.current, person_id: first.id }, '')).status, 200); await D('status', { status: 'live' }); assert.equal((await now9()).draft.sub.person_id, first.id, 'a second start changes nothing');
+  await wait(() => adm.$('.dr-st-live') && adm.$('.dr-sent'), 'the start made on another device');
+  // an answer that never comes: the page of the presenter says so and works again
+  const pre = await page('#/draft/retro/draft/presenter'); await wait(() => pre.$('[data-dr="present"]'), 'the pick on the presenter page'); const real = pre.w.fetch, timer = pre.w.setTimeout.bind(pre.w); let lost = 0;
+  pre.w.setTimeout = (f2, ms, ...a) => timer(f2, ms === 8000 ? 60 : ms, ...a); pre.w.fetch = (u, o = {}) => (o.method === 'POST' && !lost ? (lost++, real(u, o), new Promise((z, no) => o.signal.addEventListener('abort', () => no(new Error('aborted'))))) : real(u, o)); await new Promise((z) => setTimeout(z, 720));
+  pre.$('[data-dr="present"]').click(); await wait(() => /ne répond pas/.test(pre.txt('.dr-hostmsg')) && pre.$('[data-dr="next"]'), 'a message, and the true state: the pick was made'); assert.equal(lost, 1); assert.ok(!pre.$('.dr-busy')); await new Promise((z) => setTimeout(z, 720)); pre.$('[data-dr="next"]').click(); await wait(() => pre.$('[data-dr="host-choose"]'), 'the button works again');
+  // the same for a captain who sends a pick
+  const c = await open('draft/index.html', '#' + keys.captain, ''); await wait(() => c.$('.dc-who'), 'which team'); q = await now9(); c.$('.dc-who [data-v="' + K.current(q).team_id + '"]').click(); await wait(() => c.$('[data-a="ask"]'), 'my turn');
+  { const r1 = c.w.fetch, t1 = c.w.setTimeout.bind(c.w); c.w.setTimeout = (f2, ms, ...a) => t1(f2, ms === 8000 ? 60 : ms, ...a); c.w.fetch = (u, o = {}) => (o.method === 'POST' ? new Promise((z, no) => o.signal.addEventListener('abort', () => no(new Error('aborted')))) : r1(u, o)); c.$('[data-a="ask"]').click(); c.d.querySelector('[data-send]').click(); await wait(() => /Pas de connexion/.test(c.txt('.dc-err')), 'the captain is told'); assert.ok(!c.d.querySelector('[data-send]').disabled, 'and can send again'); c.w.fetch = r1; }
+  // every team is complete, turns and players are left: the end, on every page
+  for (q = await now9(); q.draft.current; q = await D('next')) { const k = K.current(q), p = K.pool(q).find((x) => !K.full(q, x.id, k.team_id)); q = await D('pick', { pick_id: k.id, person_id: p.id }); }
+  assert.deepEqual([K.made(q).length, q.picks.filter((k) => !K.used(k)).length, K.pool(q).length, K.upcoming(q).length, q.draft.status], [9, 3, 2, 0, 'live']);
+  const big = await open('draft/index.html', '#' + keys.screen, ''); await wait(() => big.$('.dn-is-end'), 'the end on the big screen'); assert.match(big.txt('.dn-is-end'), /Plus de joueur à repêcher/); assert.ok(!big.$('.dn-up li'), 'no turn to come');
+  await wait(() => pre.$('[data-dr="finish"]') && /Plus aucun joueur/.test(pre.txt('.dr-hmid')), 'the presenter can end it'); await wait(() => /Plus aucun joueur/.test(adm.txt('.dr-now')) && !adm.$('[data-dr="round-add"]'), 'the admin page');
+  // a late player that a team can take opens the turns again; no player left at all: the end again
+  q = await D('undo', { pick_id: K.made(q)[8].id }); assert.equal(K.current(q).no, 9, 'a pick taken back: the draft goes on'); const free9 = K.pool(q).map((p) => p.id); for (const p of free9) q = await D('leave', { person_id: p }); assert.deepEqual([q.draft.current, K.pool(q).length], [null, 0], 'nobody left');
+  await A('/import/players', { season_id: s9, league: 'retro', source: 'draft', rows: [row('Léon', 'm'), row('Mona', 'f'), row('Noël', 'm', 'g')] }); q = await now9(); assert.equal(K.current(q).no, 9, 'a late player: the draft goes on');
+  q = await D('status', { status: 'done' }); assert.equal(q.draft.status, 'done'); for (const p of [adm, pre, c, big]) { assert.deepEqual(p.errors, []); p.w.close(); }
 }
 
 console.log('Draft test passed: file reader, import, draft engine, trades, public pages, admin pages.');

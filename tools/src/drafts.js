@@ -73,7 +73,9 @@ export async function stateOf(env, url, data, d0, { salary = true, got = {}, who
   // a pick keeps its name even when the player left the league after the draft
   const known = new Set(players.map((p) => p.id)), gone = picks.filter((k) => k.person_id && !known.has(k.person_id)).map((k) => k.person_id);
   for (const id of gone) { const p = await DB.prepare('SELECT id, name, sex FROM people WHERE id = ?').bind(id).first(); if (p) players.push({ ...p, pos: 's', team_id: null, left: true, last: null }); }
-  const cur = picks.find((k) => !k.person_id && !k.passed_at);
+  const next = picks.find((k) => !k.person_id && !k.passed_at);
+  // no pick left can get a player: the draft is at its end, on every page (owner, 2026-12-28)
+  const cur = next && d.status === 'live' && !K.goesOn({ rules: { m: rule.team_m, f: rule.team_f }, teams, players, picks: picks.map((k) => ({ team_id: k.team_id, person_id: k.person_id, passed: !!k.passed_at })) }) ? null : next;
   // the pick a captain sent: for the admins and that team only, never for the big screen
   const sent = d.status === 'live' && d.sub_person && cur && !d.reveal_pick && cur.id === d.sub_pick && cur.team_id === d.sub_team && players.some((p) => p.id === d.sub_person && !p.team_id && !p.left) ? { pick: cur.id, team_id: cur.team_id, person_id: d.sub_person, at: d.sub_at } : null;
   const extra = who === 'screen' ? {} : { picks_on: !!d.captain_picks, sub: who === 'admin' || (sent && sent.team_id === team) ? sent : null, ...(who === 'admin' ? { public: !!d.public } : {}) };
@@ -273,6 +275,7 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
   }
   if (act === 'status') {
     if (!['setup', 'live', 'done'].includes(b.status)) return fail(400, 'draft');
+    if (b.status === d.status) return answer(id);   // a page that did not see the start yet: a second "Démarrer" must not lose the pick a captain sent
     if (b.status === 'live' && !picks.length) return fail(409, 'draft_no_order');
     if (b.status === 'setup' && picks.some(used)) return fail(409, 'draft_started');
     await bump('status = ?, sub_person = NULL, ' + CLOCK, b.status, b.status === 'live' ? now() : null).run();
