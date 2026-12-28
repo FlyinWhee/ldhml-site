@@ -40,7 +40,7 @@ function lineOf(p, slug, pos) {
 
 /** Everything a draft page needs. salary: false leaves the salary of each player and the cap out of the answer. What a team costs
  * so far (teams[].pay) is always there: the big screen shows it (owner, 2026-12-25). */
-async function stateOf(env, url, data, d0, { salary = true, got = {}, who = 'admin', team = 0 } = {}) {
+export async function stateOf(env, url, data, d0, { salary = true, got = {}, who = 'admin', team = 0 } = {}) {
   // One trip to the database for everything (2026-12-27: one question at a time took 1 to 3 seconds). d0 may be old: the row is read again.
   const DB = env.DB, sid = d0.season_id, slug = d0.league, base = { slug, name: slug, short: slug, theme: 'default', section: 'draft' }, sec = (data.leagues.find((l) => l.slug === slug) || base).section;
   const [lg0, st, all] = await Promise.all([leagueIn(env, data, sid, slug), statsPeople(env, url), DB.batch([
@@ -137,7 +137,10 @@ export async function publicDraft(env, url, seasonData) {
   if (url.searchParams.get('rev') === String(d.rev)) return json({ same: true, now: now() });
   const captain = !lg && d.captain_key === k, data = await seasonData();
   if (!data) return fail(500, 'server');
-  return json({ view: captain ? 'captain' : 'screen', ...(await stateOf(env, url, data, d, { salary: captain || !!d.show_salary, who: captain ? 'captain' : 'screen', team: Number(url.searchParams.get('t')) || 0 })) });
+  const s = await stateOf(env, url, data, d, { salary: captain || !!d.show_salary, who: captain ? 'captain' : 'screen', team: Number(url.searchParams.get('t')) || 0 });
+  // Before the start: the players and the teams, nothing of the draft itself (owner, 2026-12-28). The order can still change, so it stays in the admin.
+  if (s.draft.status === 'setup') { s.picks = []; s.trades = []; s.draft.current = s.draft.announce = null; }
+  return json({ view: captain ? 'captain' : 'screen', ...s });
 }
 
 /** A player taken off a team (Équipes page) while the draft runs: their slot opens again. Called by roster-api.js. */

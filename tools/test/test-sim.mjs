@@ -1,4 +1,4 @@
-// The simulation of the draft (tools/public/draft/sim.js and its part of draft.js): the automatic picks, then the page of a captain in jsdom.
+// The simulation of the draft (tools/public/mock/, a page of its own): the automatic picks, then the page in jsdom.
 // Invented players only. No Worker: the page gets its answers from here, and any write is a failure. Needs a build.
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -6,7 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import '../public/shared/draft-core.js';
-import '../public/draft/sim.js';
+import '../public/mock/engine.js';
+import { ways } from '../src/sim.js';
 import { seasonLines, simOnlyIds } from '../sim/build.mjs';
 import { pastSeason } from '../sim/past.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), M = globalThis.LDDraftSim, K = globalThis.LDDraftCore;
@@ -25,10 +26,11 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
 {
   const real = make(), before = JSON.stringify(real), o = M.order(real); { const r = (n) => o.filter((k) => k[0] === n).map((k) => k[1]); assert.deepEqual(r(2), r(1).reverse(), 'a snake'); assert.deepEqual(r(3), r(1)); }
   assert.equal(o.length, 20, '5 players missing in each of the 4 teams');
-  { // an order of the league: the teams are drawn again each time, the directions stay, a traded pick stays with the team that got it
-    const pk = (rows) => rows.flatMap((row, r) => row.map((id) => ({ round: r + 1, team_id: id, orig_team: null }))).map((k, n) => ({ ...k, id: n + 90, no: n + 1 })), dn = [3, 1, 4, 2], up = [2, 4, 1, 3], picks = pk([dn, up, dn, dn]); Object.assign(picks[5], { team_id: 1, orig_team: 4 });
-    const st = make({ picks }), firsts = new Set(); assert.ok(!M.snake(st) && M.snake(real) && M.snake(make({ picks: pk([dn, up, dn, up]) })));
-    for (let i = 0; i < 40; i++) { const z = M.order(st), r = (n) => z.filter((k) => k[0] === n).map((k) => k[2] || k[1]); firsts.add(r(1).join()); assert.deepEqual([r(2), r(3), r(4)], [r(1).reverse(), r(1), r(1)]); assert.deepEqual(z.filter((k) => k[2]), [[2, 1, 4]]); }
+  { // the league's order gives the directions of the rounds, nothing else: the teams are drawn again each time
+    const pk = (rows) => rows.flatMap((row, r) => row.map((id) => ({ round: r + 1, team_id: id, orig_team: null }))), dn = [3, 1, 4, 2], up = [2, 4, 1, 3], picks = pk([dn, up, dn, dn]); Object.assign(picks[5], { team_id: 1, orig_team: 4 });
+    assert.deepEqual([ways([]), ways(picks), ways(pk([dn, up, dn, up]))], [null, { 1: 0, 2: 1, 3: 0, 4: 0 }, { 1: 0, 2: 1, 3: 0, 4: 1 }]);
+    const st = make({ up: ways(picks) }), firsts = new Set(); assert.ok(!M.snake(st) && M.snake(real) && M.snake(make({ up: ways(pk([dn, up, dn, up])) })));
+    for (let i = 0; i < 40; i++) { const z = M.order(st), r = (n) => z.filter((k) => k[0] === n).map((k) => k[1]); firsts.add(r(1).join()); assert.deepEqual([r(2), r(3), r(4), r(5)], [r(1).reverse(), r(1), r(1), r(1)]); assert.ok(z.every((k) => !k[2])); }
     assert.ok(firsts.size > 5, 'drawn again');
   }
   const seen = new Set();
@@ -49,7 +51,7 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   const r2 = make({ cap: null }), g = r2.players.filter((p) => p.pos === 'g'); g[0].last = { gp: 10, ga: 60, w: 2, l: 8 }; g[2].last = { gp: 10, ga: 30, w: 8, l: 2 }; r2.draft.rev = 2; assert.ok(M.marks(r2)[g[2].id].score > M.marks(r2)[g[0].id].score);
   assert.deepEqual([K.level({ sex: 'm', rank: 'H8' }), K.level({ sex: 'f', rank: 'W7+' }), K.level({ sex: 'm', rank: 'N/C' }), K.level({ sex: 'f', rank: 'H9' })], [8, 6.5, null, null]); assert.ok(!/save|shot|sv/i.test(M.METRICS.map((m) => m.k + m.get).join()));
   // every metric and every reason has its text, in both languages
-  const js = await readFile(path.join(root, 'tools/public/draft/draft.js'), 'utf8'); for (const k of [...M.METRICS.map((m) => m.k), 'rare', 'top', 'deal', 'none', 'few', 'room']) assert.equal(js.split(' y_' + k + ': ').length, 3, 'the text of ' + k);
+  const js = await readFile(path.join(root, 'tools/public/mock/app.js'), 'utf8'); for (const k of [...M.METRICS.map((m) => m.k), 'rare', 'top', 'deal', 'none', 'few', 'room']) assert.equal(js.split(' y_' + k + ': ').length, 3, 'the text of ' + k);
 }
 // ---------- the stats rank: the format of the draft, the average of each league ----------
 {
@@ -79,10 +81,11 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
 // ---------- the simulation is a guest: nothing else depends on it, it writes nothing (owner, 2026-12-28; tools/sim/CLAUDE.md) ----------
 {
   const files = async (dir, re) => (await readdir(path.join(root, dir), { recursive: true })).filter((f) => re.test(f)).map((f) => path.join(dir, f).replace(/\\/g, '/')), read = (f) => readFile(path.join(root, f), 'utf8');
-  const own = ['tools/src/sim.js', 'tools/public/draft/sim.js', 'tools/public/draft/draft.js'], uses = [];
-  for (const f of [...await files('site', /\.m?js$/), ...await files('shared', /\.js$/), ...await files('scraper', /\.mjs$/), ...await files('tools/src', /\.js$/), ...await files('tools/public', /\.(js|html)$/)]) if (!own.includes(f) && /draft-sim|LDDraftSim|public\/sim|tools\/sim|simPast|\bsim\.js/.test(await read(f))) uses.push(f);
-  assert.deepEqual(uses.sort(), ['tools/public/draft/index.html', 'tools/src/worker.js'], 'who knows the simulation: its page and its one address');
-  assert.ok(!/\b(INSERT|UPDATE|DELETE|audit)\b/.test((await read('tools/src/sim.js')).replace(/^\s*\/\/.*$/gm, '')), 'its address reads only'); assert.ok(!/fetch|localStorage/.test((await read('tools/public/draft/sim.js')).replace(/\/\*[^]*?\*\//g, '')));
+  const own = (f) => f === 'tools/src/sim.js' || f.startsWith('tools/public/mock/'), code = async (f) => (await read(f)).replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, ''), uses = [];
+  for (const f of [...await files('site', /\.m?js$/), ...await files('shared', /\.js$/), ...await files('scraper', /\.mjs$/), ...await files('tools/src', /\.js$/), ...await files('tools/public', /\.(js|html|css)$/)]) if (!own(f) && /draft-sim|LDDraftSim|public\/sim|tools\/sim|simData|\bsim\.js|\/mock\/|\bds-/.test(await code(f))) uses.push(f);
+  assert.deepEqual(uses.sort(), ['tools/public/draft/draft.js', 'tools/src/worker.js'], 'who knows the simulation: the link of the draft page, and its one address'); assert.deepEqual((await code('tools/public/draft/draft.js')).match(/\/mock[^' ]*|draft-sim|sim-/g), ['/mock/#'], 'one link, nothing else');
+  const app = await code('tools/public/mock/app.js'), page = await read('tools/public/mock/index.html'); assert.ok(!/(src|href)="\/draft\//.test(page), 'no file of the draft page'); assert.deepEqual([...new Set(app.match(/'\/(api|data)\/[^'?]*/g))].sort(), ["'/api/public/draft/code", "'/api/public/sim", "'/data/player-stats.json"]); assert.ok(!/ldhml-draft-(team|mine|still)/.test(app), 'it keeps nothing under the names of the draft page');
+  assert.ok(!/\b(INSERT|UPDATE|DELETE|audit)\b/.test(await code('tools/src/sim.js')), 'its address reads only'); assert.ok(!/fetch|localStorage/.test(await code('tools/public/mock/engine.js')));
   assert.ok(!/registry|DATA_DIR/.test((await read('tools/sim/past.mjs')).replace(/^\/\/.*$/gm, '')), 'a past season never goes into the registry nor data/');
   const people = JSON.parse(await read('dist-tools/data/people.json')), ids = await simOnlyIds(), st = JSON.parse(await read('dist-tools/data/player-stats.json')), sim = JSON.parse(await read('dist-tools/data/draft-sim.json'));
   assert.ok(ids.size === 100 && !('pastNames' in people) && !('past' in st) && people.people.every((p) => !('old' in p) && (Object.keys(p.st).length || !ids.has(p.id))), 'the files of the admin and of the draft know no older season, and nobody who came with one');
@@ -93,25 +96,25 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
 
 // ---------- the page ----------
 const wait = async (f, what) => { for (let i = 0; i < 500; i++) { if (f()) return; await new Promise((z) => setTimeout(z, 10)); } assert.fail('timeout: ' + what); };
-const withStats = make(); withStats.players.forEach((p) => { if (p.pos === 's' && !p.team_id) p.last = skater(60 - p.id, 10); }); const KEY = 'k'.repeat(24), writes = [], gets = [], server = { state: withStats };
+const withStats = make(); withStats.draft = { id: 7, status: 'setup', rev: 1, reveal: null, announce: null, current: null }; withStats.players.forEach((p) => { if (p.pos === 's' && !p.team_id) { p.last = skater(60 - p.id, 10); p.more = true; } }); const KEY = 'k'.repeat(24), writes = [], gets = [], server = { state: withStats };
 { const two = (p) => ({ st: [['retro', [], p.last, null], ['3v3-b', [], { ...p.last, gp: 2 }, null]], log: [] }); server.stats = { season: 'Avant', leagues: {}, site: '', who: Object.fromEntries(withStats.players.filter((p) => p.last).map((p) => [p.site_id, two(p)])) }; }
 const open = async (keep = {}) => {
-  const html = await readFile(path.join(root, 'dist-tools/draft/index.html'), 'utf8'), src = {}; for (const m of html.matchAll(/<script src="([^"]+)"/g)) src[m[1]] = await readFile(path.join(root, 'dist-tools' + m[1]), 'utf8');
+  const html = await readFile(path.join(root, 'dist-tools/mock/index.html'), 'utf8'), src = {}; for (const m of html.matchAll(/<script src="([^"]+)"/g)) src[m[1]] = await readFile(path.join(root, 'dist-tools' + m[1]), 'utf8');
   const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', (e) => { if (!/Not implemented/.test(String(e))) errors.push(String(e.stack || e)); });
-  const w = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + src[x] + '</script>'), { runScripts: 'dangerously', url: 'https://draft.example.test/draft/#' + KEY, virtualConsole: vc, pretendToBeVisual: true, beforeParse(x) {
+  const w = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + src[x] + '</script>'), { runScripts: 'dangerously', url: 'https://draft.example.test/mock/#' + (keep.key == null ? KEY : keep.key), virtualConsole: vc, pretendToBeVisual: true, beforeParse(x) {
     x.scrollTo = () => {}; for (const [k, v] of Object.entries(keep.local || {})) x.localStorage.setItem(k, v); for (const [k, v] of Object.entries(keep.session || {})) x.sessionStorage.setItem(k, v);
-    x.fetch = async (u, o = {}) => { if (o.method && o.method !== 'GET') writes.push(u); const ok = (d) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(d)) }); gets.push(u); return /public\/sim\?/.test(u) ? ok({ past: server.past || [] }) : /player-stats/.test(u) ? ok(server.stats) : ok(u.includes('rev=' + server.state.draft.rev) ? { same: true, now: 1000 } : server.state); };
+    x.fetch = async (u, o = {}) => { if (o.method && o.method !== 'GET' && !/draft\/code$/.test(u)) writes.push(u); const ok = (d) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(d)) }); gets.push(u); return /check=1/.test(u) ? ok({ closed: !!server.closed }) : /public\/sim\?/.test(u) ? ok(server.closed ? { closed: true } : { state: server.state, past: server.past || [] }) : /player-stats/.test(u) ? ok(server.stats) : /draft\/code/.test(u) && JSON.parse(o.body).code === '1234' ? ok({ key: KEY }) : { ok: false, status: 404, json: async () => ({}) }; };
   } }).window, d = w.document;
   return { w, d, errors, $: (q) => d.querySelector(q), txt: (q) => (d.querySelector(q) || {}).textContent || '', all: (q) => [...d.querySelectorAll(q)], poll: () => d.dispatchEvent(new w.Event('visibilitychange')) };
 };
 {
-  const p = await open({ local: { 'ldhml-draft-team-7': '2' } }), click = (q) => { assert.ok(p.$(q), q); p.$(q).click(); };
-  await wait(() => p.$('[data-a="sim"]'), 'the button before the draft'); assert.ok(!p.$('[data-a="ask"]') && p.$('.ds-bar').hidden);
-  click('[data-a="sim"]'); assert.match(p.txt('.ds-bar'), /Simulation.*Rien n’est envoyé/); assert.match(p.txt('.ds-start'), /4 équipes · 20 joueurs à repêcher · 5 rondes/); assert.match(p.txt('.ds-start'), /au hasard/); assert.equal(p.all('[data-a="sim-go"]').length, 2); assert.match(p.txt('.ds-start'), /Rang stats.*4 contre 4/);
+  const p = await open(), click = (q) => { assert.ok(p.$(q), q); p.$(q).click(); };
+  await wait(() => p.$('.ds-start'), 'the first page'); assert.ok(!p.$('[data-a="ask"]') && p.$('[data-a="sim-go"][data-v="one"]').disabled, 'my team first'); { const n = p.$('[data-f="team"]'); n.value = '2'; n.dispatchEvent(new p.w.Event('change', { bubbles: true })); assert.ok(!p.$('[data-a="sim-go"][data-v="one"]').disabled); } assert.match(p.txt('.dc-l1'), /Simulation/);
+  assert.match(p.txt('.ds-bar'), /Simulation.*Rien n’est envoyé/); assert.equal(p.$('.ds-end a').getAttribute('href'), '/draft/#' + KEY, 'the way out'); assert.match(p.txt('.ds-start'), /4 équipes · 20 joueurs à repêcher · 5 rondes/); assert.match(p.txt('.ds-start'), /au hasard/); assert.equal(p.all('[data-a="sim-go"]').length, 2); assert.match(p.txt('.ds-start'), /Rang stats.*4 contre 4/);
   // my team only: the others pick by themselves, with their reasons; my turn has suggestions
   click('[data-a="sim-go"][data-v="one"]'); if (p.$('[data-s="skip"]')) click('[data-s="skip"]'); await wait(() => p.$('[data-a="ask"]'), 'my turn'); assert.match(p.txt('.ds-line'), /Autres : auto/); assert.equal(p.all('.ds-sug li').length, 3); assert.match(p.txt('.ds-sug'), /par choix/); assert.match(p.txt('main'), /Homme n° \d/, 'the stats rank'); await wait(() => /PTS\/PJ/.test(p.txt('.ds-sug')) && /12/.test(p.txt('.ds-tbl tbody td.num')), 'the numbers, every league together');
   { const col = (n) => p.all('.ds-tbl tbody tr').map((r) => r.children[n].textContent), nums = (l) => l.filter((x) => x !== '—').map(Number); click('.ds-tbl [data-v="n_pts"]'); const c = nums(col(3)); assert.ok(c.length > 5); assert.deepEqual(c, [...c].sort((x, y) => y - x), 'sorted by points per game'); assert.equal(col(3).at(-1), '—', 'no number: last'); click('.ds-tbl [data-v="salary"]');
-    server.state.players.forEach((x) => { x.more = !!x.last; }); server.state.draft.rev++; p.poll(); await wait(() => p.$('.ds-tbl [data-a="info"]'), 'the icon'); click('.ds-tbl .dc-i'); await wait(() => p.$('.dc-inf .ds-mk'), 'the numbers in the window'); assert.match(p.txt('.ds-mk'), /Points par match\d\.\d\dn° \d+ sur 84/); assert.match(p.txt('.ds-mk'), /en séries——1/); assert.equal(p.all('.ds-mk tbody tr').length, 3); click('.dc-inf [data-x]'); }
+    click('.ds-tbl .dc-i'); await wait(() => p.$('.dc-inf .ds-mk'), 'the numbers in the window'); assert.match(p.txt('.ds-mk'), /Points par match\d\.\d\dn° \d+ sur 84/); assert.match(p.txt('.ds-mk'), /en séries——1/); assert.equal(p.all('.ds-mk tbody tr').length, 3); click('.dc-inf [data-x]'); }
   const id = Number(p.$('.ds-sug [data-a="ask"]').getAttribute('data-v')); click('.ds-sug [data-a="ask"]'); assert.match(p.txt('.dc-inf'), /Après ce choix.*sur votre appareil seulement/); click('.dc-inf [data-send]'); assert.ok(!p.$('.dc-inf'));
   const saved = () => JSON.parse(p.w.localStorage.getItem('ldhml-draft-sim-7')); assert.ok(saved().acts.some((a) => a[1] === id && !a[2]), 'the pick is made at once, and kept on this device');
   { const n = saved().acts.length; if (!p.$('[data-a="ask"]')) { await wait(() => saved().acts.length > n, 'the next team picks by itself'); assert.match(p.txt('.ds-line'), /Choix \d+ · EQ\d : Joueur \d+/); } }
@@ -124,10 +127,12 @@ const open = async (keep = {}) => {
   click('[data-s="trade"]'); assert.ok(p.$('[data-do]').disabled); const tick = (q) => { const n = p.all(q)[0]; n.checked = true; n.dispatchEvent(new p.w.Event('change', { bubbles: true })); }; assert.ok(!/Joueur [1-4]\b/.test(p.txt('.ds-cols')), 'the captains are not traded'); tick('.ds-col:first-child [data-on^="k"]'); tick('.ds-col:last-child [data-on^="k"]'); click('[data-do]'); assert.match(p.txt('.dn-told'), /Échange/); assert.equal(saved().acts.at(-1)[0], 't');
   click('[data-s="view"]'); assert.ok(p.$('.dn-scene') && p.$('.dn-is-trade') && !p.$('.ds-bar').hidden, 'the real big screen, under the band'); click('[data-s="undo"]'); assert.ok(p.$('.dn-is-clock')); click('[data-s="pick"]'); assert.ok(p.$('[data-a="ask"]')); click('.dc-tbl [data-a="ask"]'); click('.dc-inf [data-send]'); assert.ok(p.$('.dn-is-pick'), 'back on the big screen with the pick'); click('[data-s="view"]');
   click('[data-a="sim-mode"]'); for (let i = 0; i < 40 && !/terminé/.test(p.txt('.dc-l1')); i++) (p.$('[data-s="skip"]') || p.$('[data-s="auto"]')).click(); assert.match(p.txt('.dc-l1'), /Repêchage terminé/); click('[data-s="view"]'); assert.equal(p.all('.dn-rosters article').length, 4, 'every team at the end');
-  // the page loaded again: the same simulation; leave: the real page, with my team
-  const again = await open({ local: Object.fromEntries(Object.entries({ ...p.w.localStorage })), session: { 'ldhml-draft-sim': '7' } }); await wait(() => /Repêchage terminé/.test(again.txt('.dc-l1')) && !again.$('.ds-bar').hidden, 'the same simulation'); again.$('[data-s="new"]').click(); assert.ok(again.$('[data-a="sim-on"]'), 'the last one can go on'); assert.match(again.txt('.dc-team'), /Équipe 2/); again.$('[data-s="exit"]').click(); assert.ok(again.$('.ds-bar').hidden && /bientôt/.test(again.txt('.dc-l1')) && again.txt('.dc-big').includes('Équipe 2')); assert.match(again.txt('[data-a="sim"]'), /Continuer/); assert.deepEqual(again.errors, []); again.w.close();
-  // the real draft starts during a simulation
-  server.state = make(); Object.assign(server.state.draft, { status: 'live', rev: 5, current: 1, pick_seconds: null }); server.state.picks = [{ id: 1, no: 1, round: 1, team_id: 2, orig_team: null, person_id: null, passed: false, at: null }]; p.poll(); await wait(() => p.$('.ds-began'), 'the captain is told'); assert.match(p.txt('.ds-bar'), /Le vrai repêchage a commencé/); click('.ds-join'); assert.ok(p.$('.ds-bar').hidden && !p.$('[data-a="sim"]')); await wait(() => p.$('[data-a="ask"]'), 'the real turn');
+  // the page loaded again: the same simulation, and the last one can go on after "Recommencer"
+  const again = await open({ local: Object.fromEntries(Object.entries({ ...p.w.localStorage })) }); await wait(() => /Repêchage terminé/.test(again.txt('.dc-l1')) && !again.$('.ds-bar').hidden, 'the same simulation'); again.$('[data-s="new"]').click(); assert.ok(again.$('[data-a="sim-on"]'), 'the last one can go on'); assert.match(again.txt('.dc-team'), /Équipe 2/); assert.deepEqual(again.errors, []); again.w.close();
+  // the real draft starts during a simulation: the captain is told, with the way there; the simulation is closed for the next one
+  server.closed = true; { const now = p.w.Date.now; p.w.Date.now = () => now() + 61000; p.poll(); p.w.Date.now = now; } await wait(() => p.$('.ds-began'), 'the captain is told'); assert.match(p.txt('.ds-bar'), /Le vrai repêchage a commencé/); assert.equal(p.$('a.ds-join').getAttribute('href'), '/draft/#' + KEY); assert.ok(p.$('.dn-rosters'), 'it stays there until then');
+  { const x = await open(); await wait(() => /Elle est fermée/.test(x.txt('main')), 'closed'); assert.equal(x.$('a.dh-b').getAttribute('href'), '/draft/#' + KEY); assert.ok(x.$('.ds-bar').hidden); assert.deepEqual(x.errors, []); x.w.close(); } server.closed = false;
+  { const x = await open({ key: '' }); await wait(() => x.$('[data-c]'), 'no key: the code'); assert.match(x.txt('main'), /Simulation.*code à 4 chiffres/); assert.deepEqual(x.errors, []); x.w.close(); const y = await open({ key: '1234' }); await wait(() => y.w.location.hash === '#' + KEY, 'the code in the link'); y.w.close(); }
   assert.deepEqual(writes, [], 'a simulation never writes to the server'); assert.deepEqual(p.errors, []); p.w.close();
 }
 console.log('simulation ok');

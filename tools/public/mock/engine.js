@@ -1,6 +1,5 @@
-/* The simulation of a draft ("Simulation" in the captains' view, owner, 2026-12-27): one captain plays every role, alone, on their own
- * device. Nothing here talks to the server. No DOM. Read docs/draft.md "The simulation". It is a guest: the real draft never needs this
- * file (owner, 2026-12-28; tools/sim/CLAUDE.md).
+/* The engine of the simulation (owner, 2026-12-27): one captain plays every role, alone, on their own device. Nothing here talks to the
+ * server. No DOM. Read docs/draft.md "The simulation". Only app.js of this folder uses it (owner, 2026-12-28; tools/sim/CLAUDE.md).
  * A simulation is { mode: 'one' | 'all', team, order: [[round, team, first owner or 0]], acts }, small enough for localStorage. The state of
  * the draft is always made again from the real one and the list of steps (acts), so "Annuler" is: one step less. Steps: ['p', player, 1 when
  * the page chose, why] and ['t', team a, team b, its players, b's players, a's picks, b's picks]. */
@@ -15,27 +14,15 @@
     if (s.rules.m == null || s.rules.f == null) return Math.ceil(K.pool(s).length / s.teams.length);
     return Math.max(0, s.rules.m + s.rules.f + 1 - have);
   };
-  /* The direction of each round in the saved order of the league: { round: true when it goes from the last team to the first }. No order
-   * yet: a snake (null). A round goes up when more of its pairs of teams are in the reverse order of round 1. */
-  var ups = function (s) {
-    if (!s.picks.length) return null; var by = {}, out = {}; s.picks.forEach(function (k) { (by[k.round] = by[k.round] || []).push(k.orig_team || k.team_id); });
-    var keys = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }), one = by[keys[0]];
-    keys.forEach(function (r) { var c = 0, at = by[r].map(function (id) { return one.indexOf(id); }).filter(function (x) { return x >= 0; }); at.forEach(function (x, n) { at.slice(n + 1).forEach(function (y) { c += y < x ? 1 : y > x ? -1 : 0; }); }); out[r] = c > 0; });
-    return out;
-  };
-  var snake = function (s) { var u = ups(s); return !u || Object.keys(u).every(function (r) { return u[r] === (r % 2 === 0); }); };
-  /* The order of a simulation: the teams are drawn at random **each time**, because the league draws them on the night; the directions of
-   * the rounds are those of the real draft, a snake when it has no order yet (owner, 2026-12-27). With an order: the same picks per round,
-   * and a pick that was traded before the draft stays with the team that got it. Never more picks than players. */
+  /* The round goes from the last team to the first: as the league set it (s.up, only the directions: tools/src/sim.js), else a snake. */
+  var back = function (s, r) { return s.up && s.up[r] != null ? !!s.up[r] : r % 2 === 0; };
+  var snake = function (s) { return Object.keys(s.up || {}).every(function (r) { return !!s.up[r] === (r % 2 === 0); }); };
+  /* The order of a simulation: the teams are drawn at random **each time**, because the league draws them on the night (owner, 2026-12-27).
+   * The real order and the picks already traded are never known here (owner, 2026-12-28): each team gets the picks it needs. Never more
+   * picks than players. */
   var order = function (s, rnd) {
-    var list = s.teams.map(function (tm) { return { id: tm.id, x: (rnd || Math.random)(), n: wanted(s, tm) }; }).sort(function (a, b) { return a.x - b.x; }), out = [], left = K.pool(s).length, u = ups(s);
-    if (u) {
-      Object.keys(u).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
-        var l = s.picks.filter(function (k) { return k.round === r; }); (u[r] ? list.slice().reverse() : list).forEach(function (z) { l.forEach(function (k) { if ((k.orig_team || k.team_id) === z.id) out.push([r, k.team_id, k.orig_team || 0]); }); });
-      });
-      return out;
-    }
-    for (var r = 1; r <= 99 && list.some(function (z) { return z.n >= r; }); r++) (r % 2 ? list : list.slice().reverse()).forEach(function (z) { if (z.n >= r && left-- > 0) out.push([r, z.id, 0]); });
+    var list = s.teams.map(function (tm) { return { id: tm.id, x: (rnd || Math.random)(), n: wanted(s, tm) }; }).sort(function (a, b) { return a.x - b.x; }), out = [], left = K.pool(s).length;
+    for (var r = 1; r <= 99 && list.some(function (z) { return z.n >= r; }); r++) (back(s, r) ? list.slice().reverse() : list).forEach(function (z) { if (z.n >= r && left-- > 0) out.push([r, z.id, 0]); });
     return out;
   };
   /* The draft after the steps. A step that is not possible any more (the admins changed the list) ends the replay: sim.acts keeps what was
@@ -72,7 +59,7 @@
    * their league first: two points a game are not worth the same everywhere.
    * METRICS: the numbers of a player against everybody of their group. of: the groups; w: the weight; low: a small number is good; min: games
    * needed; get: [total, games] for a number per game, or [value]; say: the number to show when it is not that one. No number: the middle, and no game at all: last at that salary. Not here (owner, 2026-12-27): the last five games, the NBHPA rank. The shots and the save percentage never count here:
-   * they are not recorded well (owner, 2026-12-26). The key is also the text that says why (y_<key> in draft.js). */
+   * they are not recorded well (owner, 2026-12-26). The key is also the text that says why (y_<key> in app.js). */
   var FORMAT = { retro: 4, '4v4-b': 4, draft: 3, 'draft-recre': 3, vintage: 3, '3v3-a': 3, '3v3-b': 3 }, OTHER = .5, PAST = [.5, .35, .25], MIN = 3;   // MIN: games, every league and season, to have a rank (owner, 2026-12-27): one big night is not a rank
   var METRICS = [
     { k: 'pts', of: 'mf', w: 4, get: function (f) { return [f.xs, f.ws]; }, say: function (f) { return f.p / f.gp; } },      // points per game, every league and season
