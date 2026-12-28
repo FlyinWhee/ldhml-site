@@ -69,6 +69,8 @@
     }).filter(function (x) { return x.issues.length; });
   };
   var gaa = function (x) { return x.gp ? x.ga / x.gp : null; };   // goals against per game; never a save percentage: the shots are not recorded well (owner, 2026-12-26)
-  root.LDDraftCore = { one: one, team: team, player: player, pick: pick, current: current, used: used, upcoming: upcoming, made: made, pool: pool, group: group, count: count, byName: byName, bySalary: bySalary,
+  /* The NBHPA level as a number, lower is stronger: H8 = 8, W7+ = 6.5. Only on the scale of the group (H or W). */
+  var level = function (p) { var m = /^([A-Z])(\d+)(\+?)$/.exec(p.rank || ''); return m && m[1] === (p.sex === 'f' ? 'W' : 'H') ? Number(m[2]) - (m[3] ? .5 : 0) : null; };
+  root.LDDraftCore = { level: level, one: one, team: team, player: player, pick: pick, current: current, used: used, upcoming: upcoming, made: made, pool: pool, group: group, count: count, byName: byName, bySalary: bySalary,
     roster: roster, payroll: payroll, points: points, clock: clock, mmss: mmss, turnIn: turnIn, trade: trade, events: events, issues: issues, after: after, gaa: gaa };
 })(typeof window !== 'undefined' ? window : globalThis);

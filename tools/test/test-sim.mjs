@@ -1,19 +1,21 @@
 // The simulation of the draft (tools/public/draft/sim.js and its part of draft.js): the automatic picks, then the page of a captain in jsdom.
 // Invented players only. No Worker: the page gets its answers from here, and any write is a failure. Needs a build.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import '../public/shared/draft-core.js';
 import '../public/draft/sim.js';
+import { seasonLines, simOnlyIds } from '../sim/build.mjs';
+import { pastSeason } from '../sim/past.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), M = globalThis.LDDraftSim, K = globalThis.LDDraftCore;
 
 /* 4 teams of 3 men, 2 women and a goalie; each team has its captain already. */
 const make = (o = {}) => {
   const players = [], add = (n, sex, pos, sal) => { for (let i = 0; i < n; i++) { const id = players.length + 1; players.push({ id, name: 'Joueur ' + id, sex, pos, team_id: null, hold: null, site_id: 'L' + id, rank: null, more: false, salary: sal(i), last: null }); } };
   add(4, 'm', 's', () => 5); players.forEach((p, i) => { p.team_id = i + 1; p.hold = 'captain'; }); add(8, 'm', 's', (i) => 8 - (i >> 1)); add(8, 'f', 's', (i) => 5 - (i >> 1)); add(4, null, 'g', () => 4);
-  return { view: 'captain', now: 1000, season: { name: 'Essai' }, stats_season: 'Avant', past_seasons: ['Ete', 'Hiver'], art: {}, salary: true, league: { slug: 'retro', name: 'Retro', short: 'Retro', theme: 'default' }, cap: 28, rules: { m: 3, f: 2 },
+  return { view: 'captain', now: 1000, season: { name: 'Essai' }, stats_season: 'Avant', art: {}, salary: true, league: { slug: 'retro', name: 'Retro', short: 'Retro', theme: 'default' }, cap: 28, rules: { m: 3, f: 2 },
     draft: { id: 7, status: 'setup', pick_seconds: 120, show_salary: true, rev: 1, reveal: null, clock_at: null, clock_left: null, announce: null, current: null, picks_on: true, sub: null },
     teams: [1, 2, 3, 4].map((id) => ({ id, name: 'Équipe ' + id, abb: 'EQ' + id, logo: null, pay: { total: 5, missing: 0 } })), players, picks: [], trades: [], ...o };
 };
@@ -45,7 +47,7 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   assert.deepEqual(M.suggest(s).map((x) => K.group(x.p)).sort(), ['f', 'g', 'm'], 'one suggestion per group'); assert.ok(M.suggest(s).find((x) => x.p.id === men[4].id).why.some((y) => y[0] === 'pts' && y[1] === 2.5), 'and it says why');
   // goalies: fewer goals against is better; the ranks; no save percentage anywhere
   const r2 = make({ cap: null }), g = r2.players.filter((p) => p.pos === 'g'); g[0].last = { gp: 10, ga: 60, w: 2, l: 8 }; g[2].last = { gp: 10, ga: 30, w: 8, l: 2 }; r2.draft.rev = 2; assert.ok(M.marks(r2)[g[2].id].score > M.marks(r2)[g[0].id].score);
-  assert.deepEqual([M.level({ sex: 'm', rank: 'H8' }), M.level({ sex: 'f', rank: 'W7+' }), M.level({ sex: 'm', rank: 'N/C' }), M.level({ sex: 'f', rank: 'H9' })], [8, 6.5, null, null]); assert.ok(!/save|shot|sv/i.test(M.METRICS.map((m) => m.k + m.get).join()));
+  assert.deepEqual([K.level({ sex: 'm', rank: 'H8' }), K.level({ sex: 'f', rank: 'W7+' }), K.level({ sex: 'm', rank: 'N/C' }), K.level({ sex: 'f', rank: 'H9' })], [8, 6.5, null, null]); assert.ok(!/save|shot|sv/i.test(M.METRICS.map((m) => m.k + m.get).join()));
   // every metric and every reason has its text, in both languages
   const js = await readFile(path.join(root, 'tools/public/draft/draft.js'), 'utf8'); for (const k of [...M.METRICS.map((m) => m.k), 'rare', 'top', 'deal', 'none', 'few', 'room']) assert.equal(js.split(' y_' + k + ': ').length, 3, 'the text of ' + k);
 }
@@ -58,9 +60,9 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   who[d.site_id] = st(['retro', 1, 9], ['3v3-b', 1, 9]); M.use({ who }); real.draft.rev = 11; assert.deepEqual([a, c, b, d].map((p) => M.marks(real)[p.id].place), [1, 2, 3, null], 'two games are not enough'); assert.deepEqual(M.ranked(M.build(real, { mode: 'all', team: 1, order: M.order(real), acts: [] })).find((x) => x.p.id === d.id).why.filter((y) => /few|none|pts/.test(y[0])), [['few', 2, 0]]);
   who[d.site_id] = st(['retro', 2, 18], ['3v3-b', 1, 9]); M.use({ who }); real.draft.rev = 12; assert.equal(M.marks(real)[d.id].place, 1, 'three are');
   { // the older seasons: they count less and less, the numbers on the page are every season together, and the page knows how old they are
-    const old = (id, p, lg = 'retro') => ({ [id]: [[lg, line(10, p), null]], ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((i) => ['Z' + i, [[lg, line(10, 20), null]]])) }), v = (rev, past, x) => { real.draft.rev = rev; M.use({ who, past }); return M.marks(real)[x.id]; }; delete who[d.site_id];
-    assert.deepEqual([v(13, [], d).num.gp, v(14, [{ season: 'Ete', who: {} }, { season: 'Hiver', who: old(d.site_id, 60) }], d).num], [undefined, { at: 2, gp: 10, pts: 6, po: null, gaa: null, win: null }]); assert.equal(M.marks(real)[d.id].place, 1);
-    who[d.site_id] = st(['retro', 10, 30]); who[a.site_id] = st(['retro', 10, 20]); const hot = [{ season: 'Ete', who: { ...old(a.site_id, 30) } }]; assert.ok(v(15, hot, d).place < v(16, hot, a).place, 'the same numbers, but last season counts more'); assert.deepEqual([v(17, hot, a).num.gp, v(18, hot, a).num.pts, v(19, hot, a).num.at], [20, 2.5, 0]);
+    const old = (id, p, lg = 'retro') => ({ who: { [id]: [[lg, line(10, p), null]] }, all: { [lg]: [160 + p, 90, 0, 0] } }), v = (rev, past, x) => { real.draft.rev = rev; M.use({ who }, past); return M.marks(real)[x.id]; }; delete who[d.site_id];
+    assert.deepEqual([v(13, [], d).num.gp, v(14, [{ season: 'Ete', who: {}, all: {} }, { season: 'Hiver', ...old(d.id, 60) }], d).num], [undefined, { at: 2, gp: 10, pts: 6, po: null, gaa: null, win: null }]); assert.equal(M.marks(real)[d.id].place, 1);
+    who[d.site_id] = st(['retro', 10, 30]); who[a.site_id] = st(['retro', 10, 20]); const hot = [{ season: 'Ete', ...old(a.id, 30) }]; assert.ok(v(15, hot, d).place < v(16, hot, a).place, 'the same numbers, but last season counts more'); assert.deepEqual([v(17, hot, a).num.gp, v(18, hot, a).num.pts, v(19, hot, a).num.at], [20, 2.5, 0]);
   }
   M.use({ who: {} }); real.draft.rev = 10; assert.equal(M.marks(real)[a.id].place, null);
 }
@@ -74,16 +76,31 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   real.players.find((p) => p.id === 6).left = true; s = M.build(real, sim); assert.equal(sim.acts.length, 1, 'a player who left the league: the simulation goes on from there'); assert.ok(s.draft.current);
 }
 
+// ---------- the simulation is a guest: nothing else depends on it, it writes nothing (owner, 2026-12-28; tools/sim/CLAUDE.md) ----------
+{
+  const files = async (dir, re) => (await readdir(path.join(root, dir), { recursive: true })).filter((f) => re.test(f)).map((f) => path.join(dir, f).replace(/\\/g, '/')), read = (f) => readFile(path.join(root, f), 'utf8');
+  const own = ['tools/src/sim.js', 'tools/public/draft/sim.js', 'tools/public/draft/draft.js'], uses = [];
+  for (const f of [...await files('site', /\.m?js$/), ...await files('shared', /\.js$/), ...await files('scraper', /\.mjs$/), ...await files('tools/src', /\.js$/), ...await files('tools/public', /\.(js|html)$/)]) if (!own.includes(f) && /draft-sim|LDDraftSim|public\/sim|tools\/sim|simPast|\bsim\.js/.test(await read(f))) uses.push(f);
+  assert.deepEqual(uses.sort(), ['tools/public/draft/index.html', 'tools/src/worker.js'], 'who knows the simulation: its page and its one address');
+  assert.ok(!/\b(INSERT|UPDATE|DELETE|audit)\b/.test((await read('tools/src/sim.js')).replace(/^\s*\/\/.*$/gm, '')), 'its address reads only'); assert.ok(!/fetch|localStorage/.test((await read('tools/public/draft/sim.js')).replace(/\/\*[^]*?\*\//g, '')));
+  assert.ok(!/registry|DATA_DIR/.test((await read('tools/sim/past.mjs')).replace(/^\/\/.*$/gm, '')), 'a past season never goes into the registry nor data/');
+  const people = JSON.parse(await read('dist-tools/data/people.json')), ids = await simOnlyIds(), st = JSON.parse(await read('dist-tools/data/player-stats.json')), sim = JSON.parse(await read('dist-tools/data/draft-sim.json'));
+  assert.ok(ids.size === 100 && !('pastNames' in people) && !('past' in st) && people.people.every((p) => !('old' in p) && (Object.keys(p.st).length || !ids.has(p.id))), 'the files of the admin and of the draft know no older season, and nobody who came with one');
+  assert.equal(sim.past.length, 3); assert.ok(sim.past.every((y) => Object.keys(y.who).length > 100 && y.all.retro[1] > 0 && y.all.draft[0] > 0) && !/"name"/.test(JSON.stringify(sim)));
+  const f = pastSeason({ retro: { players: [{ nid: '900', name: 'X', gp: 6, g: 2, a: 3, p: 5, pim: 0 }, { nid: '950', name: 'Y', gp: 0 }], goalies: [{ nid: '901', name: 'Z', gp: 4, w: 3, l: 1, t: 0, ga: 20, so: 0, sa: 90 }] }, vintage: { players: [], goalies: [] } }, { seasonId: 5, season: 'Avant', fetchedAt: 'x' });
+  assert.deepEqual(seasonLines(f), { season: 'Avant', who: { 900: [['retro', { gp: 6, g: 2, a: 3, p: 5, pim: 0 }, null]], 901: [['retro', null, { gp: 4, w: 3, l: 1, t: 0, ga: 20, so: 0 }]] }, all: { retro: [5, 6, 20, 4] } }); assert.throws(() => pastSeason({ retro: { players: [], goalies: [] } }, { seasonId: 5, season: 'Avant' }), /no player/);
+}
+
 // ---------- the page ----------
 const wait = async (f, what) => { for (let i = 0; i < 500; i++) { if (f()) return; await new Promise((z) => setTimeout(z, 10)); } assert.fail('timeout: ' + what); };
-const withStats = make(); withStats.players.forEach((p) => { if (p.pos === 's' && !p.team_id) p.last = skater(60 - p.id, 10); }); const KEY = 'k'.repeat(24), writes = [], server = { state: withStats };
+const withStats = make(); withStats.players.forEach((p) => { if (p.pos === 's' && !p.team_id) p.last = skater(60 - p.id, 10); }); const KEY = 'k'.repeat(24), writes = [], gets = [], server = { state: withStats };
 { const two = (p) => ({ st: [['retro', [], p.last, null], ['3v3-b', [], { ...p.last, gp: 2 }, null]], log: [] }); server.stats = { season: 'Avant', leagues: {}, site: '', who: Object.fromEntries(withStats.players.filter((p) => p.last).map((p) => [p.site_id, two(p)])) }; }
 const open = async (keep = {}) => {
   const html = await readFile(path.join(root, 'dist-tools/draft/index.html'), 'utf8'), src = {}; for (const m of html.matchAll(/<script src="([^"]+)"/g)) src[m[1]] = await readFile(path.join(root, 'dist-tools' + m[1]), 'utf8');
   const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', (e) => { if (!/Not implemented/.test(String(e))) errors.push(String(e.stack || e)); });
   const w = new JSDOM(html.replace(/<script src="([^"]+)"><\/script>/g, (m, x) => '<script>' + src[x] + '</script>'), { runScripts: 'dangerously', url: 'https://draft.example.test/draft/#' + KEY, virtualConsole: vc, pretendToBeVisual: true, beforeParse(x) {
     x.scrollTo = () => {}; for (const [k, v] of Object.entries(keep.local || {})) x.localStorage.setItem(k, v); for (const [k, v] of Object.entries(keep.session || {})) x.sessionStorage.setItem(k, v);
-    x.fetch = async (u, o = {}) => { if (o.method && o.method !== 'GET') writes.push(u); const ok = (d) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(d)) }); return /player-stats/.test(u) ? ok(server.stats) : ok(u.includes('rev=' + server.state.draft.rev) ? { same: true, now: 1000 } : server.state); };
+    x.fetch = async (u, o = {}) => { if (o.method && o.method !== 'GET') writes.push(u); const ok = (d) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(d)) }); gets.push(u); return /public\/sim\?/.test(u) ? ok({ past: server.past || [] }) : /player-stats/.test(u) ? ok(server.stats) : ok(u.includes('rev=' + server.state.draft.rev) ? { same: true, now: 1000 } : server.state); };
   } }).window, d = w.document;
   return { w, d, errors, $: (q) => d.querySelector(q), txt: (q) => (d.querySelector(q) || {}).textContent || '', all: (q) => [...d.querySelectorAll(q)], poll: () => d.dispatchEvent(new w.Event('visibilitychange')) };
 };

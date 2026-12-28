@@ -1,5 +1,6 @@
 /* The simulation of a draft ("Simulation" in the captains' view, owner, 2026-12-27): one captain plays every role, alone, on their own
- * device. Nothing here talks to the server. No DOM. Read docs/draft.md "The simulation".
+ * device. Nothing here talks to the server. No DOM. Read docs/draft.md "The simulation". It is a guest: the real draft never needs this
+ * file (owner, 2026-12-28; tools/sim/CLAUDE.md).
  * A simulation is { mode: 'one' | 'all', team, order: [[round, team, first owner or 0]], acts }, small enough for localStorage. The state of
  * the draft is always made again from the real one and the list of steps (acts), so "Annuler" is: one step less. Steps: ['p', player, 1 when
  * the page chose, why] and ['t', team a, team b, its players, b's players, a's picks, b's picks]. */
@@ -66,7 +67,7 @@
   var mine = function (s, sim) { var c = K.current(s); return !!c && !s.draft.reveal && (sim.mode === 'all' || c.team_id === sim.team); };
   /* ---------- what makes a good pick, declared (owner, 2026-12-27): change a weight or add a line here, nothing else ----------
    * FORMAT: how many players a side in each league of the stats. The games in the format of this draft count for 1, the others for OTHER.
-   * PAST: a game of an older season (Rétro and Draft only, data/past, the newest first) counts for this part of a game of last season
+   * PAST: a game of an older season (Rétro and Draft only, tools/sim, the newest first) counts for this part of a game of last season
    * (owner, 2026-12-27: a rank "based on their data for that type of activity"). Points and goals against are compared with the average of
    * their league first: two points a game are not worth the same everywhere.
    * METRICS: the numbers of a player against everybody of their group. of: the groups; w: the weight; low: a small number is good; min: games
@@ -87,14 +88,12 @@
    * missing, how much less than the usual price a team thinks it can pay later: bold in the first rounds, careful in the last ones.
    * few: rare = as many players as this part of the teams that pick before the next turn. */
   var PICK = { salary: 1, stats: 1.2, rare: .8, luck: 1.5, spare: .03, few: .5 };
-  var STATS = null, AVG = {}, memo = {};   // STATS: data/player-stats.json, given by the page when it is there; without it, the line of last season
-  /* The NBHPA level as a number, lower is stronger: H8 = 8, W7+ = 6.5. Only on the scale of the group (H or W). */
-  var level = function (p) { var m = /^([A-Z])(\d+)(\+?)$/.exec(p.rank || ''); return m && m[1] === (p.sex === 'f' ? 'W' : 'H') ? Number(m[2]) - (m[3] ? .5 : 0) : null; };
+  var STATS = null, OLD = [], GEN = 0, AVG = {}, memo = {};   // STATS: data/player-stats.json, given by the page when it is there; without it, the line of last season. OLD: the older seasons, from /api/public/sim
   /* The average of each league and season, per player and game: { league: [points, goals against] }; "<league> 0" is the newest older season. */
-  var use = function (d) {
+  var use = function (d, past) {
     var z = {}, one = function (k, sk, gk) { var o = z[k] = z[k] || [0, 0, 0, 0]; if (sk) { o[0] += sk.p; o[1] += sk.gp; } if (gk) { o[2] += gk.ga; o[3] += gk.gp; } };
     Object.keys(d.who).forEach(function (id) { d.who[id].st.forEach(function (x) { one(x[0], x[2], x[3]); }); });
-    (d.past || []).forEach(function (y, i) { Object.keys(y.who).forEach(function (id) { y.who[id].forEach(function (x) { one(x[0] + ' ' + i, x[1], x[2]); }); }); });
+    OLD = past || []; GEN++; OLD.forEach(function (y, i) { Object.keys(y.all).forEach(function (k) { z[k + ' ' + i] = y.all[k]; }); });
     AVG = {}; Object.keys(z).forEach(function (k) { AVG[k] = [z[k][1] ? z[k][0] / z[k][1] : 0, z[k][3] ? z[k][2] / z[k][3] : 0]; }); STATS = d;
   };
   var facts = function (p, slug) {
@@ -105,7 +104,7 @@
       f.xs += n * against((g ? x.ga : x.p) || 0, i ? lg + ' ' + (i - 1) : lg); f.ws += n * x.gp; f.xw += n * (x.w || 0); if (f.at == null) f.at = i;
     };
     (w ? w.st.map(function (x) { return [x[0], x[g ? 3 : 2]]; }) : p.last ? [[p.last.league, p.last]] : []).forEach(function (y) { add(y[0], y[1], 0); });
-    (STATS && STATS.past || []).forEach(function (y, i) { (y.who[p.site_id] || []).forEach(function (x) { add(x[0], x[g ? 2 : 1], i + 1); }); });
+    OLD.forEach(function (y, i) { (y.who[p.id] || []).forEach(function (x) { add(x[0], x[g ? 2 : 1], i + 1); }); });
     var po = log.filter(function (x) { return x[2]; }), got = function (x) { return g ? x[8] : x[8] + x[9]; }; f.nPo = po.length; f[g ? 'gaPo' : 'pPo'] = po.reduce(function (a, x) { return a + got(x); }, 0); f.xPo = po.reduce(function (a, x) { return a + against(got(x), x[0]); }, 0);
     return f;
   };
@@ -113,7 +112,7 @@
    * num: the numbers as they are, for the page (no minimum), every season together: { gp, pts, po (last season only), gaa, win, at: the newest season with games, 0 = last season } }. Two games more at the middle of the
    * group, so one good night does not make the best player. */
   var marks = function (s) {
-    var key = [s.draft.id, s.draft.rev, s.players.length, !!STATS].join(); if (memo.key === key) return memo.out;
+    var key = [s.draft.id, s.draft.rev, s.players.length, GEN].join(); if (memo.key === key) return memo.out;
     var out = {}, sum = {}; s.players.forEach(function (p) { out[p.id] = { score: 0, place: null, by: {}, num: {} }; sum[p.id] = [0, 0]; });
     GROUPS.forEach(function (g) {
       var l = s.players.filter(function (p) { return !p.left && K.group(p) === g; }).map(function (p) { return { id: p.id, f: facts(p, s.league.slug) }; }).filter(function (o) { var f = o.f, z = g === 'g'; if (f.gp) out[o.id].num = { at: f.at, gp: f.gp, pts: z ? null : f.p / f.gp, po: f.nPo ? (z ? f.gaPo : f.pPo) / f.nPo : null, gaa: z ? f.ga / f.gp : null, win: z ? f.w / f.gp : null }; if (o.f.gp && o.f.gp < MIN) out[o.id].few = o.f.gp; return o.f.gp >= MIN; });
@@ -166,5 +165,5 @@
   /* One step back: the last thing the captain did, with what the page chose after it. False: nothing to take back. */
   var canUndo = function (sim) { return sim.acts.some(function (a) { return !a[2] || a[0] === 't'; }); };
   var undo = function (sim) { if (!canUndo(sim)) return false; for (var a = sim.acts.pop(); a[0] === 'p' && a[2]; a = sim.acts.pop()); return true; };
-  root.LDDraftSim = { METRICS: METRICS, PICK: PICK, FORMAT: FORMAT, MIN: MIN, use: use, level: level, marks: marks, wanted: wanted, snake: snake, order: order, build: build, mine: mine, ranked: ranked, choose: choose, suggest: suggest, canUndo: canUndo, undo: undo };
+  root.LDDraftSim = { METRICS: METRICS, PICK: PICK, FORMAT: FORMAT, MIN: MIN, use: use, marks: marks, wanted: wanted, snake: snake, order: order, build: build, mine: mine, ranked: ranked, choose: choose, suggest: suggest, canUndo: canUndo, undo: undo };
 })(typeof window !== 'undefined' ? window : globalThis);

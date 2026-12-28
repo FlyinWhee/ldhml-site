@@ -82,15 +82,6 @@ export function peopleIndex(cfg, leagues, reg, nice = (s) => s) {
   return { people, missing: [...missing] };
 }
 
-/** A past season (data/past/<id>.json) by our ids: { season, who: { uid: [[league, skater line or null, goalie line or null]] } }. */
-export function pastStats(file, reg) {
-  const byNid = new Map(reg.people.map((p) => [p.nid, p.id])), who = {}, line = (keys, r) => Object.fromEntries(keys.map((k, i) => [k, r[i + 1]]));
-  for (const [slug, x] of Object.entries(file.leagues)) for (const [list, at, keys] of [[x.players, 1, SK], [x.goalies, 2, ['gp', 'w', 'l', 't', 'ga', 'so']]]) for (const r of list) {
-    const id = byNid.get(r[0]); if (!id) continue; const l = (who[id] ??= []); let row = l.find((y) => y[0] === slug); if (!row) l.push(row = [slug, null, null]); row[at] = line(keys, r);
-  }
-  return { season: file.meta.season, who };
-}
-
 /** What the tools show about one player (the captains' view of the draft): the season lines per league and every game, from the
  *  box scores, newest first. people: from peopleIndex. Returns { season, playoffs, site, leagues, who: { uid: { st, log } } }.
  *  st: [[league, [team codes], skater line or null, goalie line or null]]. log: [[league, date, playoffs 0/1, team, opponent,

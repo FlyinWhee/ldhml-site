@@ -11,6 +11,7 @@ import { liveSeason } from './seasons.js';
 import { isDemo, demoRefuses } from './demo.js';
 import { setToday, simulated } from './clock.js';
 import { publicDraft, publicDrafts, draftCode, submitPick } from './drafts.js';
+import { simPast } from './sim.js';
 import { seasonData } from './leagues.js';
 import { serveImage } from './images.js';
 
@@ -60,6 +61,7 @@ export default {
       }
       // The draft night (docs/draft.md): the big screens and the captains' view. One write: a captain sends a pick, an admin presents it.
       if (req.method === 'GET' && url.pathname === '/api/public/draft') return await publicDraft(env, url, () => seasonData(env, url));
+      if (req.method === 'GET' && url.pathname === '/api/public/sim') return await simPast(env, url);   // the draft simulation only
       if (req.method === 'GET' && url.pathname === '/api/public/drafts') return await publicDrafts(env, () => seasonData(env, url));
       if (req.method === 'POST' && url.pathname === '/api/public/draft/code') return await draftCode(req, env);
       if (req.method === 'POST' && url.pathname === '/api/public/draft/submit') return await submitPick(req, env);

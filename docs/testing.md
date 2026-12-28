@@ -13,7 +13,7 @@
 | 6 | `site/test-pwa.mjs` | Manifest, icons, service worker, no SW in the preview build. |
 | 7 | `tools/test/test-tools.mjs` | The tools: the real Worker on an in-memory database, admin and captain pages. |
 | 8 | `tools/test/test-leagues.mjs` | Leagues made and renamed in the admin: a name from a season on, a new league, the draft page, the captains, the import. Invented names only. |
-| 8 | `tools/test/test-sim.mjs` | The simulation of a draft: complete teams, the same salary decided by the stats, the stats rank, undo, trades, the page of a captain, and nothing written to the server. No Worker. |
+| 8 | `tools/test/test-sim.mjs` | The simulation of a draft: complete teams, the same salary decided by the stats, the stats rank, undo, trades, the page of a captain, nothing written to the server, and the simulation kept apart (no older season in the files of the site, the admin or the draft). No Worker. |
 | 8 | `tools/test/test-images.mjs` | Our own pictures: what is taken and refused, the address, a team, a league, the draft night, the cleaning, the forms, the waiting screen. |
 | 8 | `tools/test/test-draft.mjs` | The draft night (`docs/draft.md`): file reader, import, draft, trades, what the public pages may show, pages. Invented players only. |
 
