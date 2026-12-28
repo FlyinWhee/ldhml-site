@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { THEMES, themeCss, cardCss } from './site/themes.mjs';
 import { peopleIndex, playerStats } from './site/people.mjs';
-import { simData, simOnlyIds } from './tools/sim/build.mjs';
+import { simOnlyIds } from './tools/sim/build.mjs';
 
 globalThis.DOMParser ??= class {}; // the parsers need a DOMParser only when they parse HTML
 await import('./shared/parsers.js');
@@ -326,6 +326,4 @@ await writeFile(path.join(toolsOut, 'data/people.json'), JSON.stringify({ season
 }) }));
 // One player in full (their leagues, every game): the window of the captains' view of the draft reads it when it opens.
 await writeFile(path.join(toolsOut, 'data/player-stats.json'), JSON.stringify(playerStats(cfg, leagues, people, nice)));
-// The draft simulation: its own file, that nothing else reads.
-await writeFile(path.join(toolsOut, 'data/draft-sim.json'), JSON.stringify(await simData(cfg.seasonId)));
 console.log(`Built the home page, ${sections.length} sections (${sections.map((s) => s.path).join(', ')}) and ${leagues.length} leagues: ${leagues.map((l) => `${sectionLinks[l.lg.section].path}/${pathOf(l.lg)}`).join(', ')} (about ${(total / outDirs.length / leagues.length / 1024).toFixed(0)} KB each). ${Object.keys(people).length} people.`);

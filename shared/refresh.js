@@ -71,6 +71,28 @@
     step(pre + 'schedule'); raw.schedule = await io.get(BASE + '/sites/site_schedule_include.php?lang=fr', post(form({ view: 'list' })), 'text');
     return raw;
   }
+  /** The summary lines of one league in one NBHPA season, for the careers (tools/src/careers.js): two requests, no game and no
+   *  box score. { players: [[nid, gp, g, a, p, pim]], goalies: [[nid, gp, w, l, t, ga, so]] }, only who played. A person listed
+   *  twice is one line; nid '0' = NBHPA has no number for them (they count in the average only). A league with no stats that
+   *  season gives empty lists. */
+  async function readLines(seasonId, categoryId, leagueId, io) {
+    var ask = function (page) { return io.get(BASE + '/sites/' + page + '.php?lang=fr', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ season_id: seasonId, category_id: categoryId, league_id: leagueId }) }, 'text'); };
+    var parse = function (html, how) { try { return P()[how](html); } catch (e) { return []; } };   // no stats block: nobody played
+    var rows = function (list, keys) {
+      var by = {}, out = [];
+      list.forEach(function (p) {
+        if (!(p.gp > 0)) return;
+        var nid = /^[1-9]\d*$/.test(String(p.nid || '')) ? String(p.nid) : '0', r = nid !== '0' && by[nid];
+        if (!r) { r = [nid].concat(keys.map(function () { return 0; })); out.push(r); by[nid] = r; }
+        keys.forEach(function (k, i) { r[i + 1] += p[k] || 0; });
+      });
+      return out;
+    };
+    var sk = parse(await ask('site_stats_players'), 'parsePlayers'); await io.sleep(io.delay);
+    var gk = parse(await ask('site_stats_goalies'), 'parseGoalies');
+    if (io.seen) io.seen(sk, gk);   // the full lists, for a check by name
+    return { players: rows(sk, ['gp', 'g', 'a', 'p', 'pim']), goalies: rows(gk, ['gp', 'w', 'l', 't', 'ga', 'so']) };
+  }
   async function readRecaps(todo, into, cfg, io, step) {
     step('recaps', { n: todo.length });
     for (var i = 0; i < todo.length; i++) {
@@ -257,6 +279,6 @@
     return rows;
   }
 
-  root.LDRefresh = { BASE: BASE, FILES: FILES, fetchLeague: fetchLeague, assemble: assemble, leagueFiles: leagueFiles, playoffsOf: playoffsOf, mapTeams: mapTeams,
+  root.LDRefresh = { BASE: BASE, FILES: FILES, readLines: readLines, fetchLeague: fetchLeague, assemble: assemble, leagueFiles: leagueFiles, playoffsOf: playoffsOf, mapTeams: mapTeams,
     idOf: idOf, syncRegistry: syncRegistry, serializeRegistry: serializeRegistry, registryRows: registryRows };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -12,6 +12,29 @@
   var delay = function () { return window.LDHML_REFRESH_DELAY != null ? window.LDHML_REFRESH_DELAY : 1500; };
   var stopErr = function (code) { var e = new Error(code); e.code = code; return e; };
 
+  /* get(url, init, kind): one request with its pauses. ctl = { stop }, log as below. Also used by the careers (admin/careers.js). */
+  window.LDRefreshGet = function (ctl, log) {
+    var hiddenSaid = false;
+    var waitVisible = async function () {
+      while (document.hidden) { if (!hiddenSaid) { hiddenSaid = true; log('paused', {}, 'warn'); } if (ctl.stop) throw stopErr('stopped'); await sleep(500); }
+      if (hiddenSaid) { hiddenSaid = false; log('resumed', {}); }
+    };
+    // the Node script's http(): 3 tries with a growing pause; a 429 stops everything (NBHPA asks us to slow down)
+    return async function (url, init, kind) {
+      for (var i = 1; i <= 3; i++) {
+        if (ctl.stop) throw stopErr('stopped');
+        await waitVisible();
+        var res = null, err = null;
+        try { res = await fetch(url, init); } catch (e) { err = e; }
+        if (res && res.ok) return kind === 'json' ? res.json() : res.text();
+        if (res && res.status === 429) throw stopErr('rate');
+        if (res && res.status < 500) throw new Error('HTTP ' + res.status);
+        if (i === 3) throw err || new Error('HTTP ' + (res ? res.status : '?'));
+        await sleep(delay() * i * 2);
+      }
+    };
+  };
+
   window.LDRefreshRun = async function (o) {
     var log = o.log, ctl = o.ctl || {};
     var b = await o.api('/refresh/base');
@@ -30,25 +53,7 @@
       else if (had) log('poOff', { no: had });
     }
 
-    var hiddenSaid = false;
-    var waitVisible = async function () {
-      while (document.hidden) { if (!hiddenSaid) { hiddenSaid = true; log('paused', {}, 'warn'); } if (ctl.stop) throw stopErr('stopped'); await sleep(500); }
-      if (hiddenSaid) { hiddenSaid = false; log('resumed', {}); }
-    };
-    // the Node script's http(): 3 tries with a growing pause; a 429 stops everything (NBHPA asks us to slow down)
-    var get = async function (url, init, kind) {
-      for (var i = 1; i <= 3; i++) {
-        if (ctl.stop) throw stopErr('stopped');
-        await waitVisible();
-        var res = null, err = null;
-        try { res = await fetch(url, init); } catch (e) { err = e; }
-        if (res && res.ok) return kind === 'json' ? res.json() : res.text();
-        if (res && res.status === 429) throw stopErr('rate');
-        if (res && res.status < 500) throw new Error('HTTP ' + res.status);
-        if (i === 3) throw err || new Error('HTTP ' + (res ? res.status : '?'));
-        await sleep(delay() * i * 2);
-      }
-    };
+    var get = window.LDRefreshGet(ctl, log);
 
     var want = function (lg) { return !o.leagues || o.leagues.indexOf(lg.slug) >= 0; };
     var files = {}, lists = {}, done = [];

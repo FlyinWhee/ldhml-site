@@ -54,7 +54,7 @@ export async function leaguesApi({ req, env, path, m, admin, audit, seasonData: 
       + (SELECT COUNT(*) FROM games WHERE league = ?1) + (SELECT COUNT(*) FROM inscriptions WHERE league = ?1) + (SELECT COUNT(*) FROM champions WHERE league = ?1) AS n`).bind(slug).first('n');
     if (used) return fail(409, 'league_used');
     await DB.batch([...['draft_trades', 'draft_picks'].map((t) => DB.prepare(`DELETE FROM ${t} WHERE draft_id IN (SELECT id FROM drafts WHERE league = ?)`).bind(slug)),
-      ...['drafts', 'league_prices', 'season_leagues'].map((t) => DB.prepare(`DELETE FROM ${t} WHERE league = ?`).bind(slug)), DB.prepare('DELETE FROM leagues WHERE slug = ?').bind(slug)]);
+      ...['drafts', 'league_prices', 'season_leagues', 'league_nbhpa'].map((t) => DB.prepare(`DELETE FROM ${t} WHERE league = ?`).bind(slug)), DB.prepare('DELETE FROM leagues WHERE slug = ?').bind(slug)]);
     await audit('league.delete', 'league:' + slug, { name: l.name });
     return json({ ok: true });
   }

@@ -98,6 +98,7 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 
 | I want to change | Go to |
 |---|---|
+| The careers (past seasons of a player), the NBHPA number of a league | `tools/src/careers.js`, `docs/tools.md` "The careers" |
 | The draft simulation (a guest: nothing else may read it) | `tools/sim/CLAUDE.md`, then `docs/draft.md` |
 | A parser, or a field the source sends | `shared/parsers.js`, then `scraper/test.mjs` |
 | A page (table, card, layout) | `site/js/2-views.js` and `site/style.css` |

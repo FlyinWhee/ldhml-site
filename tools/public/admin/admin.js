@@ -363,7 +363,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   var t = function (k, v) { var s = STR[lang][k] != null ? STR[lang][k] : k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; };
 
   /* The frame (the two bars) and the pages of the season (Accueil, Ligues, Saisons, Gestion): admin/pages.js, made below. */
-  var P = null, TM = null;
+  var P = null, TM = null, CR = null;
 
   /* ---------- state ----------
    * The route says where we are: #/ (home), #/ligues, #/joueurs, #/saisons, #/gestion, #/audit; #/<section> (its players);
@@ -770,7 +770,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       hist.map(function (r) { return '<tr' + (r.removed_at ? ' class="ta-off"' : '') + '><td>' + esc(r.season_name) + '</td><td>' + teamBadge(r.league, r.abb, r.team_name, r.team_id) + '</td><td class="ta-c-sm" colspan="2">' + esc(fmt(r.added_at)) + (r.removed_at ? ' → ' + esc(fmt(r.removed_at)) : '') + '</td></tr>'; }).join('') +
       '</tbody></table></div>' : '<p class="note">—</p>') + '</section>';
     return back + '<h1 class="ph">' + esc(p.name) + '</h1><p class="ta-subline">' + (sec ? '<span class="note">' + esc(nameOf(sec)) + '</span>' : '') + pub + '</p>' +
-      '<div class="ta-grid2"><div class="ta-col">' + seasonP + payP + subsP + '</div><div class="ta-col">' + who + histP + '</div></div>';
+      '<div class="ta-grid2"><div class="ta-col">' + seasonP + payP + subsP + '</div><div class="ta-col">' + who + histP + '</div></div>' + CR.table(x.career || [], !!(p.nid || dp));
   }
   /* ---------- Payments (owner, 2026-11-21): what each player of the league owes this season, what they paid ---------- */
   var cad = function (c) { if (c == null) return '—'; return (c / 100).toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }); };
@@ -1221,7 +1221,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       if (S.seasonId && S.level === 'league') more.push(api('/dashboard?only=counts&season=' + S.seasonId).then(function (r) { S.counts = r.ok ? r.data.counts : []; }));
       if (S.seasonId && (['subs', 'home', 'valider'].indexOf(S.tab) >= 0 || (S.tab === 'teams' && S.teamId))) more.push(api('/replacements?season=' + S.seasonId).then(function (r) { S.subs = r.data.replacements || []; }));
       if (S.tab === 'refresh' && S.me && S.me.super && !(S.rf && S.rf.running)) more.push(loadRefreshBase());
-      if (S.tab === 'leagues' || S.tab === 'seasons' || set) more.push(api('/champions').then(function (r) { S.champs = r.ok ? r.data : null; }));
+      if (S.tab === 'leagues' || S.tab === 'seasons' || set) more.push(api('/champions').then(function (r) { S.champs = r.ok ? r.data : null; }), CR.load());
       if (S.tab === 'config' && S.me && S.me.super) more.push(api('/admins').then(function (r) { S.admins = r.ok ? r.data.admins : []; }));
       if (S.tab === 'req' && S.reqId) more.push(api('/replacements?id=' + S.reqId).then(function (r) { S.req = r.ok ? (r.data.replacements || [])[0] || null : null; S.reqMissing = !S.req; }));
       if (S.tab === 'person' && S.personId) more.push(api('/people/' + S.personId).then(function (r) { S.person = r.ok ? r.data : null; S.personMissing = !r.ok; }));
@@ -1537,7 +1537,10 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   P = window.LDPages({ S: S, t: t, esc: esc, lang: function () { return lang; }, strings: strings,
     api: api, errMsg: errMsg, on: on, isDraft: isDraft, season: curSeason, leagueOf: leagueOf, leagueOff: leagueOff, leagueOnly: leagueOnly, secOf: secOf, nameOf: nameOf, money: money, seqText: seqText, seqValue: seqValue,
     hrefL: hrefL, hrefS: hrefS, hrefP: hrefP, hrefTeam: hrefTeam, builderCtx: builderCtx, withLogo: withLogo, auditTable: auditTable, openLeague: openLeague, render: render, refresh: refresh,
-    panels: { admins: adminsPanel, features: featuresPanel, refresh: refreshSummary, captains: captainsSummary } });
+    careers: function () { return CR; }, panels: { admins: adminsPanel, features: featuresPanel, refresh: refreshSummary, captains: captainsSummary } });
+
+  /* ---------- the careers (admin/careers.js) ---------- */
+  CR = window.LDCareers({ S: S, P: P, t: t, esc: esc, lang: function () { return lang; }, strings: strings, api: api, errMsg: errMsg, leagueOf: leagueOf, leagueOnly: leagueOnly, render: render, refresh: refresh });
 
   /* ---------- teams and players (admin/teams.js) ---------- */
   TM = window.LDTeams({ S: S, P: P, t: t, esc: esc, strings: strings, api: api, on: on, isDraft: isDraft, season: curSeason, today: torontoToday, leagueOf: leagueOf, leagueOnly: leagueOnly, leagueHome: leagueHome, sectionLeagues: sectionLeagues, money: money, birthTxt: birthTxt,

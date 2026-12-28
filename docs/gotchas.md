@@ -60,7 +60,8 @@ The first `wrangler deploy` of a new Worker (`ldhml-site`, `ldhml-tools`) upload
 When the season ended, three tests failed: they expected a game still to play. The tools test now runs on a fixed "today" in the middle of the season (`fixClock` in `tools/test/test-tools.mjs`, for Node and both jsdom pages); `site/test-live.mjs` replays the last game night as still to play when no game is left. A test must not depend on today's date.
 
 ## The playoffs are another NBHPA season (2026-11-25)
-The playoff games were missing from the site: NBHPA keeps them in their own season (4409 "LDHML AUTOMNE 2026 SÉRIES", same category ids), and the site read only `seasonId`. Three traps:
+The playoff games were missing from the site: NBHPA keeps them in their own season (4409 "LDHML AUTOMNE 2026 SÉRIES", same category ids), and the site read only `seasonId`. Four traps:
+- **Not every season has one.** Only Automne 2025, Hiver 2026 and Automne 2026 have a playoff season. In the others (every summer, and before Automne 2025) the playoff games are inside the season with no mark.
 - **New team ids.** NBHPA makes new team records for the playoff season (TOP GUN is 204339 in the season, 207827 in the playoffs). The refresh maps them to the season teams by name, then by code (`assemblePlayoffs` in `shared/refresh.js`; `teamMap` in `playoffs.json`). Never show a playoff team id on the site.
 - **The running goal totals start again** in the playoff season. Weigh the playoff box scores on their own (`weighGoals` with the playoff games only), never mixed with the season.
 - **The stats pages have no stats block before the first playoff game** (`parsePlayers` throws). That is an empty list, not an error.

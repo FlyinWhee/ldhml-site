@@ -8,8 +8,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import '../public/shared/draft-core.js';
 import '../public/mock/engine.js';
 import { ways } from '../src/sim.js';
-import { seasonLines, simOnlyIds } from '../sim/build.mjs';
-import { pastSeason } from '../sim/past.mjs';
+import { simOnlyIds } from '../sim/build.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), M = globalThis.LDDraftSim, K = globalThis.LDDraftCore;
 
 /* 4 teams of 3 men, 2 women and a goalie; each team has its captain already. */
@@ -58,13 +57,19 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   const real = make({ cap: null }), [a, b, c, d] = real.players.filter((p) => p.sex === 'm' && !p.team_id), line = (gp, p) => ({ gp, g: p, a: 0, p, pim: 0 }), st = (...l) => ({ st: l.map(([lg, gp, p]) => [lg, [], line(gp, p), null]), log: [] }); real.draft.rev = 9;
   const who = { [a.site_id]: st(['retro', 10, 30], ['3v3-b', 10, 10]), [b.site_id]: st(['retro', 10, 10], ['3v3-b', 10, 30]), [c.site_id]: st(['retro', 10, 20], ['3v3-b', 10, 20]) }; for (let i = 0; i < 9; i++) who['X' + i] = st(['retro', 10, 20], ['3v3-b', 10, 20]);
   d.rank = 'H1'; c.rank = 'H15'; Object.values(who).forEach((x) => { x.log = [['retro', '2026-12-01', 0, 'A', 'B', 9, 0, 's', 9, 9]]; }); M.use({ who });   // not in the rank (owner, 2026-12-27): the NBHPA rank, the last games
-  const m = M.marks(real), n = (p) => m[p.id].place; assert.deepEqual([a, c, b, d].map(n), [1, 2, 3, null], 'in a 4 on 4 draft, the 4 on 4 games count more; no game: no rank'); assert.deepEqual(M.METRICS.map((x) => x.k), ['pts', 'ptsPo', 'gaa', 'gaaPo', 'win', 'gp']);
+  const m = M.marks(real), n = (p) => m[p.id].place; assert.deepEqual([a, c, b, d].map(n), [1, 2, 3, null], 'in a 4 on 4 draft, the 4 on 4 games count more; no game: no rank'); assert.deepEqual(M.METRICS.map((x) => x.k), ['pts', 'gaa', 'win', 'gp']);
   who[d.site_id] = st(['retro', 1, 9], ['3v3-b', 1, 9]); M.use({ who }); real.draft.rev = 11; assert.deepEqual([a, c, b, d].map((p) => M.marks(real)[p.id].place), [1, 2, 3, null], 'two games are not enough'); assert.deepEqual(M.ranked(M.build(real, { mode: 'all', team: 1, order: M.order(real), acts: [] })).find((x) => x.p.id === d.id).why.filter((y) => /few|none|pts/.test(y[0])), [['few', 2, 0]]);
   who[d.site_id] = st(['retro', 2, 18], ['3v3-b', 1, 9]); M.use({ who }); real.draft.rev = 12; assert.equal(M.marks(real)[d.id].place, 1, 'three are');
   { // the older seasons: they count less and less, the numbers on the page are every season together, and the page knows how old they are
     const old = (id, p, lg = 'retro') => ({ who: { [id]: [[lg, line(10, p), null]] }, all: { [lg]: [160 + p, 90, 0, 0] } }), v = (rev, past, x) => { real.draft.rev = rev; M.use({ who }, past); return M.marks(real)[x.id]; }; delete who[d.site_id];
-    assert.deepEqual([v(13, [], d).num.gp, v(14, [{ season: 'Ete', who: {}, all: {} }, { season: 'Hiver', ...old(d.id, 60) }], d).num], [undefined, { at: 2, gp: 10, pts: 6, po: null, gaa: null, win: null }]); assert.equal(M.marks(real)[d.id].place, 1);
+    assert.deepEqual([v(13, [], d).num.gp, v(14, [{ season: 'Ete', who: {}, all: {} }, { season: 'Hiver', ...old(d.id, 60) }], d).num], [undefined, { at: 2, gp: 10, pts: 6, gaa: null, win: null }]); assert.equal(M.marks(real)[d.id].place, 1);
     who[d.site_id] = st(['retro', 10, 30]); who[a.site_id] = st(['retro', 10, 20]); const hot = [{ season: 'Ete', ...old(a.id, 30) }]; assert.ok(v(15, hot, d).place < v(16, hot, a).place, 'the same numbers, but last season counts more'); assert.deepEqual([v(17, hot, a).num.gp, v(18, hot, a).num.pts, v(19, hot, a).num.at], [20, 2.5, 0]);
+  }
+  { // a playoff game counts the same as a season game, beside the average of the playoffs (owner, 2026-12-28); this league first, then the same number of players a side, then the others
+    const go = (rev, w, past, lgs) => { real.draft.rev = rev; M.use({ who: w }, past, lgs); return M.marks(real); }, game = (lg, g) => [lg, '2026-12-01', 1, 'A', 'B', 3, 2, 's', g, 0], field = (o) => { for (let i = 0; i < 9; i++) o['Y' + i] = { st: [['retro', [], line(10, 20), null], ['3v3-b', [], line(10, 20), null]], log: Array.from({ length: 5 }, () => game('retro', 1)) }; return o; };
+    const far = go(30, field({ [a.site_id]: { ...st(['retro', 10, 20]), log: Array.from({ length: 5 }, () => game('retro', 1)) }, [b.site_id]: st(['retro', 10, 20]), [c.site_id]: st(['retro', 10, 19]), [d.site_id]: st(['retro', 10, 21]) })); assert.equal(far[a.id].num.gp, 15); assert.equal(far[a.id].num.pts, 25 / 15); assert.ok(far[a.id].place <= far[b.id].place && far[b.id].place < far[c.id].place, 'fewer goals in the playoffs: nobody loses their place for playing there');
+    const y = (lg, po) => ({ [lg]: [160, 80, 0, 0], ...(po ? { [lg + ' po']: [80, 80, 0, 0] } : {}) }), old1 = go(31, {}, [{ season: 'Ete', all: y('retro', 1), who: { [a.id]: [['retro', line(10, 20), null, 0], ['retro', line(10, 10), null, 1]], [b.id]: [['retro', line(20, 40), null, 0]] } }]); assert.equal(old1[a.id].num.gp, 20); assert.equal(old1[a.id].score, old1[b.id].score, 'the same in an older season');
+    const lgs = { n1: ['4vs4 A', 4], n2: ['3vs3 C', 3] }, mix = (lg, hi) => [[lg, line(10, hi ? 30 : 10), null, 0], ['retro', line(10, hi ? 10 : 30), null, 0]], all = { ...y('retro'), ...y('n1'), ...y('n2') }, near = go(32, {}, [{ season: 'Ete', all, who: { [a.id]: mix('n1', 1), [b.id]: mix('n2', 1), [c.id]: mix('n1', 0) } }], lgs); assert.ok(near[c.id].score > near[a.id].score && near[a.id].score > near[b.id].score, 'the league of the draft counts the most');
   }
   M.use({ who: {} }); real.draft.rev = 10; assert.equal(M.marks(real)[a.id].place, null);
 }
@@ -86,12 +91,8 @@ const skater = (p, gp) => ({ league: 'retro', gp, g: p, a: 0, p }), run = (real,
   assert.deepEqual(uses.sort(), ['tools/public/draft/draft.js', 'tools/src/worker.js'], 'who knows the simulation: the link of the draft page, and its one address'); assert.deepEqual((await code('tools/public/draft/draft.js')).match(/\/mock[^' ]*|draft-sim|sim-/g), ['/mock/#'], 'one link, nothing else');
   const app = await code('tools/public/mock/app.js'), page = await read('tools/public/mock/index.html'); assert.ok(!/(src|href)="\/draft\//.test(page), 'no file of the draft page'); assert.deepEqual([...new Set(app.match(/'\/(api|data)\/[^'?]*/g))].sort(), ["'/api/public/draft/code", "'/api/public/sim", "'/data/player-stats.json"]); assert.ok(!/ldhml-draft-(team|mine|still)/.test(app), 'it keeps nothing under the names of the draft page');
   assert.ok(!/\b(INSERT|UPDATE|DELETE|audit)\b/.test(await code('tools/src/sim.js')), 'its address reads only'); assert.ok(!/fetch|localStorage/.test(await code('tools/public/mock/engine.js')));
-  assert.ok(!/registry|DATA_DIR/.test((await read('tools/sim/past.mjs')).replace(/^\/\/.*$/gm, '')), 'a past season never goes into the registry nor data/');
-  const people = JSON.parse(await read('dist-tools/data/people.json')), ids = await simOnlyIds(), st = JSON.parse(await read('dist-tools/data/player-stats.json')), sim = JSON.parse(await read('dist-tools/data/draft-sim.json'));
+  const people = JSON.parse(await read('dist-tools/data/people.json')), ids = await simOnlyIds(), st = JSON.parse(await read('dist-tools/data/player-stats.json'));
   assert.ok(ids.size === 100 && !('pastNames' in people) && !('past' in st) && people.people.every((p) => !('old' in p) && (Object.keys(p.st).length || !ids.has(p.id))), 'the files of the admin and of the draft know no older season, and nobody who came with one');
-  assert.equal(sim.past.length, 3); assert.ok(sim.past.every((y) => Object.keys(y.who).length > 100 && y.all.retro[1] > 0 && y.all.draft[0] > 0) && !/"name"/.test(JSON.stringify(sim)));
-  const f = pastSeason({ retro: { players: [{ nid: '900', name: 'X', gp: 6, g: 2, a: 3, p: 5, pim: 0 }, { nid: '950', name: 'Y', gp: 0 }], goalies: [{ nid: '901', name: 'Z', gp: 4, w: 3, l: 1, t: 0, ga: 20, so: 0, sa: 90 }] }, vintage: { players: [], goalies: [] } }, { seasonId: 5, season: 'Avant', fetchedAt: 'x' });
-  assert.deepEqual(seasonLines(f), { season: 'Avant', who: { 900: [['retro', { gp: 6, g: 2, a: 3, p: 5, pim: 0 }, null]], 901: [['retro', null, { gp: 4, w: 3, l: 1, t: 0, ga: 20, so: 0 }]] }, all: { retro: [5, 6, 20, 4] } }); assert.throws(() => pastSeason({ retro: { players: [], goalies: [] } }, { seasonId: 5, season: 'Avant' }), /no player/);
 }
 
 // ---------- the page ----------
@@ -114,7 +115,7 @@ const open = async (keep = {}) => {
   // my team only: the others pick by themselves, with their reasons; my turn has suggestions
   click('[data-a="sim-go"][data-v="one"]'); if (p.$('[data-s="skip"]')) click('[data-s="skip"]'); await wait(() => p.$('[data-a="ask"]'), 'my turn'); assert.match(p.txt('.ds-line'), /Autres : auto/); assert.equal(p.all('.ds-sug li').length, 3); assert.match(p.txt('.ds-sug'), /par choix/); assert.match(p.txt('main'), /Homme n° \d/, 'the stats rank'); await wait(() => /PTS\/PJ/.test(p.txt('.ds-sug')) && /12/.test(p.txt('.ds-tbl tbody td.num')), 'the numbers, every league together');
   { const col = (n) => p.all('.ds-tbl tbody tr').map((r) => r.children[n].textContent), nums = (l) => l.filter((x) => x !== '—').map(Number); click('.ds-tbl [data-v="n_pts"]'); const c = nums(col(3)); assert.ok(c.length > 5); assert.deepEqual(c, [...c].sort((x, y) => y - x), 'sorted by points per game'); assert.equal(col(3).at(-1), '—', 'no number: last'); click('.ds-tbl [data-v="salary"]');
-    click('.ds-tbl .dc-i'); await wait(() => p.$('.dc-inf .ds-mk'), 'the numbers in the window'); assert.match(p.txt('.ds-mk'), /Points par match\d\.\d\dn° \d+ sur 84/); assert.match(p.txt('.ds-mk'), /en séries——1/); assert.equal(p.all('.ds-mk tbody tr').length, 3); click('.dc-inf [data-x]'); }
+    click('.ds-tbl .dc-i'); await wait(() => p.$('.dc-inf .ds-mk'), 'the numbers in the window'); assert.match(p.txt('.ds-mk'), /Points par match\d\.\d\dn° \d+ sur 84/); assert.ok(!/séries/.test(p.txt('.ds-mk')), 'the playoffs are in the same number'); assert.equal(p.all('.ds-mk tbody tr').length, 2); click('.dc-inf [data-x]'); }
   const id = Number(p.$('.ds-sug [data-a="ask"]').getAttribute('data-v')); click('.ds-sug [data-a="ask"]'); assert.match(p.txt('.dc-inf'), /Après ce choix.*sur votre appareil seulement/); click('.dc-inf [data-send]'); assert.ok(!p.$('.dc-inf'));
   const saved = () => JSON.parse(p.w.localStorage.getItem('ldhml-draft-sim-7')); assert.ok(saved().acts.some((a) => a[1] === id && !a[2]), 'the pick is made at once, and kept on this device');
   { const n = saved().acts.length; if (!p.$('[data-a="ask"]')) { await wait(() => saved().acts.length > n, 'the next team picks by itself'); assert.match(p.txt('.ds-line'), /Choix \d+ · EQ\d : Joueur \d+/); } }
