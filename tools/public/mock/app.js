@@ -391,8 +391,8 @@
     return '<section class="dc-who ds-start"><h1>' + esc(t('s_t')) + '</h1><p>' + esc(t('s_p')) + '</p>' + (saved ? '<p><button type="button" class="dc-go" data-a="sim-on">' + esc(t('s_goOn')) + '</button></p>' : '') + '<div>' + pickTeam() + '</div><ul>' + go('one') + go('all') + '</ul>' +
       '<p class="dn-note">' + esc(t('s_both')) + '</p><p class="dn-note"><b>' + esc(t('s_facts', { t: real.teams.length, p: K.pool(real).length, r: o.reduce(function (a, k) { return Math.max(a, k[0]); }, 0) })) + '</b><br>' + esc(t(M.snake(real) ? 's_snake' : 's_order')) + (real.cap == null ? '<br>' + esc(t('s_noCap')) : '') + '</p>' + (D.seasons.length ? '<p class="dn-note">' + esc(t('s_place')) + ' ' + howBtn() + '</p>' : '') + '</section>';
   }
-  /* Why a player is a good pick, in words: the keys come from engine.js (ranked). */
-  var whyTxt = function (list, p, max) { return (list || []).slice(0, max || 9).map(function (y) { return t('y_' + y[0], { v: avg(y[1]), i: y[1], m: money(y[1]), n: y[2] }); }).join(' · '); };
+  /* Why a player is a good pick, in words: the keys come from engine.js (ranked); a simulation kept on the device can have an old key: left out. */
+  var whyTxt = function (list, p, max) { return (list || []).filter(function (y) { return STR.fr['y_' + y[0]]; }).slice(0, max || 9).map(function (y) { return t('y_' + y[0], { v: avg(y[1]), i: y[1], m: money(y[1]), n: y[2] }); }).join(' · '); };
   /* What I could pick, on my turn: one player per group that the team needs. Closed with one tap. */
   function simSug() {
     if (sim.start || !M.mine(s, sim)) return ''; var l = M.suggest(s); if (!l.length) return '';
