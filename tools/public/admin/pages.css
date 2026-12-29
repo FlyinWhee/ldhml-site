@@ -298,3 +298,22 @@ b.cr-s { margin: 0 8px 0 16px; }
   .cr-t th, .cr-t td { padding-left: 4px; padding-right: 4px; }
   .cr-t .cr-in > td:first-child { padding-left: 20px; }
 }
+/* a season on the public site (site.js) */
+.sw-p { margin-top: 16px; }
+.sw-h { margin: 0; font-size: 18px; }
+.sw-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.sw-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 6px; line-height: 1.45; }
+.sw-list li > span:first-child { font-weight: 800; text-align: center; }
+.sw-ok > span:first-child { color: var(--good); } .sw-warn > span:first-child, .sw-bad { color: var(--warn, #FFB23D); } .sw-bad { font-weight: 600; }
+.sw-t td { vertical-align: top; }
+.sw-what > * { display: block; } .sw-what > * + * { margin-top: 6px; }
+.sw-miss { display: grid; gap: 6px; } .sw-miss p { margin: 0; max-width: 56ch; }
+.sw-miss label { display: grid; grid-template-columns: minmax(90px, 180px) minmax(0, 260px); gap: 10px; align-items: center; }
+.sw-t td { padding-top: 10px; padding-bottom: 10px; }
+.sw-c { white-space: nowrap; }
+@media (max-width: 700px) {   /* a phone: the league, its state and its switch on one line, the rest under them */
+  .sw-t thead { display: none; } .sw-t tbody { display: block; }
+  .sw-t tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; padding: 10px; border-bottom: 1px solid var(--line); }
+  .sw-t td { height: auto; padding: 0; border: 0; white-space: normal; } .sw-t .sw-what { grid-column: 1 / -1; grid-row: 2; }
+  .sw-miss label { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+}

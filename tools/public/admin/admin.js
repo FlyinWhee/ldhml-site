@@ -118,9 +118,9 @@
       fAllPos: 'Toutes positions', fSkaters: 'Joueurs', fGoalies: 'Gardiens', colPos: 'Salaire', colPosFull: 'Salaire à sa position (G$ pour un gardien, J$ sinon), en millions',
       colNid: 'NBHPA', colNidFull: 'No de joueur NBHPA (obligatoire à partir de 2027)', nidField: 'No NBHPA (facultatif)',
       nidHint: 'Le no de joueur NBHPA deviendra obligatoire en 2027 (compte NBHPA requis pour tous). Il lie la personne aux statistiques.',
-      editSeason: 'Modifier la saison', confirmActivate: 'Mettre « {n} » en cours ? À faire quand cette saison commence : pour la préparer, laissez-la « En préparation ». {o} passera en Archivée (lecture seule).',
+      editSeason: 'Modifier la saison', confirmActivate: 'Mettre « {n} » en cours ? À faire quand cette saison commence : pour la préparer, laissez-la « En préparation ». {o} passera en Archivée (lecture seule).\n\nLe site public ne change pas. Pour changer aussi le site, annulez et cliquez sur « Mettre sur le site ».',
       archivedBanner: 'Saison archivée : lecture seule. Pour la modifier, changez son statut dans Saisons.', e_season_archived: 'Cette saison est archivée : lecture seule.',
-      liveMismatch: 'Le site public montre la saison {p} (no NBHPA {pn}) ; la saison en cours des outils est {t} (no NBHPA {tn}). Changez l’une des deux (docs/operations.md, « Nouvelle saison »).',
+      liveMismatch: 'Le site public montre la saison {p} (no NBHPA {pn}) ; la saison en cours des outils est {t} (no NBHPA {tn}). Pour mettre {t} sur le site : Saisons, « Mettre sur le site ».',
       noLive: 'Aucune saison en cours. Choisissez-en une dans Saisons (Statut : En cours).', liveHint: 'En préparation : une saison que vous préparez (équipes, joueurs, repêchage). Rien ne change sur le site public. En cours : la saison des capitaines et du site public, une seule à la fois. Gardez la dernière saison en cours jusqu’au début de la prochaine. Archivée : lecture seule.',
       leagueOn: 'Active cette saison', leagueOffNote: 'Ligue désactivée pour cette saison : elle n’apparaît plus dans les outils pour cette saison, et ne prend plus de remplacements. Ses données restent.',
       e_league_off: 'Cette ligue est désactivée pour cette saison.', e_season_league: 'Réglage invalide.',
@@ -245,9 +245,9 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       fAllPos: 'All positions', fSkaters: 'Skaters', fGoalies: 'Goalies', colPos: 'Salary', colPosFull: 'Salary at their position (G$ for a goalie, S$ otherwise), in millions',
       colNid: 'NBHPA', colNidFull: 'NBHPA player no. (required from 2027)', nidField: 'NBHPA no. (optional)',
       nidHint: 'The NBHPA player no. becomes required in 2027 (an NBHPA account for everyone). It links the person to the stats.',
-      editSeason: 'Edit the season', confirmActivate: 'Make “{n}” the current season? Do this when that season starts: to prepare it, leave it “In preparation”. {o} will become Archived (read only).',
+      editSeason: 'Edit the season', confirmActivate: 'Make “{n}” the current season? Do this when that season starts: to prepare it, leave it “In preparation”. {o} will become Archived (read only).\n\nThe public site does not change. To change the site too, cancel and click “Put on the site”.',
       archivedBanner: 'Archived season: read only. To change it, change its status in Seasons.', e_season_archived: 'This season is archived: read only.',
-      liveMismatch: 'The public site shows the {p} season (NBHPA no. {pn}); the tools’ current season is {t} (NBHPA no. {tn}). Change one of them (docs/operations.md, “New season”).',
+      liveMismatch: 'The public site shows the {p} season (NBHPA no. {pn}); the tools’ current season is {t} (NBHPA no. {tn}). To put {t} on the site: Seasons, “Put on the site”.',
       noLive: 'No current season. Choose one in Seasons (Status: Active).', liveHint: 'In preparation: a season that you prepare (teams, players, draft). Nothing changes on the public site. Active: the season of the captains and the public site, one at a time. Keep the last season active until the next one starts. Archived: read only.',
       leagueOn: 'Active this season', leagueOffNote: 'League switched off for this season: it no longer shows in the tools for this season and takes no replacement. Its data stays.',
       e_league_off: 'This league is switched off for this season.', e_season_league: 'Invalid setting.',
@@ -363,7 +363,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   var t = function (k, v) { var s = STR[lang][k] != null ? STR[lang][k] : k; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; };
 
   /* The frame (the two bars) and the pages of the season (Accueil, Ligues, Saisons, Gestion): admin/pages.js, made below. */
-  var P = null, TM = null, CR = null;
+  var P = null, TM = null, CR = null, SW = null;
 
   /* ---------- state ----------
    * The route says where we are: #/ (home), #/ligues, #/joueurs, #/saisons, #/gestion, #/audit; #/<section> (its players);
@@ -402,6 +402,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     if (!siteLg) { siteLg = {}; S.data.leagues.forEach(function (l) { siteLg[l.slug] = l; }); }
     var list = S.leagues && S.leagues[S.seasonId]; if (list) S.data.leagues = list.map(function (l) { return Object.assign({ teams: [], games: [] }, siteLg[l.slug], l); });
   };
+  /* The leagues the public site shows now (leagues.json, read with the page): also a league made in the admin. */
+  var rfLeagues = function () { var b = S.rfBase && S.rfBase.leagues; return b && b.length ? b.map(function (l) { return leagueOf(l.slug) || (S.data ? S.data.leagues : []).filter(function (y) { return y.slug === l.slug; })[0] || l; }) : siteLeagues(); };
   var siteLeagues = function () { return (S.data ? S.data.leagues : []).filter(function (l) { return !l.own; }); };   // those the public site has
   var site = function () { return (S.data && S.data.siteUrl) || '/'; };
   var nameOf = function (s) { return s && s.name ? (s.name[lang] || s.name.fr) : ''; };
@@ -539,12 +541,12 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     var rf = S.rf, b = S.rfBase, run = !!(rf && rf.running), sel = S.rfSel || {};
     var last = !b ? '' : b.last ? '<p class="note">' + esc(t('rfLast', { at: fmt(b.last.at), by: b.last.by || '—', lg: (b.last.leagues || []).join(', ') })) + ext(b.last.url, 'GitHub') + '</p>' : '<p class="note">' + t('rfNever') + '</p>';
     var info = !b ? '<p class="note">' + t('loading') + '</p>' : !b.configured ? '<p class="ta-msg ta-err">' + t('rf_notConfigured') + '</p>' : '';
-    var lgs = siteLeagues().map(function (l) {
+    var lgs = rfLeagues().map(function (l) {
       var at = S.rfMeta && S.rfMeta[l.slug];
       return '<li><label class="ta-rf-lg"><input type="checkbox" data-rf-lg="' + esc(l.slug) + '"' + (sel[l.slug] === false ? '' : ' checked') + (run ? ' disabled' : '') + '>' + leagueOnly(l, false) +
         '<span class="note">' + esc(at ? t('rfDataOf', { d: new Date(at).toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto' }) }) : t('rfNoData')) + '</span></label></li>';
     }).join('');
-    var none = S.data && siteLeagues().every(function (l) { return sel[l.slug] === false; });
+    var none = S.data && rfLeagues().every(function (l) { return sel[l.slug] === false; });
     var btn = run ? '<button type="button" class="ta-btn ta-ghost" data-rf-stop' + (rf.ctl.stop ? ' disabled' : '') + '>' + t('rfStop') + '</button>' :
       '<button type="button" class="ta-btn" data-rf-go' + (!b || !b.configured || none ? ' disabled' : '') + '>' + t('rfGo') + '</button>';
     return head + '<section class="sec ta-rf">' + last + info +
@@ -567,7 +569,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     }, Promise.resolve());
   }
   function rfStart() {
-    var leagues = siteLeagues().filter(function (l) { return (S.rfSel || {})[l.slug] !== false; }).map(function (l) { return l.slug; });
+    var leagues = rfLeagues().filter(function (l) { return (S.rfSel || {})[l.slug] !== false; }).map(function (l) { return l.slug; });
     var rf = S.rf = { running: true, log: [], ctl: { stop: false } };
     var add = function (key, p, kind) {
       var e = { key: key, p: p || {}, kind: kind || 'info', time: new Date().toLocaleTimeString(lang === 'fr' ? 'fr-CA' : 'en-CA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) };
@@ -586,7 +588,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       S.rfBase = r.ok ? r.data : { configured: false, last: null };
       // without the token (not set up yet) the dates still come from the public repo (main)
       var rawBase = r.ok && r.data.raw ? r.data.raw : 'https://raw.githubusercontent.com/' + ((r.ok && r.data.repo) || 'FlyinWhee/ldhml-site') + '/' + ((r.ok && r.data.branch) || 'main') + '/';
-      var metas = siteLeagues().map(function (l) {
+      var metas = rfLeagues().map(function (l) {
         return fetch(rawBase + 'data/' + l.slug + '/meta.json', { cache: 'no-store' }).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
           .then(function (m) { return [l.slug, m && m.fetchedAt]; });
       });
@@ -1169,7 +1171,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     renderTabbar();
     S.ro = !!(curSeason() && curSeason().status === 'archived');
     var msg = S.msg ? '<p class="ta-msg ta-' + S.msg.kind + '" role="' + (S.msg.kind === 'err' ? 'alert' : 'status') + '">' + esc(S.msg.text) + '</p>' : '';
-    var views = { home: P.home, leagues: P.leagues, seasons: P.seasons, config: P.manage, valider: viewValider, req: viewReq, caps: viewCaps, refresh: viewRefresh, captain: viewCaptain, person: viewPerson, audit: viewAudit, players: TM.players, cal: viewCal, subs: viewSubs, teams: TM.teams, pay: viewPay, draft: viewDraft, 'import': viewImport };
+    var views = { home: P.home, leagues: P.leagues, seasons: S.siteOf && S.me && S.me.super ? SW.view : P.seasons, config: P.manage, valider: viewValider, req: viewReq, caps: viewCaps, refresh: viewRefresh, captain: viewCaptain, person: viewPerson, audit: viewAudit, players: TM.players, cal: viewCal, subs: viewSubs, teams: TM.teams, pay: viewPay, draft: viewDraft, 'import': viewImport };
     /* the bars change only when what they show changes: the search keeps its text and its focus */
     var top = P.topHtml(acctMenu(S.me ? S.me.email : '')), ctx = P.ctxHtml();
     if (barHtml[0] !== top) { $('#top').innerHTML = top; barHtml[0] = top; }
@@ -1210,7 +1212,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
         var cur = seasonKept() || S.seasons.filter(function (s) { return s.status === 'active'; })[0] || S.seasons.filter(function (s) { return S.data && s.nbhpa_season_id === S.data.seasonId; })[0] || S.seasons[0];
         S.seasonId = cur ? cur.id : null;
       }
-      keepSeason(); S.leagues = rs[0].data.leagues || {}; setLeagues();
+      S.siteNb = rs[0].data.site || null; keepSeason(); S.leagues = rs[0].data.leagues || {}; setLeagues();
       if (S.lost) { route(); wantSettings(); }   // the address of a league made in the admin: known only now
       if (S.level === 'league' && S.data && !leagueOf(S.league)) { S.level = 'ldhml'; S.tab = 'leagues'; history.replaceState(history.state, '', '#/ligues'); }   // this season does not have that league
       fixScope();
@@ -1224,6 +1226,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       if (S.seasonId && (['subs', 'home', 'valider'].indexOf(S.tab) >= 0 || (S.tab === 'teams' && S.teamId))) more.push(api('/replacements?season=' + S.seasonId).then(function (r) { S.subs = r.data.replacements || []; }));
       if (S.tab === 'refresh' && S.me && S.me.super && !(S.rf && S.rf.running)) more.push(loadRefreshBase());
       if (S.tab === 'leagues' || S.tab === 'seasons' || set) more.push(api('/champions').then(function (r) { S.champs = r.ok ? r.data : null; }), CR.load());
+      if (S.tab === 'seasons' && S.siteOf && S.me && S.me.super) more.push(SW.load());
       if (S.tab === 'config' && S.me && S.me.super) more.push(api('/admins').then(function (r) { S.admins = r.ok ? r.data.admins : []; }));
       if (S.tab === 'req' && S.reqId) more.push(api('/replacements?id=' + S.reqId).then(function (r) { S.req = r.ok ? (r.data.replacements || [])[0] || null : null; S.reqMissing = !S.req; }));
       if (S.tab === 'person' && S.personId) more.push(api('/people/' + S.personId).then(function (r) { S.person = r.ok ? r.data : null; S.personMissing = !r.ok; }));
@@ -1491,7 +1494,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     else if (p0 === 'config' && parts[1] === 'refresh') { S.level = 'ldhml'; S.tab = 'refresh'; }
     else if (p0 === 'config' && parts[1] === 'captains') { S.level = 'ldhml'; S.tab = 'caps'; S.cf = CAP_FILTERS.some(function (x) { return x[0] === (parts[2] || ''); }) ? parts[2] || '' : ''; }
     else if (p0 === 'config' && parts[1] === 'captain') { S.level = 'ldhml'; S.tab = 'captain'; if (S.capId !== Number(parts[2])) S.cap = null; S.capId = Number(parts[2]) || 0; }
-    else if (TOP_TABS[p0]) { S.level = 'ldhml'; S.tab = TOP_TABS[p0]; }
+    else if (TOP_TABS[p0]) { S.level = 'ldhml'; S.tab = TOP_TABS[p0]; S.siteOf = p0 === 'saisons' && parts[2] === 'site' ? Number(parts[1]) || 0 : 0; }
     else if (p0 === 'joueurs') { S.level = 'section'; S.tab = 'players'; }
     else if (sec) {
       S.section = sec.key;
@@ -1540,10 +1543,13 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   P = window.LDPages({ S: S, t: t, esc: esc, lang: function () { return lang; }, strings: strings,
     api: api, errMsg: errMsg, on: on, isDraft: isDraft, season: curSeason, leagueOf: leagueOf, leagueOff: leagueOff, leagueOnly: leagueOnly, secOf: secOf, nameOf: nameOf, money: money, seqText: seqText, seqValue: seqValue,
     hrefL: hrefL, hrefS: hrefS, hrefP: hrefP, hrefTeam: hrefTeam, builderCtx: builderCtx, withLogo: withLogo, auditTable: auditTable, openLeague: openLeague, render: render, refresh: refresh,
-    careers: function () { return CR; }, panels: { admins: adminsPanel, features: featuresPanel, refresh: refreshSummary, captains: captainsSummary } });
+    careers: function () { return CR; }, site: function () { return SW; }, panels: { admins: adminsPanel, features: featuresPanel, refresh: refreshSummary, captains: captainsSummary } });
 
   /* ---------- the careers (admin/careers.js) ---------- */
   CR = window.LDCareers({ S: S, P: P, t: t, esc: esc, lang: function () { return lang; }, strings: strings, api: api, errMsg: errMsg, leagueOf: leagueOf, leagueOnly: leagueOnly, render: render, refresh: refresh });
+
+  /* ---------- a season on the public site (admin/site.js) ---------- */
+  SW = window.LDSite({ S: S, P: P, t: t, esc: esc, strings: strings, api: api, errMsg: errMsg, leagueOnly: leagueOnly, render: render, refresh: refresh, latest: rfLatest });
 
   /* ---------- teams and players (admin/teams.js) ---------- */
   TM = window.LDTeams({ S: S, P: P, t: t, esc: esc, strings: strings, api: api, on: on, isDraft: isDraft, season: curSeason, today: torontoToday, leagueOf: leagueOf, leagueOnly: leagueOnly, leagueHome: leagueHome, sectionLeagues: sectionLeagues, money: money, birthTxt: birthTxt,

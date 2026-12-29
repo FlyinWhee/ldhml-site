@@ -110,15 +110,19 @@
     oldPo = oldPo && oldPo.meta && playoffsOf(cfg) && oldPo.meta.seasonId === playoffsOf(cfg).seasonId ? oldPo : null;
     warn = warn || function (m) { console.warn(m); };
     var teams = P().parseStandings(typeof raw.standings === 'string' ? JSON.parse(raw.standings) : raw.standings);
-    var players = P().parsePlayers(raw.players);
-    var goalies = P().parseGoalies(raw.goalies);
+    /* A season that has not started (every team at 0 games, no box score saved): NBHPA has the teams, but no stats block and maybe no
+     * game yet. Empty lists are right then. As soon as a game is played, an empty list is a bad answer again (rule 4). */
+    var fresh = teams.length > 0 && teams.every(function (t) { return !t.gp; }) && !(oldBox && Object.keys(oldBox.games || {}).length);
+    var list = function (parse, html) { try { return parse(html); } catch (e) { if (fresh || !teams.length) return []; throw e; } };   // no team at all: refused just below
+    var players = list(P().parsePlayers, raw.players);
+    var goalies = list(P().parseGoalies, raw.goalies);
     var games = P().parseSchedule(raw.schedule, teams);
 
     var problems = [];
     if (teams.length < 2) problems.push('fewer than 2 teams');
-    if (games.length < 1) problems.push('no games');
+    if (games.length < 1 && !fresh) problems.push('no games');
     if (games.some(function (g) { return !g.id || !g.away || !g.home || !g.date; })) problems.push('incomplete game rows');
-    if (players.length < 1) problems.push('no players');
+    if (players.length < 1 && !fresh) problems.push('no players');
 
     var box = oldBox || { names: {}, games: {} };
     var boxSaved = 0;
@@ -165,6 +169,16 @@
       if (t) { map[p.id] = t.id; abbMap[p.abb] = t.abb; } else missing.push(p.name + ' (' + p.abb + ')');
     });
     return { map: map, abbMap: abbMap, missing: missing };
+  }
+  /** Our teams of a season and those of NBHPA, one to one: by name (case, accents and punctuation do not count), then by code.
+   *  { map: { our id: NBHPA id }, left: [NBHPA teams that are nobody's], miss: [our teams with none] } */
+  function matchTeams(ours, nb) {
+    var map = {}, left = nb.slice(), pass = function (same) {
+      ours.forEach(function (o) { if (map[o.id]) return; var i = left.findIndex(function (n) { return same(o, n); }); if (i >= 0) map[o.id] = String(left.splice(i, 1)[0].id); });
+    };
+    pass(function (o, n) { return teamKey(o.name) === teamKey(n.name); });
+    pass(function (o, n) { return !!o.abb && String(o.abb).toUpperCase() === String(n.abb).toUpperCase(); });
+    return { map: map, left: left, miss: ours.filter(function (o) { return !map[o.id]; }) };
   }
   function assemblePlayoffs(raw, lg, cfg, teams, regPlayers, oldPo, warn) {
     var po = playoffsOf(cfg), problems = [];
@@ -279,6 +293,6 @@
     return rows;
   }
 
-  root.LDRefresh = { BASE: BASE, FILES: FILES, readLines: readLines, fetchLeague: fetchLeague, assemble: assemble, leagueFiles: leagueFiles, playoffsOf: playoffsOf, mapTeams: mapTeams,
+  root.LDRefresh = { BASE: BASE, FILES: FILES, readLines: readLines, fetchLeague: fetchLeague, assemble: assemble, leagueFiles: leagueFiles, playoffsOf: playoffsOf, mapTeams: mapTeams, matchTeams: matchTeams,
     idOf: idOf, syncRegistry: syncRegistry, serializeRegistry: serializeRegistry, registryRows: registryRows };
 })(typeof window !== 'undefined' ? window : globalThis);

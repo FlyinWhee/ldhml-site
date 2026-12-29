@@ -19,6 +19,7 @@ import { importApi } from './import.js';
 import { seasonData, leaguesBySeason, leaguesApi } from './leagues.js';
 import { imagesApi } from './images.js';
 import { careersApi } from './careers.js';
+import { siteSeasonApi } from './site-season.js';
 import { today as todayIs } from './clock.js';
 
 const audit = (env, admin, action, target, detail) =>
@@ -77,7 +78,7 @@ export async function adminApi(req, env, url) {
 
   const ctx = { req, env, url, path, m, admin, audit: (action, target, detail) => audit(env, admin, action, target, detail), seasonData: () => seasonData(env, url) };
   // ---- what the admin pages show (features.js), the draft night (drafts.js), player lists from the league's file (import.js) ----
-  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx) || await carryApi(ctx) || await leaguesApi(ctx) || await imagesApi(ctx) || await careersApi(ctx);
+  const extra = await featuresApi(ctx) || await draftApi(ctx) || await importApi(ctx) || await carryApi(ctx) || await leaguesApi(ctx) || await imagesApi(ctx) || await careersApi(ctx) || await siteSeasonApi(ctx);
   if (extra) return extra;
 
   // ---- seasons ----
@@ -87,7 +88,10 @@ export async function adminApi(req, env, url) {
   if (m === 'GET' && path === '/seasons') {
     const { results } = await env.DB.prepare('SELECT id, key, name, seq, nbhpa_season_id, nbhpa_playoff_season_id, status, created_at FROM seasons ORDER BY seq IS NULL, seq DESC, id DESC').all();
     const data = await seasonData(env, url);
-    return json({ seasons: results, leagues: data ? await leaguesBySeason(env, data) : {} });
+    // the NBHPA season the public site shows: the last switch made here (site-season.js), else that of the snapshot
+    const sw = await env.DB.prepare("SELECT detail FROM audit WHERE action = 'season.site' ORDER BY id DESC LIMIT 1").first('detail'), snapAt = Date.parse(data && data.generatedAt || 0) / 1000;
+    const swAt = sw ? await env.DB.prepare("SELECT at FROM audit WHERE action = 'season.site' ORDER BY id DESC LIMIT 1").first('at') : 0;
+    return json({ seasons: results, leagues: data ? await leaguesBySeason(env, data) : {}, site: sw && swAt > snapAt ? JSON.parse(sw).no : data ? data.seasonId : null });
   }
   if (m === 'POST' && path === '/seasons') {
     const body = await readJson(req) || {};

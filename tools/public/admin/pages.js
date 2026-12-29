@@ -26,9 +26,9 @@ window.LDPages = function (x) {
       wkNeedTeams: 'Aucune équipe', wkAddTeams: 'Ajouter les équipes', wkNeedPl: 'Aucun joueur', wkAddPl: 'Importer la liste', wkPool: '{n} joueurs sans équipe', wkPool1: '1 joueur sans équipe', wkDraft: 'Préparer le repêchage', wkPlace: 'Placer les joueurs',
       wkNeedCap: 'Plafond à entrer', wkReady: 'Prête ✓',
       wkLgLede: 'Cliquez une case pour la changer.', wkActive: 'Active', wkMen: 'Hommes / éq.', wkWomen: 'Femmes / éq.', wkMinM: 'Âge min. H', wkMinF: 'Âge min. F', wkMinG: 'Âge min. G', wkChamp: 'Champion', wkMenF: 'Hommes par équipe', wkWomenF: 'Femmes par équipe',
-      wkSeLede: 'Le site public suit la saison « En cours ».', wkSeason: 'Saison', wkOrder: 'Ordre', wkPo: 'Séries', wkChampOf: 'Champion {l}', wkWork: 'Travailler dans {n}', wkNoToken: 'Le site public ne peut pas être mis à jour d’ici : la clé GitHub manque. Un champion choisi part avec le prochain rafraîchissement.',
+      wkSeLede: 'Une saison arrive sur le site public avec « Mettre sur le site ».', wkSeason: 'Saison', wkOrder: 'Ordre', wkPo: 'Séries', wkChampOf: 'Champion {l}', wkWork: 'Travailler dans {n}', wkNoToken: 'Le site public ne peut pas être mis à jour d’ici : la clé GitHub manque. Un champion choisi part avec le prochain rafraîchissement.',
       lkNew: 'Nouvelle ligue', lkNewB: 'Nouvelle ligue', lkH: 'Nom et couleurs', lkName: 'Nom', lkShort: 'Nom court', lkSec: 'Section', lkTheme: 'Couleur', lkLogo: 'Logo', lkNoLogo: 'Sans logo', lkGo: 'Créer la ligue',
-      lkFrom: 'À partir de {s}. Les saisons d’avant gardent leur nom.', lkStart: 'La ligue commence avec {s}. Elle n’apparaît pas dans les saisons d’avant.', lkNot: 'Le site public ne montre pas encore ce nom.', lkMade: 'Ligue créée : {l}.',
+      lkFrom: 'À partir de {s}. Les saisons d’avant gardent leur nom.', lkStart: 'La ligue commence avec {s}. Elle n’apparaît pas dans les saisons d’avant.', lkNot: 'Le site public prend les noms et les logos quand on met la saison sur le site (Saisons).', lkMade: 'Ligue créée : {l}.',
       lkDel: 'Supprimer la ligue', lkDelQ: 'Supprimer la ligue {l} ?', lkPh: 'Draft Récré 3x3', lkPhS: 'Draft Récré',
       e_league_look: 'Il faut un nom, et un nom court de 24 caractères au plus.', e_league_exists: 'Une autre ligue de cette saison a déjà ce nom.', e_league_used: 'Cette ligue a des équipes, des joueurs ou des matchs. Désactivez-la plutôt pour cette saison.', e_league_site: 'Cette ligue est sur le site public : elle ne peut pas être supprimée. Désactivez-la pour cette saison.',
       wkMgLede: 'Ce qui est rare et ne dépend pas d’une ligue.', wkLog: 'Dernières actions', wkLogAll: 'Tout le journal', wkEmpty: 'vide', wkYes: 'oui', wkNone: 'Aucun'
@@ -48,9 +48,9 @@ window.LDPages = function (x) {
       wkNeedTeams: 'No team', wkAddTeams: 'Add the teams', wkNeedPl: 'No player', wkAddPl: 'Import the list', wkPool: '{n} players with no team', wkPool1: '1 player with no team', wkDraft: 'Prepare the draft', wkPlace: 'Place the players',
       wkNeedCap: 'Cap to enter', wkReady: 'Ready ✓',
       wkLgLede: 'Click a cell to change it.', wkActive: 'Active', wkMen: 'Men / team', wkWomen: 'Women / team', wkMinM: 'Min. age M', wkMinF: 'Min. age W', wkMinG: 'Min. age G', wkChamp: 'Champion', wkMenF: 'Men per team', wkWomenF: 'Women per team',
-      wkSeLede: 'The public site follows the active season.', wkSeason: 'Season', wkOrder: 'Order', wkPo: 'Playoffs', wkChampOf: '{l} champion', wkWork: 'Work in {n}', wkNoToken: 'The public site cannot be updated from here: the GitHub key is missing. A champion goes out with the next refresh.',
+      wkSeLede: 'A season reaches the public site with “Put on the site”.', wkSeason: 'Season', wkOrder: 'Order', wkPo: 'Playoffs', wkChampOf: '{l} champion', wkWork: 'Work in {n}', wkNoToken: 'The public site cannot be updated from here: the GitHub key is missing. A champion goes out with the next refresh.',
       lkNew: 'New league', lkNewB: 'New league', lkH: 'Name and colours', lkName: 'Name', lkShort: 'Short name', lkSec: 'Section', lkTheme: 'Colour', lkLogo: 'Logo', lkNoLogo: 'No logo', lkGo: 'Create the league',
-      lkFrom: 'From {s} on. The seasons before keep their name.', lkStart: 'The league starts with {s}. It does not show in the seasons before.', lkNot: 'The public site does not show this name yet.', lkMade: 'League created: {l}.',
+      lkFrom: 'From {s} on. The seasons before keep their name.', lkStart: 'The league starts with {s}. It does not show in the seasons before.', lkNot: 'The public site takes the names and logos when the season is put on the site (Seasons).', lkMade: 'League created: {l}.',
       lkDel: 'Delete the league', lkDelQ: 'Delete the league {l}?', lkPh: 'Draft Récré 3x3', lkPhS: 'Draft Récré',
       e_league_look: 'A name is required, and a short name of 24 characters at most.', e_league_exists: 'Another league of this season already has this name.', e_league_used: 'This league has teams, players or games. Switch it off for this season instead.', e_league_site: 'This league is on the public site: it cannot be deleted. Switch it off for this season.',
       wkMgLede: 'What is rare and does not depend on a league.', wkLog: 'Last actions', wkLogAll: 'The whole log', wkEmpty: 'empty', wkYes: 'yes', wkNone: 'None'
@@ -285,7 +285,7 @@ window.LDPages = function (x) {
   function viewHome() {
     var s = x.season(), live = S.seasons.filter(function (y) { return y.status === 'active'; })[0];
     var warn = !S.seasons.length ? '' : !live ? '<p class="ta-msg ta-err" role="alert">' + esc(t('noLive')) + '</p>'
-      : S.data && live.nbhpa_season_id !== S.data.seasonId ? '<p class="ta-msg ta-err" role="alert">' + esc(t('liveMismatch', { p: S.data.seasonName, pn: S.data.seasonId, t: live.name, tn: live.nbhpa_season_id || '—' })) + '</p>' : '';
+      : S.data && S.siteNb && live.nbhpa_season_id !== S.siteNb ? '<p class="ta-msg ta-err" role="alert">' + esc(t('liveMismatch', { p: (S.seasons.filter(function (y) { return y.nbhpa_season_id === S.siteNb; })[0] || { name: S.data.seasonName }).name, pn: S.siteNb, t: live.name, tn: live.nbhpa_season_id || '—' })) + '</p>' : '';
     var head = title(t('tabHome'), s ? t(s.status === 'active' ? 'wkLive' : s.status === 'upcoming' ? 'wkPrep' : 'wkOld', { n: s.name }) : '') + warn;
     if (!s) return head + '<p class="wk-n">' + esc(t('noSeason')) + '</p><p><button type="button" class="wk-b wk-main" data-act="season-new">+ ' + esc(t('newSeason')) + '</button></p>';
     if (!S.dash || !S.data) return head;
@@ -338,7 +338,7 @@ window.LDPages = function (x) {
     var ro = S.ro; S.ro = false;   // the list of the seasons is never read only: it is where an archived season is opened again
     var rows = S.seasons.map(function (s) {
       return '<tr' + (s.id === S.seasonId ? ' class="ta-cur"' : '') + '><td class="wk-first"><button type="button" class="lnk ta-linkbtn" data-go-season="' + s.id + '" data-home title="' + esc(t('wkWork', { n: s.name })) + '">' + esc(s.name) + '</button></td>' +
-        seasonCell(s, 'status', 'status', stBadge(s), { type: 'select', noUndo: true, options: ['upcoming', 'active', 'archived'].map(function (k) { return [k, t('st_' + k)]; }) }) +
+        seasonCell(s, 'status', 'status', stBadge(s), { type: 'select', noUndo: true, options: ['upcoming', 'active', 'archived'].map(function (k) { return [k, t('st_' + k)]; }) }) + x.site().seasonCell(s) +
         seasonCell(s, 'seq', 'wkOrder', s.seq ? esc(x.seqText(s.seq)) : EMPTY, { type: 'text', value: s.seq ? x.seqText(s.seq) : '' }, 'num wk-hp') +
         seasonCell(s, 'nbhpa_season_id', 'nbhpaShort', s.nbhpa_season_id ? esc(s.nbhpa_season_id) : EMPTY, null, 'num wk-hp') + seasonCell(s, 'nbhpa_playoff_season_id', 'wkPo', s.nbhpa_playoff_season_id ? esc(s.nbhpa_playoff_season_id) : EMPTY, null, 'num wk-hp') + x.careers().seasonCell(s) +
         leagues().map(function (l) { return champCell(s.id, l, 'wk-hp'); }).join('') +
@@ -346,7 +346,7 @@ window.LDPages = function (x) {
     });
     S.ro = ro;
     return title(t('wkSeasons'), t('wkSeLede'), '<button type="button" class="wk-b wk-main" data-act="season-new">+ ' + esc(t('newSeason')) + '</button>') +
-      (rows.length ? '<div class="tbl-wrap"><table class="tbl wk-t wk-grid" id="wk-seasons"><thead><tr><th>' + esc(t('wkSeason')) + '</th><th>' + esc(t('status')) + '</th><th class="num wk-hp">' + [t('wkOrder'), t('nbhpaShort'), t('wkPo')].map(esc).join('</th><th class="num wk-hp">') + '</th><th class="wk-hp">' + esc(t('crCol')) + '</th>' +
+      (rows.length ? '<div class="tbl-wrap"><table class="tbl wk-t wk-grid" id="wk-seasons"><thead><tr><th>' + esc(t('wkSeason')) + '</th><th>' + esc(t('status')) + '</th><th>' + esc(t('swCol')) + '</th><th class="num wk-hp">' + [t('wkOrder'), t('nbhpaShort'), t('wkPo')].map(esc).join('</th><th class="num wk-hp">') + '</th><th class="wk-hp">' + esc(t('crCol')) + '</th>' +
         leagues().map(function (l) { return '<th class="wk-hp">' + esc(t('wkChampOf', { l: l.short })) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<p class="empty">' + esc(t('noSeasons')) + '</p>') + tokenNote();
   }
 

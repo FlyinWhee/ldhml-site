@@ -13,7 +13,7 @@ If the refresh stops, nothing breaks. The page compares its cache with the live 
 - `node scraper/fetch.mjs [slug ...] [--force]`. Without `--force` a league is skipped if its snapshot is younger than `MIN_AGE_MIN` (15, env override).
 - About 4 requests per league + 1 recap per game that has a score and is new, or whose saved box was taken less than 6 h after the start. Pause `DELAY_MS` (1500) between requests. Retries up to 3 times on 5xx/429 with growing waits.
 - User-Agent: `ldhml-stats-poc/0.2 (community stats viewer; low-volume; ...)`.
-- It refuses to overwrite a league when `assemble()` reports problems (fewer than 2 teams, no games, incomplete rows, no players). Other leagues continue; exit code 1 at the end.
+- It refuses to overwrite a league when `assemble()` reports problems (fewer than 2 teams, no games, incomplete rows, no players; a season where every team is at 0 games may have no games and no players). Other leagues continue; exit code 1 at the end.
 - `scraper/import-raw.mjs <file>`: build snapshots from a raw JSON saved from a browser session (`{ slug: { standings, players, goalies, schedule, recaps } }`). A fallback if the scraper cannot reach NBHPA.
 
 ## From the admin (Données du site public)
@@ -37,6 +37,8 @@ NBHPA keeps the playoffs in their own season (for example 4409 "LDHML AUTOMNE 20
 **Champions** (owner, 2026-12-17): when the playoffs end, Ligues in the tools: pick the winner of each league in the column "Champion". The site shows it about 2 minutes later (a card on the league home and playoffs pages, a chip on the team page, a line on the section page). Needs: a tools season with the NBHPA no. of `leagues.json`, and the `GITHUB_TOKEN` secret. Without the tools: `"champions": { "retro": "204338" }` under `seasonName` in `leagues.json`.
 
 ## New season
+**In the admin** (owner, 2026-12-29): Saisons, the column "Site public", "Mettre sur le site". The page says what is missing, reads NBHPA, links the teams, and does everything below in one commit (`docs/tools.md` "A season on the public site"). Then, here: `git pull`, `node build.mjs`, deploy the tools (their own copy of the site's data), and give a colour to the new teams (`COLORS`, below). A league that was not ready is added later on the same page. To go back: `git revert` of that commit.
+**By hand** (without the tools):
 The live season is chosen in the tools (admin, Saisons: make the new season "En cours"; Ligues: switch off the leagues that do not run). Then `npm run season:check` (with the tools address, or the local tools) says what the public site needs. Edit `leagues.json`: `seasonId`, `seasonName`, and check each `categoryId` against the official standings page (they can change). Run `npm run fetch:force`. New teams (a new code) need a colour from their logo in `COLORS` (`shared/look.js`), apart from the other teams of the league. Then `npm test`, push. Old `data/<slug>/box.json` entries of the previous season would stay in the file, so the old season must leave `data/` first, otherwise stale box scores keep growing the pages. **Do not delete it: move it.** Before you edit `leagues.json`, move every `data/<slug>/` folder to `data/archive/<old seasonId>/<slug>/` (with a copy of the old `leagues.json` as `data/archive/<old seasonId>/leagues.json`). It is the history of that season (owner, 2026-10-16: the public site will show past seasons); the build does not read `data/archive/`.
 
 ## Add a league

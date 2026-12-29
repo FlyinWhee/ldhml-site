@@ -18,7 +18,7 @@ var STR = {
   fr: {
     leagues: 'Ligues', teams: 'équipes', games: 'matchs', played: 'matchs joués', pts: 'PTS',
     leader: 'En tête', scorer: 'Meilleur pointeur', champions: 'Champions', nights: 'Prochaines soirées', tonight: 'Ce soir',
-    noNight: 'Aucun match à venir pour le moment.', po: 'Séries', gm: 'match', gms: 'matchs', mainNav: 'Menu principal', switchL: 'Changer de ligue', langName: 'English', langAria: 'Switch to English', meLine: 'Ta fiche', tagline: 'Ta ligue, ton sport, ta gang', leagueFull: 'Ligue de dek hockey mixte de Lanaudière', noNext: 'saison terminée', wordHome: 'Accueil LDHML',
+    noNight: 'Aucun match à venir pour le moment.', po: 'Séries', gm: 'match', gms: 'matchs', mainNav: 'Menu principal', switchL: 'Changer de ligue', langName: 'English', langAria: 'Switch to English', meLine: 'Ta fiche', tagline: 'Ta ligue, ton sport, ta gang', leagueFull: 'Ligue de dek hockey mixte de Lanaudière', noNext: 'saison terminée', soon: 'la saison va commencer', wordHome: 'Accueil LDHML',
     of: 'sur', gp: 'MJ', noGames: 'Pas de match joué', pointsShort: 'pts',
     sections: 'Sections', nLeagues: '{n} ligues', nLeague: '{n} ligue', nTeams: '{n} équipes', nPeople: '{n} joueurs', openSection: 'Ouvrir la section {s}',
     allOf: 'Toutes les ligues {s}', hubName: 'Accueil LDHML', home: 'Ligues', players: 'Joueurs', people: 'joueurs',
@@ -34,7 +34,7 @@ var STR = {
   en: {
     leagues: 'Leagues', teams: 'teams', games: 'games', played: 'games played', pts: 'PTS',
     leader: 'Leading', scorer: 'Top scorer', champions: 'Champions', nights: 'Next game nights', tonight: 'Tonight',
-    noNight: 'No upcoming games for now.', po: 'Playoffs', gm: 'game', gms: 'games', mainNav: 'Main menu', switchL: 'Change league', langName: 'Français', langAria: 'Passer au français', meLine: 'Your page', tagline: 'Your league, your sport, your crew', leagueFull: 'Lanaudière mixed dek hockey league', noNext: 'season over', wordHome: 'LDHML home',
+    noNight: 'No upcoming games for now.', po: 'Playoffs', gm: 'game', gms: 'games', mainNav: 'Main menu', switchL: 'Change league', langName: 'Français', langAria: 'Passer au français', meLine: 'Your page', tagline: 'Your league, your sport, your crew', leagueFull: 'Lanaudière mixed dek hockey league', noNext: 'season over', soon: 'the season starts soon', wordHome: 'LDHML home',
     of: 'of', gp: 'GP', noGames: 'No game played yet', pointsShort: 'pts',
     sections: 'Sections', nLeagues: '{n} leagues', nLeague: '{n} league', nTeams: '{n} teams', nPeople: '{n} players', openSection: 'Open the {s} section',
     allOf: 'All {s} leagues', hubName: 'LDHML home', home: 'Leagues', players: 'Players', people: 'players',
@@ -117,7 +117,7 @@ function champLine(l) {
 /* One row per league: its next game night. A playoff night opens the playoff page of the league. */
 function leagueRow(l, href, r) {
   return '<a class="lrow" data-t="' + esc(l.theme) + '" href="' + esc(href) + '">' + logoMark(l.logo) + '<span class="lrow-n"><b>' + esc(l.short) + (r && r.po ? ' <span class="potag">' + t('po') + '</span>' : '') + '</b><small>' +
-    (r ? (r.isToday ? '<em>' + t('tonight') + '</em>' : esc(fmtShort(r.date))) + ' · ' + esc(fTime(r.first)) + ' · ' + gmCount(r.n) : champLine(l) || t('noNext')) + '</small></span><span class="go" aria-hidden="true">›</span></a>';
+    (r ? (r.isToday ? '<em>' + t('tonight') + '</em>' : esc(fmtShort(r.date))) + ' · ' + esc(fTime(r.first)) + ' · ' + gmCount(r.n) : champLine(l) || t(l.played || l.champion ? 'noNext' : 'soon')) + '</small></span><span class="go" aria-hidden="true">›</span></a>';
 }
 function nightHtml(list, prefix) {
   var rows = nextNights(list);

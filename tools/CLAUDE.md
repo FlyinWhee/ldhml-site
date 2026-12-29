@@ -17,6 +17,7 @@ src/admins.js      admin accounts: super admins (SUPER_ADMINS secret), the admin
 src/publish.js     the stats site refresh: GET /refresh/base, POST /refresh/publish (checks, then one GitHub commit), GET /refresh/status (super admins)
 src/leagues.js     the leagues: the snapshot + those made in the admin, their name, colour and logo per season (docs/tools.md "Seasons and leagues per season")
 src/champions.js   the champion of each league, for any season (the table `champions`); the season of the site is also written to leagues.json
+src/site-season.js "Mettre sur le site": the public site goes to a season of ours, or gets one more league; one commit (public/admin/site.js; docs/tools.md)
 src/careers.js     the careers: one summary line per player, league and finished season, and the league average; the value of a player, 100 = average (docs/tools.md "The careers")
 src/site-api.js    what the public stats site reads, live: teams and lineups of a season, the past seasons of a player (GET /api/public/site, /career; docs/tools.md)
 src/images.js      our own pictures (team, league and draft logos): upload, the public address /img/<id>, the cleaning (docs/tools.md)
@@ -34,6 +35,7 @@ public/            tool pages (admin/, captain/, shared/builder.js + .css: the r
                    copied into dist-tools/ by ../build.mjs with the site CSS, look.js and data/season.json (with the schedule)
 public/admin/pages.js + pages.css   the frame of the admin (the two bars, the search, cells edited in place) and Accueil, Ligues, Saisons, Gestion (`window.LDPages`);
 public/admin/pick.js    the field to choose a person (type, tap; `window.LDPick`, classes `wk-pk`): never a `<datalist>`, it does not work on every phone
+public/admin/site.js     "Mettre sur le site" (`#/saisons/<id>/site`): the checks, the read of NBHPA, the switch (`window.LDSite`, classes `sw-`)
 public/admin/careers.js  the careers: "Garder" in Saisons, the NBHPA number of a league, the table of a player's page (`window.LDCareers`, classes `cr-`)
 public/shared/scale.js  the league's rating scale (`window.LDScale`): a suggestion for an empty salary, never more
 public/shared/value.js  the text that explains the value of a player (`window.LDValue`, class `vl-how`): admin and simulation

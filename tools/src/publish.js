@@ -10,16 +10,16 @@ import { json, fail, readJson, now } from './http.js';
 import { isSuper } from './admins.js';
 import { liveSeason, playoffsOf } from './seasons.js';
 
-const FILE = /^data\/([a-z0-9-]{1,20})\/(meta|teams|games|players|goalies|box|playoffs)\.json$/;
-const NEEDED = 6;   // the six season files of a league; playoffs.json is optional (a league with a playoff season)
-const REGISTRY = 'registry/people.json';
-const MAX_FILE = 2 * 1024 * 1024, MAX_BODY = 12 * 1024 * 1024, GAP_S = 120;   // a publish at most every 2 minutes
+export const FILE = /^data\/([a-z0-9-]{1,20})\/(meta|teams|games|players|goalies|box|playoffs)\.json$/;
+export const NEEDED = 6;   // the six season files of a league; playoffs.json is optional (a league with a playoff season)
+export const REGISTRY = 'registry/people.json';
+export const MAX_FILE = 2 * 1024 * 1024, MAX_BODY = 12 * 1024 * 1024, GAP_S = 120;   // a publish at most every 2 minutes
 // The steps the browser ran ("steps" in the publish). 2 = with the playoffs. A tab opened before that sends none: refused.
 const STEPS = 2;
 
-const repoOf = (env) => env.GITHUB_REPO || 'FlyinWhee/ldhml-site';
-const branchOf = (env) => env.GITHUB_BRANCH || 'main';
-async function gh(env, method, p, body) {
+export const repoOf = (env) => env.GITHUB_REPO || 'FlyinWhee/ldhml-site';
+export const branchOf = (env) => env.GITHUB_BRANCH || 'main';
+export async function gh(env, method, p, body) {
   const r = await fetch('https://api.github.com/repos/' + repoOf(env) + p, {
     method, body: body ? JSON.stringify(body) : undefined,
     headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'ldhml-tools', ...(body ? { 'Content-Type': 'application/json' } : {}) }
@@ -27,16 +27,17 @@ async function gh(env, method, p, body) {
   const data = await r.json().catch(() => null);
   return { ok: r.ok, status: r.status, data };
 }
-const rawUrl = (env, sha) => 'https://raw.githubusercontent.com/' + repoOf(env) + '/' + sha + '/';
-async function rawJson(env, sha, p) {
+export const rawUrl = (env, sha) => 'https://raw.githubusercontent.com/' + repoOf(env) + '/' + sha + '/';
+export async function rawJson(env, sha, p) {
   const r = await fetch(rawUrl(env, sha) + p, { headers: { 'User-Agent': 'ldhml-tools' } });
   return r.ok ? r.json() : null;
 }
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
-/** The checks of one league file (rule 4: a bad answer never replaces good data). Returns a problem or null. */
-function checkLeagueFile(slug, name, v) {
+/** The checks of one league file (rule 4: a bad answer never replaces good data). Returns a problem or null.
+ *  fresh: the league has not started (freshLeague): it may have no game and no player yet. */
+export function checkLeagueFile(slug, name, v, fresh) {
   if (name === 'meta') {
     if (!isObj(v) || v.slug !== slug || v.source !== 'admin.nbhpa.com' || !ISO.test(String(v.fetchedAt))) return 'meta';
     if (Math.abs(Date.now() - Date.parse(v.fetchedAt)) > 3600 * 1000) return 'meta.fetchedAt';
@@ -52,12 +53,19 @@ function checkLeagueFile(slug, name, v) {
   }
   if (!Array.isArray(v) || !v.every(isObj)) return name;
   if (name === 'teams' && (v.length < 2 || v.some((t) => !t.id))) return 'teams';
-  if (name === 'games' && (!v.length || v.some((g) => !g.id || !g.away || !g.home || !g.date))) return 'games';
-  if (name === 'players' && !v.length) return 'players';
+  if (name === 'games' && ((!v.length && !fresh) || v.some((g) => !g.id || !g.away || !g.home || !g.date))) return 'games';
+  if (name === 'players' && !v.length && !fresh) return 'players';
   return null;
 }
+/** A league that has not started, from its files: every team at 0 games and no box score (shared/refresh.js, assemble). */
+export function freshLeague(files, slug) {
+  try {
+    const teams = JSON.parse(files['data/' + slug + '/teams.json']), box = JSON.parse(files['data/' + slug + '/box.json']);
+    return teams.length > 1 && teams.every((t) => !t.gp) && !Object.keys(box.games).length;
+  } catch { return false; }
+}
 /** Our person ids (registry/CLAUDE.md): never changed, never reused, never deleted; "next" only goes up. */
-function checkRegistry(old, reg) {
+export function checkRegistry(old, reg) {
   if (!isObj(reg) || !Array.isArray(reg.people) || !Number.isInteger(reg.next)) return 'registry';
   if (!old) return null;
   if (reg.next < old.next || reg.people.length < old.people.length) return 'registry.removed';
@@ -166,7 +174,7 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     // the playoff season the refresh must read (from the tools season), when leagues.json shows the same season
     const cfg = await rawJson(env, sha, 'leagues.json');
     const want = await wantedPlayoffs(env, cfg);
-    return json({ configured: true, repo: repoOf(env), branch: branchOf(env), sha, raw: rawUrl(env, sha), last: lastOut, ...(want.same ? { playoffs: want.playoffs } : {}) });
+    return json({ configured: true, repo: repoOf(env), branch: branchOf(env), sha, raw: rawUrl(env, sha), last: lastOut, leagues: ((cfg && cfg.leagues) || []).map((l) => ({ slug: l.slug, short: l.short })), ...(want.same ? { playoffs: want.playoffs } : {}) });
   }
 
   if (m === 'GET' && path === '/refresh/status') {
@@ -199,7 +207,7 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
         const problem = checkRegistry(await rawJson(env, b.base, REGISTRY), v);
         if (problem) return fail(400, 'check', { path: p, problem });
       } else {
-        const problem = checkLeagueFile(f[1], f[2], v);
+        const problem = checkLeagueFile(f[1], f[2], v, freshLeague(b.files, f[1]));
         if (problem) return fail(400, 'check', { path: p, problem });
         (byLeague[f[1]] = byLeague[f[1]] || new Set()).add(f[2]);
       }
