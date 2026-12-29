@@ -26,9 +26,11 @@ async function sitePeople(env, url) {
 /** One answer kept at the edge for a short time, so a crowd of visitors is one question to the database. key: only what we understood of the address. */
 async function kept(url, key, seconds, make) {
   const store = globalThis.caches && globalThis.caches.default, at = new Request(new URL(key, url.origin)), hit = store && await store.match(at);
-  if (hit) return hit;
+  // Always our own headers: Cloudflare gives a kept answer back with the zone's browser time (4 hours, seen 2026-12-29), and a browser would show an old lineup that long.
+  const headers = { ...OPEN, 'Cache-Control': 'public, max-age=' + seconds };
+  if (hit) return json(await hit.json(), 200, headers);
   const data = await make(); if (!data) return fail(404, 'not_found', {});
-  const res = json(data, 200, { ...OPEN, 'Cache-Control': 'public, max-age=' + seconds });
+  const res = json(data, 200, headers);
   if (store) await store.put(at, res.clone());
   return res;
 }

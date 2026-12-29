@@ -44,6 +44,17 @@ r = await get(`/career?id=${one.id}&season=4307`); assert.deepEqual(r.data, { id
 assert.equal((await get(`/career?id=${one.id}&season=4443`)).data.rows.length, 2, 'the next season: the last one is a past season'); assert.deepEqual((await get(`/career?id=${two.id}&season=4307`)).data.rows, []);
 for (const [p, st] of [['/career?id=L9999&season=4307', 404], [`/career?id=${one.id}&season=9`, 404], [`/career?id=${one.id}`, 400], [`/career?id=${one.nid}&season=4307`, 400], ['/career?id=901&season=4307', 400]]) assert.equal((await get(p)).status, st, p);
 
+// ---------- kept at the edge: one question to the database, and the browser never told to keep it longer than we say ----------
+{
+  const box = new Map(); let asked = 0; const real = DB.batch; DB.batch = (l) => { asked++; return real(l); };
+  // as Cloudflare does: what comes back has the browser time of the zone, whatever was put
+  globalThis.caches = { default: { match: async (q) => { const t = box.get(q.url); return t && new Response(t, { headers: { 'Cache-Control': 'public, max-age=14400', 'CF-Cache-Status': 'HIT' } }); }, put: async (q, x) => { box.set(q.url, await x.text()); } } };
+  const a = await get('/site?season=4307'), b = await get('/site?season=4307&x=1');
+  assert.equal(asked, 1, 'the second answer is the kept one, also with something added to the address'); assert.deepEqual(b.data, a.data);
+  for (const y of [a, b]) { assert.equal(y.h.get('cache-control'), 'public, max-age=60'); assert.equal(y.h.get('access-control-allow-origin'), '*'); }
+  assert.equal((await get('/site?season=1')).status, 404); assert.equal(box.size, 1, 'a refusal is never kept'); delete globalThis.caches; DB.batch = real;
+}
+
 // ---------- read only, and nothing else opened ----------
 for (const p of ['/site?season=4307', `/career?id=${one.id}&season=4307`]) assert.equal((await get(p, { method: 'POST', headers: { Origin: 'https://draft.example.test' } })).status, 404);
 console.log('site api ok');
