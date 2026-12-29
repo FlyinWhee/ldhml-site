@@ -237,6 +237,8 @@
   };
 
   /** Add the people of `rows` to the registry. rows: [{ nid, pid, name, sex }] (one per stats row of any league).
+   *  opts.lineup: [{ nid, name, sex }], the people of our lineups (tools/src/publish.js, lineupPeople): only somebody that neither the
+   *  registry nor `rows` has gets an id from it. It never changes a name: NBHPA gives the names of the registry.
    *  Returns { reg, added, changed, problems }. When problems is not empty, do not save. The input is not changed. */
   function syncRegistry(reg0, rows, opts) {
     var since = opts && opts.since;
@@ -266,6 +268,11 @@
       if (sex) p.sex = sex;
       p.pids = Array.from(new Set(p.pids.concat(pids))).sort();
       if (JSON.stringify(p) !== before) changed++;
+    });
+    ((opts && opts.lineup) || []).forEach(function (p) {
+      var nid = String(p.nid || '');
+      if (!/^\d+$/.test(nid) || !p.name || byNid.has(nid) || seen.has(nid)) return;
+      seen.set(nid, []); fresh.push({ nid: nid, name: p.name, sex: p.sex || null, pids: [] });
     });
     // New people get the next ids, in name order, so a first batch reads well.
     fresh.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'fr', { sensitivity: 'base' }) || a.nid.localeCompare(b.nid); });

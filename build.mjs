@@ -185,11 +185,16 @@ const sectionData = (s) => ({
   leagues: summary.filter((l) => l.section === s.key),
   people: Object.values(people).filter((p) => p.in[s.key]).map((p) => ({
     id: p.id, name: p.name, sex: p.sex, rank: p.rank, ranks: p.in[s.key].ranks, lg: p.in[s.key].leagues, xs: Object.keys(p.in).filter((k) => k !== s.key)
-  }))
+  })),
+  // the other people of the registry: { id: [sex, the sections they are in] }. One of them can be on a lineup of ours (useLineups in site/hub/hub.js).
+  others: Object.fromEntries((reg?.people ?? []).filter((r) => !people[r.id]?.in[s.key]).map((r) => [r.id, [r.sex, Object.keys(people[r.id]?.in ?? {})]]))
 });
 // League page: maps from NBHPA ids to our ids, and where else each person plays.
 const leagueIds = (lg, data) => {
-  const ids = { pids: {}, nids: {}, who: {} };
+  // every person of the registry: somebody of our lineup who plays their first game later keeps the same id on this page
+  const ids = { pids: {}, nids: Object.fromEntries((reg?.people ?? []).map((r) => [r.nid, r.id])), who: {} };
+  const elsewhere = (p) => ({ lg: Object.entries(p.in[lg.section]?.leagues ?? {}).filter(([s]) => s !== lg.slug).map(([slug, m]) => ({ slug, teams: m.teams })), xs: Object.keys(p.in).filter((k) => k !== lg.section) });
+  for (const p of Object.values(people)) ids.who[p.id] = elsewhere(p);
   // playoff rows too: a playoff player_id is an alias of the same person (a person seen only in the playoffs: the registry)
   for (const row of [...(data.po?.players ?? []), ...(data.po?.goalies ?? [])]) {
     const r = regByNid.get(row.nid);
@@ -203,8 +208,6 @@ const leagueIds = (lg, data) => {
     if (!p) continue;
     ids.nids[p.nid] = p.id;
     for (const pid of p.pids) ids.pids[pid] = p.id;
-    const other = Object.entries(p.in[lg.section].leagues).filter(([s]) => s !== lg.slug);
-    ids.who[p.id] = { lg: other.map(([slug, m]) => ({ slug, teams: m.teams })), xs: Object.keys(p.in).filter((k) => k !== lg.section) };
   }
   return ids;
 };

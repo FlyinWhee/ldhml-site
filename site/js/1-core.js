@@ -67,7 +67,7 @@
       recentGoals: 'Latest goals', detailsSoon: 'Goal and penalty details appear here when the league publishes them.',
       liveOffline: 'Showing data from {t}. Live updates are not available right now.', ago: '{n} s ago', agoMin: '{n} min ago', justNow: 'just now',
       subsOn: 'Include games as a substitute', compL: 'Numbers shown', reg: 'Regulars', poAllStats: 'All playoff stats',
-      captain: 'Captain', noNb: '“–”: the NBHPA has no stats for this player with this team.', subsNoteOur: 'Not in the team’s lineup. Numbers are for games with this team only.',
+      noNbP: 'The NBHPA has no stats for this player in this league this season.', captain: 'Captain', noNb: '“–”: the NBHPA has no stats for this player with this team.', subsNoteOur: 'Not in the team’s lineup. Numbers are for games with this team only.',
       careerH: 'Past seasons', nLeagues: '{n} leagues', oldLeague: '{l}: this league has no page this season', careerAs: { s: 'as a player', g: 'as a goalie' }, careerNote: 'All our leagues, playoffs included. The current season is not counted here.', careerNone: 'No past season in our leagues.', careerWait: 'Loading…', careerOff: 'Past seasons are not available right now.', careerPo: '{n} GP in the playoffs', nSeasons: '{n} seasons', oneSeason: '1 season',
       alsoShort: 'SUB:', subs: 'Substitutes', subsNote: 'Players of other teams who filled in. Numbers are for games with this team only.', byTeam: 'By team', mainTag: 'Main team', teamCol: 'Team',
       shotsLive: 'Shots on goal', assistsLabel: 'Assists:', hubName: 'LDHML home', clockLabel: 'Clock', openGame: 'Open the game page',
@@ -113,7 +113,7 @@
       recentGoals: 'Derniers buts', detailsSoon: 'Les détails des buts et des pénalités apparaissent ici dès que la ligue les publie.',
       liveOffline: 'Données du {t}. Les mises à jour en direct ne sont pas disponibles pour le moment.', ago: 'il y a {n} s', agoMin: 'il y a {n} min', justNow: 'à l’instant',
       subsOn: 'Inclure les matchs comme remplaçant', compL: 'Chiffres affichés', reg: 'Réguliers', poAllStats: 'Toutes les stats des séries',
-      captain: 'Capitaine', noNb: '« – » : la NBHPA n’a pas de statistiques pour ce joueur avec cette équipe.', subsNoteOur: 'Hors de l’alignement de l’équipe. Les chiffres comptent seulement les matchs avec cette équipe.',
+      noNbP: 'La NBHPA n’a pas de statistiques pour ce joueur dans cette ligue cette saison.', captain: 'Capitaine', noNb: '« – » : la NBHPA n’a pas de statistiques pour ce joueur avec cette équipe.', subsNoteOur: 'Hors de l’alignement de l’équipe. Les chiffres comptent seulement les matchs avec cette équipe.',
       careerH: 'Saisons passées', nLeagues: '{n} ligues', oldLeague: '{l} : cette ligue n’a pas de page cette saison', careerAs: { s: 'comme joueur', g: 'comme gardien' }, careerNote: 'Toutes nos ligues, séries comprises. La saison en cours n’est pas comptée ici.', careerNone: 'Aucune saison passée dans nos ligues.', careerWait: 'Chargement…', careerOff: 'Les saisons passées ne sont pas disponibles pour le moment.', careerPo: 'dont {n} MJ en séries', nSeasons: '{n} saisons', oneSeason: '1 saison',
       alsoShort: 'SUB:', subs: 'Remplaçants', subsNote: 'Joueurs d’autres équipes qui ont remplacé. Les chiffres comptent seulement les matchs avec cette équipe.', byTeam: 'Par équipe', mainTag: 'Équipe principale', teamCol: 'Équipe',
       shotsLive: 'Tirs au but', assistsLabel: 'Passes :', hubName: 'Accueil LDHML', clockLabel: 'Horloge', openGame: 'Ouvrir la page du match',
@@ -173,7 +173,7 @@
   var SCOPE = 'main';
   /* Our own data (owner, 2026-12-29: the tools say who is on a team, NBHPA gives the numbers): the lineups of this league, read live from the
    * tools (askOurs in 3-live.js). OUR = [{ id, name, logo, players: [{ id, name, pos, c }] }], or null: then the main team is a guess, as before.
-   * OURT: { team id: its team in OUR }, only for a team with players. OURP: { person id: { abb, c } }, the people of a lineup. */
+   * OURT: { team id: its team in OUR }, only for a team with players. OURP: { person id: { abb, c, name, pos } }, the people of a lineup. */
   var OUR = D.our || null, OURT = {}, OURP = {};
   try { var savedScope = localStorage.getItem('ldhml-scope'); if (savedScope === 'main' || savedScope === 'all') SCOPE = savedScope; } catch (e) { /* storage can be blocked */ }
   var splitS, splitG, hasMulti;
@@ -235,7 +235,7 @@
     (OUR || []).forEach(function (o) {
       if (!T[o.id] || !(o.players || []).length) return;
       OURT[o.id] = o;
-      o.players.forEach(function (p) { if (p.id) OURP[p.id] = { abb: T[o.id].abb, c: !!p.c }; });
+      o.players.forEach(function (p) { if (p.id) OURP[p.id] = { abb: T[o.id].abb, c: !!p.c, name: p.name, pos: p.pos }; });
     });
     games = D.games.slice().sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
     results = {};
@@ -331,6 +331,10 @@
     };
     skaters.forEach(function (p) { ensure(p, 's').skater = p; });
     goalies.forEach(function (p) { ensure(p, 'g').goalie = p; });
+    /* On our lineup, with no numbers at NBHPA (owner, 2026-12-29): a page too, with the team and the past seasons. quiet: their position. */
+    Object.keys(OURP).forEach(function (k) {
+      var o = OURP[k]; if (!people[k]) people[k] = { id: k, name: o.name, sex: null, rank: { s: null, g: null }, teams: [o.abb], main: o.abb, quiet: o.pos };
+    });
     /* The main team counts skater AND goalie games, so it is set once both rows are in (a person can skate for one team and play goal for another). */
     /* Team order everywhere a person's teams are listed: the main team first, then the others by games played. */
     Object.keys(people).forEach(function (k) {

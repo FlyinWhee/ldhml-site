@@ -88,13 +88,13 @@ window.LDSite = function (x) {
         var g = r.by[l.slug]; Object.assign(files, g.files); lists[l.slug] = { players: g.out.players, goalies: g.out.goalies };
         l.teams.forEach(function (o) { var nb = g.map[o.id] || r.pick[o.id]; if (nb) links.push({ team: o.id, nb: nb }); });
       });
-      if (go.length) {   // our ids for the new people (registry/people.json); the ids that exist never change
+      var shown = D.leagues.filter(function (l) { return l.on || go.indexOf(l) >= 0; }).map(function (l) { return l.slug; });
+      if (go.length) {   // our ids for the new people (registry/people.json), also those of our lineups with no numbers yet; the ids that exist never change
         var reg = await fetch(D.raw + 'registry/people.json', { cache: 'no-store' }).then(function (y) { return y.ok ? y.json() : null; });
         if (!reg) throw new Error(t('e_github'));
-        var sync = window.LDRefresh.syncRegistry(reg, window.LDRefresh.registryRows(lists), { since: D.season.name });
+        var sync = window.LDRefresh.syncRegistry(reg, window.LDRefresh.registryRows(lists), { since: D.season.name, lineup: D.lineup.filter(function (p) { return shown.indexOf(p.league) >= 0; }) });
         if (!sync.problems.length && (sync.added || sync.changed)) files['registry/people.json'] = window.LDRefresh.serializeRegistry(sync.reg);
       }
-      var shown = D.leagues.filter(function (l) { return l.on || go.indexOf(l) >= 0; }).map(function (l) { return l.slug; });
       for (var i = 0; i < D.logos.length; i++) if (D.logos[i].leagues.some(function (s) { return shown.indexOf(s) >= 0; })) logos[D.logos[i].key] = await logoFiles(D.logos[i].ref);
       var p = await x.api('/site-season', 'POST', { season_id: D.season.id, base: D.base, leagues: go.map(function (l) { return l.slug; }), files: files, links: links, logos: logos });
       if (!p.ok) throw new Error(x.errMsg(p) + (p.data && p.data.problem ? ' (' + p.data.problem + ')' : ''));

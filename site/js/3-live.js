@@ -264,11 +264,12 @@
   }
   function flush() {
     if (!LIVE.changed && !LIVE.modelDirty) return;
-    if (LIVE.modelDirty) { buildModel(); buildSearch(); LIVE.modelDirty = false; }
+    var dirty = LIVE.modelDirty; if (dirty) { buildModel(); buildSearch(); LIVE.modelDirty = false; }
     LIVE.changed = false;
     var sig = liveList().map(function (g) { return g.id; }).join(',');
     if (sig !== liveSig) { liveSig = sig; if (!(document.activeElement && document.activeElement.id === 'gs')) renderChrome(); }
     if (!typing()) render(true);
+    if (dirty && !LIVE.career[route().id]) askCareer();   // a person our lineup just brought
   }
 
   var agoText = function (ms) {
@@ -302,14 +303,17 @@
     return fetch(DRAFT_SITE + 'api/public/' + path + 'season=' + encodeURIComponent(D.meta.seasonId), ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (x) { clearTimeout(to); return x; }, function (e) { clearTimeout(to); throw e; });
   }
-  /* The lineups, the captains, the names and logos of the teams: once per page opened. */
+  /* The lineups, the captains, the names and logos of the teams: once per page opened. oursWait: until the answer, a person this page does not
+   * know can still be on our lineup, so their page says "loading", not "not found". */
   function askOurs() {
+    var wait = function (on) { LIVE.oursWait = on; var r = route(); if (!LIVE.modelDirty && r.name === 'player' && !people[r.id] && !typing()) render(true); }, end = function () { wait(false); };
+    wait(true);
     fromTools('site?').then(function (x) {
       var l = x && x.season && String(x.season.no) === String(D.meta.seasonId) && x.leagues && x.leagues[LG.slug];
       if (!Array.isArray(l) || !l.some(function (o) { return T[o.id] && Array.isArray(o.players) && o.players.length; })) return;
       if (JSON.stringify(OUR) === JSON.stringify(l)) return;
-      OUR = l; LIVE.modelDirty = true; if (!liveBusy) flush();   // busy: the live engine shows it with its own next step
-    }).catch(function () {});
+      OUR = l; LIVE.oursWait = false; LIVE.modelDirty = true; if (!liveBusy) flush();   // busy: the live engine shows it with its own next step
+    }).then(end, end);
   }
   /* The past seasons of the person on the page: once per person; again on the next visit when there was no answer. */
   function askCareer() {

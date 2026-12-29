@@ -31,6 +31,11 @@ assert.deepEqual(r.data, { season: { no: 4307, name: 'Automne 2026' }, leagues: 
   'in the order of the alphabet; a person with only a number gets our id; not the league that is off, the team with no number, the player who left');
 for (const secret of [/7654/, /4242/, /salary|birth|sex|nid|email|hold|protected|person/i, /1987|1955|1966/, /998877/, new RegExp('"' + two.nid + '"'), /\b90[1-4]\b/, /\b80[1-5]\b/, /Secret|Hiver|Fermée|Ailleurs/]) assert.doesNotMatch(r.text, secret);
 
+// ---------- an id given after our last deploy: on the person, with the NBHPA number; the career follows ----------
+{ const mine = async () => (await get('/site?season=4307')).data.leagues.retro[1].players[0].id;
+  await run("UPDATE people SET site_id = 'L8001' WHERE id = 903"); assert.equal(await mine(), 'L8001'); r = await get('/career?id=L8001&season=4307'); assert.deepEqual(r.data, { id: 'L8001', rows: [] }); assert.doesNotMatch(r.text, /99887703/);
+  await run("UPDATE people SET nid = NULL WHERE id = 903"); assert.equal(await mine(), null, 'an id the site does not know, with no number: no link'); await run("UPDATE people SET nid = '99887703', site_id = NULL WHERE id = 903"); }
+
 // ---------- which season ----------
 for (const [p, st] of [['/site?season=4443', 404], ['/site?season=1', 404], ['/site', 400], ['/site?season=4307%20OR%201=1', 400], ['/site?season=-1', 400]]) { r = await get(p); assert.equal(r.status, st, p); assert.doesNotMatch(r.text, /Secret/); }
 await run("UPDATE seasons SET status = 'archived' WHERE id = 1"); await run("UPDATE seasons SET status = 'active' WHERE id = 2");

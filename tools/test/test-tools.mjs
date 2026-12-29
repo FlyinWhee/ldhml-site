@@ -1020,6 +1020,9 @@ assert.equal(w.scrollY, 0, 'a link to a page seen before is a new visit: the top
   for (const l of lgs.filter((x) => x.slug !== 'retro')) { const c = d.querySelector('[data-rf-lg="' + l.slug + '"]'); c.checked = false; c.dispatchEvent(new w.Event('change', { bubbles: true })); }
   await wait(20);
   const logText = () => d.getElementById('ta-rflog').textContent;
+  // somebody on our lineup with an NBHPA number and no game yet: they get an id with everybody else
+  const quiet = (await DB.prepare("INSERT INTO people (nid, name, sex, created_at) VALUES ('99990009', 'Aa Discret Alignement', 'f', 1)").run()).meta.last_row_id, qTeam = await DB.prepare("SELECT id FROM teams WHERE season_id = ? AND league = 'retro' LIMIT 1").bind(seasonId).first('id');
+  await DB.prepare("INSERT INTO rosters (season_id, league, team_id, person_id, pos, added_at) VALUES (?, 'retro', ?, ?, 's', 1)").bind(seasonId, qTeam, quiet).run();
   // the newest steps do not load: nothing is read
   w.loadFails = true; d.querySelector('[data-rf-go]').click(); await wait(100);
   assert.ok(/dernière version des étapes/.test(logText()) && !nb.length && !gh.trees.length, 'no newest steps: no reading, no publish');
@@ -1047,9 +1050,11 @@ assert.equal(w.scrollY, 0, 'a link to a page seen before is a new visit: the top
   assert.ok(po1.meta.seasonId === 4409 && po1.games.length === 1 && po1.teamMap['204339'] === '204339', 'the playoff file: its season, its games, the teams mapped to the season teams');
   const reg0 = JSON.parse(await readFile(path.join(root, 'registry/people.json'), 'utf8'));
   const reg1 = JSON.parse(gh.trees[0].tree.find((x) => x.path === 'registry/people.json').content);
-  assert.equal(reg1.people.length, reg0.people.length + 2, 'two new people');
+  assert.equal(reg1.people.length, reg0.people.length + 3, 'two new people with numbers, and one of our lineup');
+  assert.deepEqual([reg1.people.at(-3).nid, reg1.people.at(-3).pids], ['99990009', []]); assert.equal(await DB.prepare('SELECT site_id FROM people WHERE id = ?').bind(quiet).first('site_id'), reg1.people.at(-3).id, 'the id is on our person at once: no deploy needed');
+  await DB.prepare('DELETE FROM rosters WHERE person_id = ?').bind(quiet).run(); await DB.prepare('DELETE FROM people WHERE id = ?').bind(quiet).run();
   assert.ok(reg0.people.every((p, i) => reg1.people[i].id === p.id && reg1.people[i].nid === p.nid), 'every id stays');
-  assert.equal(reg1.people.find((p) => p.nid === '99990001').id, 'L' + String(reg0.next + 1).padStart(4, '0'), 'new ids follow "next" (in name order)');
+  assert.equal(reg1.people.find((p) => p.nid === '99990001').id, 'L' + String(reg0.next + 2).padStart(4, '0'), 'new ids follow "next" (in name order)');
   assert.deepEqual(gh.refs, [{ sha: SHA1, force: false }], 'main moves forward only (never forced)');
   assert.ok(await DB.prepare("SELECT 1 FROM audit WHERE action = 'data.publish' AND target = 'github:bbbbbbb'").first(), 'the publish is in the log');
   // the Worker's own checks (rule 4; registry rules), and the pace between publishes

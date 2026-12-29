@@ -2,12 +2,14 @@
  *   root     /            one card per section (draft leagues, team leagues). No request to the league server.
  *   section  /<section>/  one card per league of the section, the people of the section, a player page per person.
  * The numbers come from the snapshot built into the page. On a section page, the standings of each league are read
- * again from the public API when the page opens (one request at a time, it stops after 2 failures). */
+ * again from the public API when the page opens (one request at a time, it stops after 2 failures), and our lineups are read
+ * once from the tools (useLineups). */
 var H = JSON.parse(document.getElementById('hub-data').textContent);
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 var norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
-var API = 'https://admin.nbhpa.com';
+var API = 'https://admin.nbhpa.com', TOOLS = 'https://draft.ldhml.com/';
+window.LDLook.imgBase = TOOLS;   // our own logos (img/...) are served there
 /* The visitor's own player, chosen on a league page ("C'est moi"): { id, name, at: the league page, from the site root }. */
 var ME = null;
 try { ME = JSON.parse(localStorage.getItem('ldhml-me') || 'null'); if (!ME || !/^[A-Za-z0-9]+$/.test(ME.id || '') || !/^([a-z0-9-]+\/)*$/.test(ME.at || '')) ME = null; } catch (e) { ME = null; }
@@ -25,7 +27,7 @@ var STR = {
     filter: 'Filtrer par nom', nShown: '{n} joueurs', noPlayers: 'Aucun joueur ne correspond.', player: 'Joueur',
     rating: 'Cote', ratingS: 'Cote de joueur', ratingG: 'Cote de gardien', ratingSShort: 'Cote J', ratingGShort: 'Cote G', ratingNote: 'La cote vient de la NBHPA. Elle existe séparément pour joueur et pour gardien. Plus le chiffre est petit, plus la cote est forte (H8 est plus forte que H12). Un intervalle de cotes reste dans une seule échelle (H, W ou J).',
     skater: 'Joueur', goalie: 'Gardien', otherSection: 'Joue aussi dans la section {s} :',
-    profile: 'Profil {s}', notFound: 'Joueur introuvable', notFoundText: 'Cette personne ne joue pas dans les ligues {s} cette saison.', back: 'Retour aux joueurs',
+    profile: 'Profil {s}', notFound: 'Joueur introuvable', notFoundText: 'Cette personne ne joue pas dans les ligues {s} cette saison.', back: 'Retour aux joueurs', wait: 'Chargement…', noNums: 'La NBHPA n’a pas de statistiques pour ce joueur dans cette ligue cette saison.',
     snapNote: 'Chiffres du {t}. Les pages des ligues ont les chiffres en direct.', ownRanks: 'Cotes de la section',
     allSex: 'Tous', women: 'Femmes', men: 'Hommes', allRoles: 'Tous les rôles', skaters: 'Joueurs', goalies: 'Gardiens', sortRank: 'Cliquez pour trier : la plus forte d’abord, puis la plus faible.', filters: 'Filtres', close: 'Fermer', sexLabel: 'Sexe', roleLabel: 'Rôle', showN: 'Voir {n} joueurs', rankFrom: 'De…', rankTo: 'À…', otherRanks: 'Autres', rankOrder: 'Plus le chiffre est petit, plus la cote est forte : H8 est plus forte que H12. W7+ est entre W6 et W7. H, W et J sont des échelles séparées.', noRank: 'Sans cote', allLeaguesF: 'Toutes les ligues', clearFilters: 'Effacer les filtres',
     inLeague: '{p} : statistiques dans {l}', mainTag: 'Équipe principale', subShort: 'SUB:', subFor: 'Remplaçant pour', leaguesTeams: 'Ligues et équipes',
@@ -41,7 +43,7 @@ var STR = {
     filter: 'Filter by name', nShown: '{n} players', noPlayers: 'No player matches.', player: 'Player',
     rating: 'Rating', ratingS: 'Player rating', ratingG: 'Goalie rating', ratingSShort: 'Rtg S', ratingGShort: 'Rtg G', ratingNote: 'The rating comes from NBHPA. A player rating and a goalie rating are separate. A lower number is a stronger rating (H8 is stronger than H12). A rating range stays inside one scale (H, W or J).',
     skater: 'Player', goalie: 'Goalie', otherSection: 'Also plays in the {s} section:',
-    profile: '{s} profile', notFound: 'Player not found', notFoundText: 'This person does not play in the {s} leagues this season.', back: 'Back to the players',
+    profile: '{s} profile', notFound: 'Player not found', notFoundText: 'This person does not play in the {s} leagues this season.', back: 'Back to the players', wait: 'Loading…', noNums: 'The NBHPA has no stats for this player in this league this season.',
     snapNote: 'Numbers of {t}. The league pages have the live numbers.', ownRanks: 'Section ratings',
     allSex: 'All', women: 'Women', men: 'Men', allRoles: 'All roles', skaters: 'Players', goalies: 'Goalies', sortRank: 'Click to sort: strongest first, then weakest first.', filters: 'Filters', close: 'Close', sexLabel: 'Sex', roleLabel: 'Role', showN: 'Show {n} players', rankFrom: 'From…', rankTo: 'To…', otherRanks: 'Other', rankOrder: 'A lower number is a stronger rating: H8 is stronger than H12. W7+ is between W6 and W7. H, W and J are separate scales.', noRank: 'No rating', allLeaguesF: 'All leagues', clearFilters: 'Clear filters',
     inLeague: '{p}: stats in {l}', mainTag: 'Main team', subShort: 'SUB:', subFor: 'Subbed for', leaguesTeams: 'Leagues and teams',
@@ -77,6 +79,8 @@ var fTime = function (x) { return lang === 'fr' ? String(x || '').replace(':', '
 /* Teams look and link the same as on the league pages (shared/look.js, docs/presentation.md).
  * Links are relative to a section page: a league is at "<league path>/". */
 var teamOf = function (l, abb) { return (l.teamList || []).filter(function (x) { return x.abb === abb; })[0] || { abb: abb }; };
+/* The team, with the facts of a row (standings, champion); our own name wins (useLineups). */
+var teamAs = function (l, abb, more) { var b = teamOf(l, abb), o = Object.assign({}, b, more); if (b.own) o.name = b.name; return o; };
 var teamHref = function (l, tm) { return tm.id ? l.path + '/#team-' + tm.id : ''; };
 var chipOf = function (l, abb) { var tm = teamOf(l, abb); return window.LDLook.abbLink(tm, l.slug, teamHref(l, tm)); };
 var teamChips = function (l, abbs) { return '<span class="abbs">' + abbs.map(function (a) { var tm = teamOf(l, a); return window.LDLook.abbLink(tm, l.slug, teamHref(l, tm)); }).join('') + '</span>'; };
@@ -110,7 +114,7 @@ var gmCount = function (n) { return n + ' ' + (n === 1 ? t('gm') : t('gms')); };
 var TROPHY = '<svg class="troph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5v1A3.5 3.5 0 0 0 8 10.5M16 6h3.5v1a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/></svg>';
 function champLine(l) {
   if (!l.champion) return '';
-  var tm = Object.assign({}, teamOf(l, l.champion.abb), l.champion);
+  var tm = teamAs(l, l.champion.abb, l.champion);
   /* narrow screens (owner, 2026-12-21): the label never wraps; only the team name shortens */
   return '<span class="lrow-ch">' + TROPHY + '<span class="lrow-chl">' + esc(t('champions')) + '</span>' + window.LDLook.abbLink(tm, l.slug, null) + '<b>' + esc(tm.name || tm.abb) + '</b></span>';
 }
@@ -130,7 +134,7 @@ function cardHtml(l) {
   var top = standingsOf(l), pl = playedOf(l);
   var pct = l.total ? Math.min(100, Math.round(pl / l.total * 100)) : 0;
   var rows = top.slice(0, 3).map(function (r, i) {
-    var tm = Object.assign({}, teamOf(l, r.abb), { id: r.id || teamOf(l, r.abb).id, name: window.LDParsers.niceName(r.name) });
+    var tm = teamAs(l, r.abb, { id: r.id || teamOf(l, r.abb).id, name: window.LDParsers.niceName(r.name) });
     return '<li><span class="rk">' + (i + 1) + '</span><span class="nm">' + chipOf(l, r.abb) + teamName(l, tm) + '</span><span class="rec">' + r.w + '-' + r.l + '-' + r.t + '</span><b>' + r.pts + '</b></li>';
   }).join('');
   var sc = l.scorer;
@@ -141,7 +145,7 @@ function cardHtml(l) {
     '<div class="bar" role="img" aria-label="' + pl + ' / ' + l.total + '"><i style="width:' + pct + '%"></i></div>' +
     (pl ? '<ol class="lcard-top" aria-label="' + t('leader') + '">' + rows + '</ol>' : '<p class="lcard-none">' + t('noGames') + '</p>') +
     /* the champion (owner, 2026-12-17; picked in the tools) */
-    (l.champion ? '<p class="lcard-sc lcard-ch"><small>' + t('champions') + '</small><span>' + chipOf(l, l.champion.abb) + teamName(l, Object.assign({}, teamOf(l, l.champion.abb), l.champion)) + '</span></p>' : '') +
+    (l.champion ? '<p class="lcard-sc lcard-ch"><small>' + t('champions') + '</small><span>' + chipOf(l, l.champion.abb) + teamName(l, teamAs(l, l.champion.abb, l.champion)) + '</span></p>' : '') +
     (l.scorer && pl ? '<p class="lcard-sc"><small>' + t('scorer') + '</small><span>' + scorer + '</span><b>' + l.scorer.p + ' ' + t('pointsShort') + '</b></p>' : '') +
     '</article>';
 }
@@ -207,7 +211,8 @@ function leagueChips(p) {
 /* The positions a person played (in the selected league, or in any league of the section), and the ranks for them. */
 function playedAs(p) {
   var ms = (ui.lg ? [p.lg[ui.lg]] : Object.keys(p.lg).map(function (k) { return p.lg[k]; })).filter(Boolean);
-  return { s: ms.some(function (m) { return m.s; }), g: ms.some(function (m) { return m.g; }), any: ms.length > 0 };
+  var as = function (k) { return ms.some(function (m) { return m[k] || m.quiet === k; }); };
+  return { s: as('s'), g: as('g'), any: ms.length > 0 };
 }
 function passes(p, q) {
   var pa = playedAs(p);
@@ -310,6 +315,7 @@ function lineTable(head, cells) {
 }
 function viewPlayer(r) {
   var p = PEOPLE[r.id];
+  if (!p && oursWait) return '<p class="empty">' + t('wait') + '</p>';   // maybe on our lineup: the answer is on its way
   if (!p) return title1(t('notFound')) + '<p class="note">' + esc(t('notFoundText', { s: nameOf(S) })) + '</p><p class="note"><a class="lnk" href="#players">' + t('back') + '</a></p>';
   var bits = [];
   if (p.rank.s) bits.push('<span>' + t('ratingS') + ': <b>' + esc(p.rank.s) + '</b></span>');
@@ -329,7 +335,9 @@ function viewPlayer(r) {
       return '<li' + (a === m.main ? ' class="is-main" title="' + esc(t('mainTag')) + '"' : '') + '><span class="tcell">' + chipOf(l, a) + teamName(l, tm) + '</span>' +
         (gpBy[a] != null ? '<small>' + gpBy[a] + ' ' + t('gp') + '</small>' : '') + '</li>';
     };
-    var teams = '<ul class="pl-teams">' + (m.main ? teamLi(m.main) + '<li class="also" title="' + esc(t('subFor')) + '">' + t('subShort') + '</li>' + m.teams.slice(1).map(teamLi).join('') : m.teams.map(teamLi).join('')) + '</ul>';
+    var subLi = '<li class="also" title="' + esc(t('subFor')) + '">' + t('subShort') + '</li>';
+    var teams = '<ul class="pl-teams">' + (m.sub ? subLi + m.teams.map(teamLi).join('') : m.main ? teamLi(m.main) + subLi + m.teams.slice(1).map(teamLi).join('') : m.teams.map(teamLi).join('')) + '</ul>';
+    if (m.quiet) out = '<p class="note">' + t('noNums') + '</p>';
     if (m.s) out += lineTable([t('skater'), t('gp'), t('cG'), t('cA'), t('cP'), t('cPim')], [teamChips(l, m.teams), m.s.gp, m.s.g, m.s.a, m.s.g + m.s.a, mins(m.s.pim)]);
     if (m.g) out += lineTable([t('goalie'), t('gp'), t('cW'), t('cL'), t('cT'), t('cGaa')], [teamChips(l, m.teams), m.g.gp, m.g.w, m.g.l, m.g.t, m.g.gp ? (m.g.ga / m.g.gp).toFixed(2) : '-']);
     return '<section class="sec pl-lg" data-t="' + esc(l.theme) + '"><h2 class="pl-lg-h">' + personBadge(p, l, 'lg') + '</h2>' + teams + out + '</section>';
@@ -464,5 +472,47 @@ function refreshStandings() {
   step();
 }
 
+/* ---- our lineups, from the tools (owner, 2026-12-29: our data says who is on a team). One question per page opened, for the season of the page;
+ * the same rules as the league pages (askOurs in site/js/3-live.js, buildModel in 1-core.js). No answer, or a wrong one: the page stays as built,
+ * and the main team is the one with the most games (site/people.mjs). ---- */
+var oursWait = false;
+function useLineups(x) {
+  (H.leagues || []).forEach(function (l) {
+    var list = x.leagues[l.slug], has = {}, own = {}; if (!Array.isArray(list)) return;
+    list.forEach(function (o) {
+      var tm = o && (l.teamList || []).filter(function (y) { return String(y.id) === String(o.id); })[0]; if (!tm) return;
+      if (o.name) { tm.name = o.name; tm.own = true; }
+      if (o.logo) tm.logo = o.logo;
+      (Array.isArray(o.players) ? o.players : []).forEach(function (p) { has[tm.abb] = 1; if (p.id) own[p.id] = { abb: tm.abb, name: p.name, pos: p.pos }; });
+    });
+    /* on a lineup, with no numbers at NBHPA: listed too */
+    Object.keys(own).forEach(function (id) {
+      var o = own[id], p = PEOPLE[id], more = (H.others || {})[id] || [];
+      if (!p) { p = PEOPLE[id] = { id: id, name: o.name, sex: more[0] || null, rank: { s: null, g: null }, ranks: {}, lg: {}, xs: more[1] || [] }; H.people.push(p); }
+      if (!p.lg[l.slug]) p.lg[l.slug] = { teams: [o.abb], s: null, g: null, main: null, gpBy: {}, quiet: o.pos };
+    });
+    H.people.forEach(function (p) {
+      var m = p.lg[l.slug], o = own[p.id]; if (!m) return;
+      if (o && m.teams.indexOf(o.abb) >= 0) { m.teams = [o.abb].concat(m.teams.filter(function (a) { return a !== o.abb; })); m.main = m.teams.length > 1 ? o.abb : null; }
+      m.sub = !o && m.teams.length > 0 && m.teams.every(function (a) { return has[a]; });   // on no lineup: a substitute everywhere they played
+      if (m.sub) m.main = null;
+    });
+  });
+}
+function askOurs() {
+  if (H.kind !== 'section' || typeof fetch !== 'function') return;
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+  /* never under the fingers of somebody who types or picks a filter: the next drawing shows it */
+  var draw = function () {
+    var el = document.activeElement, at = el && el.id === 'pq' ? el.selectionStart : -1; if (FPANEL || (el && el.tagName === 'SELECT')) return;
+    render(true); if (at >= 0) { el = document.getElementById('pq'); el.focus(); try { el.setSelectionRange(at, at); } catch (e) { /* ignore */ } }
+  };
+  oursWait = true;
+  fetch(TOOLS + 'api/public/site?season=' + encodeURIComponent(H.seasonId), ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (x) { return x && x.season && String(x.season.no) === String(H.seasonId) && x.leagues ? x : null; }).catch(function () { return null; })
+    .then(function (x) { clearTimeout(to); oursWait = false; if (x) useLineups(x); if (x || parseRoute().name === 'player') draw(); });
+}
+
+askOurs();
 render(true);
 setTimeout(refreshStandings, 600);

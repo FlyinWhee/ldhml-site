@@ -33,6 +33,12 @@ assert.equal(syncRegistry(b.reg, rows).changed + syncRegistry(b.reg, rows).added
 const c = syncRegistry(b.reg, [{ nid: '600', pid: '9', name: 'New Person', sex: 'm' }]);
 assert.equal(c.reg.people.length, 4); assert.equal(c.reg.people.find((p) => p.nid === '600').id, 'L0004');
 
+// the people of our lineups (tools): an id for somebody NBHPA has no numbers of, and never a change to the people who are there
+const l = syncRegistry(b.reg, [{ nid: '650', pid: '7', name: 'Played Now', sex: 'f' }], { since: 'Hiver 2027', lineup: [{ nid: '800', name: 'Marc N.', sex: 'f' }, { nid: '650', name: 'Other Spelling', sex: 'f' }, { nid: 640, name: 'Quiet One', sex: null }, { nid: '640', name: 'Quiet One' }, { nid: '', name: 'No Number' }, { name: 'No Number' }] });
+assert.deepEqual([l.added, l.changed, l.problems], [2, 0, []]); assert.deepEqual(l.reg.people.slice(0, 3), b.reg.people, 'nobody there moved');
+assert.deepEqual(l.reg.people.slice(3), [{ id: 'L0004', nid: '650', name: 'Played Now', sex: 'f', pids: ['7'], since: 'Hiver 2027' }, { id: 'L0005', nid: '640', name: 'Quiet One', sex: null, pids: [], since: 'Hiver 2027' }]);
+const later = syncRegistry(l.reg, [{ nid: '640', pid: '12', name: 'Quiet One', sex: 'm' }]).reg.people[4]; assert.deepEqual([later.id, later.sex, later.pids], ['L0005', 'm', ['12']], 'the first numbers complete the same person');
+
 // bad data never replaces good data
 assert.ok(syncRegistry(b.reg, [{ nid: '999', pid: '2', name: 'X', sex: 'm' }]).problems.length, 'a player_id that moves to another person is a problem');
 assert.ok(syncRegistry(b.reg, [{ nid: '', pid: '8', name: 'X', sex: 'm' }]).problems.length, 'a row without an NBHPA id is a problem');

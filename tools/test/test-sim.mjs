@@ -88,7 +88,7 @@ const careers = (who) => ({ seasons: ['Avant', 'Ete', 'Hiver'], rule: RULE, side
   const app = await code('tools/public/mock/app.js'), page = await read('tools/public/mock/index.html'); assert.ok(!/(src|href)="\/draft\//.test(page), 'no file of the draft page'); assert.deepEqual([...new Set(app.match(/'\/(api|data)\/[^'?]*/g))].sort(), ["'/api/public/draft/code", "'/api/public/sim", "'/data/player-stats.json"]); assert.ok(!/ldhml-draft-(team|mine|still)/.test(app), 'it keeps nothing under the names of the draft page');
   assert.ok(!/\b(INSERT|UPDATE|DELETE|audit)\b/.test(await code('tools/src/sim.js')), 'its address reads only'); assert.ok(!/fetch|localStorage/.test(await code('tools/public/mock/engine.js')));
   const people = JSON.parse(await read('dist-tools/data/people.json')), ids = await simOnlyIds(), st = JSON.parse(await read('dist-tools/data/player-stats.json'));
-  assert.ok(ids.size === 100 && !('pastNames' in people) && !('past' in st) && people.people.every((p) => !('old' in p) && (Object.keys(p.st).length || !ids.has(p.id))), 'the files of the admin and of the draft know no older season, and nobody who came with one');
+  assert.ok(ids.size === 98 && !('pastNames' in people) && !('past' in st) && people.people.every((p) => !('old' in p) && (Object.keys(p.st).length || !ids.has(p.id))), 'the files of the admin and of the draft know no older season, and nobody who came with one');
 }
 
 // ---------- the page ----------

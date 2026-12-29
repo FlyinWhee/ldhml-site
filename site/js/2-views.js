@@ -490,7 +490,7 @@
   /* The other leagues are league badges (docs/presentation.md): the league part opens this person's page in that league,
    * the team chips inside open the team pages there. */
   function crossLinks(pp) {
-    var w = IDS.who[pp.id]; if (!w) return '';
+    var w = IDS.who[pp.id] || (pp.quiet ? { lg: [], xs: [] } : null); if (!w) return '';
     var reg = D.registry || [], secs = D.sections || {}, base = D.base || '../', top = D.root || '../../';
     var a = function (href, label) { return '<a class="lnk" href="' + esc(href) + '#player-' + esc(pp.id) + '">' + esc(label) + '</a>'; };
     var badges = w.lg.map(function (x) {
@@ -569,7 +569,7 @@
     return box(order.map(function (pos) { var h = table(pos); return h && (two ? '<h3 class="lab tt">' + t('careerAs')[pos] + '</h3>' : '') + h; }).join('') + '<p class="note">' + t('careerNote') + '</p>');
   }
   function viewPlayer(r) {
-    var pp = people[r.id]; if (!pp) return viewNotFound();
+    var pp = people[r.id]; if (!pp) return LIVE.oursWait && /^L\d+$/.test(r.id) ? '<p class="empty">' + t('careerWait') + '</p>' : viewNotFound();   // maybe on our lineup: the answer is on its way
     var hasS = !!(pp.skater || pp.goalie), pS = poPart(pp.id, 's'), pG = poPart(pp.id, 'g'), hasP = !!(pS || pG);
     var mode = hasS && hasP ? ownMode() : hasP ? 'po' : 'season', pick = function (a, b, pos) { return mode === 'season' ? a : mode === 'po' ? b : addLines(a, b, pos); };
     var sk = pick(pp.skater, pS, 's'), gl = pick(pp.goalie, pG, 'g'), no = jerseyOf(pp.id), rk = pp.rank, gf = goalieFirst(pp);
@@ -579,7 +579,7 @@
     var multi = tms.length > 1, multiT = pp.main && multi && !pp.sub;
     var tlink = function (a) { var tm = TA[a]; return tm ? '<a href="#team-' + tm.id + '"' + (multiT && a === pp.main ? ' class="is-main" title="' + esc(t('mainTag')) + '"' : '') + '>' + tchip(a) + '<span>' + esc(tm.name) + '</span></a>' : ''; };
     var teamLinks = '<div class="pteams">' + (pp.sub ? '<span class="also" title="' + esc(t('alsoPlayed')) + '">' + t('alsoShort') + '</span>' : '') + (multiT ? tlink(pp.main) + '<span class="also" title="' + esc(t('alsoPlayed')) + '">' + t('alsoShort') + '</span>' + tms.slice(1).map(tlink).join('') : tms.map(tlink).join('')) + '</div>';
-    var pos = [pp.skater || pp.poS ? t('player') : '', pp.goalie || pp.poG ? t('goalie') : '']; if (gf) pos.reverse();
+    var none = !hasS && !hasP, pos = [pp.skater || pp.poS || (none && pp.quiet === 's') ? t('player') : '', pp.goalie || pp.poG || (none && pp.quiet === 'g') ? t('goalie') : '']; if (gf) pos.reverse();
     var mt = TA[pp.main || pp.teams[0]], nx = mt && allGames.filter(function (g) { return (g.away === mt.id || g.home === mt.id) && !g.cancelled && !played(eff(g)) && g.date >= todayStr(); })[0];
     var nGp = function (a, b) { return Math.max(a ? a.gp : 0, b ? b.gp : 0) + ' ' + L('gp')[0]; };
     var bar = (hasS && hasP ? compBar({ all: nGp(addLines(pp.skater, pS, 's'), addLines(pp.goalie, pG, 'g')), season: nGp(pp.skater, pp.goalie), po: nGp(pS, pG) }) : '') + (multi ? scopeBar(true) : '');
@@ -598,7 +598,7 @@
     var title = t(mode === 'po' ? 'poLog' : 'gameLog'), logs = [];
     if (ls.length) logs.push('<section class="sec">' + secH(title) + skaterLogTable(ls, mixed(ls), foot) + (mode !== 'po' && sk && ls.length !== sk.gp ? '<p class="note">' + t('logGap', { n: ls.length, gp: sk.gp }) + '</p>' : '') + '</section>');
     if (lg.length) logs[gf ? 'unshift' : 'push']('<section class="sec">' + secH(title + (ls.length ? ' · ' + t('goalie') : '')) + goalieLogTable(lg, mixed(lg), foot) + '</section>');
-    var body = logs.join('') || '<section class="sec"><p class="empty">' + t('noLog') + '</p></section>';
+    var body = logs.join('') || '<section class="sec"><p class="empty">' + t(none ? 'noNbP' : 'noLog') + '</p></section>';
     if (multi) body += byTeamHtml(pp, mode, tms);
     body += careerHtml(pp);
     return head + '<div class="pcols"><div class="pside">' + side + '</div><div class="pmain">' + body + '</div></div>';

@@ -107,7 +107,7 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 | A number, a rule, a derived stat | `site/js/1-core.js` (`buildModel`) |
 | The data refresh steps (script and admin page) | `shared/refresh.js` (used by `scraper/fetch.mjs` and the tools; see `docs/operations.md`) |
 | A season (or one more league) on the public site, from the admin | `tools/src/site-season.js`, `tools/public/admin/site.js`, `docs/tools.md` "A season on the public site" |
-| What the public site reads from the tools (lineups, careers) | `tools/src/site-api.js`, `askOurs` and `askCareer` in `site/js/3-live.js` |
+| What the public site reads from the tools (lineups, careers) | `tools/src/site-api.js`, `askOurs` and `askCareer` in `site/js/3-live.js`, `useLineups` in `site/hub/hub.js` |
 | Live behavior, polling | `site/js/3-live.js` (and `site/test-live.mjs`) |
 | A text (fr/en) | `STR` in `site/js/1-core.js` (entry and section pages: `STR` in `site/hub/hub.js`) |
 | Entry page, section pages, section player page | `site/hub/hub.js`, `site/hub/hub.css` |

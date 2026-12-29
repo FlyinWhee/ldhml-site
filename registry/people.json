@@ -1,5 +1,5 @@
 {
-  "next": 388,
+  "next": 413,
   "people": [
     {"id":"L0001","nid":"181226","name":"Alain Galipeault","sex":"m","pids":["588373"],"since":"Automne 2026"},
     {"id":"L0002","nid":"111261","name":"Alex Landry","sex":"f","pids":["295690"],"since":"Automne 2026"},
@@ -387,6 +387,31 @@
     {"id":"L0384","nid":"49541","name":"Maxime Grenier","sex":"m","pids":["244811"],"since":"Automne 2025"},
     {"id":"L0385","nid":"99319","name":"Roxanne Lecours","sex":"f","pids":["201690"],"since":"Automne 2025"},
     {"id":"L0386","nid":"47627","name":"Samuel Sauro-Poitras","sex":"m","pids":["296541"],"since":"Automne 2025"},
-    {"id":"L0387","nid":"119858","name":"Zakary Simard","sex":"m","pids":["535588"],"since":"Automne 2025"}
+    {"id":"L0387","nid":"119858","name":"Zakary Simard","sex":"m","pids":["535588"],"since":"Automne 2025"},
+    {"id":"L0388","nid":"153903","name":"Alain Taupier","sex":null,"pids":[],"since":"Automne 2026"},
+    {"id":"L0389","nid":"153665","name":"Benjamin Houle","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0390","nid":"98800","name":"Charles Joubert","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0391","nid":"88052","name":"Darquise Landry","sex":"f","pids":[],"since":"Automne 2026"},
+    {"id":"L0392","nid":"113221","name":"Dominique Charron","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0393","nid":"55021","name":"Fanny Bastien","sex":"f","pids":[],"since":"Automne 2026"},
+    {"id":"L0394","nid":"113509","name":"François Laprise","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0395","nid":"99327","name":"Jason Perreault","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0396","nid":"81416","name":"Jocelyn Rivest","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0397","nid":"44400","name":"Johanne Pépin","sex":"f","pids":[],"since":"Automne 2026"},
+    {"id":"L0398","nid":"99470","name":"Jonathan St-Jean","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0399","nid":"81172","name":"Josée Croteau","sex":"f","pids":[],"since":"Automne 2026"},
+    {"id":"L0400","nid":"71192","name":"Katherine Mireault","sex":"f","pids":[],"since":"Automne 2026"},
+    {"id":"L0401","nid":"116484","name":"Loic Beaunoyer","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0402","nid":"112288","name":"Louis-Philippe Bourgeois","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0403","nid":"99608","name":"Marie-Josée Canuel","sex":"f","pids":[],"since":"Automne 2026"},
+    {"id":"L0404","nid":"88412","name":"Martin Mayer","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0405","nid":"126591","name":"Maxime Breault","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0406","nid":"61132","name":"Maxime Douaire","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0407","nid":"113514","name":"Nancy Pépin","sex":"f","pids":[],"since":"Automne 2026"},
+    {"id":"L0408","nid":"218630","name":"Olivier Grenier","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0409","nid":"64874","name":"Patrick Duguay","sex":null,"pids":[],"since":"Automne 2026"},
+    {"id":"L0410","nid":"175148","name":"Patrick Hubert","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0411","nid":"77836","name":"Simon Boudreau","sex":"m","pids":[],"since":"Automne 2026"},
+    {"id":"L0412","nid":"75387","name":"Stéphanie Gaudet","sex":"f","pids":[],"since":"Automne 2026"}
   ]
 }

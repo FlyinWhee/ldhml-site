@@ -51,6 +51,15 @@ await p.go('#player-' + cap); assert.match(p.text('.kick'), /Capitaine/); await 
 // ---------- the numbers of NBHPA are the same with and without our data ----------
 for (const h of ['#standings', '#players', '#goalies']) { await base.go(h); await p.go(h); const nums = (x) => x.all('.tbl tbody tr').map((r) => [...r.querySelectorAll('td.num')].map((c) => c.textContent).join()); assert.ok(nums(p).length); assert.deepEqual(nums(p), nums(base), h); }
 
+// ---------- on our lineup, with an id and no numbers at NBHPA: a page too ----------
+{ const quiet = structuredClone(site); quiet.leagues.retro[0].players.push(mate('L9901', { name: 'Yan Discret' }), mate('L9902', { name: 'Eve Mitaine', pos: 'g' }));
+  const x = await open(quiet, (u) => ({ id: /id=(L\d+)/.exec(u)[1], rows }), '#player-L9901'); await wait(40);
+  assert.equal(x.text('h1'), 'Yan Discret', 'opened on that page: it comes with our answer'); assert.match(x.text('.kick'), /Joueur/); assert.ok(x.q(`.pteams a[href="#team-${team.id}"]`)); assert.match(x.text('.pmain'), /pas de statistiques pour ce joueur dans cette ligue cette saison/); assert.ok(x.q('.pxl a[href$="#player-L9901"]'), 'and their section page'); assert.equal(x.all('.career .tbl').length, 2, 'the past seasons');
+  await x.go('#team-' + team.id); assert.ok(x.q('.p-roster .nil a[href="#player-L9901"]') || x.q('.p-roster a[href="#player-L9901"]'), 'a link in the lineup'); await x.go('#player-L9902'); assert.match(x.text('.kick'), /Gardien/);
+  for (const h of ['#players', '#goalies', '#home', '#leaders', '#standings']) { await x.go(h); assert.ok(!/Discret|Mitaine/.test(x.text('main')), 'no numbers: in no ranking, ' + h); }
+  await x.go('#player-L9903'); assert.match(x.text('main'), /introuvable/); x.w.close();
+  const late = await open({ season, leagues: {} }, null, '#player-L9901'); assert.match(late.text('main'), /introuvable/, 'answered, and not there'); late.w.close(); }
+
 // ---------- the past seasons ----------
 await p.go('#player-' + reg); assert.equal(p.all('.career .tbl').length, 2); assert.equal(p.all('.career tbody tr').length, 2, 'one line per season'); assert.match(p.text('.career tbody tr'), /Été 2026 2 ligues dont 2 MJ en séries206814/);
 p.q('[data-career]').click(); assert.equal(p.all('.career tbody tr').length, 4, 'its leagues open under it'); assert.match(p.text('.career .cin'), /Retro dont 2 MJ en séries125712/); assert.equal(p.q('[data-career]').getAttribute('aria-expanded'), 'true');

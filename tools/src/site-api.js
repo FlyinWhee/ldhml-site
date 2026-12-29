@@ -12,7 +12,8 @@ import { careersOf } from './careers.js';
 const NO = /^\d{1,9}$/, UID = /^L\d{4,8}$/, OPEN = { 'Access-Control-Allow-Origin': '*' };
 const seasonNo = (url) => { const v = url.searchParams.get('season') || ''; return NO.test(v) ? Number(v) : 0; };
 
-/** The people of the stats site, from our snapshot: { byNid, byId }. Read once: it only changes with a deploy. */
+/** The people of the stats site, from our snapshot: { byNid, byId }. Read once: it only changes with a deploy. An id given after it is on the person
+ *  in our database (publish.js, linkPeople), so nothing waits for a deploy. */
 const known = new WeakMap();
 async function sitePeople(env, url) {
   if (!known.has(env.ASSETS)) {
@@ -46,16 +47,17 @@ async function lineups(env, url, no) {
       WHERE r.season_id = ? AND r.removed_at IS NULL ORDER BY p.name COLLATE NOCASE, r.id`).bind(s.id)]);
   const leagues = {}, by = new Map();
   for (const t of teams) { const o = { id: String(t.nb), name: t.name, logo: /^img\//.test(t.logo || '') ? t.logo : null, players: [] }; by.set(t.id, o); (leagues[t.league] ??= []).push(o); }
-  for (const p of players) { const t = by.get(p.team_id); if (t) t.players.push({ id: (who.byId.has(p.site_id) ? p.site_id : who.byNid.get(String(p.nid || ''))) || null, name: p.name, pos: p.pos, ...(p.c ? { c: 1 } : {}) }); }
+  for (const p of players) { const t = by.get(p.team_id); if (t) t.players.push({ id: (who.byId.has(p.site_id) || (p.nid && UID.test(p.site_id || '')) ? p.site_id : who.byNid.get(String(p.nid || ''))) || null, name: p.name, pos: p.pos, ...(p.c ? { c: 1 } : {}) }); }
   return { season: { no, name: s.name }, leagues };
 }
 
 const LINE = { s: ['gp', 'g', 'a', 'p', 'pim'], g: ['gp', 'w', 'l', 't', 'ga', 'so'] };
 async function career(env, url, id, no) {
-  const who = await sitePeople(env, url); if (!who || !who.byId.has(id)) return null;
+  const who = await sitePeople(env, url); if (!who) return null;
+  const nid = who.byId.get(id) || await env.DB.prepare('SELECT nid FROM people WHERE site_id = ?').bind(id).first('nid'); if (!nid && !who.byId.has(id)) return null;
   // the order of the season on the page: its own numbers are there already, live
   const seq = await env.DB.prepare('SELECT seq FROM seasons WHERE nbhpa_season_id = ?1 AND seq IS NOT NULL UNION SELECT seq FROM stat_lists WHERE nb_season = ?1 LIMIT 1').bind(no).first('seq'); if (!seq) return null;
-  const nid = who.byId.get(id), rows = (nid && (await careersOf(env.DB, [nid], 0, seq))[nid]) || [];
+  const rows = (nid && (await careersOf(env.DB, [nid], 0, seq))[nid]) || [];
   return { id, rows: rows.map((r) => ({ season: r.season, league: r.league, name: r.name, pos: r.pos, po: r.po, ...Object.fromEntries(LINE[r.pos].map((k) => [k, r[k]])) })) };
 }
 

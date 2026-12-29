@@ -161,8 +161,10 @@ for (const s of cfg.sections) {
   }
   w.location.hash = '#player-nobody'; await wait(5);
   assert.ok(/introuvable|not found/i.test(main()), `${s.key}: unknown person`);
-  assert.ok(calls.every((u) => u.startsWith('https://admin.nbhpa.com/table_data.php')), `${s.key}: section page only reads standings`);
-  assert.ok(calls.length <= 2, `${s.key}: stops after failed requests (${calls.length} made)`);
+  const nb = calls.filter((u) => u.startsWith('https://admin.nbhpa.com/')), ours = calls.filter((u) => !nb.includes(u));
+  assert.ok(nb.every((u) => u.startsWith('https://admin.nbhpa.com/table_data.php')), `${s.key}: section page only reads standings`);
+  assert.deepEqual(ours, ['https://draft.ldhml.com/api/public/site?season=' + cfg.seasonId], `${s.key}: and our lineups, once`);
+  assert.ok(nb.length <= 2, `${s.key}: stops after failed requests (${nb.length} made)`);
   assert.deepEqual(errors, [], `${s.key}: page errors:\n` + errors.join('\n'));
   w.close();
 }
@@ -176,7 +178,7 @@ assert.ok(nights >= 1, 'next game nights listed');
   for (const l of mine) byCat[l.categoryId] = JSON.parse(await readFile(path.join(root, 'data', l.slug, 'teams.json'), 'utf8'));
   const standingsJson = (teams) => Object.fromEntries(teams.map((t, i) => [i, { values: Object.entries({ team_id: t.id, team_name: t.name, team_abb: t.abb, team_pic: t.logo, position: t.pos, gp: t.gp,
     wins_tot: t.w, losses: t.l, ot: t.t, ot_loss: t.otl, pts: t.pos === 1 ? 99 : t.pts, gf: t.gf, ga: t.ga, diff: t.diff, pts_gp: t.ppg }).map(([key, val]) => ({ key, val })) }]));
-  const answer = (u) => { const cat = new URL(u).searchParams.get('category_id'); return { ok: true, status: 200, json: async () => standingsJson(byCat[cat]) }; };
+  const answer = (u) => { if (!u.startsWith('https://admin.nbhpa.com/')) return { ok: false, status: 404 }; const cat = new URL(u).searchParams.get('category_id'); return { ok: true, status: 200, json: async () => standingsJson(byCat[cat]) }; };
   const { w, d, errors } = await open(s.path, answer);
   await wait(600 + 1300 * mine.length);
   const leaders = [...d.querySelectorAll('.lcard-top li:first-child b')].map((b) => b.textContent);
@@ -188,6 +190,25 @@ assert.ok(nights >= 1, 'next game nights listed');
   assert.ok(d.querySelector('.tbl') || d.querySelector('.lcards'), `${s.key}: the back button works`);
   assert.deepEqual(errors, [], `${s.key}: page errors with live standings:\n` + errors.join('\n'));
   w.close();
+}
+// ---- our lineups, live from the tools (owner, 2026-12-29: our data says who is on a team; the same rules as the league pages) ----
+{
+  const s = cfg.sections[0], base = await open(s.path), hl = base.H.leagues.find((l) => base.H.people.some((p) => p.lg[l.slug]?.main)), idOf = (a) => hl.teamList.find((x) => x.abb === a).id, sent = [];
+  const many = base.H.people.filter((p) => p.lg[hl.slug]?.main), a = many[0], b = many[1], was = a.lg[hl.slug].main, now = a.lg[hl.slug].teams.find((x) => x !== was), elsewhere = Object.keys(base.H.others).find((id) => base.H.others[id][1].length);
+  assert.ok(b && elsewhere, 'people to try with'); base.w.close();
+  const mate = (id, more) => ({ id, name: 'Nom ' + id, pos: 's', ...more });
+  const site = { season: { no: cfg.seasonId, name: cfg.seasonName }, leagues: { [hl.slug]: hl.teamList.map((tm) => ({ id: tm.id, name: tm.abb === now ? 'Notre Nom' : tm.name, logo: tm.abb === now ? 'img/aaaaaaaaaaaaaaaaaaaaaaaa' : null,
+    players: tm.abb === now ? [mate(a.id), mate('L9901', { name: 'Yan Discret', pos: 'g' }), mate(null, { name: 'Zed Sans Id' }), mate(elsewhere)] : [mate(null, { name: 'Autre' })] })) } };
+  const run = (x) => open(s.path, (u) => u.startsWith('https://draft.ldhml.com/') ? { ok: true, status: 200, json: async () => x } : { ok: false, status: 403 });
+  const lis = (d) => [...[...d.querySelectorAll('.pl-lg')].find((sec) => sec.querySelector(`.lgb-l[href^="${hl.path}/"]`)).querySelectorAll('.pl-teams li')];
+  const { w, d, errors, main, H } = await run(site), go = async (h) => { w.location.hash = h; await wait(20); };
+  await go('#player-' + a.id); assert.ok(lis(d)[0].classList.contains('is-main') && lis(d)[0].querySelector(`a[href$="#team-${idOf(now)}"]`), 'the team of our lineup is the main team, not the one with the most games'); assert.match(lis(d)[0].textContent, /Notre Nom/);
+  await go('#player-' + b.id); assert.ok(lis(d)[0].classList.contains('also') && !lis(d).some((x) => x.classList.contains('is-main')), 'on no lineup: a substitute everywhere');
+  await go('#player-L9901'); assert.match(main(), /Yan Discret/); assert.match(main(), /pas de statistiques pour ce joueur dans cette ligue/); assert.ok(d.querySelector(`a[href="${hl.path}/#player-L9901"]`));
+  await go('#player-' + elsewhere); assert.ok(d.querySelector('.pxl a'), 'somebody of the other section: the link to it stays');
+  await go('#players'); assert.equal(d.querySelectorAll('.tbl tbody tr').length, H.people.length + 2, 'they are in the list'); assert.ok(!/Zed Sans Id/.test(main())); d.querySelector('[data-f="role=g"]').click(); await wait(10); assert.match(main(), /Yan Discret/, 'their position is that of the lineup');
+  assert.deepEqual(errors, []); w.close();
+  for (const bad of [{ ...site, season: { no: 1 } }, { season: site.season }, { season: site.season, leagues: { [hl.slug]: 'x' } }, null]) { const x = await run(bad); x.w.location.hash = '#player-' + a.id; await wait(20); assert.ok(lis(x.d)[0].querySelector(`a[href$="#team-${idOf(was)}"]`), 'a wrong answer changes nothing'); x.w.location.hash = '#player-L9901'; await wait(20); assert.match(x.main(), /introuvable/); assert.deepEqual(x.errors, []); x.w.close(); }
 }
 // a person who plays in both sections keeps one id of ours in both
 // the champion of a league (owner, 2026-12-17; picked in the tools): a line on its league card, the team a link to its page

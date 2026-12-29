@@ -9,7 +9,7 @@ import { isSuper } from './admins.js';
 import { archiveOthers, playoffsOf } from './seasons.js';
 import { leaguesBySeason } from './leagues.js';
 import { mimeOf } from './images.js';
-import { FILE, NEEDED, REGISTRY, MAX_FILE, repoOf, branchOf, gh, rawUrl, rawJson, checkLeagueFile, checkRegistry, freshLeague } from './publish.js';
+import { FILE, NEEDED, REGISTRY, MAX_FILE, repoOf, branchOf, gh, rawUrl, rawJson, checkLeagueFile, checkRegistry, freshLeague, lineupPeople, linkPeople } from './publish.js';
 
 const MAX_BODY = 16 * 1024 * 1024, SHA = /^[0-9a-f]{40}$/;
 /** The files of a league logo on the site: name in `logos` -> path. */
@@ -81,6 +81,7 @@ export async function siteSeasonApi({ req, env, url, path, m, admin, audit, seas
       old: old && { id: old.id, name: old.name, kept, noChampion: cfg.leagues.filter((l) => !champs.includes(l.slug) && !(cfg.champions || {})[l.slug]).map((l) => l.short) },
       cfg: { leagueId: cfg.leagueId, seasonId: s.nbhpa_season_id, seasonName: s.name, ...(playoffsOf(s) ? { playoffs: playoffsOf(s) } : {}) },
       changed: same && layout(nextConfig(cfg, s, looks, [])) !== layout(cfg),   // a name, a colour or a logo changed since
+      lineup: await lineupPeople(DB, s.id, looks.map((l) => l.slug)),
       leagues: looks.map((l) => ({ slug: l.slug, section: l.section, short: l.short, name: l.name, nb: l.nb, on: same && site.includes(l.slug), undrafted: undrafted.includes(l.slug), teams: teams.filter((t) => t.league === l.slug).map(({ id, name, abb, nb }) => ({ id, name, abb, nb })) })),
       logos: logos.map((l) => ({ ref: l, key: logoKey(l), leagues: looks.filter((x) => x.logo === l).map((x) => x.slug) })) });
   }
@@ -96,7 +97,7 @@ export async function siteSeasonApi({ req, env, url, path, m, admin, audit, seas
   if (!same && !go.length) return fail(400, 'no_league');
   for (const g of go) if (!looks.some((l) => l.slug === g && l.nb) || (same && cfg.leagues.some((l) => l.slug === g))) return fail(400, 'league', { league: g });
 
-  const got = {}, nbTeams = {}, tree = [];
+  const got = {}, nbTeams = {}, tree = []; let reg = null;
   for (const [p, text] of Object.entries(files)) {
     const f = FILE.exec(p);
     if (p !== REGISTRY && (!f || !go.includes(f[1]))) return fail(400, 'path', { path: p });
@@ -104,6 +105,7 @@ export async function siteSeasonApi({ req, env, url, path, m, admin, audit, seas
     let v; try { v = JSON.parse(text); } catch { return fail(400, 'json', { path: p }); }
     const problem = p === REGISTRY ? checkRegistry(await rawJson(env, b.base, REGISTRY), v) : checkLeagueFile(f[1], f[2], v, freshLeague(files, f[1]));
     if (problem) return fail(400, 'check', { path: p, problem });
+    if (!f) reg = v;
     if (f) {
       // the read of THIS season and league, not of another one
       if (f[2] === 'meta' && (v.seasonId !== s.nbhpa_season_id || v.categoryId !== nbOf[f[1]])) return fail(400, 'check', { path: p, problem: 'meta.seasonId' });
@@ -153,6 +155,7 @@ export async function siteSeasonApi({ req, env, url, path, m, admin, audit, seas
     const r = await gh(env, 'PATCH', '/git/refs/heads/' + branchOf(env), { sha: c.data.sha, force: false });
     if (!r.ok) return r.status === 422 ? fail(409, 'moved') : fail(502, 'github', { step: 'ref', status: r.status });
     commit = c.data.sha;
+    if (reg) await linkPeople(DB, reg);
   }
   await DB.batch([archiveOthers(DB, s.id), DB.prepare("UPDATE seasons SET status = 'active' WHERE id = ?").bind(s.id)]);
   await audit('season.site', 'season:' + s.id, { no: s.nbhpa_season_id, was: cfg.seasonId, leagues: go, links: link.size, commit });

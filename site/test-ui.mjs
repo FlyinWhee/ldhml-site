@@ -251,7 +251,8 @@ data.games.forEach((g) => known.add('game-' + g.id));
 poGames.forEach((g) => known.add('game-' + g.id));
 ids.forEach((i) => known.add('player-' + i));
 // people seen only in the playoffs have a page too
-for (const i of new Set(Object.values(data.ids.nids))) if (!ids.has(i)) { await go('#player-' + i); assert.ok(!/introuvable/i.test(main()), 'playoff-only person ' + i); known.add('player-' + i); }
+const poFile = data.po ? JSON.parse(await readFile(new URL(`../data/${data.league.slug}/playoffs.json`, import.meta.url), 'utf8')) : { players: [], goalies: [] };
+for (const i of new Set([...poFile.players, ...poFile.goalies].map((p) => data.ids.nids[p.nid]).filter(Boolean))) if (!ids.has(i)) { await go('#player-' + i); assert.ok(!/introuvable/i.test(main()), 'playoff-only person ' + i); known.add('player-' + i); }
 ['home', 'standings', 'schedule', 'players', 'goalies', 'leaders', 'live', 'me', ...nights.map((n) => 'schedule-' + n)].forEach((r) => known.add(r));
 if (data.po) known.add('playoffs');
 const broken = [...seen].filter((h) => !known.has(h.slice(1)));
@@ -297,7 +298,7 @@ w.document.querySelector('[data-scope="main"]') && w.document.querySelector('[da
   }
 }
 // cross links: the section profile of the person
-const cross = Object.keys(data.ids.who).find((k) => data.ids.who[k].lg.length) || Object.keys(data.ids.who)[0];
+const cross = [...ids].find((k) => data.ids.who[k]?.lg.length) || [...ids].find((k) => data.ids.who[k]);
 await go('#player-' + cross);
 assert.ok(w.document.querySelector(`.pxl a[href="../#player-${cross}"]`), 'player page links to the section profile');
 for (const x of data.ids.who[cross].lg) {

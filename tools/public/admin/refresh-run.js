@@ -95,7 +95,7 @@
     }
     var reg0 = await raw('registry/people.json');
     if (!reg0) { log('regErr', {}, 'err'); return { state: 'error' }; }
-    var r = R().syncRegistry(reg0, R().registryRows(lists), { since: cfg.seasonName });
+    var r = R().syncRegistry(reg0, R().registryRows(lists), { since: cfg.seasonName, lineup: base.lineup });   // and the people of our lineups with no numbers yet
     if (r.problems.length) log('regRefused', { problems: r.problems.join('; ') }, 'err');   // the script saves the leagues anyway
     else if (r.added || r.changed) { files['registry/people.json'] = R().serializeRegistry(r.reg); log('registry', { total: r.reg.people.length, added: r.added, changed: r.changed }, 'ok'); }
     else log('regSame', { total: r.reg.people.length });

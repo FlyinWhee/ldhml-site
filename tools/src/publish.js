@@ -81,6 +81,14 @@ export function checkRegistry(old, reg) {
   return null;
 }
 
+/* The people of our lineups (owner, 2026-12-29: automatic, never by hand each season). NBHPA lists a person only once they have numbers, so a
+ * lineup has people with no id of ours, and no page on the site. Both flows that write the registry (this one and "Mettre sur le site") take them
+ * along: the browser gets those with an NBHPA person no. and no id yet, syncRegistry gives the next ids, and linkPeople writes the ids on our people. */
+export const lineupPeople = async (DB, seasonId, leagues) => (await DB.prepare(`SELECT DISTINCT r.league, p.nid, p.name, p.sex FROM rosters r JOIN people p ON p.id = r.person_id
+  WHERE r.season_id = ?1 AND r.removed_at IS NULL AND p.nid IS NOT NULL AND p.site_id IS NULL AND r.league IN (SELECT value FROM json_each(?2)) ORDER BY p.name COLLATE NOCASE`).bind(seasonId, JSON.stringify(leagues)).all()).results;
+export const linkPeople = (DB, reg) => DB.prepare(`UPDATE people SET site_id = j.value ->> 'id' FROM json_each(?1) j WHERE people.nid = j.value ->> 'nid' AND people.site_id IS NULL
+  AND NOT EXISTS (SELECT 1 FROM people q WHERE q.site_id = j.value ->> 'id')`).bind(JSON.stringify(reg.people.map((p) => ({ id: p.id, nid: String(p.nid) })))).run();
+
 /* The playoffs (owner, 2026-11-25): the admin sets the NBHPA playoff season on the tools season (Configuration). The
  * refresh reads it with the season, and the publish writes it into leagues.json ("playoffs"), in the same commit, when
  * leagues.json shows that same season. One line of leagues.json changes; the rest of the file stays as it is.
@@ -173,8 +181,9 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     const sha = ref.data.object.sha;
     // the playoff season the refresh must read (from the tools season), when leagues.json shows the same season
     const cfg = await rawJson(env, sha, 'leagues.json');
-    const want = await wantedPlayoffs(env, cfg);
-    return json({ configured: true, repo: repoOf(env), branch: branchOf(env), sha, raw: rawUrl(env, sha), last: lastOut, leagues: ((cfg && cfg.leagues) || []).map((l) => ({ slug: l.slug, short: l.short })), ...(want.same ? { playoffs: want.playoffs } : {}) });
+    const want = await wantedPlayoffs(env, cfg), ours = cfg && await seasonOfNb(env, cfg.seasonId);
+    const lineup = ours ? await lineupPeople(env.DB, ours.id, cfg.leagues.map((l) => l.slug)) : [];
+    return json({ configured: true, repo: repoOf(env), branch: branchOf(env), sha, raw: rawUrl(env, sha), last: lastOut, lineup, leagues: ((cfg && cfg.leagues) || []).map((l) => ({ slug: l.slug, short: l.short })), ...(want.same ? { playoffs: want.playoffs } : {}) });
   }
 
   if (m === 'GET' && path === '/refresh/status') {
@@ -197,7 +206,7 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     const slugs = new Set(cfg.leagues.map((l) => l.slug));
 
     // which leagues, each with all its files; the registry if it changed
-    const byLeague = {}, tree = [];
+    const byLeague = {}, tree = []; let reg = null;
     for (const [p, text] of Object.entries(b.files)) {
       const f = FILE.exec(p);
       if (p !== REGISTRY && (!f || !slugs.has(f[1]))) return fail(400, 'path', { path: p });
@@ -206,6 +215,7 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
       if (p === REGISTRY) {
         const problem = checkRegistry(await rawJson(env, b.base, REGISTRY), v);
         if (problem) return fail(400, 'check', { path: p, problem });
+        reg = v;
       } else {
         const problem = checkLeagueFile(f[1], f[2], v, freshLeague(b.files, f[1]));
         if (problem) return fail(400, 'check', { path: p, problem });
@@ -244,6 +254,7 @@ export async function publishApi({ req, env, url, path, m, admin, audit }) {
     const r = await gh(env, 'PATCH', '/git/refs/heads/' + branchOf(env), { sha: c.data.sha, force: false });
     if (!r.ok) return r.status === 422 ? fail(409, 'moved') : fail(502, 'github', { step: 'ref', status: r.status });
     const commitUrl = 'https://github.com/' + repoOf(env) + '/commit/' + c.data.sha;
+    reg = reg || await rawJson(env, b.base, REGISTRY); if (reg && reg.people) await linkPeople(env.DB, reg);
     await audit('data.publish', 'github:' + c.data.sha.slice(0, 7), { commit: c.data.sha, url: commitUrl, leagues, registry: REGISTRY in b.files, ...(playoffsChanged ? { playoffs: want.playoffs } : {}) });
     return json({ ok: true, commit: c.data.sha, url: commitUrl, leagues, playoffs: playoffsChanged ? want.playoffs : undefined });
   }
