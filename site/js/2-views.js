@@ -545,7 +545,11 @@
       var num = function (k, get, o) { return Object.assign({ label: L(k)[0], title: L(k)[1], num: true, html: get, foot: function (l) { return sum(l, get); } }, o); };
       var per = function (k, top) { return num(k, function (r) { return r.gp ? f2(r[top] / r.gp) : '–'; }, { foot: function (l) { var g = sum(l, function (r) { return r.gp; }); return g ? f2(sum(l, function (r) { return r[top]; }) / g) : '–'; } }); };
       var of = function (k) { return function (r) { return r[k]; }; };
-      var lgOf = function (r) { var l = all[r.league]; return l ? LDLook.leagueBadge(l, { href: l.href }) : '<span class="lgold">' + esc(r.name) + '</span>'; }, po = function (r) { return r.po ? ' <small class="cpo">' + esc(t('careerPo', { n: r.po })) + '</small>' : ''; };
+      /* A league that no longer runs (3v3 C, 4v4 BC): the same badge with the LDHML logo, and no link: it has no page. */
+      var lgOf = function (r) {
+        var l = all[r.league], s = String(r.name || '').replace(/(\d) ?vs ?(\d)/i, '$1v$2');
+        return l ? LDLook.leagueBadge(l, { href: l.href }) : LDLook.leagueBadge({ slug: '', short: s, name: 'LDHML ' + s, logo: 'dek', theme: 'asphalt' }, { title: t('oldLeague', { l: 'LDHML ' + s }) });
+      }, po = function (r) { return r.po ? ' <small class="cpo">' + esc(t('careerPo', { n: r.po })) + '</small>' : ''; };
       var cols = [num('gp', of('gp'))].concat(pos === 's' ?
         [num('g', of('g')), num('a', of('a')), num('pts', of('p'), { key: true }), per('pgp', 'p'), num('pim', function (r) { return mins(r.pim); }, { foot: function (l) { return mins(sum(l, function (r) { return r.pim; })); } })] :
         [num('w', of('w')), num('l', of('l')), num('t', of('t')), num('ga', of('ga')), Object.assign(per('gaa', 'ga'), { key: true }), num('so', of('so'))]);
