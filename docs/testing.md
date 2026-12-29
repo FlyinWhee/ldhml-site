@@ -7,15 +7,17 @@
 | 1 | `scraper/test.mjs` | Parsers with real markup samples (standings, players, goalies, schedule, recap, live JSON, `weighGoals`, `niceName`). |
 | 1b | `scraper/test-registry.mjs` | Our ids: stable, never reused, one record per `nid`, aliases, refuses contradictions; people index (merge of two `player_id`, rank per position, own ranks per section); the committed registry covers every person in `data/`. |
 | 2 | `node build.mjs` | The build itself (placeholders, data load). |
-| 3 | `site/test-all.mjs` | Runs `site/test-ui.mjs <slug>` for every league of `leagues.json`. |
+| 3 | `site/test-all.mjs` | Runs `site/test-ui.mjs <slug>` for every league of `leagues.json`, side by side. |
 | 4 | `site/test-hub.mjs` | Entry page: one card per section, links, fr/en, no request. Section pages: one card per league of the section, picker, player list, every profile, links to league pages and the other section, polite requests. |
 | 5 | `site/test-live.mjs` | Live engine with a fake clock and fake server (see below). |
+| 5b | `site/test-ours.mjs` | Our own data on a league page (lineups, captain, substitutes, names and logos, past seasons), the same NBHPA numbers with and without it, and every wrong or missing answer of the tools. |
 | 6 | `site/test-pwa.mjs` | Manifest, icons, service worker, no SW in the preview build. |
 | 7 | `tools/test/test-tools.mjs` | The tools: the real Worker on an in-memory database, admin and captain pages. |
 | 8 | `tools/test/test-leagues.mjs` | Leagues made and renamed in the admin: a name from a season on, a new league, the draft page, the captains, the import. Invented names only. |
 | 8 | `tools/test/test-sim.mjs` | The simulation of a draft (`/mock/`): complete teams, the same salary decided by the stats, the rank and the value, the text that explains them, undo, trades, its page, nothing written to the server, closed once the real draft starts, and kept apart (one link in the draft page, no shared page code, no older season in the files of the site, the admin or the draft). No Worker. |
 | 9 | `tools/test/test-data.mjs` | The league's data from its files: the workbook and its colours, the three-way comparison, the changes on a private copy, the fence, the SQL. Invented people only. |
 | 8 | `tools/test/test-careers.mjs` | The careers: the read, the checks, less never replaces more, the average of the same games, the player page, Ligues and Saisons. Invented numbers only. |
+| 8 | `tools/test/test-site-api.mjs` | What the public site reads: the whole answer compared field by field, no private data, which season answers, the career before a season. |
 | 8 | `tools/test/test-images.mjs` | Our own pictures: what is taken and refused, the address, a team, a league, the draft night, the cleaning, the forms, the waiting screen. |
 | 8 | `tools/test/test-draft.mjs` | The draft night (`docs/draft.md`): file reader, import, draft, trades, what the public pages may show, pages. Invented players only. |
 

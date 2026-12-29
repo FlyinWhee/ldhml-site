@@ -89,7 +89,8 @@
   var teamColor = function (slug, abb) { return (COLORS[slug] && COLORS[slug][abb]) || hashColor(String(abb || '')); };
   var colorVar = function (slug, abb) { var x = teamColor(slug, abb); return x[0] + ';--tx:' + x[1]; };
   var ours = function (logo) { return /^img\//.test(logo || ''); };
-  var logoSrc = function (logo, small) { return ours(logo) ? '/' + logo + (small ? '.s' : '') : LOGO_BASE + logo; };
+  /* Our pictures are served by the tools. The tools' own pages use '/'; the public site sets LDLook.imgBase to the address of the tools. */
+  var logoSrc = function (logo, small) { return ours(logo) ? (root.LDLook.imgBase || '/') + logo + (small ? '.s' : '') : LOGO_BASE + logo; };
   /* The logo of a league in a span: a class of the page CSS (.lg-logo-<key>), or one of our pictures. */
   var logoSpan = function (cls, logo, big) { return '<span class="' + cls + (ours(logo) ? '" style="background-image:url(' + esc(logoSrc(logo, !big)) + ')"' : ' lg-logo-' + esc(logo) + '"') + ' aria-hidden="true"></span>'; };
   /* One of our logos has no square behind it (class crest-own): it is whole and transparent. */

@@ -202,10 +202,24 @@ a.tchip:hover { filter: brightness(1.15); }
 .abbs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; vertical-align: middle; }
 .also { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; color: var(--dim); font: 700 10px/1 var(--f-text); letter-spacing: .06em; }
 .tbl .abbs { flex-wrap: nowrap; }
+.nil { color: var(--dim); }
+.nolnk { color: var(--ink); font-weight: 600; }
+.career .cs { white-space: nowrap; color: var(--ink); font-weight: 700; }
+.career .cx { padding: 4px 0; border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; }
+.career .cx::before { content: '▸ '; color: var(--acc); }
+.career .cx[aria-expanded="true"]::before { content: '▾ '; }
+@media (max-width: 700px) { .career .cpo { display: block; } }
+.career .cin td:first-child { padding-left: 22px; }
+.career .cin td { background: var(--card); }
+.career .cpo, .career .lgold { color: var(--mut); white-space: nowrap; }
+.career h3 { margin: 14px 0 6px; }
 .subtag { font-style: normal; margin-left: 2px; padding: 1px 5px; border: 1px solid var(--line2); border-radius: 3px; color: var(--mut); font: 700 10px/1.4 var(--f-text); letter-spacing: .06em; }
 .crest { position: relative; display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; overflow: hidden; border-radius: 4px; background: var(--tc); color: var(--tx, #fff); font: 800 10px/1 var(--f-text); }
 .crest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; opacity: 0; }
 .crest img.ok { opacity: 1; }
+/* Our own logo: whole and transparent, no square behind it (shared/look.js). */
+.crest-own img { object-fit: contain; background: none; }
+.crest-own:has(img.ok) { background: none; color: transparent; border-radius: 0; }
 .crest-sm { width: 26px; height: 26px; }
 .crest-lg { width: 68px; height: 68px; font-size: 20px; border-radius: 8px; }
 .jersey { position: relative; display: inline-block; flex: none; width: 30px; aspect-ratio: 100 / 96; }

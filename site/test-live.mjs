@@ -103,7 +103,7 @@ assert.equal(w.LDHML_TEST.state.games[gid].lv.gv, 3);
 }
 
 // 1c. a published draft: one question to our own tools, one link on the live page
-assert.equal(calls.filter((c) => c.u.startsWith('https://draft.')).length, 1); w.location.hash = '#live'; await wait(20);
+assert.deepEqual(calls.filter((c) => c.u.startsWith('https://draft.')).map((c) => c.u.split('/public/')[1]), ['drafts', 'site?season=' + cfg.seasonId], 'our tools: the draft and the lineups, once each'); w.location.hash = '#live'; await wait(20);
 { const a = w.document.querySelectorAll('.godraft'); assert.equal(a.length, 1); assert.equal(a[0].getAttribute('href'), 'https://draft.ldhml.com/#ecran-retro'); assert.match(a[0].textContent, /Hiver 2099/); }
 
 // 2. the game page uses the live score

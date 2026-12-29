@@ -204,3 +204,11 @@ Owner: "it's too happy with big cards", "a more CRM-like layout would give us be
 - **The rating scale is code, not a table per season.** It is one list of the league that does not change with the season, and nothing is computed from it: it suggests a value for an empty cell. The league's hand-set salaries stay the truth.
 - **`to_confirm` on the team, not a list of statuses.** A team that does not come back is not created; a team that is sure needs no mark.
 - **The birth year alone decides the age.** One rule for every league, no setting to explain.
+
+## The public site reads our data live (owner, 2026-12-29)
+- **It replaces "the admin feeds the site by commits, not by live requests"** (2026-12-25) for the lineups, captains, team names, logos and careers. A copy needs something to send it: the owner wants nothing scheduled, and a publish button is one more task for the admins. The page already works this way with NBHPA. The price: these parts are missing while the tools are down; the page is then what it was before.
+- **The page asks for its own season, by the NBHPA number,** not for "the current one". Otherwise "Mettre en cours" in the tools would put the lineups of the new season on the pages of the old one.
+- **A season in preparation is never sent,** so the drafts stay private.
+- **Dashes, not zeros, for a player with no NBHPA numbers.** Measured on Automne 2026: NBHPA does not list 68 of our 336 roster places. One team of 7 has 6 such players, and its game sheets show 1.7 players per game. They played; NBHPA did not record them.
+- **A substitute is somebody on no lineup of the league.** The guess by games called 233 of them regulars.
+- **The answer is written field by field, and a test compares all of it.** A list "without the private fields" would leak the next field somebody adds.

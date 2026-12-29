@@ -1,6 +1,7 @@
   var D = JSON.parse(document.getElementById('league-data').textContent);
   /* D.league: this league (slug, theme, short name). D.registry: every league. D.base: path to the LDHML home page. */
   var DRAFT_SITE = 'https://draft.ldhml.com/';   // the draft pages of the tools
+  LDLook.imgBase = DRAFT_SITE;                    // our own logos (img/...) are served there
   var LG = D.league || { slug: 'retro', theme: 'retro', short: 'Retro', name: 'LDHML Retro' };
   /* People have our own ids ("L0001", see registry/people.json). NBHPA gives a person one nid and sometimes several
    * player_id values (registrations). D.ids from the build: pids { player_id: id }, nids { nid: id },
@@ -66,6 +67,8 @@
       recentGoals: 'Latest goals', detailsSoon: 'Goal and penalty details appear here when the league publishes them.',
       liveOffline: 'Showing data from {t}. Live updates are not available right now.', ago: '{n} s ago', agoMin: '{n} min ago', justNow: 'just now',
       subsOn: 'Include games as a substitute', compL: 'Numbers shown', reg: 'Regulars', poAllStats: 'All playoff stats',
+      captain: 'Captain', noNb: '“–”: the NBHPA has no stats for this player with this team.', subsNoteOur: 'Not in the team’s lineup. Numbers are for games with this team only.',
+      careerH: 'Past seasons', nLeagues: '{n} leagues', careerAs: { s: 'as a player', g: 'as a goalie' }, careerNote: 'All our leagues, playoffs included. The current season is not counted here.', careerNone: 'No past season in our leagues.', careerWait: 'Loading…', careerOff: 'Past seasons are not available right now.', careerPo: '{n} GP in the playoffs', nSeasons: '{n} seasons', oneSeason: '1 season',
       alsoShort: 'SUB:', subs: 'Substitutes', subsNote: 'Players of other teams who filled in. Numbers are for games with this team only.', byTeam: 'By team', mainTag: 'Main team', teamCol: 'Team',
       shotsLive: 'Shots on goal', assistsLabel: 'Assists:', hubName: 'LDHML home', clockLabel: 'Clock', openGame: 'Open the game page',
       ratingS: 'Player rating', ratingG: 'Goalie rating', alsoIn: 'See also:', sectionProfile: '{s} profile', allLeaguesOf: 'All {s} leagues', inLeague: '{p}: stats in {l}', subTag: 'SUB',
@@ -110,6 +113,8 @@
       recentGoals: 'Derniers buts', detailsSoon: 'Les détails des buts et des pénalités apparaissent ici dès que la ligue les publie.',
       liveOffline: 'Données du {t}. Les mises à jour en direct ne sont pas disponibles pour le moment.', ago: 'il y a {n} s', agoMin: 'il y a {n} min', justNow: 'à l’instant',
       subsOn: 'Inclure les matchs comme remplaçant', compL: 'Chiffres affichés', reg: 'Réguliers', poAllStats: 'Toutes les stats des séries',
+      captain: 'Capitaine', noNb: '« – » : la NBHPA n’a pas de statistiques pour ce joueur avec cette équipe.', subsNoteOur: 'Hors de l’alignement de l’équipe. Les chiffres comptent seulement les matchs avec cette équipe.',
+      careerH: 'Saisons passées', nLeagues: '{n} ligues', careerAs: { s: 'comme joueur', g: 'comme gardien' }, careerNote: 'Toutes nos ligues, séries comprises. La saison en cours n’est pas comptée ici.', careerNone: 'Aucune saison passée dans nos ligues.', careerWait: 'Chargement…', careerOff: 'Les saisons passées ne sont pas disponibles pour le moment.', careerPo: 'dont {n} MJ en séries', nSeasons: '{n} saisons', oneSeason: '1 saison',
       alsoShort: 'SUB:', subs: 'Remplaçants', subsNote: 'Joueurs d’autres équipes qui ont remplacé. Les chiffres comptent seulement les matchs avec cette équipe.', byTeam: 'Par équipe', mainTag: 'Équipe principale', teamCol: 'Équipe',
       shotsLive: 'Tirs au but', assistsLabel: 'Passes :', hubName: 'Accueil LDHML', clockLabel: 'Horloge', openGame: 'Ouvrir la page du match',
       ratingS: 'Cote de joueur', ratingG: 'Cote de gardien', alsoIn: 'Voir aussi :', sectionProfile: 'Profil {s}', allLeaguesOf: 'Toutes les ligues {s}', inLeague: '{p} : statistiques dans {l}', subTag: 'SUB',
@@ -166,6 +171,10 @@
   /* Scope of the player numbers. "main": only what a player did for his main team in this league.
    * "all": everything he did in this league, for every team (substitutions included). */
   var SCOPE = 'main';
+  /* Our own data (owner, 2026-12-29: the tools say who is on a team, NBHPA gives the numbers): the lineups of this league, read live from the
+   * tools (askOurs in 3-live.js). OUR = [{ id, name, logo, players: [{ id, name, pos, c }] }], or null: then the main team is a guess, as before.
+   * OURT: { team id: its team in OUR }, only for a team with players. OURP: { person id: { abb, c } }, the people of a lineup. */
+  var OUR = D.our || null, OURT = {}, OURP = {};
   try { var savedScope = localStorage.getItem('ldhml-scope'); if (savedScope === 'main' || savedScope === 'all') SCOPE = savedScope; } catch (e) { /* storage can be blocked */ }
   var splitS, splitG, hasMulti;
   var teams, T, TA, games, skaters, goalies, people, results, playedGames, upcomingGames, totalGoals, BOX, gameById, logS, logG, numOf;
@@ -216,9 +225,18 @@
     var rawS = mergeRows(D.players, ['gp', 'g', 'a', 'p', 'pim', 'ppg', 'ppp', 'shg', 'shp', 'gwg', 'otg']);
     var rawG = mergeRows(D.goalies, ['gp', 'w', 'l', 't', 'sa', 'sv', 'ga', 'so', 'g', 'a', 'pts', 'pim', 'mp'], true);
     rosterS = rawS; rosterG = rawG;
-    teams = D.teams.slice().sort(function (a, b) { return a.pos - b.pos; });
-    T = {}; TA = {};
+    /* Our name and logo go over those of NBHPA, on a copy: D.teams stays what NBHPA sent. */
+    teams = D.teams.map(function (x) {
+      var o = (OUR || []).filter(function (y) { return String(y.id) === String(x.id); })[0];
+      return o ? Object.assign({}, x, { name: o.name || x.name, logo: o.logo || x.logo }) : x;
+    }).sort(function (a, b) { return a.pos - b.pos; });
+    T = {}; TA = {}; OURT = {}; OURP = {};
     teams.forEach(function (x) { T[x.id] = x; TA[x.abb] = x; });
+    (OUR || []).forEach(function (o) {
+      if (!T[o.id] || !(o.players || []).length) return;
+      OURT[o.id] = o;
+      o.players.forEach(function (p) { if (p.id) OURP[p.id] = { abb: T[o.id].abb, c: !!p.c }; });
+    });
     games = D.games.slice().sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
     results = {};
     teams.forEach(function (x) { results[x.id] = []; });
@@ -268,12 +286,14 @@
     Object.keys(logS).forEach(function (k) { logS[k].sort(byDateDesc); });
     Object.keys(logG).forEach(function (k) { logG[k].sort(byDateDesc); });
 
-    /* Main team = the team a person played most games for. A tie goes to the team of the latest game. */
+    /* Main team = the team of our lineup, when the person played for it. Without our lineups, or for a substitute: the team a person
+     * played most games for. A tie goes to the team of the latest game. */
     var gpOf = function (id, abb) { return ((splitS[id] || {})[abb] || { gp: 0 }).gp + ((splitG[id] || {})[abb] || { gp: 0 }).gp; };
     /* Latest game date for that team. Dates are "YYYY-MM-DD" strings: compare them as strings (Math.max would give NaN). */
     var lastOf = function (id, abb) { var a = ((splitS[id] || {})[abb] || { last: '' }).last, b = ((splitG[id] || {})[abb] || { last: '' }).last; return a > b ? a : b; };
     mainTeam = function (p) {
-      var best = null;
+      var best = null, own = OURP[p.id];
+      if (own && p.teams.indexOf(own.abb) >= 0) return own.abb;
       p.teams.forEach(function (a) {
         if (!best || gpOf(p.id, a) > gpOf(p.id, best) || (gpOf(p.id, a) === gpOf(p.id, best) && lastOf(p.id, a) > lastOf(p.id, best))) best = a;
       });
@@ -315,6 +335,9 @@
     /* Team order everywhere a person's teams are listed: the main team first, then the others by games played. */
     Object.keys(people).forEach(function (k) {
       var o = people[k], m = o.main = mainTeam(o);
+      /* sub: on no lineup, while every team they played for has one. A team with no lineup says nothing about who is a regular. */
+      o.sub = !OURP[k] && o.teams.length > 0 && o.teams.every(function (a) { return TA[a] && OURT[TA[a].id]; });
+      o.c = !!(OURP[k] && OURP[k].c);
       o.teams.sort(function (a, b) { return (a === m ? -1 : b === m ? 1 : 0) || gpOf(o.id, b) - gpOf(o.id, a); });
     });
     buildPlayoffs();
@@ -468,7 +491,7 @@
   buildModel();
 
   /* ================= live state (filled by 3-live.js) ================= */
-  var LIVE = { net: 'idle', lastOk: 0, games: {}, recap: {}, fetched: {}, fails: 0 };
+  var LIVE = { net: 'idle', lastOk: 0, games: {}, recap: {}, fetched: {}, fails: 0, career: {} };
   var nowMs = function () { return typeof window.LDHML_NOW === 'function' ? window.LDHML_NOW() : Date.now(); };
   var todayStr = function () { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(new Date(nowMs())); };
   /* Epoch milliseconds of a game start. The league times are Montreal time. */
@@ -563,7 +586,7 @@
   /* ================= sortable tables ================= */
   /* comp.v: the numbers the visitor chose: 'season', 'po' (the playoffs) or 'all' (both added, team and player pages only).
    * Empty: no choice yet (see poMode and ownMode). One choice for the team, player and Stats pages (compBar). */
-  var ui = { comp: { v: '' }, sort: {}, players: { q: '', team: '', sex: '' }, goalies: { team: '' }, sched: { team: '' }, team: { tab: 'games', group: 'reg' }, game: { side: '' } };
+  var ui = { comp: { v: '' }, sort: {}, players: { q: '', team: '', sex: '' }, goalies: { team: '' }, sched: { team: '' }, team: { tab: 'games', group: 'reg' }, game: { side: '' }, career: {} };
 
   function dataTable(id, cols, rows, def, opts) {
     opts = opts || {};
@@ -583,10 +606,11 @@
       return '<th scope="col" class="' + cls + '"' + (sorted ? ' aria-sort="' + (st.dir === 'asc' ? 'ascending' : 'descending') + '"' : '') + '>' +
         '<button type="button" data-sort="' + id + '|' + c.k + '|' + (c.dir || 'desc') + '" title="' + esc(c.title || '') + '">' + esc(c.label) + '</button></th>';
     }).join('');
-    var body = sorted.map(function (r, i) {
+    /* opts.tail: rows with no numbers (none: true), always at the end, whatever the sort: a name, then dashes. */
+    var body = sorted.concat(opts.tail || []).map(function (r, i) {
       return '<tr' + (opts.rowCls && opts.rowCls(r) ? ' class="' + opts.rowCls(r) + '"' : '') + '>' + cols.map(function (c) {
         var cls = (c.num ? 'num ' : '') + (c.stick ? 'stick ' : '') + (c.key ? 'key' : '');
-        var inner = c.html ? c.html(r, i) : esc(c.get(r));
+        var inner = r.none && c.k !== 'name' ? '<span class="nil">–</span>' : c.html ? c.html(r, i) : esc(c.get(r));
         return '<td class="' + cls + '">' + inner + '</td>';
       }).join('') + '</tr>';
     }).join('');
@@ -604,7 +628,8 @@
       k: 'name', label: label, title: label, get: function (p) { return p.name; }, dir: 'asc', stick: true,
       html: function (p, i) {
         var subs = p.also && p.also.length ? p.also : (p.teams || []).slice(1);
-        return '<span class="who"><span class="ix num">' + (i + 1) + '</span>' + (opts.team ? '' : tchip(p.teams[0], true)) + '<a class="tl strong" href="#player-' + p.id + '">' + esc(p.name) + '</a>' +
+        return '<span class="who"><span class="ix num">' + (i + 1) + '</span>' + (opts.team ? '' : tchip(p.teams[0], true)) + (p.none && !people[p.id] ? '<b class="nolnk">' + esc(p.name) + '</b>' : '<a class="tl strong" href="#player-' + p.id + '">' + esc(p.name) + '</a>') +
+          (opts.team && (p.none ? p.c : (OURP[p.id] || {}).c && OURP[p.id].abb === opts.team) ? '<em class="subtag cap" title="' + esc(t('captain')) + '">C</em>' : '') +
           (!opts.team && subs.length ? '<span class="plus" title="' + esc(t('plusSubs', { t: subs.join(', ') })) + '">+' + subs.length + '</span>' : '') + '</span>';
       }
     };

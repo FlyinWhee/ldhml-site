@@ -294,6 +294,33 @@
     }).catch(function () {});
   }
 
+  /* Our own data, from the tools (tools/src/site-api.js; owner, 2026-12-29). Never to NBHPA, so not in its queue. Always for the season of this
+   * page: when the tools go to the next season, nothing mixes. An answer that is not right, or no answer, changes nothing. */
+  function fromTools(path) {
+    if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, POLL.timeout);
+    return fetch(DRAFT_SITE + 'api/public/' + path + 'season=' + encodeURIComponent(D.meta.seasonId), ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (x) { clearTimeout(to); return x; }, function (e) { clearTimeout(to); throw e; });
+  }
+  /* The lineups, the captains, the names and logos of the teams: once per page opened. */
+  function askOurs() {
+    fromTools('site?').then(function (x) {
+      var l = x && x.season && String(x.season.no) === String(D.meta.seasonId) && x.leagues && x.leagues[LG.slug];
+      if (!Array.isArray(l) || !l.some(function (o) { return T[o.id] && Array.isArray(o.players) && o.players.length; })) return;
+      if (JSON.stringify(OUR) === JSON.stringify(l)) return;
+      OUR = l; LIVE.modelDirty = true; if (!liveBusy) flush();   // busy: the live engine shows it with its own next step
+    }).catch(function () {});
+  }
+  /* The past seasons of the person on the page: once per person; again on the next visit when there was no answer. */
+  function askCareer() {
+    var r = route(), id = r.id, c = LIVE.career[id];
+    if (r.name !== 'player' || !/^L\d+$/.test(id || '') || !people[id] || (c && !c.off)) return;
+    LIVE.career[id] = {};
+    var show = function (v) { LIVE.career[id] = v; if (route().id === id && !typing()) render(true); };
+    if (!c) render(true);
+    fromTools('career?id=' + id + '&').then(function (x) { show(x && x.id === id && Array.isArray(x.rows) ? { rows: x.rows } : { off: true }); }).catch(function () { show({ off: true }); });
+  }
+
   function tick() {
     clearTimeout(liveTimer);
     if (window.LDHML_LIVE === false || liveBusy) return;
@@ -309,9 +336,9 @@
     ['standings', 'schedule', 'players', 'goalies'].forEach(function (k) { LIVE.fetched[k] = t0; });
     if (D.po) LIVE.fetched.poSchedule = Date.parse(D.po.meta.fetchedAt) || 0;
     if (window.LDHML_LIVE === false) return;
-    liveTimer = setTimeout(tick, 600); askDraft();
+    liveTimer = setTimeout(tick, 600); askDraft(); askOurs(); askCareer();
     setInterval(updateFresh, 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
-    window.addEventListener('hashchange', function () { setTimeout(tick, 300); });
+    window.addEventListener('hashchange', function () { askCareer(); setTimeout(tick, 300); });
     window.LDHML_TEST = { tick: function () { return new Promise(function (ok) { clearTimeout(liveTimer); var go = function () { if (liveBusy) { setTimeout(go, 50); return; } liveBusy = true; run().catch(function () {}).then(function () { liveBusy = false; flush(); updateFresh(); ok(); }); }; go(); }); }, state: LIVE, data: D };
   })();

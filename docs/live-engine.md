@@ -73,6 +73,7 @@ Box scores of finished games never change. The league does not correct games aft
 
 ## The draft button
 `askDraft` asks our own tools once per page (`https://draft.ldhml.com/api/public/drafts`, never NBHPA) if this league has a published draft, and shows a button on the home and live pages. No answer: no button. See `docs/draft.md`.
+`askOurs` (once per page) and `askCareer` (once per player looked at) read our own data at the same address (`docs/tools.md` "What the public site reads"), outside the NBHPA queue. The lineups go in `OUR` (`1-core.js`), over the NBHPA data and never into `D.teams`, which the live engine replaces. A wrong season, an unknown league or a lineup with no team of the page is ignored.
 
 ## Not allowed / do not add
 - Polling when hidden, parallel requests, shorter intervals, new endpoints, WebSocket, or the staff live page.
