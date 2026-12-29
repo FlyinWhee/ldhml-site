@@ -8,6 +8,7 @@
 //   { do: 'salary', league, player, pos?, value }      the salary, for the whole section of that league
 //   { do: 'rating', player, pos, cote, salary }        the league's rating list; it never touches a salary in place
 //   { do: 'person', player, name?, sex?, nid?, year? } { do: 'rule', league, salary_cap?, team_m?, … }
+//   { do: 'merge', player, same }                     two records of one person: `player` stays, with the numbers and ratings of `same`, which goes. Refused when `same` is on a list or a team
 // player: a name as we have it, or { id }, { site, name } (a person of the stats site), { new: true, name } (somebody we do not know).
 import '../../public/shared/playerfile.js';
 const F = globalThis.LDFile;
@@ -66,6 +67,17 @@ export async function make(ops, { db, call, season: key, source, sectionOf }) {
       const by = new Map(); for (const x of group) { const p = known(x.player), g = x.pos === 'g' ? '_g' : '', r = by.get(p.id) || { id: p.id, name: p.name }; r['cote' + g] = x.cote; r['salary' + g] = x.salary ?? null; by.set(p.id, r); }
       await call('/import/ratings', { source, rows: [...by.values()] });
     } else if (o.do === 'person') await call('/people/' + known(o.player).id, { patch: true, ...(o.name ? { name: o.name } : {}), ...(o.sex ? { sex: o.sex } : {}), ...(o.nid ? { nid: o.nid } : {}), ...(o.year ? { birth_year: o.year, birth_month: null } : {}) });
+    else if (o.do === 'merge') {
+      const p = known(o.player), q = known(o.same), full = (id) => db.prepare('SELECT * FROM people WHERE id = ?').get(id), a = full(p.id), b = full(q.id); need(a.id !== b.id, 'the same record twice');
+      // what would be lost with the record that goes: every table that points to a person, but the ratings
+      for (const { name: t } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name <> 'ratings'").all()) for (const k of db.prepare(`PRAGMA foreign_key_list(${t})`).all().filter((x) => x.table === 'people')) need(!db.prepare(`SELECT 1 FROM ${t} WHERE ${k.from} = ?`).get(b.id), `${b.name} (${b.id}) is used in ${t}: keep that record, or move it first`);
+      for (const k of ['site_id', 'nid', 'sex', 'birth_year']) need(a[k] === null || b[k] === null || a[k] === b[k], `two different values of ${k}: not the same person?`);
+      const rate = (id) => db.prepare('SELECT * FROM ratings WHERE person_id = ?').all(id), mine = new Set(rate(a.id).map((x) => x.pos)), more = rate(b.id).filter((x) => !mine.has(x.pos)), r = { id: a.id, name: a.name };
+      for (const x of more) { const g = x.pos === 'g' ? '_g' : ''; r['cote' + g] = x.cote; r['salary' + g] = x.salary; }
+      await call(`/people/${b.id}/delete`, {});
+      await call('/people/' + a.id, { patch: true, ...Object.fromEntries(['site_id', 'nid', 'sex', 'birth_year', 'birth_month'].filter((k) => a[k] === null && b[k] !== null).map((k) => [k, b[k]])) });
+      if (more.length) await call('/import/ratings', { source, rows: [r] });
+    }
     else if (o.do === 'rule') { const { do: _, league, ...rules } = o; await call('/rules', { patch: true, season_id: S.id, league, ...rules }); }
     else throw new Error('unknown change: ' + JSON.stringify(o));
   }
@@ -77,6 +89,7 @@ export async function make(ops, { db, call, season: key, source, sectionOf }) {
 export function outside(rows, ops, sectionOf, seasonId) {
   const ok = new Set(ops.map((o) => o.league).filter(Boolean)), sections = new Set([...ok].map(sectionOf)), people = new Set(['people', 'ratings', 'audit']);
   // a name or a sex changes for every league of the person: only when a change says so
-  const said = ops.some((o) => o.do === 'person'), global = rows.filter((r) => r.t === 'people' && r.how !== 'new' && (r.how === 'gone' || (!said && r.cols.some((c) => c === 'name' || c === 'sex') && r.old[r.cols.find((c) => c === 'name' || c === 'sex')] !== null)));
+  const said = ops.some((o) => o.do === 'person'), merged = ops.filter((o) => o.do === 'merge').length, gone = rows.filter((r) => r.t === 'people' && r.how === 'gone');
+  const global = (gone.length > merged ? gone : []).concat(rows.filter((r) => r.t === 'people' && r.how === 'changed' && !said && r.cols.some((c) => c === 'name' || c === 'sex') && r.old[r.cols.find((c) => c === 'name' || c === 'sex')] !== null));
   return global.concat(rows.filter(({ t, row }) => !people.has(t) && !(row.season_id === seasonId && (row.league ? ok.has(row.league) : t === 'section_players' && sections.has(row.section)))));
 }
