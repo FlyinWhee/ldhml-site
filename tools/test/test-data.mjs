@@ -84,6 +84,15 @@ assert.deepEqual({ ...t.db.prepare("SELECT t.name, r.jersey FROM rosters r JOIN 
 assert.deepEqual([q(t.db, "SELECT salary_cap FROM season_leagues WHERE season_id = 3 AND league = '3v3-a'"), q(t.db, 'SELECT birth_year FROM people WHERE id = 4')], [50, 1990]);
 await assert.rejects(doIt(now, [{ do: 'salary', league: '3v3-a', player: 'Luk Inventé', value: 5 }]), /nobody is "Luk Inventé": Luc Inventé/, 'a name that is not ours: the close ones, nothing done');
 await assert.rejects(doIt(now, [{ do: 'on', league: '3v3-a', team: 'Aigles', player: 'Luc Inventé' }]), /no team Aigles/);
+// two records of one person (owner, 2026-12-29): one stays with its lists, and takes the numbers and the rating of the other
+{
+  const two = start + "\nINSERT INTO people (id, site_id, nid, name, sex, created_at) VALUES (8, 'L0777', '900008', 'Évelyne Liste', 'f', 1); INSERT INTO ratings (person_id, pos, cote, salary, updated_at) VALUES (4, 's', 'W8A', 3, 1), (8, 's', 'W9C', 1, 1), (8, 'g', 'W9B', 5, 1);", ops = [{ do: 'merge', player: 'Eve Liste', same: { id: 8 } }];
+  const x = await doIt(two, ops); assert.deepEqual(outside(x.rows, ops, sectionOf, 3), []); assert.equal(outside(x.rows, [{ do: 'person' }], sectionOf, 3).length, 1, 'a person who goes with no merge is stopped');
+  assert.deepEqual({ ...x.db.prepare('SELECT name, site_id, nid FROM people WHERE id = 4').get() }, { name: 'Eve Liste', site_id: 'L0777', nid: '900008' }); assert.equal(q(x.db, 'SELECT COUNT(*) FROM people WHERE id = 8'), 0);
+  assert.deepEqual(x.db.prepare('SELECT pos, cote, salary FROM ratings WHERE person_id = 4 ORDER BY pos').all().map((r) => Object.values(r)), [['g', 'W9B', 5], ['s', 'W8A', 3]], 'ours stays'); assert.equal(q(x.db, 'SELECT salary_s FROM section_players WHERE person_id = 4'), 3); assert.equal(q(x.db, 'SELECT COUNT(*) FROM league_players WHERE person_id = 4'), 1);
+  const live = load(two); live.exec(x.sql.join('\n')); assert.equal(q(live, 'SELECT nid FROM people WHERE id = 4'), '900008', 'the same as SQL');
+  await assert.rejects(doIt(two, [{ do: 'merge', player: { id: 8 }, same: 'Eve Liste' }]), /is used in/, 'never the record that is on a list'); await assert.rejects(doIt(two, [{ do: 'merge', player: 'Luc Inventé', same: { id: 8 } }]), /two different values of nid/);
+}
 // the fence, and a draft that runs
 t = await doIt(now, [{ do: 'salary', league: 'draft', player: 'Eve Liste', value: 6 }]); assert.equal(outside(t.rows, [{ do: 'salary', league: '3v3-a' }], sectionOf, 3).length, 1, 'a row of another section is seen');
 await assert.rejects(doIt(now + "\nUPDATE drafts SET status = 'live';", [{ do: 'salary', league: 'draft', player: 'Eve Liste', value: 6 }]), /is running/, 'nothing moves in a league whose draft runs');

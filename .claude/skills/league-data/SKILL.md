@@ -46,6 +46,7 @@ Write the changes in a JSON file in the scratchpad, then `plan --season <key> --
  { "do": "salary", "league": "3v3-b", "player": "Full Name", "value": 6 },                   "pos": "g" for a goalie
  { "do": "captain", "league": "3v3-b", "player": "Full Name" }, { "do": "number", "league": "3v3-b", "player": "Full Name", "value": "14" },
  { "do": "rating", "player": "Full Name", "pos": "s", "cote": "H10B", "salary": 8 }, { "do": "person", "player": "Full Name", "year": 1990 },
+ { "do": "merge", "player": { "id": 12 }, "same": { "id": 34 } },      two records of one person: 12 stays and takes the NBHPA no., the site id and the missing ratings of 34, which goes
  { "do": "team", "league": "3v3-b", "name": "New Team" }, { "do": "rule", "league": "3v3-b", "salary_cap": 40 }]
 ```
 A person nobody knows yet: `"player": { "new": true, "name": "Full Name" }`. A name that is not ours stops the plan and gives the close ones.
