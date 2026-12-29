@@ -81,6 +81,10 @@ leagues.json + site/* + shared/parsers.js + assets/ ---- build.mjs ---> dist/ (s
    **The tools are never public** (owner, 2026-10-17): admins do everything (sign-ups included) and offer some of it to captains. No public form, no player accounts. Three exceptions: what the public site reads (teams, lineups, captains, logos, past stats; `tools/src/site-api.js`), the scorekeeper page (read only), and the draft pages (draft.ldhml.com: the big screens, and the captains' view behind a 4-digit code, where a captain sends a pick that an admin presents; owner, 2026-12-27; `docs/draft.md`).
    **The league admins' files are the truth** (owner, 2026-12-25) for players, rosters and salaries, over NBHPA. Use only the files the owner gives and checks; never look for them.
    **Light for the admins** (owner, 2026-10-17): the tools must never make an admin's life harder through technical rigidity. Prefer a warning to a block, no limit the admin must work around, and setup and upkeep by import (NBHPA, the league's Excel file) rather than typing. We cannot prove value if setup and maintenance are hard.
+14. **The owner stays on top of the data model** (owner, 2026-12-29: "it should be clearly stated how we're changing it and using it for new features ... so I can make better informed decisions"). The map is `docs/data-map.md` (drawn: `docs/data-map/page.html`), made from `docs/data-map/model.mjs`.
+   - **Before you build** a feature or a refactor that touches the data, say it in your plan, in plain words: **Uses** (which tables), **Changes** (new, moved or removed tables and fields, or "nothing"), **Why this way** (the other way you saw, and what the choice makes easy or hard later). A change of the model waits for the owner's yes.
+   - **In the same commit**, edit `model.mjs` (tables, CHANGES, FEATURES, PLANNED) and run `npm run datamap`. `tools/test/test-data-map.mjs` fails when the map does not say what the database is.
+   - **When it is done**, say what changed in the model, also when it is nothing. Then update the owner's private page with `page.html` (the link is in `docs/tools.md` "The data map").
 12. **No personal data in git** (the repo is public): admin and captain emails, sessions and requests live only in the tools database (D1). Every tools feature is **per season** and **audited**. See `tools/CLAUDE.md`.
 
 ## Commands
@@ -99,6 +103,7 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 
 | I want to change | Go to |
 |---|---|
+| The data model (a table, a column), or how a feature uses it | `tools/migrations/`, then `docs/data-map/model.mjs` (rule 14) |
 | The careers (past seasons of a player), the NBHPA number of a league | `tools/src/careers.js`, `docs/tools.md` "The careers" |
 | The league's data from an Excel file or a sentence (teams, rosters, salaries…) | the skill `league-data`, `tools/scripts/league/`, `docs/tools.md` "The league's data from its files" |
 | The draft simulation (a guest: nothing else may read it) | `tools/sim/CLAUDE.md`, then `docs/draft.md` |
@@ -133,6 +138,7 @@ Open `dist/<section>/<league>/index.html` (for example `dist/draft/retro/index.h
 
 | File | Read it when |
 |---|---|
+| `docs/data-map.md` | **Always, before a feature that touches the data.** The tables, how they connect, how each feature uses them, what changed and what could change |
 | `docs/architecture.md` | You need the big picture: files, build, data flow, page model |
 | `docs/data-formats.md` | You touch `data/*.json`, parsers, or the source endpoints |
 | `docs/live-engine.md` | You touch polling, live games, the box score cache |

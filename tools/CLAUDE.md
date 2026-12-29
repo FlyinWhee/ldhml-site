@@ -30,7 +30,7 @@ src/demo.js        the online demo (DEMO=1): every write refused, sign-in with t
 src/auth.js        passwordless sign-in (emailed code), sessions, cookies; admin and captain kinds kept apart
 src/email.js       sends the code: "console" (local only) or "resend"
 src/http.js        JSON responses, origin check, input cleaning
-migrations/        D1 schema (SQL). Add a new numbered file; never edit an applied one.
+migrations/        D1 schema (SQL). Add a new numbered file; never edit an applied one. Then the map: `../docs/data-map/model.mjs` (rule 14 of the main CLAUDE.md)
 public/            tool pages (admin/, captain/, shared/builder.js + .css: the replacement builder used by both),
                    copied into dist-tools/ by ../build.mjs with the site CSS, look.js and data/season.json (with the schedule)
 public/admin/pages.js + pages.css   the frame of the admin (the two bars, the search, cells edited in place) and Accueil, Ligues, Saisons, Gestion (`window.LDPages`);

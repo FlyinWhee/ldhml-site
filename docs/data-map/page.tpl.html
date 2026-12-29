@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LDHML data map</title>
+<meta name="claude:search" content="An entity relationship diagram (ERD) of the LDHML admin tools database. Drawn diagrams show how people, seasons, teams, lineups, game nights, payments, drafts and past seasons connect. Dark page with coloured boxes; click a box to see only its links. Lists show how each feature uses the data, what changed in the model and when, and what could change next.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Saira:ital,wght@1,700&display=swap">
+<style>
+:root{--bg:#0a0b14;--panel:#12142a;--line:#2a2e52;--ink:#f3f4fa;--soft:#b9bdd6;--keep:#22c3f3;--season:#ff5ca8;--draft:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.band+.band{border-top:1px solid var(--line)}
+h1,h2,h3{font-family:Saira,'Arial Narrow',sans-serif;font-style:italic;font-weight:700;line-height:1.08;margin-block:0 12px}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:22px}
+p{max-width:68ch;margin-block:0 14px;color:var(--soft)}p b,li b{color:var(--ink);font-weight:600}
+a{color:var(--ink)}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-block:26px 0}
+.kinds div{padding:16px 18px;color:var(--bg);background:var(--c)}.kinds h3{margin:0 0 4px}.kinds p{color:inherit;margin:0;font-weight:500}
+nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-block:22px 0}nav a{flex:none;padding-block:10px}
+figure{margin:20px auto 0}.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:1060px;height:auto;font-family:Inter,system-ui,sans-serif}
+figcaption{color:var(--soft);font-size:15px;margin-top:10px;max-width:80ch}
+.box{cursor:pointer}.box:focus{outline:none}.box:focus-visible .edge{stroke:var(--ink);stroke-width:3}
+.dim{opacity:.16}
+ol,ul{padding-left:22px;margin:0;color:var(--soft)}li{margin-block:6px}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:24px}
+.steps li{margin:0;border-top:3px solid var(--draft);padding-top:10px}
+details{margin-top:18px}summary{cursor:pointer;padding-block:10px;color:var(--ink)}
+pre{overflow-x:auto;background:var(--panel);padding:14px;font-size:13px;line-height:1.45;margin:0 0 10px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;margin-bottom:10px}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--draft);outline-offset:3px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 48px}
+.when{list-style:none;padding:0}.when li{display:grid;grid-template-columns:130px 1fr;gap:4px 18px;padding-block:9px;border-top:1px solid var(--line);margin:0}.when small{color:var(--soft);font-size:14px;display:block}.when b{white-space:nowrap}
+@media(max-width:560px){.when li{grid-template-columns:1fr}}
+</style></head><body>
+<header class="band">
+<h1>One person, one season, one team: one line</h1>
+<p>Almost everything in the admin hangs on one table, <b>Lineup place</b>. One line there says: this person is on this team, at this position, with this number. A team belongs to one season. A person belongs to no season, so their history follows them.</p>
+<div class="kinds"><!--KINDS--></div>
+<nav aria-label="Sections"><!--NAV--></nav>
+</header>
+<main>
+<!--DRAWINGS-->
+<section class="band" id="features"><h2>How each feature uses the data, newest first</h2><ul class="when"><!--FEATURES--></ul></section>
+<section class="band" id="planned"><h2>What could change next</h2><ul class="when"><!--PLANNED--></ul></section>
+<section class="band" id="changes"><h2>What changed, newest first</h2><ul class="when"><!--CHANGES--></ul></section>
+<section class="band" id="traps"><h2>Easy to get wrong</h2><ul class="when"><!--TRAPS--></ul></section>
+<section class="band" id="places"><h2>Where each piece of information lives</h2><ul class="when"><!--PLACES--></ul></section>
+<section class="band" id="rest"><h2>Tables that are in no drawing</h2><ul class="when"><!--SUPPORT--></ul></section>
+</main>
+<script>
+{
+const T=/*TABLES*/,D=/*DRAWINGS*/,L=/*LAST*/;   // from model.mjs (build.mjs)
+const W=250,GAP=320,css={keep:'var(--keep)',season:'var(--season)',draft:'var(--draft)'},esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tall=t=>52+T[t][2].length*20+8;
+const drawOne=svg=>{
+ const d=D[svg.dataset.d],pt=(t,s)=>{const [c,y]=d.at[t],[k,o]=s.split('.');return k==='l'?[c*GAP,y+ +o,-1,0]:k==='r'?[c*GAP+W,y+ +o,1,0]:k==='t'?[c*GAP+ +o,y,0,-1]:[c*GAP+ +o,y+tall(t),0,1]};
+ // one: a bar. many: a crow's foot
+ const end=([x,y,dx,dy],many)=>many?`<path d="M${x+dx*13} ${y+dy*13}L${x+dy*7} ${y+dx*7}M${x+dx*13} ${y+dy*13}L${x-dy*7} ${y-dx*7}"/>`:`<path d="M${x+dx*9+dy*6} ${y+dy*9+dx*6}L${x+dx*9-dy*6} ${y+dy*9-dx*6}"/>`;
+ const link=([a,sa,b,sb,label,mid,dash,ends])=>{
+  const p=pt(a,sa),q=pt(b,sb),h1=p[2]!==0,h2=q[2]!==0;let v,lx,ly;
+  if(h1&&h2){const m=mid||(p[0]+q[0])/2;v=`H${m}V${q[1]}H${q[0]}`;lx=p[1]===q[1]?(p[0]+q[0])/2:(m+q[0])/2;ly=q[1];if(p[1]===q[1])ly=p[1]}
+  else if(!h1&&!h2){const m=(p[1]+q[1])/2;v=`V${m}H${q[0]}V${q[1]}`;lx=p[0];ly=m}
+  else if(h1){v=`H${q[0]}V${q[1]}`;lx=(p[0]+q[0])/2;ly=p[1]}
+  else{v=`V${q[1]}H${q[0]}`;lx=(p[0]+q[0])/2;ly=q[1]}
+  const w=label.length*6.6+8,flat=h1&&h2&&p[1]===q[1],up=!(!h1&&!h2);
+  const tx=(!h1&&!h2)?lx+12:lx,ty=up?ly-9:ly+5;
+  return `<g class="link" data-a="${a}" data-b="${b}" fill="none" stroke="var(--soft)" stroke-width="1.6"><path d="M${p[0]} ${p[1]}${v}"${dash?' stroke-dasharray="5 5"':''}/>${end(p,0)}${end(q,ends!=='11')}${label?`<text x="${tx}" y="${ty}" text-anchor="${up?'middle':'start'}" font-size="13" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${esc(label)}</text>`:''}</g>`};
+ const box=t=>{const [c,y]=d.at[t],x=c*GAP,[name,k,f0]=T[t],col=css[k],f=f0.map(x=>x[0]);
+  return `<g class="box" data-t="${t}" tabindex="0" role="button" aria-label="${esc(name)}, last change ${L[t]}"><rect x="${x}" y="${y}" width="${W}" height="${tall(t)}" fill="var(--panel)"/><rect x="${x}" y="${y}" width="${W}" height="44" fill="${col}"/><rect class="edge" x="${x}" y="${y}" width="${W}" height="${tall(t)}" fill="none" stroke="${col}" stroke-width="1.5"/>
+<text x="${x+11}" y="${y+20}" font-size="16.5" font-weight="600" fill="var(--bg)">${esc(name)}</text><text x="${x+11}" y="${y+36}" font-size="13" fill="var(--bg)">${t}</text><text x="${x+W-11}" y="${y+36}" text-anchor="end" font-size="13" fill="var(--bg)">${L[t]}</text>`+
+  f.map((s,i)=>{const L=s.startsWith('> ');return `<text x="${x+11}" y="${y+64+i*20}" font-size="14" fill="${L?'var(--ink)':'var(--soft)'}" ${L?'font-weight="600"':''}>${L?'→ '+esc(s.slice(2)):esc(s)}</text>`}).join('')+'</g>'};
+ svg.setAttribute('viewBox',`-24 -4 ${GAP*3+W+34} ${d.h}`);
+ svg.innerHTML=d.links.map(link).join('')+Object.keys(d.at).map(box).join('');
+ let on='';const pick=t=>{on=on===t?'':t;const near=new Set([on]);svg.querySelectorAll('.link').forEach(l=>{const hit=!on||l.dataset.a===on||l.dataset.b===on;l.classList.toggle('dim',!hit);if(on&&hit){near.add(l.dataset.a);near.add(l.dataset.b)}});svg.querySelectorAll('.box').forEach(b=>b.classList.toggle('dim',!!on&&!near.has(b.dataset.t)))};
+ svg.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)pick(b.dataset.t);else if(on)pick(on)});
+ svg.addEventListener('keydown',e=>{const b=e.target.closest('.box');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(b.dataset.t)}});
+};
+document.querySelectorAll('svg[data-d]').forEach(drawOne);
+}
+</script></body></html>

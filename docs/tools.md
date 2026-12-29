@@ -216,6 +216,9 @@ Owner: "keep a snapshot of completed season as career data on the player", "the 
 - **Where it shows:** the simulation, and the player page of the admin (one value per league of the section). **One text explains it, `public/shared/value.js`** (`LDValue.how`), with the numbers the server sends: change a weight in `VALUE` and the text follows; change the method and the text must change too. A season counts once it is kept ("Garder").
 - Used by: the player page and the simulation (`src/sim.js`). Not on the public site nor on the draft pages. A deleted person's lines stay: public numbers with no name.
 
+## The data map (2026-12-29)
+Owner: "my mental map of the data model has weakened and I need to make sure I stay on top of it". `docs/data-map/model.mjs` is the one place to edit; `npm run datamap` makes `docs/data-map.md` (Mermaid) and `docs/data-map/page.html` (drawn; open it in a browser). The owner reads the same page here (private): https://claude.ai/artifact/5w4tDmaUTG5h3MVHZU89Rs. Update it at the same address after each change. The rule is number 14 in `CLAUDE.md`; the test is `test-data-map.mjs`.
+
 ## What the public site reads (built 2026-12-29)
 Owner: "go for live data. Offering endpoints for it to work safely and protect private information is a requirement". The stats site reads two public addresses at draft.ldhml.com (`src/site-api.js`; test: `test-site-api.mjs`), and our logos at `/img/`.
 - `GET /api/public/site?season=4307`: per league, the teams (NBHPA team no., our name, our logo) and their players (our id when the site knows the person, name, position, captain).
