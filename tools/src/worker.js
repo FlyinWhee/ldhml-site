@@ -14,6 +14,7 @@ import { publicDraft, publicDrafts, draftCode, submitPick } from './drafts.js';
 import { simData } from './sim.js';
 import { seasonData } from './leagues.js';
 import { serveImage } from './images.js';
+import { siteApi } from './site-api.js';
 
 /* One area per address (owner, 2026-11-20): ADMIN_URL (https://admin.ldhml.com/) serves the admin at its root, CAPTAIN_URL
  * (https://capitaine.ldhml.com/) the captain area. "/" shows the area's page (same files: /admin/..., /captain/...); the
@@ -59,6 +60,8 @@ export default {
         return json({ season: s ? { key: s.key, name: s.name, nbhpa_season_id: s.nbhpa_season_id, nbhpa_playoff_season_id: s.nbhpa_playoff_season_id || null, leagues_off: off } : null, demo: isDemo(env), simulated: simulated(),
           urls: { admin: env.ADMIN_URL || null, captain: env.CAPTAIN_URL || null, draft: env.DRAFT_URL || null } }, 200, { 'Access-Control-Allow-Origin': '*' });
       }
+      // What the public stats site reads: teams, lineups, careers (src/site-api.js). Read only, no private data.
+      if (url.pathname === '/api/public/site' || url.pathname === '/api/public/career') return await siteApi(req, env, url) || fail(404, 'not_found');
       // The draft night (docs/draft.md): the big screens and the captains' view. One write: a captain sends a pick, an admin presents it.
       if (req.method === 'GET' && url.pathname === '/api/public/draft') return await publicDraft(env, url, () => seasonData(env, url));
       if (req.method === 'GET' && url.pathname === '/api/public/sim') return await simData(env, url, () => seasonData(env, url));   // the simulation only (public/mock/)
