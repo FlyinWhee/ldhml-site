@@ -20,6 +20,13 @@ Status as of 2026-10-15.
 - **To confirm with the league:** number of rounds, order of round 1 (**drawn live on the night**, then a full snake for Rétro; owner, 2026-12-27), clock or not, men and women per team and the cap for each league (Retro: 4 and 4; cap below), salaries on the public page or not, new draft leagues (not in `leagues.json` yet).
 - **Later:** ratings on the draft pages, our own sign-up form.
 
+## Moving away from the Excel files (owner, 2026-12-29)
+Built: the four team leagues of Hiver 2027, caps, ratings and shirt numbers loaded, and one way to update from a file or a sentence (`docs/tools.md` "The league's data from its files"). Left:
+- **A page that says, league by league, what is complete and what is missing** (captains, salaries, birth years, NBHPA numbers). After the drafts of 2027-01-03.
+- **Prices and payments:** wait for the league. The imports of the draft leagues wrote 200 $ for each player (the default): when the real prices are known, set those amounts too, because a league price only fills the empty ones.
+- **Birth years:** from this year's Google Form. The import page already reads them.
+- **An import of the whole workbook in the admin**, so the admins need nobody for it.
+
 ## The admin feeds the public site (owner, 2026-12-25: "very soon"; plan, not built)
 Goal: create a season in the admin, type its NBHPA numbers, and the public site follows. No hand edit of `leagues.json`.
 **Already there:** champions of the current season and the NBHPA playoff number (admin → one commit in `leagues.json`).

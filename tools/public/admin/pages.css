@@ -91,6 +91,10 @@
 .wk-ed { padding: 0 !important; min-width: 62px; }
 .wk-ed > button { display: block; width: 100%; min-height: 37px; padding: 0 10px; border: 1px solid transparent; background: none; color: inherit; font: inherit; text-align: inherit; cursor: text; }
 .wk-ed > button[hidden] { display: none; }
+.wk-ed > .wk-offer { display: inline-block; width: auto; min-height: 26px; margin: 0 8px 6px; padding: 0 8px; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); font-size: 12.5px; white-space: nowrap; cursor: pointer; } .wk-ed > .wk-offer:hover { color: inherit; }
+.ta-form.ta-col > .ta-switch { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.wk-teams td > .wk-maybe { display: none; }   /* the column says it; on a phone, under the name */
+.wk-maybe { display: inline-block; padding: 1px 7px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; color: var(--warn, #FFB23D); white-space: nowrap; }
 .wk-ed > button:hover { border-color: var(--focus); }
 .wk-in { display: block; width: calc(100% - 6px); min-width: 56px; height: 30px; margin: 3px; padding: 0 6px; border: 1px solid var(--focus); border-radius: 3px; background: var(--panel); color: var(--ink); font: inherit; text-align: inherit; }
 select.wk-in { min-width: 170px; text-align: left; }
@@ -127,6 +131,7 @@ select.wk-in { min-width: 170px; text-align: left; }
 }
 @media (max-width: 700px) {
   .wk-hp, #main:has(#wk-leagues) .wk-bar .wk-n { display: none; }   /* the cells to edit are in the settings window there */
+  .wk-teams td > .wk-maybe { display: block; width: max-content; margin: 0 0 6px; }
   .wk-t th, .wk-t td { padding: 0 7px; }
   .wk-t .wk-w { min-width: 0; }
   .wk-b { min-height: 36px; }

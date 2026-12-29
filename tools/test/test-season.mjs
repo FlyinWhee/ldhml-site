@@ -118,10 +118,17 @@ assert.equal($('.ta-start'), null); assert.equal($('.ta-last'), null, 'the panel
 assert.equal($('.ta-last a'), null, 'no links in an editing flow'); assert.match($('.ta-last').textContent, /Ours Blancs/); assert.equal($('[data-last-do="protect"]'), null, 'nobody is protected in a team league');
 await click('[data-last-do="player"][data-id="' + o1 + '"]', () => /Repris : 1 joueur\./.test($('.ta-last').textContent), 'one player'); assert.equal((await ros(o1, L)).abb, 'OBL'); assert.equal(await ros(c1, L), null);
 const cer = (await one("SELECT id FROM teams WHERE season_id = ? AND abb = 'CER'", sid)).id;
+await A('/section-players', { patch: true, season_id: L, section: 'teams', person_id: o1, salary_s: null }); await A('/import/ratings', { source: 'test', rows: [{ id: o1, name: 'Omar Exemple', cote: 'H11A', salary: 6 }] });
 await click('[data-last-do="whole"][data-id="' + cer + '"]', () => !$('[data-last-do="whole"]'), 'a whole team'); assert.equal((await ros(c1, L)).abb, 'CER');
 // from one team: the panel shows the same team of last season
 const cer2 = (await one("SELECT id FROM teams WHERE season_id = ? AND abb = 'CER'", L)).id;
 await go('#/teams/vintage/teams/' + cer2, '.ta-last .ta-lteam', 'the team page'); await wait(() => d.querySelectorAll('.ta-lteam').length === 1, 'one team'); assert.match($('.ta-lteam').textContent, /Cerfs/);
+// the league's scale offers a salary only where there is none (owner, 2026-12-29); a team of a coming season can be to confirm
+const obl = (await one("SELECT id FROM teams WHERE season_id = ? AND abb = 'OBL'", L)).id, paid = () => one("SELECT salary_s AS s FROM section_players WHERE season_id = ? AND section = 'teams' AND person_id = ?", L, o1);
+await go('#/teams/vintage/teams/' + obl, '[data-offer="s:s:' + o1 + '"]', 'the salary of the rating is offered'); assert.equal((await paid()).s, null, 'offered, never written alone'); assert.equal(d.querySelectorAll('[data-offer]').length, 1, 'no offer beside a salary in place');
+await click('[data-offer]', () => !$('[data-offer]'), 'one tap takes it'); assert.equal((await paid()).s, 6);
+await A('/teams/' + obl, { patch: true, to_confirm: true }); assert.equal((await one('SELECT name, to_confirm FROM teams WHERE id = ?', obl)).to_confirm, 1); await A('/teams/' + obl, { patch: true, abb: 'OBL' }); assert.equal((await one('SELECT to_confirm FROM teams WHERE id = ?', obl)).to_confirm, 1, 'it stays when not sent');
+await go('#/teams/vintage/teams', '[data-cell="m:' + obl + '"]', 'the column of the teams');
 // a draft league: protect one player, the others go to the list
 await go('#/draft/retro/teams', '.ta-start', 'the draft league'); assert.ok($('.ta-last'), 'the panel stays open from league to league');
 await click('.ta-start [data-last-do="teams"]', () => !$('.ta-start'), 'its teams'); assert.equal($('[data-last-do="whole"]'), null, 'never a whole team in a draft league');

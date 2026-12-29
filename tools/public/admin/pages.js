@@ -139,7 +139,8 @@ window.LDPages = function (x) {
   function cell(key, shown, d, cls) {
     if (!d || S.ro) return '<td class="' + (cls || '') + '">' + shown + '</td>';
     CELLS[key] = d;
-    return '<td class="wk-ed ' + (cls || '') + '"><button type="button" data-cell="' + esc(key) + '" title="' + esc(d.label) + '">' + shown + '</button></td>';
+    return '<td class="wk-ed ' + (cls || '') + '"><button type="button" data-cell="' + esc(key) + '" title="' + esc(d.label) + '">' + shown + '</button>' +
+      (d.offer ? '<button type="button" class="wk-offer" data-offer="' + esc(key) + '" title="' + esc(d.offer.label) + '" aria-label="' + esc(d.label + ' : ' + d.offer.label) + '">' + esc(d.offer.text) + '</button>' : '') + '</td>';   // a value offered for an empty cell: one tap takes it, nothing else does
   }
   function openCell(b) {
     var key = b.getAttribute('data-cell'), d = CELLS[key]; if (!d) return;
@@ -409,7 +410,8 @@ window.LDPages = function (x) {
     if (inDd && near(e, '.wk-pop a')) inDd.open = false;
   }, true);
   document.addEventListener('click', function (e) {
-    var b = near(e, '[data-cell]'); if (b) { openCell(b); return; }
+    var b = near(e, '[data-offer]'); if (b) { var od = CELLS[b.getAttribute('data-offer')]; if (od && od.offer) { b.disabled = true; save(od, String(od.offer.value), ''); } return; }
+    b = near(e, '[data-cell]'); if (b) { openCell(b); return; }
     if ((b = near(e, '[data-night]'))) { S.night = b.getAttribute('data-night'); x.render(); return; }
     if ((b = near(e, '[data-go-season]'))) {
       S.seasonId = Number(b.getAttribute('data-go-season')); S.msg = null; S.calDate = null; S.night = '';

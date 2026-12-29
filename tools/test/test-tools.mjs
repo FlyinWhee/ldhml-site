@@ -369,7 +369,7 @@ let c2 = await chk(body(sub2));
 assert.equal(st(c2, 'cap'), 'fail'); assert.equal(c2.payroll.after, payrollA + 3, 'over the cap by the salary difference');
 assert.equal(st(await chk(body(sub3)), 'age'), 'fail', 'a woman under 35');
 assert.equal(st(await chk(body(sub3, { lines: [{ absent_id: absentA, sub_id: sub3, sub_pos: 'g' }] })), 'age'), 'fail', 'under 30 as a goalie too');
-assert.equal(st(await chk(body(sub4)), 'age'), 'warn', 'turns 40 in the month of the game: to check');
+assert.equal(st(await chk(body(sub4)), 'age'), 'ok', 'turns 40 in the year of the game: only the birth year counts (owner, 2026-12-29)');
 assert.equal(st(await chk(body(sub5)), 'age'), 'warn', 'no birth date: to check, never a silent pass');
 assert.equal(st(await chk(body([...oppIds][0])), 'busy'), 'fail', 'an opponent plays at that time');
 const outsider = (await call('/api/admin/people', { method: 'POST', cookie, body: { name: 'Pas Inscrit', sex: 'm', birth_year: 1960, birth_month: 1 } })).data.id;
@@ -576,11 +576,6 @@ assert.equal((await call('/api/admin/replacements?season=' + seasonId, { cookie 
 r = await call('/api/admin/audit', { cookie });
 for (const a of ['replacement.create', 'replacement.approve', 'replacement.refuse', 'replacement.cancel', 'lineup.update', 'lineup.clear', 'roster.jersey']) assert.ok(r.data.audit.some((x) => x.action === a), 'audit has ' + a);
 assert.ok(r.data.audit.some((x) => x.action === 'replacement.create' && x.actor_kind === 'captain' && x.actor_name === 'Cap Retro'), 'audit names the captain');
-// the age rule can count in the game's year
-await call('/api/admin/rules', { method: 'POST', cookie, body: { season_id: seasonId, league: 'retro', salary_cap: payrollA, min_age_m: 40, min_age_f: 35, min_age_g: 30, age_on: 'year' } });
-assert.equal(st(await chk(body(sub4)), 'age'), 'ok', 'age_on year: turning 40 that year is enough');
-assert.equal((await call('/api/admin/rules', { method: 'POST', cookie, body: { season_id: seasonId, league: 'retro', age_on: 'week' } })).status, 400);
-await call('/api/admin/rules', { method: 'POST', cookie, body: { season_id: seasonId, league: 'retro', salary_cap: payrollA, min_age_m: 40, min_age_f: 35, min_age_g: 30 } });
 // deleting a person takes their request lines (and a request left empty) with them
 await call('/api/admin/section-players', { method: 'POST', cookie, body: { season_id: seasonId, section: 'draft', person_id: outsider, salary_s: 1 } });
 r = await call('/api/admin/replacements', { method: 'POST', cookie, body: { ...body(outsider), game_id: gamesA[2].id, note: 'Test' } });
@@ -845,7 +840,7 @@ const scripts = { '/assets/look.js': await readFile(path.join(root, 'dist-tools/
   '/shared/guard.js': await readFile(path.join(root, 'dist-tools/shared/guard.js'), 'utf8'), '/shared/scroll.js': await readFile(path.join(root, 'dist-tools/shared/scroll.js'), 'utf8'),
   '/assets/parsers.js': await readFile(path.join(root, 'dist-tools/assets/parsers.js'), 'utf8'), '/assets/refresh.js': await readFile(path.join(root, 'dist-tools/assets/refresh.js'), 'utf8'),
   '/admin/refresh-run.js': await readFile(path.join(root, 'dist-tools/admin/refresh-run.js'), 'utf8') };
-for (const f of ['/shared/playerfile.js', '/shared/value.js', '/shared/draft-core.js', '/admin/images.js', '/admin/import.js', '/admin/draft.js', '/admin/pick.js', '/admin/pages.js', '/admin/teams.js', '/admin/careers.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
+for (const f of ['/shared/playerfile.js', '/shared/value.js', '/shared/scale.js', '/shared/draft-core.js', '/admin/images.js', '/admin/import.js', '/admin/draft.js', '/admin/pick.js', '/admin/pages.js', '/admin/teams.js', '/admin/careers.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
 const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
 const jar = {};
 // Outside the Worker: raw.githubusercontent.com serves this checkout; admin.nbhpa.com is a fake league server (set per test).

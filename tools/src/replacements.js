@@ -15,7 +15,7 @@
 //   sex     the replacement is the same sex as the absent player (every league, always: owner rule, not a setting)
 //   own     the replacement is not already on this team
 //   busy    the replacement does not play at the same time (their own team's game, or another request)
-//   age     minimum age (men, women, goalies), from birth month and year; on the game date or in its year (age_on)
+//   age     minimum age (men, women, goalies): the age reached during the year of the game, from the birth year only (owner, 2026-12-29)
 //   salary  the salaries the cap check needs are known
 //   cap     team payroll - absent salaries + replacement salaries <= salary cap (salary of the position played)
 //   dup     no other open request of this team for this game names the same players
@@ -33,13 +33,6 @@ const OPEN = "('pending', 'approved')";
 import { today } from './clock.js';
 const intId = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
 
-/** Possible age on a date, from birth year and month only: { lo, hi }. mode 'year': the age reached during that year. */
-function ageRange(by, bm, date, mode) {
-  const y = Number(date.slice(0, 4)), mo = Number(date.slice(5, 7));
-  if (mode === 'year') return { lo: y - by, hi: y - by };
-  if (!bm || bm === mo) return { lo: y - by - 1, hi: y - by };   // unknown month, or the birthday is in the game's month
-  return bm < mo ? { lo: y - by, hi: y - by } : { lo: y - by - 1, hi: y - by - 1 };
-}
 /** The minimum age that applies to a person at a position, or undefined when none applies. A goalie follows the goalie
  *  rule; without one, the rule of their sex. Unknown sex: the men/women rule when both are the same, otherwise null (to check). */
 function minAge(rules, sex, pos) {
@@ -56,8 +49,7 @@ export function ageCheck(rules, p, pos, date) {
   if (min === undefined) return null;
   if (min === null) return { s: 'warn', d: { why: 'no_sex' } };
   if (!p.birth_year) return { s: 'warn', d: { min, why: 'no_birth' } };
-  const a = ageRange(p.birth_year, p.birth_month, date, rules.age_on);
-  return a.lo >= min ? { s: 'ok', d: { min } } : a.hi < min ? { s: 'fail', d: { min } } : { s: 'warn', d: { min, why: 'birthday' } };
+  return { s: Number(date.slice(0, 4)) - p.birth_year >= min ? 'ok' : 'fail', d: { min } };   // the league looks at the birth year, nothing else (season_leagues.age_on is no longer read)
 }
 
 // the leagues of our config (leagues.json, in the build): only for a league's section

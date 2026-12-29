@@ -108,7 +108,7 @@
       captainsLede: 'Les capitaines de la ligue choisie, équipe par équipe. Un capitaine peut avoir des accès dans plusieurs ligues.',
       noCaptainTeam: 'Aucun capitaine.', addCaptainToTeam: 'Ajouter un capitaine', withoutAccess: 'Capitaines sans accès dans cette ligue ({n})',
       giveAccess: 'Donner un accès', accessTitle: 'Donner un accès · {l}', captainField: 'Capitaine', chooseCaptain: 'Capitaine…', editCaptainTitle: 'Modifier le capitaine',
-      newPersonTitle: 'Nouvelle personne', addExisting: 'Ajouter une personne existante', editTeamTitle: 'Modifier l’équipe', newTeamTitle: 'Nouvelle équipe · {l}',
+      newPersonTitle: 'Nouvelle personne', addExisting: 'Ajouter une personne existante', editTeamTitle: 'Modifier l’équipe', teamMaybe: 'Retour à confirmer', newTeamTitle: 'Nouvelle équipe · {l}',
       close: 'Fermer', plAll: 'Toute la section', plIn: 'Dans cette ligue', plFree: 'Sans équipe dans cette ligue', 
       noTeamsLeague: 'Aucune équipe dans cette ligue pour cette saison.',
       setupLede: 'Ce qui se règle une fois par saison : les saisons, puis pour chaque ligue ses règles et ses équipes (avec le lien vers NBHPA).',
@@ -216,7 +216,7 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       e_not_pending: 'Ce remplacement a déjà été traité.', e_not_open: 'Ce remplacement n’est plus ouvert.', e_decision: 'Décision invalide.',
       e_note_required: 'Une vérification échoue : une note est requise.', e_game: 'Match invalide.', e_replacement: 'Remplacement invalide.',
       teamM: 'Hommes par équipe', teamF: 'Femmes par équipe', teamMix: 'Hommes et femmes par équipe : sans compter le gardien. Vide : pas de vérification. Le repêchage avertit quand un choix ou un échange ne respecte pas ces règles ou le plafond, sans jamais bloquer.',
-      ageOn: 'Âge compté', ageOnGame: 'à la date du match', ageOnYear: 'dans l’année du match',
+      ageOn: 'L’âge est celui que la personne atteint dans l’année du match : seule l’année de naissance compte.',
       tabPay: 'Paiements', payLede: 'Ce que chaque joueur de la ligue doit cette saison, et ce qu’il a payé. Un joueur ajouté à la ligue (alignement ou inscription) doit le prix de la ligue ; un forfait de plusieurs saisons couvre les saisons suivantes. Les paiements partiels comptent contre un seul montant.',
       payPriceLine: 'Prix de la saison : {p}', payPlanLine: 'forfait {n} saisons : {p}', payNoPrice: 'Prix de la ligue non fixé : les montants restent vides.', payPriceEdit: 'Modifier le prix →',
       payKOwing: 'Reste à payer', payKOwingSub: '{n} joueurs', payKPaid: 'Reçu', payKPaidSub: 'payé en entier : {n}', payPlayer: 'Joueur', payKTotal: 'Total dû', payKPlayers: '{n} joueurs', payKNoPrice: 'Sans montant',
@@ -235,7 +235,7 @@ demoTitle: 'Démo', demoLede: 'Version de démonstration, en lecture seule : on 
       captainsLede: 'The captains of the chosen league, team by team. A captain can have access in several leagues.',
       noCaptainTeam: 'No captain.', addCaptainToTeam: 'Add a captain', withoutAccess: 'Captains without access in this league ({n})',
       giveAccess: 'Give access', accessTitle: 'Give access · {l}', captainField: 'Captain', chooseCaptain: 'Captain…', editCaptainTitle: 'Edit the captain',
-      newPersonTitle: 'New person', addExisting: 'Add an existing person', editTeamTitle: 'Edit the team', newTeamTitle: 'New team · {l}',
+      newPersonTitle: 'New person', addExisting: 'Add an existing person', editTeamTitle: 'Edit the team', teamMaybe: 'Not sure to come back yet', newTeamTitle: 'New team · {l}',
       close: 'Close', plAll: 'Whole section', plIn: 'In this league', plFree: 'No team in this league', 
       noTeamsLeague: 'No team in this league for this season.',
       setupLede: 'What you set once a season: the seasons, then for each league its rules and its teams (with the NBHPA link).',
@@ -343,7 +343,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       e_not_pending: 'This replacement was already handled.', e_not_open: 'This replacement is no longer open.', e_decision: 'Invalid decision.',
       e_note_required: 'A check fails: a note is required.', e_game: 'Invalid game.', e_replacement: 'Invalid replacement.',
       teamM: 'Men per team', teamF: 'Women per team', teamMix: 'Men and women per team: the goalie is not counted. Empty: no check. The draft warns when a pick or a trade breaks these rules or the cap, and never blocks.',
-      ageOn: 'Age counted', ageOnGame: 'on the game date', ageOnYear: 'during the game’s year',
+      ageOn: 'The age is the one the person reaches during the year of the game: only the birth year counts.',
       tabPay: 'Payments', payLede: 'What each player of the league owes this season, and what they paid. A player added to the league (roster or sign-up) owes the league price; a multi-season plan covers the next seasons. Partial payments count against one amount.',
       payPriceLine: 'Season price: {p}', payPlanLine: '{n}-season plan: {p}', payNoPrice: 'League price not set: the amounts stay empty.', payPriceEdit: 'Change the price →',
       payKOwing: 'Still owed', payKOwingSub: '{n} players', payKPaid: 'Received', payKPaidSub: 'paid in full: {n}', payPlayer: 'Player', payKTotal: 'Total due', payKPlayers: '{n} players', payKNoPrice: 'No amount',
@@ -640,9 +640,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       '<label>' + t('minAgeF') + '<input class="ctl ta-sm" name="min_age_f" inputmode="numeric" value="' + val(r.min_age_f) + '"></label>' +
       '<label>' + t('minAgeG') + '<input class="ctl ta-sm" name="min_age_g" inputmode="numeric" value="' + val(r.min_age_g) + '"></label>' +
       (isDraft(l) ? '<label>' + t('teamM') + '<input class="ctl ta-sm" name="team_m" inputmode="numeric" value="' + val(r.team_m) + '"></label><label>' + t('teamF') + '<input class="ctl ta-sm" name="team_f" inputmode="numeric" value="' + val(r.team_f) + '"></label>' : '') +
-      '<label>' + t('ageOn') + '<select class="ctl" name="age_on"><option value="game">' + t('ageOnGame') + '</option><option value="year"' + (r.age_on === 'year' ? ' selected' : '') + '>' + t('ageOnYear') + '</option></select></label>' +
       '<label class="ta-wide">' + t('notes') + '<input class="ctl" name="notes" maxlength="500" value="' + val(r.notes) + '"></label>' +
-      '<button class="ta-btn ta-btn-sm ta-ar" type="submit">' + t('save') + '</button></form>' + (isDraft(l) ? '<p class="note">' + t('teamMix') + '</p>' : '') +
+      '<button class="ta-btn ta-btn-sm ta-ar" type="submit">' + t('save') + '</button></form><p class="note">' + t('ageOn') + '</p>' + (isDraft(l) ? '<p class="note">' + t('teamMix') + '</p>' : '') +
       (chs.length ? '<h3 class="ta-h3">' + t('wkChamp') + '</h3><p class="note">' + t('chWhat') + '</p><select class="ctl" data-champ="' + esc(l.slug) + '" aria-label="' + esc(t('wkChamp')) + '"><option value="">' + esc(t('chNone')) + '</option>' + chs.map(function (o) { return '<option value="' + esc(o.id) + '"' + (ch && String(ch.team_id) === o.id ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('') + '</select>' : '') + (on('pay') ? priceForm(l) : '') +
       '<h3 class="ta-h3">' + t('teamsSetup') + '</h3>' +
       (rows ? '<div class="tbl-wrap"><table class="tbl ta-tbl"><thead><tr><th>' + t('team') + '</th><th>' + t('abb') + '</th><th class="num">NBHPA</th><th class="num">' + t('playersShort') + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="note">' + t('noTeamsLeague') + '</p>') +
@@ -968,7 +967,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       '<label>' + t('abb') + '<input class="ctl ta-sm" name="abb" required maxlength="6" value="' + esc(x.abb || '') + '"></label>' +
       '<label>' + t('nbhpaTeam') + '<input class="ctl ta-sm" name="nbhpa" inputmode="numeric" value="' + esc(x.nbhpa_team_id || '') + '"></label>'; };
     var logoNow = tm && withLogo(tm).logo;
-    if (m.kind === 'team-edit' && tm) return { title: t('editTeamTitle'), body: '<form class="ta-form ta-col" data-edit-team="' + tm.id + '">' + teamFields(tm) + window.LDImages.field('logo', tm.logo, { kind: 'logo', label: 'Logo', src: logoNow ? window.LDLook.logoSrc(logoNow) : '' }) + footer() + '</form>' };
+    if (m.kind === 'team-edit' && tm) return { title: t('editTeamTitle'), body: '<form class="ta-form ta-col" data-edit-team="' + tm.id + '">' + teamFields(tm) + window.LDImages.field('logo', tm.logo, { kind: 'logo', label: 'Logo', src: logoNow ? window.LDLook.logoSrc(logoNow) : '' }) +
+      ((curSeason() || {}).status === 'upcoming' && !isDraft(leagueOf(tm.league) || {}) ? '<label class="ta-switch"><input type="checkbox" name="maybe"' + (tm.to_confirm ? ' checked' : '') + '> ' + esc(t('teamMaybe')) + '</label>' : '') + footer() + '</form>' };
     var nl = leagueOf(m.league) || l;
     if (m.kind === 'team-new' && nl) return { title: t('newTeamTitle', { l: nl.name }), body: '<form class="ta-form ta-col" data-newteam="' + esc(nl.slug) + '">' + teamFields() + footer(t('create')) + '</form>' };
     if (m.kind === 'game-new' || m.kind === 'game-edit') {
@@ -1325,7 +1325,8 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
     } else if (f.hasAttribute('data-newteam')) {
       api('/teams', 'POST', { season_id: S.seasonId, league: f.getAttribute('data-newteam'), name: v('name'), abb: v('abb'), nbhpa_team_id: v('nbhpa') || null }).then(function (r) { done(r); });
     } else if (f.hasAttribute('data-edit-team')) {
-      api('/teams/' + f.getAttribute('data-edit-team'), 'POST', { name: v('name'), abb: v('abb'), nbhpa_team_id: v('nbhpa') || null, logo: v('logo') || null }).then(function (r) { done(r); });
+      var tb = { name: v('name'), abb: v('abb'), nbhpa_team_id: v('nbhpa') || null, logo: v('logo') || null }; if (f.elements.maybe) tb.to_confirm = f.elements.maybe.checked;
+      api('/teams/' + f.getAttribute('data-edit-team'), 'POST', tb).then(function (r) { done(r); });
     } else if (f.hasAttribute('data-pay-f')) {
       api('/payments', 'POST', { inscription_id: Number(f.getAttribute('data-pay-f')), amount: numOrNull(v('amount')), method: v('method') || null, note: v('note') || null }).then(function (r) { done(r, t('paySaved')); });
     } else if (f.hasAttribute('data-ins-f')) {
@@ -1339,7 +1340,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
         .then(function (r) { done(r, r.ok && !lk ? t('lkMade', { l: v('short') || v('name') }) : null); });
     } else if (f.hasAttribute('data-rules')) {
       api('/rules', 'POST', { season_id: S.seasonId, league: f.getAttribute('data-rules'), salary_cap: numOrNull(v('salary_cap')), min_age_m: numOrNull(v('min_age_m')),
-        min_age_f: numOrNull(v('min_age_f')), min_age_g: numOrNull(v('min_age_g')), team_m: numOrNull(v('team_m')), team_f: numOrNull(v('team_f')), age_on: v('age_on') || null, notes: v('notes') || null }).then(function (r) { if (r.ok) S.modal = null; done(r); });
+        min_age_f: numOrNull(v('min_age_f')), min_age_g: numOrNull(v('min_age_g')), team_m: numOrNull(v('team_m')), team_f: numOrNull(v('team_f')), notes: v('notes') || null }).then(function (r) { if (r.ok) S.modal = null; done(r); });
     }
   });
   document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'ta-accounts') S.accountsOpen = e.target.open; if (e.target && e.target.classList && e.target.classList.contains('ta-filt')) S.filtOpen = e.target.open; }, true);

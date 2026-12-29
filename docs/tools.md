@@ -91,7 +91,7 @@ Source: the owner. Items marked *to validate* are not confirmed by the league ye
 
 ### Open design questions
 1. **Who gives person ids** once admins can add people the NBHPA data has not seen (registered, not played)? Today `scraper/registry.mjs` assigns them into a public git file. Proposal: D1 becomes the source of truth for people when the tools go live; `registry/people.json` becomes an export for the static site.
-2. **Age data is sensitive personal data** (Law 25). Stored: birth month and year only, never shown to captains. Cut-off: a league setting (`age_on`: the game date, default, or the game's year); *to confirm with the league.*
+2. **Age data is sensitive personal data** (Law 25). Stored: birth month and year only, never shown to captains. **Only the birth year counts** (owner, 2026-12-29): the age is the one the person reaches in the year of the game. The column `age_on` is no longer read. We have almost no birth year yet: they come with the Google Form of the sign-ups, which the import reads.
 3. **Salary per season** (it can change) and per section or league. Public on the stats site (data nerds) or private to admins and captains?
 4. **Cap per team:** one number per league and season? Does the replacement's salary replace the absent player's salary in the sum?
 
@@ -185,6 +185,14 @@ Owner: a champion card on the stats site when a season is over; NBHPA gives no p
 
 ## Stats site refresh from the admin (built 2026-10-30)
 Owner: "refresh the live stats site without running a script on my local machine". Gestion > Données du site public (`#/config/refresh`, super admins): the leagues to read (with the date of their saved data), a button, a live log. The browser runs the steps of `npm run fetch:force` (`shared/refresh.js` through `public/admin/refresh-run.js`); the Worker never reads NBHPA. `src/publish.js`: `GET /api/admin/refresh/base` (the commit to start from), `POST /api/admin/refresh/publish` (checks: only `data/<slug>/{meta,teams,games,players,goalies,box}.json` of leagues in `leagues.json`, all six per league, the shapes of `assemble`, `fetchedAt` within the hour, the registry ids never changed, removed or reused; then a tree, a commit on top of the base, a non-forced ref update), `GET /api/admin/refresh/status` (the Actions run of that commit). Audit: `data.publish`. The demo allows it (it writes GitHub, not the demo database). Secret: `GITHUB_TOKEN` (operations.md).
+
+## The league's data from its files (built 2026-12-29)
+The goal: every piece of data of the Excel files is in the platform, so the files can go. Load and update: `tools/scripts/league/data.mjs`, the method in `.claude/skills/league-data/SKILL.md`.
+- **A plan, a yes, then the write.** The live database is copied in memory, the changes are made there by the Worker's own API (same checks, same journal), and the rows that changed become the SQL for the live database. A fence stops everything when a row outside the leagues of the plan moved, and a league whose draft runs is refused.
+- **Three values for each fact:** the file, ours, and the file the last time (`private/league-files/<season>/baseline.json`). A correction made in the admin stays when the file did not move; when both moved, the owner chooses. Nobody is removed without a yes.
+- **The status of a team** in a coming season (`teams.to_confirm`): Confirmée or À confirmer, the green and yellow teams of their sheet ÉQUIPES. Shown in the table of the teams and in the team window, for the team leagues of an upcoming season only. It blocks nothing.
+- **The rating scale** (`tools/public/shared/scale.js`, from the sheet "Data validation" of their Évaluation file): H12C = 1 to H1 = 36, W8C = 1 to W1A = 24. **It only suggests** (owner: "it should not mess with any salary in place… it's a hand curated thing used by the league and is vital to its good operation"). A player with a rating and no salary shows "8M ?": one tap takes it. A rating typed in a salary cell (H10B) gives its salary.
+- **Not loaded** (owner, 2026-12-29): prices, payments, deposits, former players. A player added by this tool owes an empty amount, not the 200 $ of a league with no price.
 
 ## The careers (built 2026-12-28)
 Owner: "keep a snapshot of completed season as career data on the player", "the goal is never for our backend to keep all of the granular stats; that's the NBHPA's job". One summary line per player, league and finished season; never a game. Our leagues only. Code: `tools/src/careers.js`, `public/admin/careers.js`; test: `test-careers.mjs`.

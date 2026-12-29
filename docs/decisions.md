@@ -198,3 +198,9 @@ Owner: "it's too happy with big cards", "a more CRM-like layout would give us be
 - **The clock stops when a pick comes in** (our proposal, accepted): the captain did their part; the walk to the stage does not count.
 - **The big screen is published per draft, by an admin** (off by default), so a rehearsal never shows on ldhml.com.
 - **draft.ldhml.com is the same Worker as the tools**, not the public site: one database, one deploy. It answers the public API only.
+
+## The league's data from its files (owner, 2026-12-29)
+- **A tool on the owner's computer, driven by a skill, before an import page.** The files are few, their colours carry meaning, and half of the updates come as a sentence. The changes still go through the API of the admin, on a copy, so no second set of rules exists.
+- **The rating scale is code, not a table per season.** It is one list of the league that does not change with the season, and nothing is computed from it: it suggests a value for an empty cell. The league's hand-set salaries stay the truth.
+- **`to_confirm` on the team, not a list of statuses.** A team that does not come back is not created; a team that is sure needs no mark.
+- **The birth year alone decides the age.** One rule for every league, no setting to explain.

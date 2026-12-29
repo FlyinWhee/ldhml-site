@@ -59,7 +59,8 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     const s = await season(q.get('season')), section = q.get('section');
     if (!s || !sectionKeys.includes(section)) return fail(400, 'season');
     const leagues = data.leagues.filter((l) => l.section === section).map((l) => l.slug);
-    const { results: list } = await DB.prepare(`SELECT sp.id AS sp_id, sp.salary_s, sp.salary_g, p.id, p.site_id, p.nid, p.name, p.sex, p.birth_year, p.birth_month
+    const { results: list } = await DB.prepare(`SELECT sp.id AS sp_id, sp.salary_s, sp.salary_g, p.id, p.site_id, p.nid, p.name, p.sex, p.birth_year, p.birth_month,
+        (SELECT q.cote FROM ratings q WHERE q.person_id = p.id AND q.pos = 's') AS cote_s, (SELECT q.cote FROM ratings q WHERE q.person_id = p.id AND q.pos = 'g') AS cote_g
       FROM section_players sp JOIN people p ON p.id = sp.person_id WHERE sp.season_id = ? AND sp.section = ? ORDER BY p.name COLLATE NOCASE`).bind(s.id, section).all();
     const { results: ros } = await DB.prepare(`SELECT r.id, r.person_id, r.league, r.pos, t.id AS team_id, t.name AS team_name, t.abb, t.nbhpa_team_id
       FROM rosters r JOIN teams t ON t.id = r.team_id WHERE r.season_id = ? AND r.removed_at IS NULL`).bind(s.id).all();
@@ -163,7 +164,7 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
   if (m === 'GET' && path === '/teams') {
     const s = await season(q.get('season'));
     if (!s) return fail(400, 'season');
-    const { results: teams } = await DB.prepare('SELECT id, league, name, abb, logo, nbhpa_team_id FROM teams WHERE season_id = ? ORDER BY league, name COLLATE NOCASE').bind(s.id).all();
+    const { results: teams } = await DB.prepare('SELECT id, league, name, abb, logo, nbhpa_team_id, to_confirm FROM teams WHERE season_id = ? ORDER BY league, name COLLATE NOCASE').bind(s.id).all();
     const { results: ros } = await DB.prepare(`SELECT r.id, r.team_id, r.league, r.pos, r.added_at, p.id AS person_id, p.name, p.site_id, p.sex, p.nid, p.birth_year, p.birth_month, u.hold = 'captain' AS captain
       FROM rosters r JOIN people p ON p.id = r.person_id LEFT JOIN league_players u ON u.season_id = r.season_id AND u.league = r.league AND u.person_id = r.person_id
       WHERE r.season_id = ? AND r.removed_at IS NULL ORDER BY r.pos DESC, p.name COLLATE NOCASE`).bind(s.id).all();
@@ -212,8 +213,10 @@ export async function rosterApi({ req, env, url, path, m, admin, audit, seasonDa
     const logo = b.logo === undefined ? t.logo : b.logo || null;
     if (logo && logo !== t.logo && !await imageOk(DB, logo)) return fail(400, 'image');
     if (nb && await DB.prepare('SELECT 1 FROM teams WHERE season_id = ? AND league = ? AND nbhpa_team_id = ? AND id <> ?').bind(t.season_id, t.league, nb, id).first()) return fail(409, 'team_exists');
-    await DB.batch([DB.prepare('UPDATE teams SET name = ?, abb = ?, nbhpa_team_id = ?, logo = ? WHERE id = ?').bind(name, abb.toUpperCase(), nb, logo, id), draftChanged(t.season_id, t.league)]);   // an open draft page takes it
-    await audit('team.update', 'team:' + id, { name, abb, ...(logo !== t.logo ? { logo } : {}) });
+    // to_confirm: a team of a coming season that is not sure yet; it stays when the form does not send it
+    const sure = b0.to_confirm === undefined ? t.to_confirm : [true, 1, '1'].includes(b0.to_confirm) ? 1 : 0;
+    await DB.batch([DB.prepare('UPDATE teams SET name = ?, abb = ?, nbhpa_team_id = ?, logo = ?, to_confirm = ? WHERE id = ?').bind(name, abb.toUpperCase(), nb, logo, sure, id), draftChanged(t.season_id, t.league)]);   // an open draft page takes it
+    await audit('team.update', 'team:' + id, { name, abb, ...(logo !== t.logo ? { logo } : {}), ...(sure !== t.to_confirm ? { to_confirm: sure } : {}) });
     return json({ ok: true });
   }
   // Delete a team: refused while it has players or active captain access. Its past roster rows and requests go with it.

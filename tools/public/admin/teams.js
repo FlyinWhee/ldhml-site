@@ -14,14 +14,16 @@ window.LDTeams = function (x) {
       tmPlus: '+ Équipe', tmPl: '+ Joueur', tmNotUp: 'pas inscrit à cette ligue', tmFiles: 'Importer / exporter', tmOpen: 'Voir l’alignement de {n}', tmMen: 'Hommes', tmWomen: 'Femmes', tmGoalies: 'Gardiens', tmH: 'H', tmF: 'F', tmG: 'G', tmPlayer: 'Joueur', tmPos: 'Position', tmSal: 'Salaire',
       tmTeam: 'Équipe', tmLogo: 'Changer le logo', tmOff: 'Sans équipe', tmNext: 'Alignement · {d}', tmMissing: 'manquant', tmData: 'À compléter', tmAllData: 'Toutes les données', tmAccess: 'Accès au site des capitaines', tmFile: 'Ouvrir la fiche complète', tmDelP: 'Supprimer la personne', tmRest: 'Retirer',
       tmAddT: 'Ajouter un joueur · {l}', tmAddP: 'Personne déjà connue', tmAddHint: 'Tapez quelques lettres du nom, puis choisissez dans la liste.', tmAddNew: 'Ou une nouvelle personne', tmAddTeam: 'Équipe', tmNeedWho: 'Choisissez une personne, ou écrivez le nom d’une nouvelle personne.', tmNeedTeam: 'Choisissez une équipe.',
-      tmGoalie1: 'gardien', tmMenN: '{n} hommes', tmWomenN: '{n} femmes', tmGoaliesN: '{n} gardiens', tmPool: '{n} sans équipe', tmSalNote: 'Le salaire vaut pour toute la section.', tmMissSal: '{n} sans salaire', tmOutLg: 'Retirer de la ligue', tmTot: 'Total', tmTeams: 'Équipes cette saison'
+      tmGoalie1: 'gardien', tmMenN: '{n} hommes', tmWomenN: '{n} femmes', tmGoaliesN: '{n} gardiens', tmPool: '{n} sans équipe', tmSalNote: 'Le salaire vaut pour toute la section.', tmMissSal: '{n} sans salaire', tmOutLg: 'Retirer de la ligue', tmTot: 'Total', tmTeams: 'Équipes cette saison',
+      tmState: 'Retour', tmSure: 'Confirmée', tmMaybe: 'À confirmer', tmMaybeN: '{n} à confirmer', tmOffer: 'Cote {c} : {m}. Touchez pour prendre ce salaire.'
     },
     en: {
       tmTable: 'Table', tmSide: 'Rosters', tmView: 'View', tmCap: 'Cap {c}', tmMix: '{m} men and {f} women per team', tmCode: 'Code', tmCaptain: 'Captain', tmNoCap: 'to choose', tmPay: 'Payroll', tmLeft: 'Left', tmNid: 'NBHPA no.',
       tmPlus: '+ Team', tmPl: '+ Player', tmNotUp: 'not signed up in this league', tmFiles: 'Import / export', tmOpen: 'See the roster of {n}', tmMen: 'Men', tmWomen: 'Women', tmGoalies: 'Goalies', tmH: 'M', tmF: 'W', tmG: 'G', tmPlayer: 'Player', tmPos: 'Position', tmSal: 'Salary',
       tmTeam: 'Team', tmLogo: 'Change the logo', tmOff: 'No team', tmNext: 'Lineup · {d}', tmMissing: 'missing', tmData: 'To complete', tmAllData: 'All the data', tmAccess: 'Access to the captain site', tmFile: 'Open the full page', tmDelP: 'Delete the person', tmRest: 'Remove',
       tmAddT: 'Add a player · {l}', tmAddP: 'Person already known', tmAddHint: 'Type a few letters of the name, then choose in the list.', tmAddNew: 'Or a new person', tmAddTeam: 'Team', tmNeedWho: 'Choose a person, or write the name of a new person.', tmNeedTeam: 'Choose a team.',
-      tmGoalie1: 'goalie', tmMenN: '{n} men', tmWomenN: '{n} women', tmGoaliesN: '{n} goalies', tmPool: '{n} with no team', tmSalNote: 'The salary is the same in the whole section.', tmMissSal: '{n} with no salary', tmOutLg: 'Remove from the league', tmTot: 'Total', tmTeams: 'Teams this season'
+      tmGoalie1: 'goalie', tmMenN: '{n} men', tmWomenN: '{n} women', tmGoaliesN: '{n} goalies', tmPool: '{n} with no team', tmSalNote: 'The salary is the same in the whole section.', tmMissSal: '{n} with no salary', tmOutLg: 'Remove from the league', tmTot: 'Total', tmTeams: 'Teams this season',
+      tmState: 'Coming back', tmSure: 'Confirmed', tmMaybe: 'To confirm', tmMaybeN: '{n} to confirm', tmOffer: 'Rating {c}: {m}. Tap to take this salary.'
     }
   });
   S.tmOpen = {}; S.tmView = 't';
@@ -50,9 +52,11 @@ window.LDTeams = function (x) {
     return cell('n:' + id, p.nid ? esc(p.nid) : '<span class="wk-warn">' + esc(t('tmMissing')) + '</span>', { type: 'text', label: t('tmNid') + ', ' + p.name, value: p.nid, save: function (v) { return patchPerson(id, { nid: v || null }); } }, 'num ' + (cls || ''));
   }
   function salCell(p, id, sec, pos, cls) {
-    var k = pos === 'g' ? 'salary_g' : 'salary_s';
-    return cell('s:' + pos + ':' + id, p[k] == null ? EMPTY : esc(x.money(p[k])), { type: 'num', label: t('tmSal') + ', ' + p.name, value: p[k], save: function (v) {
-      var b = { season_id: S.seasonId, section: sec, person_id: id, patch: true }; b[k] = num(v); return x.api('/section-players', 'POST', b);
+    var k = pos === 'g' ? 'salary_g' : 'salary_s', scale = window.LDScale, known = p[k] == null && S.players.filter(function (y) { return y.id === id; })[0], cote = known ? known[pos === 'g' ? 'cote_g' : 'cote_s'] : null, said = scale.salaryOf(cote);
+    // no salary yet and the league has rated the player: the scale offers one. A salary in place is never questioned (shared/scale.js)
+    return cell('s:' + pos + ':' + id, p[k] == null ? EMPTY : esc(x.money(p[k])), { type: 'num', label: t('tmSal') + ', ' + p.name, value: p[k], offer: said == null ? null : { value: said, text: x.money(said) + ' ?', label: t('tmOffer', { c: cote, m: x.money(said) }) }, save: function (v) {
+      var b = { season_id: S.seasonId, section: sec, person_id: id, patch: true }, rated = scale.salaryOf(v); b[k] = rated == null ? num(v) : rated;   // a rating typed (H10B) gives its salary
+      return x.api('/section-players', 'POST', b);
     } }, 'num ' + (cls || ''));
   }
   function posCell(r, cls) {
@@ -114,26 +118,33 @@ window.LDTeams = function (x) {
   }
   var subBtn = function (tm) { return x.on('subs') && !S.ro ? '<button type="button" class="wk-b" data-sub-team="' + tm.id + '">' + esc(t('subForTeam')) + '…</button>' : ''; };
 
+  /* A team of a coming season: sure, or to confirm (the green and yellow names of the league's file). */
+  var coming = function (l) { var s = x.season(); return !!s && s.status === 'upcoming' && !x.isDraft(l); };
+  var maybe = function (tm) { return tm.to_confirm ? ' <span class="wk-maybe">' + esc(t('tmMaybe')) + '</span>' : ''; };
+  function stateCell(tm) {
+    return cell('m:' + tm.id, tm.to_confirm ? '<span class="wk-warn">' + esc(t('tmMaybe')) + '</span>' : esc(t('tmSure')), { type: 'select', label: t('tmState') + ', ' + tm.name, value: tm.to_confirm ? '1' : '0', options: [['0', t('tmSure')], ['1', t('tmMaybe')]], save: function (v) { return x.api('/teams/' + tm.id, 'POST', { patch: true, to_confirm: v === '1' }); } }, 'wk-hp');
+  }
+
   /* ---------- the teams of a league ---------- */
   function table(l, tms, rule) {
-    var th = function (k, cls) { return '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(t(k)) + '</th>'; }, dr = x.isDraft(l), cap = rule.salary_cap;
-    return '<div class="tbl-wrap"><table class="tbl wk-t wk-teams"><thead><tr><th></th>' + th('tmTeam') + th('tmCode', 'wk-hp') + th('tmCaptain', 'wk-hp') + th('tmH', 'num') + th('tmF', 'num') + th('tmG', 'num') + th('tmPay', 'num') + (cap == null ? '' : th('tmLeft', 'num wk-hp')) + th('tmNid', 'num wk-hp') + '<th class="wk-hp"></th></tr></thead><tbody>' +
+    var th = function (k, cls) { return '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(t(k)) + '</th>'; }, dr = x.isDraft(l), cap = rule.salary_cap, soon = coming(l);
+    return '<div class="tbl-wrap"><table class="tbl wk-t wk-teams"><thead><tr><th></th>' + th('tmTeam') + (soon ? th('tmState', 'wk-hp') : '') + th('tmCode', 'wk-hp') + th('tmCaptain', 'wk-hp') + th('tmH', 'num') + th('tmF', 'num') + th('tmG', 'num') + th('tmPay', 'num') + (cap == null ? '' : th('tmLeft', 'num wk-hp')) + th('tmNid', 'num wk-hp') + '<th class="wk-hp"></th></tr></thead><tbody>' +
       tms.map(function (tm) {
         var s = sums(tm), op = !!S.tmOpen[tm.id], left = cap == null ? null : Math.round((cap - s.pay) * 100) / 100;
         return '<tr data-team="' + tm.id + '" style="--tc:' + window.LDLook.colorVar(l.slug, tm.abb) + '"><td class="wk-xp"><button type="button" class="wk-x" data-tm-x="' + tm.id + '" aria-expanded="' + op + '" aria-label="' + esc(t('tmOpen', { n: tm.name })) + '">' + (op ? '▾' : '▸') + '</button></td>' +
-          '<td><a class="tl" href="' + x.hrefTeam(l.slug, tm.id) + '"><span class="tcell">' + window.LDLook.crest(x.withLogo(tm), l.slug, 'sm') + '<span>' + esc(tm.name) + '</span></span></a></td>' +
+          '<td><a class="tl" href="' + x.hrefTeam(l.slug, tm.id) + '"><span class="tcell">' + window.LDLook.crest(x.withLogo(tm), l.slug, 'sm') + '<span>' + esc(tm.name) + '</span></span></a>' + (soon ? maybe(tm) : '') + '</td>' + (soon ? stateCell(tm) : '') +
           cell('k:' + tm.id, esc(tm.abb), { type: 'text', label: t('tmCode') + ', ' + tm.name, value: tm.abb, save: function (v) { return x.api('/teams/' + tm.id, 'POST', { patch: true, abb: v }); } }, 'wk-hp') + capCell(tm, 'wk-hp') +
           '<td class="num">' + of(s.m, dr ? rule.team_m : null) + '</td><td class="num">' + of(s.f, dr ? rule.team_f : null) + '</td><td class="num">' + s.g + '</td><td class="num wk-payc">' + esc(x.money(s.pay)) + missSal(s.none) + meter(s.pay, cap) + '</td>' +
           (cap == null ? '' : '<td class="num wk-hp' + (left < 0 ? ' wk-fail' : '') + '">' + esc(x.money(left)) + '</td>') +
           cell('i:' + tm.id, tm.nbhpa_team_id ? esc(tm.nbhpa_team_id) : EMPTY, { type: 'text', label: t('tmNid') + ', ' + tm.name, value: tm.nbhpa_team_id, save: function (v) { return x.api('/teams/' + tm.id, 'POST', { patch: true, nbhpa_team_id: v || null }); } }, 'num wk-hp') +
-          '<td class="wk-act wk-hp">' + subBtn(tm) + '</td></tr>' + (op ? '<tr class="wk-sub"><td colspan="11">' + rosterTable(tm, l, false) + '</td></tr>' : '');
+          '<td class="wk-act wk-hp">' + subBtn(tm) + '</td></tr>' + (op ? '<tr class="wk-sub"><td colspan="12">' + rosterTable(tm, l, false) + '</td></tr>' : '');
       }).join('') + '</tbody></table></div>';
   }
   /* All the rosters at once, one column per team, like the league's Excel files. */
   function side(l, tms, rule) {
     return '<div class="wk-side">' + tms.map(function (tm) {
       var s = sums(tm), list = order(tm.roster), row = function (r) { return '<li><span>' + who(r.person_id, r.name, l.section) + capTag(r) + '</span><em>' + esc(salOf(r) == null ? '—' : String(salOf(r))) + '</em></li>'; };
-      return '<section data-team="' + tm.id + '" style="--tc:' + window.LDLook.colorVar(l.slug, tm.abb) + '"><header><a class="tl" href="' + x.hrefTeam(l.slug, tm.id) + '"><span class="tcell">' + window.LDLook.crest(x.withLogo(tm), l.slug, 'sm') + '<span>' + esc(tm.name) + '</span></span></a>' +
+      return '<section data-team="' + tm.id + '" style="--tc:' + window.LDLook.colorVar(l.slug, tm.abb) + '"><header><a class="tl" href="' + x.hrefTeam(l.slug, tm.id) + '"><span class="tcell">' + window.LDLook.crest(x.withLogo(tm), l.slug, 'sm') + '<span>' + esc(tm.name) + '</span></span></a>' + (coming(l) ? maybe(tm) : '') +
         '<small class="' + (rule.salary_cap != null && s.pay > rule.salary_cap ? 'wk-fail' : 'wk-n') + '">' + esc(x.money(s.pay) + (rule.salary_cap != null ? ' / ' + x.money(rule.salary_cap) : '')) + meter(s.pay, rule.salary_cap) + '</small></header>' +
         [['tmMen', 'm'], ['tmWomen', 'f'], ['tmGoalies', 'g']].map(function (g) { var q = list.filter(function (r) { return slot(r) === g[1]; }); return '<h3>' + esc(t(g[0])) + ' <span>' + q.length + '</span></h3>' + (q.length ? '<ul>' + q.map(row).join('') + '</ul>' : '<p class="wk-em">—</p>'); }).join('') + '</section>';
     }).join('') + '</div>';
@@ -143,7 +154,7 @@ window.LDTeams = function (x) {
     var s = x.season(), l = x.leagueOf(S.league);
     if (!s || !l) return bar(h1(t('tabTeams')));
     var rule = ruleOf(l.slug), tms = teamsOf(l.slug), start = !tms.length && !S.ro ? x.startCard(l) : '';
-    var note = [rule.salary_cap != null && t('tmCap', { c: x.money(rule.salary_cap) }), x.isDraft(l) && rule.team_m != null && rule.team_f != null && t('tmMix', { m: rule.team_m, f: rule.team_f })].filter(Boolean).join(' · ');
+    var note = [rule.salary_cap != null && t('tmCap', { c: x.money(rule.salary_cap) }), x.isDraft(l) && rule.team_m != null && rule.team_f != null && t('tmMix', { m: rule.team_m, f: rule.team_f }), coming(l) && tms.some(function (y) { return y.to_confirm; }) && t('tmMaybeN', { n: tms.filter(function (y) { return y.to_confirm; }).length })].filter(Boolean).join(' · ');
     var head = bar(h1(t('tabTeams')), (tms.length ? seg('data-tm-view', S.tmView, [['t', t('tmTable')], ['s', t('tmSide')]], t('tmView')) : '') + (note ? '<span class="wk-n">' + esc(note) + '</span>' : ''),
       S.ro ? '' : x.lastBtn() + '<a class="wk-b" href="' + x.hrefL(l.slug, 'import') + '">' + esc(t('tmFiles')) + '</a><button type="button" class="wk-b' + (tms.length ? '' : ' wk-main') + '" data-team-new="' + esc(l.slug) + '">' + esc(t('tmPlus')) + '</button>');
     return head + x.withLast(l, start || (tms.length ? S.tmView === 's' ? side(l, tms, rule) : table(l, tms, rule) : S.teamsLoaded ? '<p class="wk-n">' + esc(t('noTeamsLeague')) + '</p>' : ''));
@@ -176,7 +187,7 @@ window.LDTeams = function (x) {
       (next && x.on('cal') ? '<a class="wk-b wk-main" href="' + x.hrefL(l.slug, 'cal') + '/' + next.game.date + '">' + esc(t('tmNext', { d: B.day(ctx, next.game.date) + (next.game.time ? ' ' + next.game.time : '') })) + '</a>' : '');
     var crestOf = window.LDLook.crest(x.withLogo(tm), l.slug, '');
     var main = '<div class="tbl-wrap">' + rosterTable(tm, l, true) + '</div>' + addForm(tm), more = games + subs + caps;
-    return '<div class="wk-tpage" data-team="' + tm.id + '" style="--tc:' + window.LDLook.colorVar(l.slug, tm.abb) + '">' + bar('<span class="wk-tname">' + (S.ro ? crestOf : '<button type="button" class="wk-crest" data-edit-team-btn="' + tm.id + '" title="' + esc(t('tmLogo')) + '" aria-label="' + esc(t('tmLogo')) + '">' + crestOf + '</button>') + h1(tm.name) + '</span>', note, right) +
+    return '<div class="wk-tpage" data-team="' + tm.id + '" style="--tc:' + window.LDLook.colorVar(l.slug, tm.abb) + '">' + bar('<span class="wk-tname">' + (S.ro ? crestOf : '<button type="button" class="wk-crest" data-edit-team-btn="' + tm.id + '" title="' + esc(t('tmLogo')) + '" aria-label="' + esc(t('tmLogo')) + '">' + crestOf + '</button>') + h1(tm.name) + '</span>' + (coming(l) ? maybe(tm) : ''), note, right) +
       x.withLast(l, more && !S.lastOpen ? '<div class="wk-tcols"><div>' + main + '</div><div>' + more + '</div></div>' : main + more) + '</div>';
   }
 

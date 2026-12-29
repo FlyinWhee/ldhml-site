@@ -52,7 +52,7 @@
       rl_sex: 'Le remplaçant est du même sexe que le joueur absent (toutes les ligues).',
       rl_list: 'Le remplaçant est sur la liste des joueurs de la section cette saison, et ne joue pas à la même heure.',
       rl_cap: 'Plafond salarial : {c} par équipe. Masse salariale − salaires des absents + salaires des remplaçants (au salaire de la position jouée) doit rester sous le plafond.',
-      rl_age: 'Âge minimum des remplaçants : hommes {m}, femmes {f}, gardiens {g}, {when}.', rl_ageGame: 'à la date du match', rl_ageYear: 'atteint dans l’année du match',
+      rl_age: 'Âge minimum des remplaçants : hommes {m}, femmes {f}, gardiens {g}, atteint dans l’année du match.',
       rl_send: 'Un remplacement non conforme peut quand même être déclaré, avec une note : l’administration décide.',
       k_sex: 'Même sexe', x_sex: '{s} n’est pas du même sexe que {a} : un remplacement est toujours du même sexe.', x_sexUnknown: 'Sexe inconnu ({who}) : à vérifier.', rSex: 'sexe inconnu',
       allChecks: 'Vérifications : {ok} ✓ · {warn} à vérifier · {fail} ✗', allOk: 'Toutes les vérifications passent ({n})', back: 'Retour',
@@ -60,7 +60,7 @@
       x_absent: '{a} n’est pas dans l’alignement de l’équipe.', x_listed: '{s} n’est pas sur la liste des joueurs de la section cette saison. Un administrateur peut l’ajouter.',
       x_own: '{s} est déjà dans l’alignement de cette équipe.', x_busy: '{s} joue à la même heure (avec {abb}).', x_busyReq: '{s} remplace déjà à la même heure (remplacement no {req}, {abb}).',
       x_age: '{s} n’a pas l’âge minimum ({min} ans comme {pos}).', x_ageBirth: 'Date de naissance de {s} inconnue : l’âge ({min} ans) est à vérifier.',
-      x_ageBday: '{s} atteint {min} ans le mois du match : à vérifier.', x_ageSex: 'Sexe de {s} inconnu : l’âge est à vérifier.',
+      x_ageSex: 'Sexe de {s} inconnu : l’âge est à vérifier.',
       x_salary: 'Salaire inconnu : {who}.', x_dup: 'Un autre remplacement déclaré pour ce match nomme les mêmes joueurs (no {ids}).',
       capLine: 'Masse salariale : {b} − {o} + {i} = {a} · plafond {c}', capOver: 'dépasse de {v}', capMissing: '{n} joueurs de l’alignement sans salaire',
       payroll: 'Masse salariale : {b} · plafond {c}',
@@ -103,7 +103,7 @@
       rl_sex: 'The replacement is the same sex as the absent player (every league).',
       rl_list: 'The replacement is on the section’s player list this season, and does not play at the same time.',
       rl_cap: 'Salary cap: {c} per team. Payroll − absent players’ salaries + replacements’ salaries (at the salary of the position played) must stay under the cap.',
-      rl_age: 'Minimum age of replacements: men {m}, women {f}, goalies {g}, {when}.', rl_ageGame: 'on the game date', rl_ageYear: 'reached during the game’s year',
+      rl_age: 'Minimum age of replacements: men {m}, women {f}, goalies {g}, reached during the game’s year.',
       rl_send: 'A replacement that does not pass can still be declared, with a note: the admins decide.',
       k_sex: 'Same sex', x_sex: '{s} is not the same sex as {a}: a replacement is always the same sex.', x_sexUnknown: 'Unknown sex ({who}): to check.', rSex: 'sex unknown',
       allChecks: 'Checks: {ok} ✓ · {warn} to check · {fail} ✗', allOk: 'Every check passes ({n})', back: 'Back',
@@ -111,7 +111,7 @@
       x_absent: '{a} is not on the team’s roster.', x_listed: '{s} is not on the section’s player list this season. An admin can add them.',
       x_own: '{s} is already on this team’s roster.', x_busy: '{s} plays at the same time (with {abb}).', x_busyReq: '{s} already replaces at the same time (replacement no. {req}, {abb}).',
       x_age: '{s} does not meet the minimum age ({min} as a {pos}).', x_ageBirth: '{s}’s birth date is unknown: the age ({min}) must be checked.',
-      x_ageBday: '{s} turns {min} in the month of the game: to check.', x_ageSex: '{s}’s sex is unknown: the age must be checked.',
+      x_ageSex: '{s}’s sex is unknown: the age must be checked.',
       x_salary: 'Unknown salary: {who}.', x_dup: 'Another declared replacement for this game names the same players (no. {ids}).',
       capLine: 'Payroll: {b} − {o} + {i} = {a} · cap {c}', capOver: 'over by {v}', capMissing: '{n} roster players without a salary',
       payroll: 'Payroll: {b} · cap {c}',
@@ -182,7 +182,7 @@
     if (c.k === 'busy') return t(L, d.req ? 'x_busyReq' : 'x_busy', { s: v.s, abb: d.abb || '?', req: d.req });
     if (c.k === 'age') {
       var av = { s: v.s, min: d.min, pos: posName(ctx, d.pos).toLowerCase() };
-      return t(L, c.s === 'fail' ? 'x_age' : d.why === 'no_age' ? 'x_ageNoAge' : d.why === 'no_birth' ? 'x_ageBirth' : d.why === 'birthday' ? 'x_ageBday' : 'x_ageSex', av);
+      return t(L, c.s === 'fail' ? 'x_age' : d.why === 'no_age' ? 'x_ageNoAge' : d.why === 'no_birth' ? 'x_ageBirth' : 'x_ageSex', av);
     }
     if (c.k === 'salary') return t(L, 'x_salary', { who: (d.missing || []).map(function (w) { return w === 'absent' ? v.a : v.s; }).join(', ') });
     if (c.k === 'dup') return t(L, 'x_dup', { ids: (d.ids || []).join(', ') });
@@ -528,7 +528,7 @@
     var r = b.d.rules || {}, L = b.ctx.lang, l = leagueOf(b.ctx, b.d.team.league) || {}, dash = function (v) { return v == null ? '—' : v; };
     var items = [t(L, 'rl_sex'), t(L, 'rl_list')];
     if (r.salary_cap != null) items.push(t(L, 'rl_cap', { c: money(r.salary_cap) }));
-    if (r.min_age_m != null || r.min_age_f != null || r.min_age_g != null) items.push(t(L, 'rl_age', { m: dash(r.min_age_m), f: dash(r.min_age_f), g: dash(r.min_age_g), when: t(L, r.age_on === 'year' ? 'rl_ageYear' : 'rl_ageGame') }));
+    if (r.min_age_m != null || r.min_age_f != null || r.min_age_g != null) items.push(t(L, 'rl_age', { m: dash(r.min_age_m), f: dash(r.min_age_f), g: dash(r.min_age_g) }));
     items.push(t(L, 'rl_send'));
     return '<div class="ta-modal-back" data-b-rules-close></div><div class="ta-modal bd-rmodal" role="dialog" aria-modal="true" aria-labelledby="bd-rt">' +
       '<div class="ta-modal-h"><h2 id="bd-rt">' + esc(t(L, 'rulesTitle', { l: l.short || b.d.team.league })) + '</h2><button type="button" class="ta-x" data-b-rules-close data-b-key="rules-x" aria-label="' + esc(t(L, 'close')) + '">×</button></div>' +

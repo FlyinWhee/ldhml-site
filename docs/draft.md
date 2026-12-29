@@ -156,7 +156,9 @@ Admin page `#/<section>/<league>/import` (button on Repêchage and Équipes). Th
 | **Inscription**, one tab per league (`3A 3B 4B D3 DR4 Vintage`): numbered team blocks, HOMMES / FEMMES / GARDIEN | Import in that league, with "Placer les joueurs dans leurs équipes". "LISTE EXPANSION" and a second version of a team beside the first ("MANIACS (2)") are not chosen by default. Deposits are not read |
 | **Inscription**, "RÉTRO LISTE", "DRAFT LISTE" (women, men, goalies side by side) | Import in that league: the draft pool. "AGENTS LIBRE" is not chosen by default |
 | The same workbook for Hiver 2027: the tabs have new names (`D3C LISTE` = Draft, `D4R LISTE` = Draft Rétro, `D3R LISTE` = Draft Récré, a new league; `3 30+` = Vintage) | The page opens the right list from the title inside the sheet ("LIGUE DRAFT RÉTRO - SAISON…"). In `D3C LISTE`, the lists under the totals are last season's players who have not signed up: a second list "(2)", not chosen. The team tabs `D3C` and `DR4` still hold last season's teams: do not import them in the new season |
-| **Alignement** (game sheets to print) | Not needed: the names come from Inscription |
+| **Alignement** (game sheets to print) | The shirt numbers, with `tools/scripts/league/data.mjs`. The names come from Inscription |
+
+**Their colours mean something** (read by `tools/scripts/league/workbook.mjs`, not by the import page): in a team block the **yellow** name is the captain; in the sheet ÉQUIPES a **green** team is back, a **yellow** one is to confirm, a **red** one does not come back. In the draft lists green and orange are about the deposits: not read.
 
 **Back to Excel:** the import page gives both layouts (`LDFile.evaluation`, `LDFile.teamSheet`; `GET /export/ratings`, `/export/teams`). A test reads them back.
 

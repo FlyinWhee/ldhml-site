@@ -8,6 +8,10 @@ export async function makeD1(migrationsDir) {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON'); // D1 enforces foreign keys; the tests must too (a delete bug hid here once)
   for (const f of (await readdir(migrationsDir)).filter((x) => x.endsWith('.sql')).sort()) db.exec(await readFile(path.join(migrationsDir, f), 'utf8'));
+  return overDb(db);
+}
+/** The same D1 calls over a database that is already there (scripts/league/copy.mjs: a private copy of the live one). */
+export function overDb(db) {
   const plain = (r) => (r ? { ...r } : null);
   const stmt = (sql, args = []) => { const write = () => { const i = db.prepare(sql).run(...args); return { results: [], meta: { last_row_id: Number(i.lastInsertRowid), changes: i.changes } }; }; return {
     bind: (...a) => stmt(sql, a.map((v) => (v === undefined ? null : v))),

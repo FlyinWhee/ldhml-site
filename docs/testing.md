@@ -14,6 +14,7 @@
 | 7 | `tools/test/test-tools.mjs` | The tools: the real Worker on an in-memory database, admin and captain pages. |
 | 8 | `tools/test/test-leagues.mjs` | Leagues made and renamed in the admin: a name from a season on, a new league, the draft page, the captains, the import. Invented names only. |
 | 8 | `tools/test/test-sim.mjs` | The simulation of a draft (`/mock/`): complete teams, the same salary decided by the stats, the rank and the value, the text that explains them, undo, trades, its page, nothing written to the server, closed once the real draft starts, and kept apart (one link in the draft page, no shared page code, no older season in the files of the site, the admin or the draft). No Worker. |
+| 9 | `tools/test/test-data.mjs` | The league's data from its files: the workbook and its colours, the three-way comparison, the changes on a private copy, the fence, the SQL. Invented people only. |
 | 8 | `tools/test/test-careers.mjs` | The careers: the read, the checks, less never replaces more, the average of the same games, the player page, Ligues and Saisons. Invented numbers only. |
 | 8 | `tools/test/test-images.mjs` | Our own pictures: what is taken and refused, the address, a team, a league, the draft night, the cleaning, the forms, the waiting screen. |
 | 8 | `tools/test/test-draft.mjs` | The draft night (`docs/draft.md`): file reader, import, draft, trades, what the public pages may show, pages. Invented players only. |
