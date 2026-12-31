@@ -110,4 +110,5 @@
 .dr-hostmsg { position: fixed; z-index: 61; top: calc(66px + env(safe-area-inset-top)); left: 12px; right: 12px; margin: 0; background: #1A1420; }
 @media (max-height: 640px) { .dr-ht .crest { width: 72px; height: 72px; } .dr-host h2 { font-size: 34px; } .dr-hb { min-height: 60px; } }
 
+.dr-osave .lnk, .dr-hint .lnk, .dr-form ~ .note .lnk { padding: 0 2px; border: 0; background: none; cursor: pointer; text-decoration: underline; font-size: inherit; }   /* the order saves itself: what is left of its buttons */
 .dr-host .dr-hprac { width: auto; margin: 0; padding: calc(5px + env(safe-area-inset-top)) 12px 5px; text-align: center; }
