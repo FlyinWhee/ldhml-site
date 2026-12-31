@@ -112,9 +112,12 @@
   var sizes = function (x) { return [x.a_players.length + x.a_slots.length, x.b_players.length + x.b_slots.length]; };
   var balanced = function (x) { var n = sizes(x); return n[0] > 0 && n[0] === n[1]; };
   var tradable = function (s, id) { return roster(s, id).filter(function (p) { return p.hold !== 'captain'; }); };
+  /* The most trades a team can take part in (s.max_trades, a rule of the league; owner, 2026-12-31). null = no limit. */
+  var tradesOf = function (s, id) { return s.trades.filter(function (x) { return x.a === id || x.b === id; }).length; };
+  var canTrade = function (s, id) { return s.max_trades == null || tradesOf(s, id) < s.max_trades; };
   var gaa = function (x) { return x.gp ? x.ga / x.gp : null; };   // goals against per game; never a save percentage: the shots are not recorded well (owner, 2026-12-26)
   /* The NBHPA level as a number, lower is stronger: H8 = 8, W7+ = 6.5. Only on the scale of the group (H or W). */
   var level = function (p) { var m = /^([A-Z])(\d+)(\+?)$/.exec(p.rank || ''); return m && m[1] === (p.sex === 'f' ? 'W' : 'H') ? Number(m[2]) - (m[3] ? .5 : 0) : null; };
   root.LDDraftCore = { level: level, one: one, team: team, player: player, pick: pick, current: current, used: used, open: open, goesOn: goesOn, upcoming: upcoming, made: made, pool: pool, group: group, count: count, byName: byName, bySalary: bySalary,
-    roster: roster, payroll: payroll, points: points, clock: clock, mmss: mmss, turnIn: turnIn, trade: trade, events: events, issues: issues, after: after, would: would, breaks: breaks, tooMany: tooMany, full: full, sizes: sizes, balanced: balanced, tradable: tradable, gaa: gaa };
+    roster: roster, payroll: payroll, points: points, clock: clock, mmss: mmss, turnIn: turnIn, trade: trade, events: events, issues: issues, after: after, would: would, breaks: breaks, tooMany: tooMany, full: full, sizes: sizes, balanced: balanced, tradable: tradable, tradesOf: tradesOf, canTrade: canTrade, gaa: gaa };
 })(typeof window !== 'undefined' ? window : globalThis);

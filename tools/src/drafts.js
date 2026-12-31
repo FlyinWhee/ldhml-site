@@ -49,7 +49,7 @@ export async function stateOf(env, url, data, d0, { salary = true, got = {}, who
   const [lg0, st, all] = await Promise.all([leagueIn(env, data, sid, slug), statsPeople(env, url), DB.batch([
     DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(d0.id),
     DB.prepare('SELECT id, name, status, draft_logo, draft_bg, seq FROM seasons WHERE id = ?').bind(sid),
-    DB.prepare('SELECT salary_cap, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(sid, slug),
+    DB.prepare('SELECT salary_cap, team_m, team_f, max_trades FROM season_leagues WHERE season_id = ? AND league = ?').bind(sid, slug),
     DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(sid, slug),
     DB.prepare('SELECT k.id, k.no, k.round, k.team_id, k.orig_team, k.person_id, k.picked_at, k.passed_at FROM draft_picks k WHERE k.draft_id = ? ORDER BY k.no, k.id').bind(d0.id),
     DB.prepare(`SELECT u.person_id, u.pos, u.hold, p.name, p.sex, p.site_id, p.nid, sp.salary_s, sp.salary_g, r.team_id
@@ -82,7 +82,7 @@ export async function stateOf(env, url, data, d0, { salary = true, got = {}, who
   const extra = who === 'screen' ? {} : { picks_on: !!d.captain_picks, sub: who === 'admin' || (sent && sent.team_id === team) ? sent : null, ...(who === 'admin' ? { public: !!d.public } : {}) };
   return {
     draft: { id: d.id, status: d.status, pick_seconds: d.pick_seconds, show_salary: !!d.show_salary, rev: d.rev, reveal: d.reveal_pick, clock_at: d.clock_at, clock_left: d.clock_left, announce: d.announce_trade ? { trade: d.announce_trade, at: d.announce_at, hold: !d.announce_at } : null, current: cur ? cur.id : null, ...extra },
-    art: { logo: draft_logo, bg: draft_bg }, now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary,
+    art: { logo: draft_logo, bg: draft_bg }, now: now(), season, stats_season: st.season, cap: salary ? cap ?? null : null, rules: { m: rule.team_m ?? null, f: rule.team_f ?? null }, salary, ...(who === 'admin' ? { max_trades: rule.max_trades ?? null } : {}),
     league: { slug: lg.slug, name: lg.name, short: lg.short, theme: lg.theme, logo: lg.logo }, teams, players,
     picks: picks.map((k) => ({ id: k.id, no: k.no, round: k.round, team_id: k.team_id, orig_team: k.orig_team, person_id: k.person_id, passed: !!k.passed_at, at: k.picked_at || k.passed_at || null })),
     trades: trades.map((x) => ({ id: x.id, a: x.team_a, b: x.team_b, at: x.created_at, ...JSON.parse(x.detail) }))
@@ -243,6 +243,14 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
     const sec = !('pick_seconds' in b) ? d.pick_seconds : b.pick_seconds === null || b.pick_seconds === '' ? null : Number(b.pick_seconds);
     if (sec !== null && !(Number.isInteger(sec) && sec >= 10 && sec <= 3600)) return fail(400, 'draft_clock');
     const on = sec && !d.pick_seconds && d.status === 'live' && !d.reveal_pick && !held;   // a clock switched on during the draft: the team on the clock gets a full one
+    // the trade limit is a rule of the league (Réglages): the same value, one more place to change it (owner, 2026-12-31)
+    const lim = !('max_trades' in b) ? undefined : b.max_trades === null || b.max_trades === '' ? null : Number(b.max_trades);
+    if (lim != null && !(Number.isInteger(lim) && lim >= 0 && lim <= 99)) return fail(400, 'draft_trade_max');
+    const was = lim === undefined ? null : await DB.prepare('SELECT max_trades FROM season_leagues WHERE season_id = ? AND league = ?').bind(d.season_id, d.league).first();
+    if (lim !== undefined && ((was && was.max_trades) ?? null) !== lim) {
+      await DB.prepare('INSERT INTO season_leagues (season_id, league, max_trades, updated_at, updated_by) VALUES (?, ?, ?, ?, ?) ON CONFLICT (season_id, league) DO UPDATE SET max_trades = excluded.max_trades, updated_at = excluded.updated_at, updated_by = excluded.updated_by').bind(d.season_id, d.league, lim, now(), admin.id).run();
+      await audit('rules.set', 'season:' + d.season_id, { league: d.league, max_trades: lim });
+    }
     await bump('pick_seconds = ?, show_salary = ?, captain_picks = ?, public = ?' + (on ? ', clock_at = ?, clock_left = NULL' : ''), sec, ...f, ...(on ? [now()] : [])).run();
     await audit('draft.options', 'draft:' + id, { pick_seconds: sec, show_salary: !!f[0], captain_picks: !!f[1], public: !!f[2] });
     return answer(id);
@@ -430,6 +438,10 @@ export async function draftApi({ req, env, url, path, m, admin, audit, seasonDat
       const list = (v) => [...new Set((Array.isArray(v) ? v : []).map(Number))];
       a = Number(b.a); bb = Number(b.b); det = { a_players: list(b.a_players), b_players: list(b.b_players), a_slots: list(b.a_slots), b_slots: list(b.b_slots) };
       if (a === bb || !await teamOk(a) || !await teamOk(bb) || !Object.values(det).some((v) => v.length) || Object.values(det).some((v) => v.length > 60)) return fail(400, 'draft_trade');
+      // the most trades of a team in this league (owner, 2026-12-31); a trade taken back does not count any more
+      const lim = await DB.prepare(`SELECT l.max_trades AS n, (SELECT COUNT(*) FROM draft_trades x WHERE x.draft_id = ?1 AND ?2 IN (x.team_a, x.team_b)) AS a, (SELECT COUNT(*) FROM draft_trades x WHERE x.draft_id = ?1 AND ?3 IN (x.team_a, x.team_b)) AS b
+        FROM season_leagues l WHERE l.season_id = ?4 AND l.league = ?5`).bind(id, a, bb, d.season_id, d.league).first();
+      if (lim && lim.n !== null && Math.max(lim.a, lim.b) >= lim.n) return fail(409, 'draft_trade_limit');
       // as many things on each side, so every team ends with the same number of players; and never a captain (owner, 2026-12-28)
       if (!K.balanced(det)) return fail(409, 'draft_trade_balance');
       if (await DB.prepare(`SELECT 1 FROM league_players u JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL

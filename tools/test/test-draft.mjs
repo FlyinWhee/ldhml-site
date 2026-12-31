@@ -633,5 +633,31 @@ for (const tb of ['drafts', 'draft_picks', 'draft_trades']) assert.equal((await 
   for (const p of [h, a, c, big, real]) { assert.deepEqual(p.errors, []); p.w.close(); }
 }
 
+// ---------- the most trades of a team (owner, 2026-12-31): a rule of the league, changed in Réglages or in the draft; both teams of a trade count ----------
+{
+  const sl = (await A('/seasons', { name: 'Hiver 2031', status: 'upcoming' })).data.id; await A('/teams/copy', { from_season: old, season_id: sl, league: 'retro' });
+  await A('/import/players', { season_id: sl, league: 'retro', source: 'test', rows: ['Ada', 'Bea', 'Cléo', 'Dom', 'Eve', 'Fay'].map((n) => ({ name: n + ' Limite', sex: 'f', pos: 's', salary: 2 })) });
+  const g = (await A('/drafts', { season_id: sl, league: 'retro' })).data, dl = g.state.draft.id, T = g.state.teams.map((x) => x.id), D = (a, b = {}) => A('/drafts/' + dl + '/' + a, b), st = async () => (await A('/drafts?season=' + sl + '&league=retro')).data.state;
+  await D('order', { picks: [1, 2, 3].flatMap((q) => T.map((t) => ({ round: q, team_id: t }))) }); const max = async () => (await one("SELECT max_trades AS n FROM season_leagues WHERE season_id = ? AND league = 'retro'", sl)).n;
+  const swap = async (a, b) => { const x = await st(), k = (t) => x.picks.filter((y) => y.team_id === t && !y.person_id && !y.passed && y.id !== x.draft.current).pop().id; return D('trade', { a, b, a_slots: [k(a)], b_slots: [k(b)] }); };
+  assert.equal((await st()).max_trades, null, 'no limit by default'); assert.equal((await A('/rules', { season_id: sl, league: 'retro', max_trades: 'x' })).data.error, 'rules');
+  await A('/rules', { season_id: sl, league: 'retro', max_trades: 1 }); await A('/rules', { season_id: sl, league: 'retro', salary_cap: 41 }); assert.equal(await max(), 1, 'a page that does not know the limit leaves it');
+  assert.equal((await D('options', { max_trades: 100 })).data.error, 'draft_trade_max'); await D('options', { max_trades: 2 }); assert.equal(await max(), 2, 'the draft changes the same value'); await D('options', { show_salary: true }); assert.equal(await max(), 2); await D('options', { max_trades: 1 });
+  assert.equal((await swap(T[0], T[1])).status, 200); for (const x of [[T[0], T[2]], [T[2], T[1]]]) assert.equal((await swap(...x)).data.error, 'draft_trade_limit');
+  assert.ok(!('max_trades' in (await call('/api/public/draft?k=' + g.keys.captain, undefined, '')).data), 'for the admins only');
+  // the full page: the field, the line of the rules, the teams that cannot be chosen
+  const p = await open('admin/index.html', '#/saison/' + sl + '/draft/retro/draft', jar); await wait(() => p.$('.dr-st-setup') && p.$('.dr-facts'), 'the draft page'); assert.match(p.txt('.dr-facts'), /1 échange par équipe/); p.$('[data-dr="clock-dlg"]').click(); assert.equal(p.$('[data-dr-max]').value, '1'); p.$('[data-dr="close"]').click();
+  p.$('.dr-menu [data-dr="trade-new"]').click(); const off = (side) => [...p.d.querySelectorAll('[data-dr-tteam="' + side + '"] option')].filter((o) => o.disabled).map((o) => Number(o.value)); assert.deepEqual([off('a'), off('b')], [[T[0], T[1]], [T[0], T[1]]]); assert.match(p.txt('[data-dr-tteam="a"]'), /limite atteinte/); p.$('[data-dr="close"]').click();
+  p.tab('teams'); for (const t of [T[0], T[2]]) p.$('[data-dr="tm-open"][data-id="' + t + '"]').click(); assert.ok(p.$('.dr-two [data-dr="trade-new"][data-team="' + T[0] + '"]').disabled && !p.$('.dr-two [data-dr="trade-new"][data-team="' + T[2] + '"]').disabled);
+  // the presenter: no trade on the turn of a team that made its own; on another turn, that team cannot be chosen
+  await D('status', { status: 'live' }); const h = await open('admin/index.html', '#/saison/' + sl + '/draft/retro/draft/presenter', jar); await wait(() => h.$('[data-dr="host-trade"]'), 'the presenter'); assert.ok(h.$('[data-dr="host-trade"]').disabled); assert.match(h.txt('[data-dr="host-trade"]'), /limite atteinte/);
+  await D('pass'); await D('pass'); h.d.dispatchEvent(new h.w.Event('visibilitychange')); await wait(() => h.$('[data-dr="host-trade"]') && !h.$('[data-dr="host-trade"]').disabled, 'the turn of the third team'); h.$('[data-dr="host-trade"]').click(); assert.deepEqual([...h.d.querySelectorAll('.dr-hto')].map((x) => x.disabled), [true, true]); assert.match(h.txt('.dr-hto'), /limite atteinte/);
+  // raised during the night: the open page follows. A trade taken back does not count. Another season starts with the same rule
+  await A('/rules', { patch: true, season_id: sl, league: 'retro', max_trades: 2 }); h.d.dispatchEvent(new h.w.Event('visibilitychange')); await wait(() => [...h.d.querySelectorAll('.dr-hto')].every((x) => !x.disabled), 'the new limit'); await A('/rules', { patch: true, season_id: sl, league: 'retro', max_trades: 1 });
+  assert.equal((await D('trade-undo', { trade_id: (await st()).trades[0].id })).status, 200); assert.equal((await swap(T[0], T[2])).status, 200); assert.equal((await swap(T[1], T[2])).data.error, 'draft_trade_limit'); await D('options', { max_trades: null }); assert.equal((await swap(T[1], T[2])).status, 200, 'no limit'); await D('options', { max_trades: 1 });
+  const sn = (await A('/seasons', { name: 'Été 2031', status: 'upcoming' })).data.id; await A('/teams/copy', { from_season: sl, season_id: sn, league: 'retro' }); assert.equal((await one("SELECT max_trades AS n FROM season_leagues WHERE season_id = ? AND league = 'retro'", sn)).n, 1);
+  for (const x of [p, h]) { assert.deepEqual(x.errors, []); x.w.close(); }
+}
+
 console.log('Draft test passed: file reader, import, draft engine, trades, public pages, admin pages.');
 process.exit(0);

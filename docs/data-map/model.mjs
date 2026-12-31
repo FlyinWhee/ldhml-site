@@ -13,7 +13,7 @@ export const KINDS = {
  *  Not listed: who made or changed a line, and when (HOUSE in the test). */
 export const TABLES = {
   seasons: ['Season', 'season', [['name', 'name,key'], ['status: next, current, archived', 'status'], ['order (202701)', 'seq'], ['NBHPA season, playoff numbers', 'nbhpa_season_id,nbhpa_playoff_season_id'], ['draft night logo, background', 'draft_logo,draft_bg']]],
-  season_leagues: ['League rules', 'season', [['> season', 'season_id'], ['league code', 'league'], ['name, colour, logo this season', 'name,short,theme,logo'], ['salary cap, notes', 'salary_cap,notes'], ['men and women per team', 'team_m,team_f'], ['on or off, minimum ages', 'enabled,min_age_m,min_age_f,min_age_g,age_on']]],
+  season_leagues: ['League rules', 'season', [['> season', 'season_id'], ['league code', 'league'], ['name, colour, logo this season', 'name,short,theme,logo'], ['salary cap, notes', 'salary_cap,notes'], ['men and women per team', 'team_m,team_f'], ['most trades per team', 'max_trades'], ['on or off, minimum ages', 'enabled,min_age_m,min_age_f,min_age_g,age_on']]],
   champions: ['Champion', 'season', [['> season', 'season_id'], ['league code', 'league'], ['NBHPA team number, name', 'team_id,team_abb,team_name']]],
   teams: ['Team', 'season', [['> season', 'season_id'], ['league code', 'league'], ['name, short code, logo', 'name,abb,logo'], ['NBHPA team number', 'nbhpa_team_id'], ['the team it continues', 'prev_team'], ['to confirm, or not', 'to_confirm']]],
   rosters: ['Lineup place', 'season', [['> team', 'team_id'], ['> person', 'person_id'], ['> season, and the league code', 'season_id,league'], ['position, shirt number', 'pos,jersey'], ['date added, date removed', 'added_at,removed_at']]],
@@ -95,6 +95,7 @@ export const PLACES = [
 
 /** One line per change of the database: [migration, date, what it means, the tables it made or changed]. */
 export const CHANGES = [
+  ['0025', '2026-12-31', 'The most trades a team can make in the draft, a rule of the league and the season. Empty = no limit.', 'season_leagues'],
   ['0024', '2026-12-29', 'A team of a coming season can be marked "to confirm".', 'teams'],
   ['0023', '2026-12-28', 'Past seasons: one line of totals per person, league and season. The NBHPA number of each league.', 'stat_lists,stat_lines,league_nbhpa'],
   ['0022', '2026-12-27', 'A captain can send a pick, with a 4-digit code. An admin presents it.', 'drafts'],
@@ -132,8 +133,8 @@ export const FEATURES = [
     how: 'One line of totals per person, league and season. The site, the admin and the draft simulation read it.' }],
   ['Our own pictures', '2026-12-27', { reads: '', writes: 'images,teams,season_leagues,leagues,seasons', model: 'One new table. A team, a league or a season keeps the address of its picture.', since: '0021', src: 'images.js',
     how: 'The same picture can serve many times. A picture that nothing uses is deleted after a day.' }],
-  ['The draft', '2026-12-25', { reads: 'seasons,season_leagues,teams,people,league_players,section_players', writes: 'drafts,draft_picks,draft_trades,rosters,league_players,section_players', model: 'Three new tables, and one mark on the sign-up (captain or protected). The pool and the result use the tables that were already there.', since: '0015,0016,0017,0022', src: 'drafts.js,sim.js',
-    how: 'A pick fills the slot and writes the lineup place. A trade moves both. The simulation of the captains only reads.' }],
+  ['The draft', '2026-12-25', { reads: 'seasons,season_leagues,teams,people,league_players,section_players', writes: 'drafts,draft_picks,draft_trades,rosters,league_players,section_players,season_leagues', model: 'Three new tables, and one mark on the sign-up (captain or protected). The pool and the result use the tables that were already there.', since: '0015,0016,0017,0022,0025', src: 'drafts.js,sim.js',
+    how: 'A pick fills the slot and writes the lineup place. A trade moves both. The trades of a team are counted from the list of trades, against the limit in the league rules. The simulation of the captains only reads.' }],
   ['Load the league’s files', '2026-12-25', { reads: 'seasons,teams,drafts', writes: 'people,league_players,section_players,ratings,rosters', model: 'One new table: the rating list, for all seasons.', since: '0018', src: 'import.js',
     how: 'The file finds the person by the NBHPA number, then by the name. The file wins over NBHPA.' }],
   ['A new season from the last one', '2026-12-25', { reads: 'seasons,teams,rosters,people,captains', writes: 'teams,season_leagues,rosters,league_players,section_players,captain_access', model: 'Seasons have an order, and a team knows the team it continues.', since: '0019', src: 'carry.js',

@@ -37,8 +37,8 @@
 **The draft** (2026-12-25)
 - Changes to the model: Three new tables, and one mark on the sign-up (captain or protected). The pool and the result use the tables that were already there.
 - Reads: Season, League rules, Team, Person, Sign-up, Season salary
-- Writes: Draft, Slot, Trade, Lineup place, Sign-up, Season salary
-- A pick fills the slot and writes the lineup place. A trade moves both. The simulation of the captains only reads.
+- Writes: Draft, Slot, Trade, Lineup place, Sign-up, Season salary, League rules
+- A pick fills the slot and writes the lineup place. A trade moves both. The trades of a team are counted from the list of trades, against the limit in the league rules. The simulation of the captains only reads.
 
 **Load the league’s files** (2026-12-25)
 - Changes to the model: One new table: the rating list, for all seasons.
@@ -114,6 +114,7 @@
 
 | Date | What | Tables |
 |---|---|---|
+| 2026-12-31 (0025) | The most trades a team can make in the draft, a rule of the league and the season. Empty = no limit. | League rules |
 | 2026-12-29 (0024) | A team of a coming season can be marked "to confirm". | Team |
 | 2026-12-28 (0023) | Past seasons: one line of totals per person, league and season. The NBHPA number of each league. | Past season of a league, Past stats of a person, NBHPA league number |
 | 2026-12-27 (0022) | A captain can send a pick, with a 4-digit code. An admin presents it. | Draft |
@@ -188,6 +189,7 @@ erDiagram
     data name_colour_logo_this_season
     data salary_cap_notes
     data men_and_women_per_team
+    data most_trades_per_team
     data on_or_off_minimum_ages
   }
   champions["Champion (champions)"] {
@@ -472,7 +474,7 @@ Pink. Last change: 2026-12-27.
 | draft night logo, background | `draft_logo`, `draft_bg` |
 
 ### League rules (`season_leagues`)
-Pink. Last change: 2026-12-26.
+Pink. Last change: 2026-12-31.
 
 | Holds | Columns |
 |---|---|
@@ -481,6 +483,7 @@ Pink. Last change: 2026-12-26.
 | name, colour, logo this season | `name`, `short`, `theme`, `logo` |
 | salary cap, notes | `salary_cap`, `notes` |
 | men and women per team | `team_m`, `team_f` |
+| most trades per team | `max_trades` |
 | on or off, minimum ages | `enabled`, `min_age_m`, `min_age_f`, `min_age_g`, `age_on` |
 
 ### Champion (`champions`)

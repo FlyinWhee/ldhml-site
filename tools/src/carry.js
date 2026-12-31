@@ -10,7 +10,7 @@ import { isArchived, seasonBefore } from './seasons.js';
 import { ensureInscriptions } from './payments.js';
 import { freezePast } from './lineups.js';
 
-const RULES = ['salary_cap', 'min_age_m', 'min_age_f', 'min_age_g', 'age_on', 'team_m', 'team_f', 'notes'];
+const RULES = ['salary_cap', 'min_age_m', 'min_age_f', 'min_age_g', 'age_on', 'team_m', 'team_f', 'max_trades', 'notes'];
 
 /** The teams (names, codes, logos; the NBHPA no. changes every season, so it stays empty) and the settings of one league. */
 export async function copyTeams(DB, { from, to, league, ids = null }, by) {

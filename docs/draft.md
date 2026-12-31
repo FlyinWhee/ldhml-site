@@ -99,7 +99,7 @@ The rule (owner, 2026-12-25): "we need to be able to react to any weird situatio
 | Ended too early | Plus → "Rouvrir" | `status` |
 | A rehearsal, or start again | Plus → "Recommencer à zéro" (all picks and trades; captains, players and order stay). The server resets a finished draft only with `done: true` | `reset` |
 
-Not covered in one step: a trade between three teams (make two trades).
+Not covered in one step: a trade between three teams (make two trades; with a limit of one trade per team, raise the limit first).
 
 ## Rules
 - **A pick writes the roster at once** (`rosters`). There is no "publish the result" step, so nothing can be lost.
@@ -118,6 +118,7 @@ Not covered in one step: a trade between three teams (make two trades).
 - **Before the draft, and with "Annoncer de nouveau"**, a trade is announced for 12 seconds (`announce_at`) and the clock does not change. It then stays in the trades list.
 - **A trade** (`draft_trades`) moves drafted players and picks not used yet, between two teams, in one step. Undo works while everything it moved is still in place (else `draft_trade_moved`). `draft_picks.orig_team` keeps the first owner of a pick. A pick keeps the team that drafted the player.
 - **The order is locked once the draft has started** (owner, 2026-12-26: "we can only do trades"): no new order, no pick added, removed, moved or given to another team by hand. The server refuses (`draft_locked`) and the page does not show the controls. A correction of a made pick changes the player only.
+- **The most trades of a team** (owner, 2026-12-31: Rétro, one each; the other leagues have no limit): `season_leagues.max_trades`, empty = no limit, 0 = no trade. One value, two places to change it: the league's "Réglages" ("Échanges par équipe (maximum)") and the draft's "Affichage, horloge et liens". The next season takes it over with the other rules. A trade counts once for **both** teams, whatever the number of players and picks in it, and also when it was made before the start; a cancelled trade does not count. A team at its limit cannot be selected (presenter's page and full page: "limite atteinte"), and the server refuses (`draft_trade_limit`). To let one more through on the night: raise the number. Code: `LDDraftCore.tradesOf`, `canTrade`.
 - **Trades are open before the draft too** (owner, 2026-12-26: captains use picks and players as bargaining chips). When the order is made again, a traded pick stays with its new team: `order` keeps the row of a pick that is in the new order too (by its `id`, else by its round and first owner). The confirmation says how many traded picks are not in the new order. A trade whose pick was removed can still be undone. The player list cannot be emptied while a trade exists (`draft_has_trades`).
 - A player taken off a team on the Équipes page during the draft goes back to the pool, and the pick opens again.
 - Every step writes an `audit` row. An archived season is read only.
@@ -186,6 +187,7 @@ This season is a reset: nobody is protected, each captain is on their own team.
 | `tools/migrations/0016_draft_hold.sql` | `league_players.hold` (captain, protected), the announced trade |
 | `tools/migrations/0017_team_balance.sql` | men and women per team; no more forward / defence |
 | `tools/migrations/0018_ratings.sql` | `ratings`: the league's evaluation list |
+| `tools/migrations/0025_trade_limit.sql` | the most trades of a team (`season_leagues.max_trades`) |
 | `tools/src/drafts.js` | the draft API and the public answer |
 | `tools/src/import.js` | writes an approved import, in one transaction |
 | `tools/src/features.js` | the switches of the unused parts |
