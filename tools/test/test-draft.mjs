@@ -659,5 +659,37 @@ for (const tb of ['drafts', 'draft_picks', 'draft_trades']) assert.equal((await 
   for (const x of [p, h]) { assert.deepEqual(x.errors, []); x.w.close(); }
 }
 
+// ---------- the presenter: the numbers of a player, the team of last season, what one can say (owner, 2026-12-31) ----------
+{
+  await import('../public/shared/player.js'); const P = globalThis.LDPlayer, was = { league: 'retro', abb: 'AAA', name: 'Anciens' }, keep = globalThis.fetch;
+  const sc = { league: { slug: 'retro' }, players: [{ id: 1, site_id: 'X1', pos: 's', was, last: { league: 'retro', teams: ['AAA', 'CCC'], gp: 3, g: 4, a: 3, p: 7 } }, { id: 2, name: 'Un Ami', team_id: 9, was }, { id: 3, name: 'Une Amie', team_id: 9, was }, { id: 4, name: 'Autre', team_id: 9, was: { ...was, league: '4v4-b' } }, { id: 5, site_id: 'X2', pos: 'g', was: null, last: { league: 'retro', gp: 2, w: 1, l: 1, ga: 5 } }] };
+  const B = { id: 9, abb: 'BBB', name: 'Bleus' }, keys = (p, tm) => P.talk(sc, p, tm).map((x) => x.k), log = (d, po, me, opp, a, b, pos, ...n) => ['retro', d, po, me, opp, a, b, pos, ...n];
+  assert.deepEqual(P.talk(sc, sc.players[0], B), [{ k: 'mates', names: ['Un Ami', 'Une Amie'], more: 0, team: 'Anciens' }], 'without the stats file: what the rosters say'); assert.deepEqual(keys(sc.players[0], { id: 8, abb: 'ZZZ', name: 'ANCIENS' }), ['back'], 'the same team with a new code');
+  globalThis.fetch = async () => ({ ok: false }); await new Promise((z) => P.load(z)); assert.ok(!P.ready() && /ne se chargent pas/.test(P.card(sc.players[0], 'retro', 'fr')));
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ season: 'Avant', site: 'https://x.test/', leagues: { retro: { name: 'Retro', url: 'r/', teams: { AAA: 'Anciens', BBB: 'Bleus', CCC: 'Chats' } } }, who: {
+    X1: { st: [['retro', ['AAA', 'CCC'], { gp: 3, g: 4, a: 3, p: 7, pim: 0 }, null]], log: [log('2026-12-01', 1, 'AAA', 'BBB', 3, 2, 's', 1, 0, 0), log('2026-11-01', 0, 'AAA', 'BBB', 5, 2, 's', 2, 2, 0), log('2026-10-08', 0, 'AAA', 'CCC', 1, 2, 's', 1, 0, 0), log('2026-10-01', 0, 'CCC', 'BBB', 4, 2, 's', 1, 1, 0)] },
+    X2: { st: [['retro', ['BBB'], null, { gp: 2, w: 1, l: 1, t: 0, ga: 5, so: 0 }]], log: [log('2026-11-02', 0, 'BBB', 'CCC', 6, 1, 'g', 1), log('2026-10-02', 0, 'BBB', 'AAA', 1, 4, 'g', 4)] }, X3: { st: [], log: [log('2026-10-01', 0, 'AAA', 'BBB', 9, 2, 's', 6, 0, 0)] } } }) });
+  await new Promise((z) => P.load(z)); globalThis.fetch = keep; const all = P.talk(sc, sc.players[0], B);
+  assert.deepEqual(all.slice(1), [{ k: 'best', g: 2, a: 2, us: 5, them: 2, opp: 'Bleus', day: '2026-11-01', po: false }, { k: 'po', gp: 1, g: 1, a: 0 }, { k: 'rank', n: 2, tie: false, team: 'Anciens' }], 'the points made for another team do not count in the rank on theirs');
+  assert.ok(!JSON.stringify(all).includes('Chats'), 'never the team where they replaced somebody'); sc.players[0].last.gp = 4; assert.ok(!keys(sc.players[0], B).includes('rank'), 'a sheet is missing: no rank'); assert.deepEqual(P.talk(sc, sc.players[4], B).map((x) => [x.k, x.us, x.them]), [['bestG', 6, 1]]);
+
+  // the page: before "Présenter" and after it, from our own rosters
+  const sv = (await A('/seasons', { name: 'Hiver 2035', status: 'upcoming' })).data.id; await A('/teams/copy', { from_season: old, season_id: sv, league: 'retro' });
+  const from = await one("SELECT id, name FROM seasons WHERE seq IS NOT NULL AND status <> 'upcoming' AND id <> ? AND seq < (SELECT seq FROM seasons WHERE id = ?) ORDER BY seq DESC LIMIT 1", sv, sv), tl = await one("SELECT id, name, abb FROM teams WHERE season_id = ? AND league = 'retro' ORDER BY id LIMIT 1", from.id);
+  await A('/import/players', { season_id: sv, league: 'retro', source: 'test', rows: ['Gil', 'Hal', 'Ivy', 'Jan'].map((n) => ({ name: n + ' Présenté', sex: 'm', pos: 's', salary: 3 })) });
+  const v = (await A('/drafts', { season_id: sv, league: 'retro' })).data, dv = v.state.draft.id, D = (a, b = {}) => A('/drafts/' + dv + '/' + a, b), who = v.state.players.filter((p) => /Présenté/.test(p.name)), T = v.state.teams; assert.equal(who[0].was, null, 'on no team before');
+  for (const p of who.slice(0, 2)) await env.DB.prepare("INSERT INTO rosters (season_id, league, team_id, person_id, pos, added_at) VALUES (?, 'retro', ?, ?, 's', 1)").bind(from.id, tl.id, p.id).run();
+  await D('order', { picks: [1, 2].flatMap((q) => T.map((t) => ({ round: q, team_id: t.id }))) }); await D('place', { person_id: who[1].id, team_id: T[0].id }); await D('status', { status: 'live' });
+  const now = (await A('/drafts?season=' + sv + '&league=retro')).data.state.players.find((p) => p.id === who[0].id); assert.deepEqual([now.was.abb, now.was.name, now.was.season, now.was.lg], [tl.abb, tl.name, from.name, null]);
+  for (const k of [v.keys.screen, v.keys.captain]) assert.ok(!('was' in (await call('/api/public/draft?k=' + k, undefined, '')).data.players[0]), 'for the presenter only');
+  const h = await open('admin/index.html', '#/saison/' + sv + '/draft/retro/draft/presenter', jar); await wait(() => h.$('[data-dr="host-choose"]'), 'the presenter'); h.$('[data-dr="host-choose"]').click(); h.$('.dr-hlist [data-id="' + who[0].id + '"]').click();
+  const says = () => { assert.equal(h.txt('.dr-hmid h2'), who[0].name); assert.match(h.txt('.dr-hnum'), /3MSalaire/); assert.ok(h.txt('.dr-hwas').includes(from.name) && h.txt('.dr-hwas').includes(tl.name)); assert.ok(h.txt('.dr-hsay').includes(who[1].name)); assert.ok(h.txt('.dr-hside').includes(T[0].name)); };
+  says(); await new Promise((y) => setTimeout(y, 720)); h.$('[data-dr="present"]').click(); await wait(() => h.$('.dr-hon'), 'on the screen'); says();
+  // the whole card, over the page: Back closes it, the page stays
+  const st = JSON.parse(await readFile(path.join(root, 'dist-tools/data/player-stats.json'), 'utf8')), w = Object.entries(st.who).find(([, x]) => x.log.length > 3 && x.st[0][2])[0]; await env.DB.prepare('UPDATE people SET site_id = NULL WHERE site_id = ?').bind(w).run(); await env.DB.prepare('UPDATE people SET site_id = ? WHERE id = ?').bind(w, who[0].id).run(); await D('options', { show_salary: false });
+  h.d.dispatchEvent(new h.w.Event('visibilitychange')); await wait(() => h.$('[data-dr="host-card"]'), 'the stats are there'); assert.match(h.txt('.dr-hnum'), /PJ.*PTS/); await wait(() => h.txt('.dr-hsay').match(/Meilleur match|Séries|rang/), 'what the stats say'); h.$('[data-dr="host-card"]').click(); await wait(() => h.$('.dr-hcard .dc-log'), 'every game');
+  h.d.dispatchEvent(new h.w.Event('visibilitychange')); await new Promise((z) => setTimeout(z, 120)); assert.ok(h.$('.dr-hcard .dc-log')); h.w.history.back(); await wait(() => !h.$('.dr-hcard'), 'closed by Back'); assert.ok(h.$('.dr-hon')); assert.deepEqual(h.errors, []); h.w.close();
+}
+
 console.log('Draft test passed: file reader, import, draft engine, trades, public pages, admin pages.');
 process.exit(0);

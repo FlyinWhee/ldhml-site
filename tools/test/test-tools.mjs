@@ -829,7 +829,7 @@ assert.equal((await call('/api/nothing')).status, 404);
 }
 
 // ad blockers hide elements named like ads (EasyList: .ad-body, .ad-msg, .ad-panel, .ad-btn...): no ad- names in the tool pages
-for (const f of ['admin/draft.js', 'admin/images.js', 'admin/import.js', 'admin/draft.css', 'draft/draft.js', 'draft/draft.css', 'mock/app.js', 'mock/app.css', 'mock/index.html', 'shared/playerfile.js', 'shared/draft-core.js', 'admin/admin.js', 'admin/admin.css', 'captain/captain.js', 'captain/captain.css', 'shared/builder.js', 'shared/builder.css', 'shared/guard.js', 'shared/scroll.js', 'shared/lineup.js', 'shared/lineup.css', 'admin/refresh-run.js', 'admin/index.html', 'captain/index.html', 'index.html'])
+for (const f of ['admin/draft.js', 'admin/images.js', 'admin/import.js', 'admin/draft.css', 'draft/draft.js', 'draft/draft.css', 'mock/app.js', 'mock/app.css', 'mock/index.html', 'shared/playerfile.js', 'shared/draft-core.js', 'shared/player.js', 'shared/player.css', 'admin/admin.js', 'admin/admin.css', 'captain/captain.js', 'captain/captain.css', 'shared/builder.js', 'shared/builder.css', 'shared/guard.js', 'shared/scroll.js', 'shared/lineup.js', 'shared/lineup.css', 'admin/refresh-run.js', 'admin/index.html', 'captain/index.html', 'index.html'])
   assert.ok(!/(?<![\w-])ad-[a-z0-9'"]/.test(await readFile(path.join(root, 'dist-tools', f), 'utf8')), 'no ad- class or id in ' + f + ' (ad blockers hide them)');
 
 // ---- the admin page in a browser (jsdom), wired to the Worker ----
@@ -840,7 +840,7 @@ const scripts = { '/assets/look.js': await readFile(path.join(root, 'dist-tools/
   '/shared/guard.js': await readFile(path.join(root, 'dist-tools/shared/guard.js'), 'utf8'), '/shared/scroll.js': await readFile(path.join(root, 'dist-tools/shared/scroll.js'), 'utf8'),
   '/assets/parsers.js': await readFile(path.join(root, 'dist-tools/assets/parsers.js'), 'utf8'), '/assets/refresh.js': await readFile(path.join(root, 'dist-tools/assets/refresh.js'), 'utf8'),
   '/admin/refresh-run.js': await readFile(path.join(root, 'dist-tools/admin/refresh-run.js'), 'utf8') };
-for (const f of ['/shared/playerfile.js', '/shared/value.js', '/shared/scale.js', '/shared/draft-core.js', '/admin/images.js', '/admin/import.js', '/admin/draft.js', '/admin/pick.js', '/admin/pages.js', '/admin/teams.js', '/admin/careers.js', '/admin/site.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
+for (const f of ['/shared/playerfile.js', '/shared/value.js', '/shared/scale.js', '/shared/draft-core.js', '/shared/player.js', '/admin/images.js', '/admin/import.js', '/admin/draft.js', '/admin/pick.js', '/admin/pages.js', '/admin/teams.js', '/admin/careers.js', '/admin/site.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
 // The guard (shared/guard.js): a script of somebody else that does not load, or fails, is not our page that cannot start; ours is.
 {
   const g = new JSDOM('<main id="main"><p>Chargement</p></main><script>' + scripts['/shared/guard.js'] + '</script>', { url: 'https://admin.example.test/', runScripts: 'dangerously', pretendToBeVisual: true }).window;

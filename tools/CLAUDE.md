@@ -37,6 +37,7 @@ public/admin/pages.js + pages.css   the frame of the admin (the two bars, the se
 public/admin/pick.js    the field to choose a person (type, tap; `window.LDPick`, classes `wk-pk`): never a `<datalist>`, it does not work on every phone
 public/admin/site.js     "Mettre sur le site" (`#/saisons/<id>/site`): the checks, the read of NBHPA, the switch (`window.LDSite`, classes `sw-`)
 public/admin/careers.js  the careers: "Garder" in Saisons, the NBHPA number of a league, the table of a player's page (`window.LDCareers`, classes `cr-`)
+public/shared/player.js + player.css  one player in full, and what the presenter can say (`window.LDPlayer`): the captains' view of the draft and the presenter's page
 public/shared/scale.js  the league's rating scale (`window.LDScale`): a suggestion for an empty salary, never more
 public/shared/value.js  the text that explains the value of a player (`window.LDValue`, class `vl-how`): admin and simulation
 public/admin/images.js  the field to choose a picture; makes the sizes in the browser (`window.LDImages`, classes `pi-`)

@@ -3,7 +3,7 @@
  * which answers with the whole new state. Mounted by admin.js. Read docs/draft.md. */
 (function () {
   'use strict';
-  var K = window.LDDraftCore, F = window.LDFile, L = window.LDLook;
+  var K = window.LDDraftCore, F = window.LDFile, L = window.LDLook, P = window.LDPlayer;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var STR = {
     fr: {
@@ -30,6 +30,7 @@
       edit: 'Modifier', insBefore: 'Insérer un choix avant', insH: 'Nouveau choix avant le choix {n}', addRound: '+ Ajouter une ronde', leftOver: '{n} joueurs sont encore sans équipe.', tradedNote: 'Ce joueur a été échangé depuis : il est maintenant avec {t}. Si vous changez le joueur, le nouveau prend sa place là-bas.', announce: 'Annoncer de nouveau', announced: 'Échange annoncé sur les pages du repêchage.',
       restart: 'Recommencer à zéro', resetH: 'Recommencer le repêchage à zéro', resetP: '{n} choix et {x} échanges seront annulés. Les joueurs choisis retournent dans le bassin. Les équipes, les capitaines, la liste des joueurs et l’ordre de départ restent. Utile après une répétition. On ne peut pas revenir en arrière : téléchargez d’abord la liste si vous en avez besoin.', resetGo: 'Tout annuler et recommencer', c_cap: 'Capitaine', e_draft_is_pick: 'Ce joueur a été choisi au repêchage : corrigez son choix.', e_import_row: 'Une donnée du joueur n’est pas valide.',
       doneP: 'Le repêchage est terminé. Les joueurs sont dans leurs équipes.', seeTeams: 'Voir les équipes →', offline: 'Connexion perdue. Nouvel essai…', last_s: '{gp} PJ · {g} B · {a} P · {p} PTS', last_g: '{gp} PJ · {w} V · {l} D', goalie: 'Gardien',
+      nowP: 'P', gaaS: 'MOY', ptsS: 'PTS', rkS: 'Rang', salS: 'Salaire', noLast: 'Pas de statistiques {s}', inLg: 'statistiques en {l}', card: 'Fiche complète', cardOf: 'Fiche de {n}', tk_back: 'De retour chez {team}', tk_mates: 'Retrouve', tk_ex: 'ex-{t}', tk_more: 'et {n} autre(s)', and: 'et', tk_best: 'Meilleur match', tk_bestG: 'Meilleur match', tk_po: 'Séries', tk_poG: 'Séries', tk_rank: 'Au pointage', goals: '{n} but(s)', assists: '{n} passe(s)', vs: 'contre {t}', winOf: 'victoire {a}-{b}', inPo: 'en séries', rankOn: '{r} rang chez {t}', tie: 'à égalité',
       gpS: 'PJ', gS: 'B', aS: 'A', winS: 'V', lossS: 'D', tOrder: 'Ordre', tRounds: 'Rondes', tPlayers: 'Joueurs', tTeams: 'Équipes', tHist: 'Historique', tNext: 'À venir', more: 'Plus', settings: 'Affichage, horloge et liens…', ordFileM: 'Importer un ordre (Excel)…', takeM: 'Reprendre les joueurs d’une saison…', drag: 'Glisser pour changer l’ordre (ou flèches haut et bas)', roundsHow: 'Touchez un choix pour le corriger ou l’échanger, ou glissez-le avec la souris.', pick: 'Choisir', toDraft: 'À repêcher', everybody: 'Tous les inscrits', c_prot: 'Protégés', c_left: 'Reste', c_pay: 'Masse', c_todo: 'Choix à venir', fNoSal: 'Sans salaire', fNoSex: 'Sans sexe', factT: '{n} équipes', factP: '{n} joueurs à repêcher', noCapN: '{n} équipes sans capitaine', prepTeams: 'Préparer les équipes →', openTm: 'Voir les joueurs de {t}', resetDone: 'Attention : ce repêchage est terminé. Les équipes perdent tous les joueurs choisis au repêchage.', saveD: 'Enregistrer', nothingReset: 'Il n’y a rien à effacer', screenS: 'Grand écran', startS: 'Démarrer', addS: '+ Ajouter', impS: 'Importer', clearOrdP: 'L’ordre du repêchage est effacé et vous repartez de l’aperçu. Les équipes, les capitaines et la liste des joueurs restent.', clearOrdGo: 'Effacer l’ordre', finishS: 'Terminer', roundsHowL: 'L’ordre ne change plus. Touchez un choix à venir pour l’échanger, ou un choix fait pour corriger le joueur.', e_draft_locked: 'Le repêchage est commencé : l’ordre ne change plus. Faites un échange.', tradeIt: 'Échanger', tradePick: 'Échanger ce choix', tradeM: 'Faire un échange…', traded: 'Échange enregistré. Il est dans l’historique.', clearTr: 'Annulez d’abord les échanges', e_draft_has_trades: 'Annulez d’abord les échanges (Plus, Recommencer à zéro).', keepTr: ' Les choix échangés restent à leur nouvelle équipe.', otherTeam: 'Choisissez l’autre équipe.', loseTr: ' Attention : {n} choix échangés ne sont pas dans le nouvel ordre et disparaissent.',
       c_name: 'Nom', c_sex: 'Sexe', c_pos: 'Position', c_sal: 'Salaire', c_team: 'Équipe', c_round: 'Ronde', c_pick: 'Choix', sx_m: 'H', sx_f: 'F',
       e_draft: 'Ce repêchage n’existe plus.', e_draft_clock: 'L’horloge doit être entre 10 et 3600 secondes.', e_draft_started: 'Impossible : des choix sont déjà faits.', e_draft_order: 'Cet ordre n’est pas valide.', e_draft_no_order: 'Il n’y a pas encore d’ordre.', e_draft_slot: 'Ce choix ne peut pas être modifié.', e_draft_not_live: 'Le repêchage n’est pas en direct.', e_draft_slot_used: 'Ce choix est déjà fait (peut-être par un autre admin).', e_draft_not_in_pool: 'Ce joueur n’est pas inscrit dans la ligue.', e_draft_nothing: 'Rien à annuler.', e_draft_no_players: 'Aucun nouveau joueur dans cette saison.', e_draft_not_upcoming: 'Seulement pour une saison en préparation.', e_draft_trade: 'Choisissez deux équipes et au moins un joueur ou un choix.', e_draft_full: '{team} aurait un homme, une femme ou un gardien de trop.', e_draft_trade_balance: 'Chaque équipe doit donner autant qu’elle reçoit (joueurs et choix ensemble).', e_draft_trade_captain: 'Un capitaine ne s’échange pas.', e_draft_trade_moved: 'Impossible : un des joueurs ou des choix n’est plus dans la même équipe, ou le choix est déjà fait.', e_already_on_roster: 'Ce joueur est déjà dans une équipe : {team}.'
@@ -58,6 +59,7 @@
       edit: 'Edit', insBefore: 'Insert a pick before', insH: 'New pick before pick {n}', addRound: '+ Add a round', leftOver: '{n} players still have no team.', tradedNote: 'This player was traded since: they are now with {t}. If you change the player, the new one takes their place there.', announce: 'Announce again', announced: 'Trade announced on the draft pages.',
       restart: 'Start over', resetH: 'Start the draft over', resetP: '{n} picks and {x} trades will be taken back. The drafted players return to the pool. The teams, the captains, the player list and the starting order stay. Useful after a rehearsal. This cannot be undone: download the list first if you need it.', resetGo: 'Take everything back and start over', c_cap: 'Captain', e_draft_is_pick: 'This player was drafted: correct their pick.', e_import_row: 'Something about the player is not valid.',
       doneP: 'The draft is done. The players are on their teams.', seeTeams: 'See the teams →', offline: 'Connection lost. Trying again…', last_s: '{gp} GP · {g} G · {a} A · {p} PTS', last_g: '{gp} GP · {w} W · {l} L', goalie: 'Goalie',
+      nowP: 'A', gaaS: 'GAA', ptsS: 'PTS', rkS: 'Rank', salS: 'Salary', noLast: 'No stats for {s}', inLg: 'stats in {l}', card: 'Full stats', cardOf: 'Stats of {n}', tk_back: 'Back with {team}', tk_mates: 'Joins again', tk_ex: 'ex-{t}', tk_more: 'and {n} more', and: 'and', tk_best: 'Best game', tk_bestG: 'Best game', tk_po: 'Playoffs', tk_poG: 'Playoffs', tk_rank: 'In points', goals: '{n} goal(s)', assists: '{n} assist(s)', vs: 'against {t}', winOf: '{a}-{b} win', inPo: 'in the playoffs', rankOn: '{r} on {t}', tie: 'tied',
       gpS: 'GP', gS: 'G', aS: 'A', winS: 'W', lossS: 'L', tOrder: 'Order', tRounds: 'Rounds', tPlayers: 'Players', tTeams: 'Teams', tHist: 'History', tNext: 'Coming up', more: 'More', settings: 'Display, clock and links…', ordFileM: 'Import an order (Excel)…', takeM: 'Take the players of a season…', drag: 'Drag to change the order (or the up and down arrows)', roundsHow: 'Tap a pick to correct or trade it, or drag it with the mouse.', pick: 'Pick', toDraft: 'To draft', everybody: 'Everybody signed up', c_prot: 'Protected', c_left: 'Room', c_pay: 'Payroll', c_todo: 'Picks to come', fNoSal: 'No salary', fNoSex: 'No sex', factT: '{n} teams', factP: '{n} players to draft', noCapN: '{n} teams with no captain', prepTeams: 'Prepare the teams →', openTm: 'See the players of {t}', resetDone: 'Careful: this draft is done. The teams lose every player they drafted.', saveD: 'Save', nothingReset: 'There is nothing to clear', screenS: 'Big screen', startS: 'Start', addS: '+ Add', impS: 'Import', clearOrdP: 'The draft order is cleared and you start again from the preview. The teams, the captains and the player list stay.', clearOrdGo: 'Clear the order', finishS: 'Finish', roundsHowL: 'The order does not change any more. Tap a coming pick to trade it, or a made pick to correct the player.', e_draft_locked: 'The draft has started: the order does not change any more. Make a trade.', tradeIt: 'Trade', tradePick: 'Trade this pick', tradeM: 'Make a trade…', traded: 'Trade saved. It is in the history.', clearTr: 'Undo the trades first', e_draft_has_trades: 'Undo the trades first (More, Start over).', keepTr: ' The traded picks stay with their new team.', otherTeam: 'Choose the other team.', loseTr: ' Careful: {n} traded picks are not in the new order and disappear.',
       c_name: 'Name', c_sex: 'Sex', c_pos: 'Position', c_sal: 'Salary', c_team: 'Team', c_round: 'Round', c_pick: 'Pick', sx_m: 'M', sx_f: 'W',
       e_draft: 'This draft does not exist any more.', e_draft_clock: 'The clock must be between 10 and 3600 seconds.', e_draft_started: 'Not possible: picks are already made.', e_draft_order: 'This order is not valid.', e_draft_no_order: 'There is no order yet.', e_draft_slot: 'This pick cannot be changed.', e_draft_not_live: 'The draft is not live.', e_draft_slot_used: 'This pick is already made (maybe by another admin).', e_draft_not_in_pool: 'This player is not signed up in the league.', e_draft_nothing: 'Nothing to undo.', e_draft_no_players: 'No new player in that season.', e_draft_not_upcoming: 'Only for a season in preparation.', e_draft_trade: 'Choose two teams and at least one player or pick.', e_draft_full: '{team} would have one man, woman or goalie too many.', e_draft_trade_balance: 'Each team must give as many as it gets (players and picks together).', e_draft_trade_captain: 'A captain cannot be traded.', e_draft_trade_moved: 'Not possible: one of the players or picks is no longer with the same team, or the pick is already made.', e_already_on_roster: 'This player is already on a team: {team}.'
@@ -440,16 +442,51 @@
    * For the phone of the person on the stage, with the same data and the same steps as the full page: the team on the clock, the pick they sent,
    * and one big button at the bottom ("Présenter", then "Prochain choix"). No pick came in: a search, then the same button. */
   var atEnd = function () { return !K.current(D.s) && D.s.picks.some(function (k) { return !K.used(k); }); };   // turns are left, and no player for them
+  /* The player a team picks, before and after "Présenter" (owner, 2026-12-31: "the player stats like we do on the big display view", "the team that
+   * player was on last season", "data for the presenter to entertain"): the numbers of the big screen, the last team, then what one can say aloud. */
+  var many = function (k, n) { return t(k, { n: n }).replace('(s)', n > 1 ? 's' : ''); };
+  function talkTxt(x) {
+    var day = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(C.lang === 'fr' ? 'fr-CA' : 'en-CA', { day: 'numeric', month: 'short' }); }, tail = function () { return ' ' + t('vs', { t: x.opp }) + ' (' + (x.po ? t('inPo') + ', ' : '') + day(x.day) + ')'; };
+    if (x.k === 'back') return '';
+    if (x.k === 'mates') return (x.more ? x.names.join(', ') + ' ' + many('tk_more', x.more) : x.names.join(' ' + t('and') + ' ')) + (x.team ? ' (' + t('tk_ex', { t: x.team }).replace('-', '\u2011') + ')' : '');
+    if (x.k === 'best') return [x.g ? many('goals', x.g) : '', x.a ? many('assists', x.a) : ''].filter(Boolean).join(', ') + tail();
+    if (x.k === 'bestG') return t('winOf', { a: x.us, b: x.them }) + tail();
+    if (x.k === 'po') return [x.gp + ' ' + t('gpS'), x.g + ' ' + t('gS'), x.a + ' ' + t('nowP')].join(' · ');
+    if (x.k === 'poG') return x.gp + ' ' + t('gpS') + ' · ' + x.w + ' ' + t('winS');
+    return t('rankOn', { r: C.lang === 'fr' ? (x.n === 1 ? '1er' : x.n + 'e') : ['1st', '2nd', '3rd'][x.n - 1], t: x.team }) + (x.tie ? ' (' + t('tie') + ')' : '');
+  }
+  function hostCard(p, tm, at, warn) {
+    var x = p.last, w = p.was, slug = C.league.slug, cell = function (v, k) { return '<span><b>' + esc(v == null ? '—' : v) + '</b><i>' + esc(t(k)) + '</i></span>'; }, gaa = x && p.pos === 'g' ? K.gaa(x) : null, says = P.talk(D.s, p, tm);
+    var lg = x && x.league !== slug && C.leagueName ? C.leagueName(x.league) : '';
+    return '<div class="dr-ht dr-hside">' + crest(tm, 'lg') + '<div><p class="dr-hslot">' + esc(at) + '</p><h1>' + esc(tm.name) + '</h1><p>' + esc(t('hostPicks')) + '</p></div></div><h2>' + esc(p.name) + '</h2>' +
+      '<p class="dr-hf">' + esc([p.pos === 'g' || !p.sex ? posTxt(p) : t(p.sex === 'f' ? 'hostF' : 'hostM'), x ? (lg ? t('inLg', { l: lg }) : '') : t('noLast', { s: D.s.stats_season })].filter(Boolean).join(x ? ' · ' : '\n')) + '</p>' +
+      '<div class="dr-hnum">' + (!x ? '' : cell(x.gp, 'gpS') + (p.pos === 'g' ? cell(x.w, 'winS') + cell(x.l, 'lossS') + cell(gaa == null ? null : gaa.toFixed(2), 'gaaS') : cell(x.g, 'gS') + cell(x.a, 'nowP') + cell(x.p, 'ptsS'))) + (p.rank ? cell(p.rank, 'rkS') : '') + cell(p.salary == null ? null : money(p.salary), 'salS') + '</div>' + (warn || '') +
+      (w ? '<div class="dr-hwas">' + L.crest({ abb: w.abb, logo: w.logo }, w.league, '') + '<p><small>' + esc([w.season, w.lg].filter(Boolean).join(' · ')) + '</small><b>' + esc(w.name) + '</b></p></div>' : '') +
+      (says.length ? '<ul class="dr-hsay">' + says.map(function (y) { var v = talkTxt(y); return '<li>' + (v ? '<i>' + esc(t('tk_' + y.k)) + '</i> ' + esc(v) : '<b>' + esc(t('tk_' + y.k, y)) + '</b>') + '</li>'; }).join('') + '</ul>' : '') +
+      (p.more ? '<button type="button" class="dr-hmore" data-dr="host-card" data-id="' + p.id + '">' + esc(t('card')) + '</button>' : '');
+  }
+  /* The card of the captains' view, over the page. It is outside of the page, so a refresh does not close it; the phone's Back button does. */
+  var sheet = null;
+  function closeSheet(back) { if (!sheet) return; var x = sheet; sheet = null; x.remove(); if (back !== true && history.state && history.state.card) history.back(); }
+  function openSheet(p) {
+    closeSheet(true); var box = sheet = document.createElement('div'); box.className = 'dr-hcard';
+    box.innerHTML = '<section role="dialog" aria-modal="true" tabindex="-1" aria-label="' + esc(t('cardOf', { n: p.name })) + '"><header><h2>' + esc(p.name) + '</h2><button type="button" data-x aria-label="' + esc(t('close')) + '">✕</button></header><div></div></section>';
+    var fill = function () { if (sheet === box) box.querySelector('section > div').innerHTML = P.card(p, C.league.slug, C.lang); };
+    box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('[data-x]')) closeSheet(); });
+    document.body.appendChild(box); history.pushState({ card: p.id }, ''); box.firstChild.focus({ preventScroll: true }); if (!P.ready()) P.load(fill); fill();
+  }
+  window.addEventListener('popstate', function () { closeSheet(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  /* The file of the stats, for what one can say: asked when the page opens, again each minute when it did not come. The page never waits for it. */
+  var statsAt = 0;
+  function hostStats() { if (P.ready() || Date.now() - statsAt < 60000) return; statsAt = Date.now(); P.load(function () { if (window.document && C.host && P.ready() && !D.busy) draw(); }); }
   function hostPage() {
+    hostStats();
     var s = D.s, d = s.draft, cur = K.current(s), rev = K.pick(s, d.reveal), held = heldTrade(), live = d.status === 'live', k = live && (rev || cur), tm = k && teamBy(k.team_id), mid = '', foot = '', small = '', team = '', at = k ? t('round', { n: k.round }) + ' · ' + t('hostNo', { n: k.no }) : '';
     if (D.hp && (!cur || rev || D.hp.pick !== cur.id || (K.player(s, D.hp.person) || {}).team_id)) D.hp = null;   // the draft went on
     if (D.choose && (!cur || rev || !live || held)) D.choose = false;
     if (D.ht && (!cur || rev || !live || held || D.ht.pick !== cur.id || D.ht.a !== cur.team_id)) D.ht = null;   // a trade is made on the turn of a team: the turn is over
     var link = function (a, label, extra) { return '<button type="button" class="dr-hl" data-dr="' + a + '"' + (extra || '') + '>' + esc(label) + '</button>'; }, big = function (a, label, extra, cls) { return '<button type="button" class="dr-hb' + (cls || '') + '" data-dr="' + a + '"' + (extra || '') + '>' + esc(label) + '</button>'; };
-    var facts = function (p) {   // what one can read aloud
-      var x = p.last; return [p.pos === 'g' || !p.sex ? posTxt(p) : t(p.sex === 'f' ? 'hostF' : 'hostM'), money(p.salary)].filter(Boolean).join(' · ') + (!x ? '' : '\n' + [x.gp + ' ' + t('gpS')].concat(p.pos === 'g' ? [x.w + ' ' + t('winS'), x.l + ' ' + t('lossS')] : [x.g + ' ' + t('gS'), x.a + ' ' + t('aS'), x.p + ' PTS']).join(' · '));
-    };
-    var who = function (p) { return '<p class="dr-hv">' + esc(t('hostPicks')) + '</p><h2>' + esc(p.name) + '</h2><p class="dr-hf">' + esc(facts(p)) + '</p>'; };
     var swap = tm ? link('host-trade', t(K.canTrade(s, tm.id) ? 'trade' : 'trMaxH'), noTrade(tm.id)) : '';
     if (tm) { var c = K.roster(s, tm.id).filter(function (p) { return p.hold === 'captain'; })[0]; team = '<div class="dr-ht"><p class="dr-hslot">' + esc(at) + '</p>' + crest(tm, 'lg') + '<h1>' + esc(tm.name) + '</h1>' + (c && !rev ? '<p>' + esc(t('hostCap', { n: c.name })) + '</p>' : '') + '</div>'; }
     if (D.choose) return hostHead() + '<div class="dr-hsearch dr-hstick"><p class="dr-hslot">' + esc(tm.name + ' · ' + at) + '</p><input class="ctl" type="search" data-dr-q placeholder="' + esc(t('search')) + '" aria-label="' + esc(t('search')) + '" value="' + esc(D.q) + '" autocomplete="off"><span class="dr-chips">' + [['', 'all'], ['m', 'm'], ['f', 'f'], ['g', 'g']].map(function (x) { return '<button type="button" class="dr-chip" data-dr="grp" data-v="' + x[0] + '" aria-pressed="' + (D.grp === x[0]) + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</span></div>' +
@@ -461,19 +498,19 @@
       if (cur && !rev && held.a_slots.concat(held.b_slots).indexOf(cur.id) >= 0) mid += '<p class="dr-hw">' + esc(t('holdMoved', { t: tm.name, r: cur.round, n: cur.no })) + '</p>';
     } else if (rev && rev.person_id) {
       var rp = K.player(s, rev.person_id) || { name: '?', pos: 's', salary: null };
-      mid = '<p class="dr-hk dr-hon">● ' + esc(t('hostOn')) + '</p>' + team + who(rp); small = link('undo', t('undoThis'), ' data-id="' + rev.id + '"'); foot = big('next', t(cur ? 'next' : 'go'));
+      mid = '<p class="dr-hk dr-hon">● ' + esc(t('hostOn')) + '</p>' + hostCard(rp, tm, at); small = link('undo', t('undoThis'), ' data-id="' + rev.id + '"'); foot = big('next', t(cur ? 'next' : 'go'));
     } else if (live && cur) {
       var sub = d.sub, p = K.player(s, D.hp ? D.hp.person : sub && sub.person_id), bad = p && pickIssues(p, tm, cur.id);
       if (p) {
-        mid = team + who(p) + (bad ? issueBox(tm, bad) : ''); foot = big('present', t(bad ? 'presentAny' : 'present'), ' data-id="' + p.id + '" data-pick="' + cur.id + '"', ' dr-hgreen');
+        mid = hostCard(p, tm, at, bad ? issueBox(tm, bad) : ''); foot = big('present', t(bad ? 'presentAny' : 'present'), ' data-id="' + p.id + '" data-pick="' + cur.id + '"', ' dr-hgreen');
         small = link('host-choose', t('hostOther')) + (D.hp ? link('host-clear', t('hostUndoSel')) : link('refuse', t('refuse'))) + swap;
       } else { mid = team + '<p class="dr-hw">' + esc(t(d.picks_on ? 'hostWait' : 'hostAsk')) + '</p>'; foot = big('host-choose', t('hostPick'), '', ' dr-hq'); small = swap; }
     } else if (live) { mid = '<h2>' + esc(t(atEnd() ? 'noneLeft' : 'last')) + '</h2>'; foot = big('finish', t('finish')); }
     else if (d.status === 'setup') { mid = '<h2>' + esc(t('hostSoon')) + '</h2>'; foot = big('start', t('startS'), s.teams.length ? '' : ' disabled'); }
     else { mid = '<h2>' + esc(t('hostDone')) + '</h2>'; small = '<a class="dr-hl" href="' + esc(C.draftHref) + '">' + esc(t('hostOut')) + '</a>'; }
     if (!tm) mid = '<p class="dr-hslot">' + esc(C.league.name) + '</p>' + mid;
-    return hostHead() + '<div class="dr-hmid"' + (tm ? ' style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '"' : '') + '>' + mid + '</div>' + (small ? '<p class="dr-hsmall">' + small + '</p>' : '') +
-      (foot ? '<footer class="dr-hfoot">' + foot + '</footer>' : '') + '</div>';
+    return hostHead() + '<div class="dr-hmid"' + (tm ? ' style="--tc:' + L.colorVar(C.league.slug, tm.abb) + '"' : '') + '>' + mid + '</div>' +
+      (small || foot ? '<footer class="dr-hfoot">' + (small ? '<p class="dr-hsmall">' + small + '</p>' : '') + foot + '</footer>' : '') + '</div>';   // the small buttons stay in sight too
   }
   /* A trade from the phone (owner, 2026-12-28): only on the turn of a team, and that team is one side of it, so there is little to enter. One question
    * per page: with whom, what the team gives, what the other one gives, then the whole trade to read before it is announced. It then holds on the
@@ -768,6 +805,7 @@
     if (a === 'picks') { act('options', { captain_picks: !s.draft.picks_on }, t(s.draft.picks_on ? 'stopped' : 'opened')); return; }
     // the pick a captain sent
     if (C.host && ['present', 'next', 'go-on', 'finish', 'start', 'undo', 'ht-next', 'ht-go', 'ht-tick', 'ht-back'].indexOf(a) >= 0 && Date.now() - D.stepAt < (/^ht-[tb]/.test(a) ? 350 : 700)) return;   // a double tap: the button has just changed
+    if (a === 'host-card') { var hc = K.player(s, id); if (hc) openSheet(hc); return; }
     if (a === 'host-choose') { D.choose = true; D.q = ''; D.grp = ''; D.msg = null; draw(); return; }
     if (a === 'host-back') { D.choose = false; D.q = ''; draw(); return; }
     if (a === 'host-take') { D.hp = { pick: s.draft.current, person: id }; D.choose = false; D.q = ''; draw(); return; }
@@ -851,6 +889,7 @@
   function onKey(e) { gripKey(e); if (e.key === 'Escape' && D && (D.dlg || heldTrade())) { if (!D.dlg) D.hid = heldTrade().id; D.dlg = null; draw(); } }
   /* ctx: { lang, api, err(r), season, seasons, league, draftUrl, importHref, teamsHref, rulesHref, draftHref, host (the presenter's page), hostHref, onSeason(id), openModal(m) } */
   function mount(node, ctx) {
+    if (!ctx.host) closeSheet(true);
     var key = ctx.season.id + ':' + ctx.league.slug, open = el && el !== node && D && D.key === key && D.dlg ? el.querySelector('.ta-modal') : null;
     stop(); C = ctx; el = node;
     if (!D || D.key !== key) D = fresh(key);

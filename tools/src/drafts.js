@@ -41,6 +41,18 @@ function lineOf(p, slug, pos) {
   return all.find((x) => x.league === slug) || all.sort((a, b) => b.gp - a.gp)[0] || null;
 }
 
+/** The team each player was on last season: in this league, else in this section, else any. { league, abb, name, logo, season, lg: the league's name when it is another one }.
+ * A team that still exists shows its logo of now. */
+function teamsBefore(rows, data, slug, sec, teams) {
+  const out = new Map(), of = (l) => data.leagues.find((x) => x.slug === l), rank = (l) => (l === slug ? 0 : (of(l) || {}).section === sec ? 1 : 2);
+  for (const { person_id, ...x } of [...rows].sort((a, b) => rank(a.league) - rank(b.league))) {
+    if (out.has(person_id)) continue;
+    const now = x.league === slug && teams.find((t) => t.abb === x.abb || t.name === x.name);
+    out.set(person_id, { ...x, logo: (now && now.logo) || x.logo, lg: x.league === slug ? null : (of(x.league) || { short: x.league }).short });
+  }
+  return out;
+}
+
 /** Everything a draft page needs. salary: false leaves the salary of each player and the cap out of the answer. What a team costs
  * so far (teams[].pay) is always there: the big screen shows it (owner, 2026-12-25). */
 export async function stateOf(env, url, data, d0, { salary = true, got = {}, who = 'admin', team = 0 } = {}) {
@@ -57,14 +69,19 @@ export async function stateOf(env, url, data, d0, { salary = true, got = {}, who
       LEFT JOIN section_players sp ON sp.season_id = u.season_id AND sp.section = ? AND sp.person_id = u.person_id
       LEFT JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL
       WHERE u.season_id = ? AND u.league = ? ORDER BY p.name COLLATE NOCASE`).bind(sec, sid, slug),
-    DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d0.id)])]);
-  const [[d], [{ draft_logo, draft_bg, seq, ...season }], [rule = {}], teams, picks, rows, trades] = all.map((r) => r.results), lg = lg0 || base, cap = rule.salary_cap;
+    DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d0.id),
+    // the team of last season, from our own rosters (the stats also count the teams where a player replaced somebody): for the presenter only
+    ...(who === 'admin' ? [DB.prepare(`SELECT r.person_id, r.league, t.abb, t.name, t.logo, y.name AS season FROM seasons y JOIN rosters r ON r.season_id = y.id AND r.removed_at IS NULL JOIN teams t ON t.id = r.team_id
+      JOIN league_players u ON u.person_id = r.person_id AND u.season_id = ?1 AND u.league = ?2
+      WHERE y.id = (SELECT b.id FROM seasons b WHERE b.seq IS NOT NULL AND b.status <> 'upcoming' AND b.id <> ?1 AND b.seq < COALESCE((SELECT seq FROM seasons WHERE id = ?1), 999999) ORDER BY b.seq DESC LIMIT 1) ORDER BY r.id`).bind(sid, slug)] : [])])]);
+  const [[d], [{ draft_logo, draft_bg, seq, ...season }], [rule = {}], teams, picks, rows, trades, before = []] = all.map((r) => r.results), lg = lg0 || base, cap = rule.salary_cap, was = teamsBefore(before, data, slug, sec, teams);
   got.row = d;
   season.practice = !seq;   // a season with no order number is a practice one: every page of its draft says so (owner, 2026-12-31)
   const players = rows.map((r) => {
     const sp = (r.site_id ? st.by.get(r.site_id) : r.nid ? st.byNid.get(String(r.nid)) : null) || null;   // not linked yet: the NBHPA no. (it is never sent)
     const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id || (sp && sp.id) || null, rank: (sp && sp.rank && sp.rank[r.pos]) || null, more: !!(sp && Object.keys(sp.st || {}).length), last: lineOf(sp, d.league, r.pos) };
     if (salary) o.salary = (r.pos === 'g' ? r.salary_g : r.salary_s) ?? null;
+    if (who === 'admin') o.was = was.get(r.person_id) || null;
     return o;
   });
   for (const t of teams) {

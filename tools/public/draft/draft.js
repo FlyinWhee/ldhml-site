@@ -6,7 +6,7 @@
  * (owner, 2026-12-28). The simulation is another page (../mock/): all this page knows of it is one link. */
 (function () {
   'use strict';
-  var K = window.LDDraftCore, L = window.LDLook, main = document.getElementById('main');
+  var K = window.LDDraftCore, L = window.LDLook, main = document.getElementById('main'), P = window.LDPlayer;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var STR = {
     fr: { draft: 'Repêchage', loading: 'Chargement…', offline: 'Connexion perdue. La page se remettra à jour seule.',
@@ -14,7 +14,7 @@
       m: 'Hommes', f: 'Femmes', g: 'Gardiens', m1: 'Homme', f1: 'Femme', g1: 'Gardien', s1: 'Joueur', next: 'À venir', last: 'Derniers événements', teams: 'Équipes', trade: 'Échange', gives: 'donne', nothing: 'rien', via: 'de {t}', passed: 'passe son tour', noneYet: 'Rien pour l’instant.', slot: 'R{r} · choix {n}',
       GP: 'PJ', G: 'B', A2: 'P', P: 'PTS', W: 'V', Lo: 'D', GAA: 'MOY', SO: 'BL', rank: 'Rang', lastS: 'Statistiques {s}', rookie: 'Pas de statistiques {s}', done: 'Repêchage terminé', allMade: 'Tous les choix sont faits', noneLeft: 'Plus de joueur à repêcher', full: 'Plein écran', moving: 'Animations', sal: 'Salaire',
       captain: 'Vue des capitaines', pool: 'Joueurs', picks: 'Historique', search: 'Chercher un joueur', all: 'Tous', min: 'Salaire min', max: 'max', sort: 'Trier', by_salary: 'Salaire', by_name: 'Nom', by_pts: 'Points', by_rank: 'Rang', showTaken: 'Montrer aussi les joueurs déjà choisis', none: 'Aucun joueur avec ces filtres.', reset: 'Effacer les filtres', clear: 'Effacer la recherche', count: '{n} joueurs', myTeam: 'Mon équipe', choose: 'Choisir…', payroll: 'Masse salariale', cap: 'plafond {c}', left: 'reste {v}', overBy: 'dépasse de {v}', yourTurn: 'C’est à vous !', inN: 'Votre tour dans {n} choix', inS: 'Dans {n} choix', noMore: 'Aucun autre choix', noSal: '{n} sans salaire', mine: 'Mes prochains choix', room: 'Reste', toCome: 'Choix à venir', h_captain: 'Capitaine', h_protected: 'Protégé', teamsPay: 'Équipes : joueurs et masse', avail: 'Joueurs disponibles', mass: 'Masse', nextS: 'Prochain', mS: 'H', fS: 'F', gS: 'G', filters: 'Filtres', noStats: 'Pas de stats', soonS: 'Bientôt', roomV: 'Reste {v}', ofCap: '{v} sur {c}', myPlayers: 'Mes joueurs', now: 'maintenant', tapT: 'toucher pour voir les joueurs', nextP: 'prochain choix {n}', overS: 'de trop', h_all: 'Toutes', h_since: '{n} choix depuis le vôtre', h_before: 'Avant le premier choix',
-      infoOf: 'Statistiques de {n}', close: 'Fermer', T: 'N', PIM: 'PUN', perG: 'PTS/PJ', po: 'Séries', byGame: 'Match par match', league: 'Ligue', date: 'Date', opp: 'Adversaire', res: 'Résultat', total: 'Total', GA: 'BC', fullP: 'Page complète du joueur', noInfo: 'Les statistiques ne se chargent pas. Fermez, puis réessayez.', ranked: 'rang {r}', withT: 'avec {t}', gap: 'La ligue compte {gp} matchs de saison. Nous avons la feuille de {n}.',
+      infoOf: 'Statistiques de {n}', close: 'Fermer', ranked: 'rang {r}',
       codeH: 'Capitaines', codeP: 'Entrez le code à 4 chiffres donné par la ligue.', codeL: 'Code à 4 chiffres', enter: 'Entrer', codeBad: 'Ce code ne fonctionne pas. Vérifiez-le auprès d’un administrateur de la ligue.', codeOld: 'Le code a changé, ou ce lien ne fonctionne plus. Entrez le nouveau code.', net: 'Pas de connexion. Réessayez.', goOn: 'Continuer : {d}', screens: 'Grand écran', noScreens: 'Aucun repêchage à montrer pour l’instant.', st_setup: 'à venir', st_live: 'en direct', st_done: 'terminé',
       whoH: 'Quelle est votre équipe ?', look: 'Regarder sans choisir d’équipe', submit: 'Soumettre', submitL: 'Soumettre {n}', submitThis: 'Soumettre ce choix', w_sent: 'Choix envoyé', w_said: 'Choix confirmé', send: 'Envoyer', cancel: 'Annuler', askP: 'Un choix envoyé ne peut plus être changé.', backBar: 'Le présentateur vous a remis votre choix. Soumettez un joueur.', sayIt: 'Dites votre choix au présentateur.', chooseNow: 'Touchez « Soumettre » à côté d’un joueur.',
       afterP: 'Après ce choix', w_cap: 'Masse salariale de {total}M : {over}M de trop.', w_m: '{n} hommes, la règle est {max}.', w_f: '{n} femmes, la règle est {max}.', w_short: 'Il manque encore {what}, mais il reste seulement {left} choix.', w_g: '{n} gardiens, la règle est {max}.', w_ng: '{n} gardien(s)', w_finish: 'Il resterait {room}M pour {left} choix. Les joueurs les moins chers coûtent {min}M.', notOk: 'Impossible', isFull: 'Complet', askNo: 'Ce choix ne respecte pas les règles de la ligue. Choisissez un autre joueur.', w_nm: '{n} homme(s)', w_nf: '{n} femme(s)',
@@ -26,7 +26,7 @@
       m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', s1: 'Player', next: 'Coming up', last: 'Latest events', teams: 'Teams', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'Nothing yet.', slot: 'R{r} · pick {n}',
       GP: 'GP', G: 'G', A2: 'A', P: 'PTS', W: 'W', Lo: 'L', GAA: 'GAA', SO: 'SO', rank: 'Rank', lastS: '{s} stats', rookie: 'No stats for {s}', done: 'Draft complete', allMade: 'Every pick is made', noneLeft: 'No player left to draft', full: 'Full screen', moving: 'Animations', sal: 'Salary',
       captain: 'Captains’ view', pool: 'Players', picks: 'History', search: 'Search a player', all: 'All', min: 'Salary min', max: 'max', sort: 'Sort', by_salary: 'Salary', by_name: 'Name', by_pts: 'Points', by_rank: 'Rank', showTaken: 'Also show the players already picked', none: 'No player with these filters.', reset: 'Clear the filters', clear: 'Clear the search', count: '{n} players', myTeam: 'My team', choose: 'Choose…', payroll: 'Payroll', cap: 'cap {c}', left: '{v} left', overBy: '{v} over', yourTurn: 'It is your turn!', inN: 'Your turn in {n} picks', inS: 'In {n} picks', noMore: 'No more picks', noSal: '{n} with no salary', mine: 'My next picks', room: 'Room left', toCome: 'Picks to come', h_captain: 'Captain', h_protected: 'Protected', teamsPay: 'Teams: players and payroll', avail: 'Players available', mass: 'Payroll', nextS: 'Next pick', mS: 'M', fS: 'W', gS: 'G', filters: 'Filters', noStats: 'No stats', soonS: 'Soon', roomV: '{v} left', ofCap: '{v} of {c}', myPlayers: 'My players', now: 'now', tapT: 'tap to see the players', nextP: 'next pick {n}', overS: 'over', h_all: 'All', h_since: '{n} since your pick', h_before: 'Before the first pick',
-      infoOf: 'Stats of {n}', close: 'Close', T: 'T', PIM: 'PIM', perG: 'PTS/GP', po: 'Playoffs', byGame: 'Game by game', league: 'League', date: 'Date', opp: 'Opponent', res: 'Result', total: 'Total', GA: 'GA', fullP: 'Full page of the player', noInfo: 'The stats do not load. Close, then try again.', ranked: 'rank {r}', withT: 'with {t}', gap: 'The league counts {gp} season games. We have the score sheet of {n}.',
+      infoOf: 'Stats of {n}', close: 'Close', ranked: 'rank {r}',
       codeH: 'Captains', codeP: 'Enter the 4-digit code from the league.', codeL: '4-digit code', enter: 'Enter', codeBad: 'This code does not work. Check it with a league admin.', codeOld: 'The code has changed, or this link does not work any more. Enter the new code.', net: 'No connection. Try again.', goOn: 'Continue: {d}', screens: 'Big screen', noScreens: 'No draft to show right now.', st_setup: 'coming up', st_live: 'live', st_done: 'complete',
       whoH: 'Which team is yours?', look: 'Watch without a team', submit: 'Submit', submitL: 'Submit {n}', submitThis: 'Submit this pick', w_sent: 'Pick sent', w_said: 'Pick confirmed', send: 'Send', cancel: 'Cancel', askP: 'A sent pick cannot be changed.', backBar: 'The host gave your pick back. Submit a player.', sayIt: 'Tell the host your pick.', chooseNow: 'Tap “Submit” beside a player.',
       afterP: 'After this pick', w_cap: 'Payroll of {total}M: {over}M too much.', w_m: '{n} men, the rule is {max}.', w_f: '{n} women, the rule is {max}.', w_short: 'Still missing {what}, but only {left} pick(s) left.', w_g: '{n} goalies, the rule is {max}.', w_ng: '{n} goalie(s)', w_finish: '{room}M would be left for {left} pick(s). The cheapest players cost {min}M.', notOk: 'Not possible', isFull: 'Full', askNo: 'This pick breaks the rules of the league. Choose another player.', w_nm: '{n} man/men', w_nf: '{n} woman/women',
@@ -295,43 +295,7 @@
    * A window over the captains' view: last season in every league, the playoffs, every game. It is outside of <main>, so a pick that comes in
    * does not close it. On a phone it comes from the bottom and leaves the clock and my turn in sight; the Back button closes it. The data is one
    * file of the build (data/player-stats.json, the public stats with our ids), asked once, when the first window opens. */
-  var info = null, STATS = null, sum = function (l, i) { return l.reduce(function (a, x) { return a + (x[i] || 0); }, 0); };
-  function statTable(rows, g, total) {   // rows: [label, line, teams]
-    var cols = g ? [['GP', 'gp'], ['W', 'w'], ['Lo', 'l'], ['T', 't'], ['GAA', K.gaa], ['SO', 'so']] : [['GP', 'gp'], ['G', 'g'], ['A2', 'a'], ['P', 'p'], ['perG', function (x) { return x.gp ? x.p / x.gp : null; }], ['PIM', function (x) { return Math.round(x.pim / 60); }]];
-    var all = total && rows.length > 1 ? rows.reduce(function (a, r) { Object.keys(r[1]).forEach(function (k) { a[k] = (a[k] || 0) + r[1][k]; }); return a; }, {}) : null;
-    var tr = function (label, x, cls) { return '<tr' + (cls || '') + '><th scope="row">' + label + '</th>' + cols.map(function (c) { var v = typeof c[1] === 'function' ? c[1](x) : x[c[1]]; return '<td' + (c[0] === 'P' || c[0] === 'GAA' ? ' class="dc-key"' : '') + '>' + esc(c[0] === 'GAA' || c[0] === 'perG' ? avg(v) : v == null ? '—' : v) + '</td>'; }).join('') + '</tr>'; };
-    return '<table class="dc-st"><thead><tr><th>' + esc(t('league')) + '</th>' + cols.map(function (c) { return '<th scope="col">' + esc(t(c[0])) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return tr(r[0], r[1]); }).join('') + (all ? tr(esc(t('total')), all, ' class="dc-tot"') : '') + '</tbody></table>';
-  }
-  function infoBody(p) {
-    if (STATS === 'bad') return '<p class="dn-note dc-pad">' + esc(t('noInfo')) + '</p>'; if (!STATS) return '<p class="dn-note dc-pad">' + esc(t('loading')) + '</p>';
-    var w = STATS.who[p.site_id]; if (!w) return '<p class="dn-note dc-pad">' + esc(t('noStats')) + '</p>';
-    var mine = function (a, b) { return (b[0] === s.league.slug) - (a[0] === s.league.slug); }, lg = function (k) { return STATS.leagues[k] || { name: k, teams: {}, url: '' }; }, st = w.st.slice().sort(mine), many = {}, out = '';
-    var clubs = {}; w.log.forEach(function (x) { many[x[0]] = 1; (clubs[x[0]] = clubs[x[0]] || {})[x[3]] = 1; }); many = Object.keys(many).length > 1;
-    var name = function (k, teams) { return esc(lg(k).name) + (teams.length ? '<small>' + esc(teams.map(function (a) { return lg(k).teams[a] || a; }).join(', ')) + '</small>' : ''); };
-    (p.pos === 'g' ? ['g', 's'] : ['s', 'g']).forEach(function (pos) {
-      var g = pos === 'g', on = st.filter(function (x) { return x[g ? 3 : 2]; }), head = function (h) { return '<h3>' + esc(h + (p.pos !== pos ? ' · ' + t(g ? 'g1' : 's1') : '')) + '</h3>'; };
-      if (on.length) out += head(STATS.season) + statTable(on.map(function (x) { return [name(x[0], x[1]), x[g ? 3 : 2]]; }), g, true);
-      var po = {}; w.log.forEach(function (x) { if (x[2] && x[7] === pos) (po[x[0]] = po[x[0]] || []).push(x); });
-      var rows = Object.keys(po).map(function (k) { return [k]; }).sort(mine).map(function (k) {
-        var l = po[k[0]], win = function (f) { return l.filter(f).length; };
-        return [name(k[0], l.map(function (x) { return x[3]; }).filter(function (a, i, z) { return z.indexOf(a) === i; })), g ? { gp: l.length, w: win(function (x) { return x[5] > x[6]; }), l: win(function (x) { return x[5] < x[6]; }), t: win(function (x) { return x[5] === x[6]; }), ga: sum(l, 8), so: win(function (x) { return x[8] === 0; }) } : { gp: l.length, g: sum(l, 8), a: sum(l, 9), p: sum(l, 8) + sum(l, 9), pim: sum(l, 10) * 60 }];
-      });
-      if (rows.length) out += head(t('po')) + statTable(rows, g, true);
-    });
-    if (w.log.length) {
-      var day = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-CA', { day: 'numeric', month: 'short' }); }, td = function (v, c) { return '<td' + (c ? ' class="' + c + '"' : '') + '>' + v + '</td>'; };
-      (p.pos === 'g' ? ['g', 's'] : ['s', 'g']).forEach(function (pos) {   // the games as a goalie are a list of their own
-        var sk = pos === 's', gk = !sk, log = w.log.filter(function (x) { return x[7] === pos; }); if (!log.length) return;
-        out += '<h3>' + esc(t('byGame') + (p.pos !== pos ? ' · ' + t(gk ? 'g1' : 's1') : '')) + '</h3><table class="dc-st dc-log"><thead><tr><th>' + esc(t('date')) + '</th><th>' + esc(t('opp')) + '</th><th>' + esc(t('res')) + '</th>' + (sk ? '<th>' + esc(t('G')) + '</th><th>' + esc(t('A2')) + '</th><th>' + esc(t('P')) + '</th>' : '') + (gk ? '<th>' + esc(t('GA')) + '</th>' : '') + '</tr></thead><tbody>' + log.map(function (x) {
-        var r = x[5] > x[6] ? 'W' : x[5] < x[6] ? 'Lo' : 'T', sub = [many ? lg(x[0]).name : '', Object.keys(clubs[x[0]]).length > 1 ? t('withT', { t: lg(x[0]).teams[x[3]] || x[3] }) : '', x[2] ? t('po') : ''].filter(Boolean).join(' · ');
-        return '<tr><th scope="row">' + esc(day(x[1])) + '</th><td class="dc-opp">' + esc(lg(x[0]).teams[x[4]] || x[4]) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</td><td class="dc-r' + r + '"><b>' + esc(t(r)) + '</b> ' + x[5] + '-' + x[6] + '</td>' + (sk ? td(x[8]) + td(x[9]) + td(x[8] + x[9], 'dc-key') : td(x[8], 'dc-key')) + '</tr>';
-        }).join('') + '</tbody></table>';
-      });
-      var gp = st.reduce(function (a, x) { return a + (x[2] ? x[2].gp : 0) + (x[3] ? x[3].gp : 0); }, 0), have = w.log.filter(function (x) { return !x[2]; }).length; if (gp !== have) out += '<p class="dn-note dc-pad">' + esc(t('gap', { gp: gp, n: have })) + '</p>';
-    }
-    var home = st[0] && lg(st[0][0]); if (home && home.url) out += '<p class="dc-pad"><a class="dc-full" href="' + esc(STATS.site + home.url + '#player-' + p.site_id) + '" target="_blank" rel="noopener noreferrer">' + esc(t('fullP')) + ' ↗</a></p>';
-    return out;
-  }
+  var info = null, infoBody = function (p) { return P.card(p, s.league.slug, lang); };
   var warns = function (issues) { return '<ul class="dc-warn" role="alert">' + issues.map(function (x) { var v = Object.assign({}, x); if (x.k === 'short') v.what = ['m', 'f', 'g'].filter(function (g) { return x[g]; }).map(function (g) { return t('w_n' + g, { n: x[g] }); }).join(' + '); return '<li>' + (x.who ? '<b>' + esc(x.who) + '</b> · ' : '') + esc(t('w_' + x.k, v)) + '</li>'; }).join('') + '</ul>'; };
   /* What the window shows under the player: the button to send them, or the question with what the team is after this pick. */
   function askBody(p) {
@@ -360,11 +324,10 @@
       else if (e.target.closest('[data-ask]')) toAsk(p);
       else if (e.target.closest('[data-send]') && !info.busy) { info.busy = true; info.err = ''; foot(); send(p.id, function (err) { if (!info || info.box !== box) return; info.busy = false; if (err) { info.err = err; foot(); } else closeInfo(); }); } });
     showBox(box, id); if (asking) { toAsk(p); return; } foot();
-    if (STATS && STATS !== 'bad') return;
-    STATS = null; var fill = function () { if (info && info.box === box) box.querySelector('.dc-inf-c').innerHTML = infoBody(p); };
-    fill(); getStats(fill);
+    if (P.ready()) return;
+    var fill = function () { if (info && info.box === box) box.querySelector('.dc-inf-c').innerHTML = infoBody(p); };
+    P.load(fill); fill();
   }
-  function getStats(then) { fetch('/data/player-stats.json').then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) { STATS = d; then(); }).catch(function () { STATS = 'bad'; then(); }); }
   function showBox(box, id) { document.body.appendChild(box); main.inert = !small();   // on a phone the window covers the page: nothing to switch off, and nothing to switch on again
     box.firstChild.focus({ preventScroll: true }); history.pushState({ info: id }, ''); }
   function closeInfo(back) {

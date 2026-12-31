@@ -38,7 +38,7 @@
 - Changes to the model: Three new tables, and one mark on the sign-up (captain or protected). The pool and the result use the tables that were already there.
 - Reads: Season, League rules, Team, Person, Sign-up, Season salary
 - Writes: Draft, Slot, Trade, Lineup place, Sign-up, Season salary, League rules
-- A pick fills the slot and writes the lineup place. A trade moves both. The trades of a team are counted from the list of trades, against the limit in the league rules. The simulation of the captains only reads.
+- A pick fills the slot and writes the lineup place. A trade moves both. The trades of a team are counted from the list of trades, against the limit in the league rules. The page of the presenter reads the lineups of last season, to say which team a player comes from. The simulation of the captains only reads.
 
 **Load the league’s files** (2026-12-25)
 - Changes to the model: One new table: the rating list, for all seasons.

@@ -878,7 +878,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   /* ---------- The draft (admin/draft.js) and the import of a player list (admin/import.js), each a module mounted in the page ---------- */
   var draftCtx = function () {
     var l = leagueOf(S.league);
-    return { lang: lang, api: api, err: errMsg, season: curSeason(), seasons: S.seasons, league: l, draftUrl: S.urls.draft || '', importHref: hrefL(l.slug, 'import'), teamsHref: hrefL(l.slug, 'teams'), rulesHref: hrefL(l.slug, 'setup'),
+    return { lang: lang, api: api, err: errMsg, season: curSeason(), seasons: S.seasons, league: l, leagueName: function (k) { return (leagueOf(k) || {}).short || ''; }, draftUrl: S.urls.draft || '', importHref: hrefL(l.slug, 'import'), teamsHref: hrefL(l.slug, 'teams'), rulesHref: hrefL(l.slug, 'setup'),
       draftHref: isDraft(l) ? hrefL(l.slug, 'draft') : '', backHref: hrefL(l.slug, isDraft(l) ? 'draft' : 'teams'), openModal: openModal, onSeason: function (id) { S.seasonId = id; S.msg = null; refresh(); },
       host: S.host, hostHref: hrefL(l.slug, 'draft') + '/presenter' };   // the slim page of the presenter (#/<section>/<league>/draft/presenter)
   };
