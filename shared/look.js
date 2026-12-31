@@ -51,7 +51,7 @@
       DML: ['#1E8A4C', '#FFFFFF'],  // Team Langelier: green
       DOL: ['#5A5F6B', '#FFFFFF'],  // Team Laforge: charcoal
       DRA: ['#E8731C', '#1A0E04'],  // Team Gervais: orange
-      DRM: ['#F2CF3A', '#0B3F73'],  // Team Rose-Martel: yellow on blue (the blue is close to Paré)
+      DDR: ['#F2CF3A', '#0B3F73'],  // Team Rose-Martel: yellow on blue (the blue is close to Paré)
       DLP: ['#BA9759', '#14100A'],  // Team Lapointe: gold on grey
       DSL: ['#E9C21E', '#1A1604']   // Team Labbé: yellow
     },

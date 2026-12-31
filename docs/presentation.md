@@ -23,6 +23,7 @@
 | Thing | How it looks | Code (league pages) | Code (entry and section pages) |
 |---|---|---|---|
 | League | Logo (`.mk.lg-logo-<key>`, a CSS class) + short name in Saira italic, in the league accent. Accents: `data-league` on the page, `data-t` on a card or block. | `LDLook.switcher` | `logoMark()`, `leagueRow()`, `.lcard-head` |
+| Team code | **The NBHPA code where NBHPA has the team** (owner, 2026-12-31), in the tools too. A team that NBHPA does not have yet gets a provisional code; it takes the NBHPA one when it exists (and its line in the colour table follows). The league files hold no codes. |
 | Team colour | `LDLook.teamColor(slug, abb)`: a table per league, from the team logos; a team not in it gets a stable colour from its code (add it to the table). Set with `style="--tc:" + colorVar` (sets `--tc` and the ink `--tx`). | `colorOf(abb)` | `LDLook.colorVar(l.slug, abb)` |
 | Team badge (crest) | Team colour with the code; the NBHPA team logo on top once it loads. Only as the large badge of the team page; everywhere else the chip. **In the tools a team can have our own logo** (`img/…`, class `crest-own`): whole, transparent, no square behind it. | `crest(abb, 'lg')` | - |
 | Team, full | Chip + full name, both links to the team page (`.tcell`, `a.tl.strong`). | `teamCell(id)` | `chipOf` + `teamName(l, tm)` |
