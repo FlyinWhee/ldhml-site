@@ -593,5 +593,35 @@ for (const tb of ['drafts', 'draft_picks', 'draft_trades']) assert.equal((await 
   q = await D('status', { status: 'done' }); assert.equal(q.draft.status, 'done'); for (const p of [adm, pre, c, big]) { assert.deepEqual(p.errors, []); p.w.close(); }
 }
 
+// ---------- a practice season (no order number): the flag on every page, one person who plays every captain, the presenter's link ----------
+{
+  const sp = (await A('/seasons', { name: 'Essai', status: 'upcoming', seq: null })).data.id; assert.equal((await one('SELECT seq FROM seasons WHERE id = ?', sp)).seq, null);
+  await A('/teams/copy', { from_season: old, season_id: sp, league: 'retro' }); await A('/rules', { season_id: sp, league: 'retro', salary_cap: null, team_m: 3, team_f: 3 });
+  const row = (n) => ({ name: n + ' Essayé', sex: 'm', pos: 's', salary: 2 }); assert.equal((await A('/import/players', { season_id: sp, league: 'retro', source: 'test', rows: ['Ali', 'Bob', 'Cid', 'Dan', 'Eli', 'Fil'].map(row) })).status, 200);
+  const g = (await A('/drafts', { season_id: sp, league: 'retro' })).data, dp = g.state.draft.id, T = g.state.teams.map((x) => x.id), K = globalThis.LDDraftCore; assert.equal(g.state.season.practice, true);
+  const D = async (a, b = {}) => { const x = await A('/drafts/' + dp + '/' + a, b); assert.equal(x.status, 200, a); return x.data.state; }; await D('order', { picks: [1, 2].flatMap((r) => T.map((t) => ({ round: r, team_id: t }))) });
+  const sr = (await A('/seasons', { name: 'Hiver 2030', status: 'upcoming' })).data.id; assert.ok(sr); await A('/teams/copy', { from_season: old, season_id: sr, league: 'retro' }); const rl = (await A('/drafts', { season_id: sr, league: 'retro' })).data; assert.equal(rl.state.season.practice, false, 'a season of the calendar is the real thing');
+  // published by mistake: never on the public site, not even in the place of the real one
+  await D('options', { public: true }); assert.ok(!(await call('/api/public/drafts', undefined, '')).data.drafts.some((x) => x.season === 'Essai')); const eb = await call('/api/public/draft?league=retro', undefined, ''); assert.ok(eb.status === 404 || eb.data.season.name !== 'Essai');
+  const kept = (n) => (w) => w.localStorage.setItem('ldhml-admin-season', String(n));
+  // the presenter's link names its season: this draft, also in a browser that works in another season
+  const h = await open('admin/index.html', '', jar); await wait(() => h.$('.wk-crumbs'), 'the admin'); kept(sr)(h.w); h.w.location.hash = '#/saison/' + sp + '/draft/retro/draft/presenter'; await wait(() => h.$('.dr-host [data-dr="start"]'), 'the presenter of the practice');
+  assert.match(h.txt('.dr-hprac'), /Pratique/); assert.equal(h.w.location.hash, '#/draft/retro/draft/presenter'); assert.equal(h.w.localStorage.getItem('ldhml-admin-season'), String(sp));
+  const a = await open('admin/index.html', '', jar); await wait(() => a.$('.wk-crumbs'), 'the admin'); a.w.location.hash = '#/saison/' + sp + '/draft/retro/draft'; await wait(() => a.$('.dr-st-setup'), 'the draft page'); assert.match(a.txt('.wk-prac'), /« Essai » sert à s’exercer/); assert.ok(a.$('.wk-crumbs .wk-st-prac'));
+  a.$('[data-dr="clock-dlg"]').click(); assert.ok(!a.$('[data-dr-pub]'), 'no public screen for a practice'); assert.ok(a.$('[data-kind="host"]') && [...a.d.querySelectorAll('.dr-links a')].some((x) => x.href.endsWith('#/saison/' + sp + '/draft/retro/draft/presenter')));
+  // the captains' view: the band, the switch off until asked, then the page goes to the team on the clock by itself
+  const c = await open('draft/index.html', '#' + g.keys.captain, ''); await wait(() => c.$('.dc-who'), 'which team'); assert.match(c.txt('.dn-prac'), /Pratique/); assert.equal(c.$('[data-f="every"]').checked, false); const beat = () => c.d.dispatchEvent(new c.w.Event('visibilitychange'));
+  c.$('.dc-who [data-v="' + T[2] + '"]').click(); await D('status', { status: 'live' }); beat(); await wait(() => /Au tour de/.test(c.txt('.dc-l1')), 'started'); await new Promise((z) => setTimeout(z, 60)); assert.ok(c.txt('.dc-big').includes(g.state.teams[2].name) && !c.$('[data-a="ask"]'), 'off: my team stays mine');
+  const mine = (i) => c.txt('.dc-big h2') === g.state.teams[i].name, sw = c.$('[data-f="every"]'); sw.click(); await wait(() => mine(0) && c.$('[data-a="ask"]'), 'the team on the clock'); assert.match(c.txt('.dc-my'), /Vous jouez toutes les équipes/);
+  for (const i of [0, 1, 2]) {   // send, present (still that team), next: the next team
+    await wait(() => mine(i) && c.$('[data-a="ask"]'), 'team ' + i); c.$('[data-a="ask"]').click(); c.d.querySelector('[data-send]').click(); await wait(() => /Choix envoyé/.test(c.txt('.dc-wait')), 'sent'); const q = (await A('/drafts?season=' + sp + '&league=retro')).data.state; assert.equal(q.draft.sub.team_id, T[i]);
+    await D('pick', { pick_id: q.draft.current, person_id: q.draft.sub.person_id }); beat(); await wait(() => /Choix confirmé/.test(c.txt('.dc-wait')), 'confirmed'); assert.ok(mine(i)); await D('next'); beat();
+  }
+  await wait(() => mine(0), 'round 2'); const sel = c.$('.dc-ch [data-f="team"]'); sel.value = String(T[1]); sel.dispatchEvent(new c.w.Event('change', { bubbles: true })); beat(); await new Promise((z) => setTimeout(z, 60)); assert.ok(mine(1) && !c.$('[data-f="every"]').checked, 'a team chosen by hand switches it off');
+  const big = await open('draft/index.html', '#' + g.keys.screen, ''); await wait(() => big.$('.dn-prac-s'), 'the band on the big screen'); assert.ok(!big.$('[data-f="every"]'));
+  const real = await open('draft/index.html', '#' + rl.keys.captain, ''); await wait(() => real.$('.dc-top'), 'the real draft'); assert.ok(!real.$('.dn-prac') && !real.$('[data-f="every"]'), 'nothing of this in a real draft');
+  for (const p of [h, a, c, big, real]) { assert.deepEqual(p.errors, []); p.w.close(); }
+}
+
 console.log('Draft test passed: file reader, import, draft engine, trades, public pages, admin pages.');
 process.exit(0);

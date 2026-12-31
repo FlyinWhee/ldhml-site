@@ -48,7 +48,7 @@ export async function stateOf(env, url, data, d0, { salary = true, got = {}, who
   const DB = env.DB, sid = d0.season_id, slug = d0.league, base = { slug, name: slug, short: slug, theme: 'default', section: 'draft' }, sec = (data.leagues.find((l) => l.slug === slug) || base).section;
   const [lg0, st, all] = await Promise.all([leagueIn(env, data, sid, slug), statsPeople(env, url), DB.batch([
     DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(d0.id),
-    DB.prepare('SELECT id, name, status, draft_logo, draft_bg FROM seasons WHERE id = ?').bind(sid),
+    DB.prepare('SELECT id, name, status, draft_logo, draft_bg, seq FROM seasons WHERE id = ?').bind(sid),
     DB.prepare('SELECT salary_cap, team_m, team_f FROM season_leagues WHERE season_id = ? AND league = ?').bind(sid, slug),
     DB.prepare('SELECT id, name, abb, logo FROM teams WHERE season_id = ? AND league = ? ORDER BY name COLLATE NOCASE').bind(sid, slug),
     DB.prepare('SELECT k.id, k.no, k.round, k.team_id, k.orig_team, k.person_id, k.picked_at, k.passed_at FROM draft_picks k WHERE k.draft_id = ? ORDER BY k.no, k.id').bind(d0.id),
@@ -58,8 +58,9 @@ export async function stateOf(env, url, data, d0, { salary = true, got = {}, who
       LEFT JOIN rosters r ON r.season_id = u.season_id AND r.league = u.league AND r.person_id = u.person_id AND r.removed_at IS NULL
       WHERE u.season_id = ? AND u.league = ? ORDER BY p.name COLLATE NOCASE`).bind(sec, sid, slug),
     DB.prepare('SELECT id, team_a, team_b, detail, created_at FROM draft_trades WHERE draft_id = ? ORDER BY id').bind(d0.id)])]);
-  const [[d], [{ draft_logo, draft_bg, ...season }], [rule = {}], teams, picks, rows, trades] = all.map((r) => r.results), lg = lg0 || base, cap = rule.salary_cap;
+  const [[d], [{ draft_logo, draft_bg, seq, ...season }], [rule = {}], teams, picks, rows, trades] = all.map((r) => r.results), lg = lg0 || base, cap = rule.salary_cap;
   got.row = d;
+  season.practice = !seq;   // a season with no order number is a practice one: every page of its draft says so (owner, 2026-12-31)
   const players = rows.map((r) => {
     const sp = (r.site_id ? st.by.get(r.site_id) : r.nid ? st.byNid.get(String(r.nid)) : null) || null;   // not linked yet: the NBHPA no. (it is never sent)
     const o = { id: r.person_id, name: r.name, sex: r.sex, pos: r.pos, team_id: r.team_id, hold: r.team_id ? r.hold : null, site_id: r.site_id || (sp && sp.id) || null, rank: (sp && sp.rank && sp.rank[r.pos]) || null, more: !!(sp && Object.keys(sp.st || {}).length), last: lineOf(sp, d.league, r.pos) };
@@ -89,10 +90,10 @@ export async function stateOf(env, url, data, d0, { salary = true, got = {}, who
 }
 
 const KEY = /^[A-Za-z0-9_-]{24}$/;
-/** GET /api/public/drafts: the drafts an admin has published, one per league (the newest). No key and no code. */
+/** GET /api/public/drafts: the drafts an admin has published, one per league (the newest). No key and no code. Never the draft of a practice season. */
 export async function publicDrafts(env, seasonData) {
   const { results } = await env.DB.prepare(`SELECT d.league, d.season_id, d.status, s.name AS season FROM drafts d JOIN seasons s ON s.id = d.season_id
-    WHERE d.public = 1 AND s.status <> 'archived' AND d.id = (SELECT MAX(x.id) FROM drafts x JOIN seasons y ON y.id = x.season_id WHERE x.league = d.league AND x.public = 1 AND y.status <> 'archived') ORDER BY d.id`).all();
+    WHERE d.public = 1 AND s.status <> 'archived' AND s.seq IS NOT NULL AND d.id = (SELECT MAX(x.id) FROM drafts x JOIN seasons y ON y.id = x.season_id WHERE x.league = d.league AND x.public = 1 AND y.status <> 'archived' AND y.seq IS NOT NULL) ORDER BY d.id`).all();
   const data = results.length ? await seasonData() : null, art = await env.DB.prepare("SELECT draft_logo AS logo, draft_bg AS bg FROM seasons WHERE draft_logo IS NOT NULL AND status <> 'archived' ORDER BY id DESC LIMIT 1").first();
   return json({ art: art || null, drafts: await Promise.all(results.map(async (d) => { const l = data && await leagueIn(env, data, d.season_id, d.league); return { league: d.league, name: l ? l.name : d.league, logo: l ? l.logo : null, season: d.season, status: d.status }; })) }, 200, { 'Access-Control-Allow-Origin': '*' });
 }
@@ -148,7 +149,7 @@ async function overFull(DB, d, moves) {
 export async function publicDraft(env, url, seasonData) {
   const k = String(url.searchParams.get('k') || ''), lg = String(url.searchParams.get('league') || ''), DB = env.DB;
   if (!lg && !KEY.test(k)) return fail(404, 'draft');
-  const d = lg ? await DB.prepare("SELECT d.* FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.league = ? AND d.public = 1 AND s.status <> 'archived' ORDER BY d.id DESC LIMIT 1").bind(lg).first()
+  const d = lg ? await DB.prepare("SELECT d.* FROM drafts d JOIN seasons s ON s.id = d.season_id WHERE d.league = ? AND d.public = 1 AND s.status <> 'archived' AND s.seq IS NOT NULL ORDER BY d.id DESC LIMIT 1").bind(lg).first()
     : await DB.prepare('SELECT * FROM drafts WHERE screen_key = ? OR captain_key = ?').bind(k, k).first();
   if (!d) return fail(404, 'draft');
   if (url.searchParams.get('rev') === String(d.rev)) return json({ same: true, now: now() });

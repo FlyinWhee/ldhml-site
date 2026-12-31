@@ -13,7 +13,7 @@ window.LDPages = function (x) {
   x.strings({
     fr: {
       wkLeagues: 'Ligues', wkSeasons: 'Saisons', wkManage: 'Gestion', wkNothing: 'Rien à valider ✓', wkSearch: 'Chercher un joueur, une équipe', wkNoHit: 'Aucun résultat.',
-      wkSwSeason: 'Changer de saison', wkSwLeague: 'Changer de ligue', wkSwTeam: 'Changer d’équipe', wkAllSeasons: 'Toutes les saisons', wkSettings: 'Réglages', wkUndo: 'Annuler', wkUndone: 'Changement annulé.',
+      wkSwSeason: 'Changer de saison', wkPrac: 'Pratique', wkPracP: 'La saison « {n} » sert à s’exercer. Rien ne compte ici.', wkSwLeague: 'Changer de ligue', wkSwTeam: 'Changer d’équipe', wkAllSeasons: 'Toutes les saisons', wkSettings: 'Réglages', wkUndo: 'Annuler', wkUndone: 'Changement annulé.',
       wkGeneral: 'Général', wkSite: 'Site public',
       wkLive: '{n} est en cours.', wkPrep: '{n} se prépare : voici ce qui reste à faire.', wkOld: '{n} est archivée.',
       wkGames: 'Prochains matchs', wkNoGames: 'Aucun match à venir dans le calendrier.', wkImportGames: 'Importer de NBHPA', wkNGames: '{n} matchs', wk1Game: '1 match', wkWait: '{n} à valider',
@@ -35,7 +35,7 @@ window.LDPages = function (x) {
     },
     en: {
       wkLeagues: 'Leagues', wkSeasons: 'Seasons', wkManage: 'Manage', wkNothing: 'Nothing to validate ✓', wkSearch: 'Find a player, a team', wkNoHit: 'Nothing found.',
-      wkSwSeason: 'Change season', wkSwLeague: 'Change league', wkSwTeam: 'Change team', wkAllSeasons: 'All the seasons', wkSettings: 'Settings', wkUndo: 'Undo', wkUndone: 'Change undone.',
+      wkSwSeason: 'Change season', wkPrac: 'Practice', wkPracP: '“{n}” is for practice. Nothing here counts.', wkSwLeague: 'Change league', wkSwTeam: 'Change team', wkAllSeasons: 'All the seasons', wkSettings: 'Settings', wkUndo: 'Undo', wkUndone: 'Change undone.',
       wkGeneral: 'General', wkSite: 'Public site',
       wkLive: '{n} is the current season.', wkPrep: '{n} is in preparation: here is what is left to do.', wkOld: '{n} is archived.',
       wkGames: 'Next games', wkNoGames: 'No game to come in the schedule.', wkImportGames: 'Import from NBHPA', wkNGames: '{n} games', wk1Game: '1 game', wkWait: '{n} to validate',
@@ -66,7 +66,9 @@ window.LDPages = function (x) {
   var h2 = function (h, extra) { return '<div class="wk-h2"><h2>' + esc(h) + '</h2>' + (extra || '') + '</div>'; };
   var plain = function (rows) { return '<div class="tbl-wrap"><table class="tbl wk-t"><tbody>' + rows.join('') + '</tbody></table></div>'; };
   var today = function () { return (S.dash && S.dash.today) || S.sim || new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }); };
-  var stBadge = function (s) { return '<span class="wk-st wk-st-' + s.status + '">' + esc(t('st_' + s.status)) + '</span>'; };
+  /* A season with no order number is a practice one (src/seasons.js): said wherever the season is named (owner, 2026-12-31). */
+  var practice = function (s) { return !!s && !s.seq; };
+  var stBadge = function (s) { return (practice(s) ? '<span class="wk-st wk-st-prac">' + esc(t('wkPrac')) + '</span> ' : '') + '<span class="wk-st wk-st-' + s.status + '">' + esc(t('st_' + s.status)) + '</span>'; };
   var pendingAll = function () { return Object.keys(S.pending).reduce(function (a, k) { return a + S.pending[k]; }, 0); };
   var champOf = function (sid, slug) { return ((S.champs && S.champs.champions[sid]) || {})[slug] || null; };
 
@@ -130,7 +132,7 @@ window.LDPages = function (x) {
         .map(function (y) { return '<a href="' + y[2] + '"' + ((S.tab === 'captain' ? 'caps' : S.tab) === y[0] ? ' aria-current="page"' : '') + '>' + esc(t(y[1])) + '</a>'; }).join('');
     } else if (S.tab === 'valider' || S.tab === 'req') parts.push(S.tab === 'req' ? '<a href="#/valider">' + esc(t('tabValider')) + '</a>' : '<b>' + esc(t('tabValider')) + '</b>');
     else if (S.tab === 'leagues') parts.push('<b>' + esc(t('wkLeagues')) + '</b>');
-    return '<nav class="wk-crumbs" aria-label="' + esc(t('ctxLabel')) + '">' + parts.map(function (p) { return '<span class="wk-crumb">' + p + '</span>'; }).join(SEP) + '</nav>' + (tabs ? '<nav class="wk-tabs">' + tabs + '</nav>' : '') + (right ? '<span class="wk-r">' + right + '</span>' : '');
+    return (practice(cur) ? '<p class="wk-prac"><b>' + esc(t('wkPrac')) + '</b> ' + esc(t('wkPracP', { n: cur.name })) + '</p>' : '') + '<nav class="wk-crumbs" aria-label="' + esc(t('ctxLabel')) + '">' + parts.map(function (p) { return '<span class="wk-crumb">' + p + '</span>'; }).join(SEP) + '</nav>' + (tabs ? '<nav class="wk-tabs">' + tabs + '</nav>' : '') + (right ? '<span class="wk-r">' + right + '</span>' : '');
   }
 
   /* ---------- cells edited in place ---------- */

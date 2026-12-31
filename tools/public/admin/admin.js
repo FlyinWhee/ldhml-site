@@ -1208,6 +1208,7 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
       if (rs[2]) S.audit = rs[2].data.audit || [];
       if (rs[3].ok) S.features = rs[3].data.features || {};
       if (S.tab === 'pay' && !on('pay')) S.tab = 'overview';   // payments switched off: an old link opens the league
+      if (S.wantSeason) { if (S.seasons.some(function (s) { return s.id === S.wantSeason; })) S.seasonId = S.wantSeason; S.wantSeason = null; }
       if (!S.seasons.some(function (s) { return s.id === S.seasonId; })) {
         var cur = seasonKept() || S.seasons.filter(function (s) { return s.status === 'active'; })[0] || S.seasons.filter(function (s) { return S.data && s.nbhpa_season_id === S.data.seasonId; })[0] || S.seasons[0];
         S.seasonId = cur ? cur.id : null;
@@ -1486,6 +1487,12 @@ demoTitle: 'Demo', demoLede: 'Demo version, read only: you can see everything, n
   function route() {
     var raw = location.hash.replace('#', ''); if (raw.charAt(0) === '/') raw = raw.slice(1);
     S.lost = false;
+    // #/saison/<id>/<any page>: that page, in that season (the presenter's link). Kept in the browser at once: the sign-in link of the email opens another tab.
+    var named = /^saison\/(\d+)\/(.*)$/.exec(raw);
+    if (named) {
+      raw = named[2]; S.wantSeason = Number(named[1]); history.replaceState(history.state, '', '#/' + raw);
+      try { localStorage.setItem('ldhml-admin-season', S.wantSeason); } catch (e) { /* ignore */ }
+    }
     var parts = raw ? raw.split('/') : [], p0 = parts[0], before = S.level + ':' + S.tab, sub = null;
     var sec = S.data && p0 ? (S.data.sections || []).filter(function (x) { return x.path === p0 || x.key === p0; })[0] : null;
     if (!p0) { S.level = 'ldhml'; S.tab = 'home'; }

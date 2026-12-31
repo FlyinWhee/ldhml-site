@@ -109,3 +109,5 @@
 .dr-hlist button:disabled { opacity: .55; } .dr-hno { color: #FFC24D; font-style: normal; } .dr-hrev { padding: 12px; } .dr-host .dr-hold .dr-conf strong { font-size: 24px; overflow-wrap: anywhere; } .dr-hduo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; } .dr-hduo .dr-hb { font-size: 23px; padding: 0 10px; } .dr-hduo .dr-hb:first-child { padding: 0 16px; font-size: 20px; } .dr-htk .dr-tag { display: inline-block; font-size: 13px; } .dr-hsmall { gap: 8px; } .dr-hsmall .dr-hl { padding: 0 10px; }
 .dr-hostmsg { position: fixed; z-index: 61; top: calc(66px + env(safe-area-inset-top)); left: 12px; right: 12px; margin: 0; background: #1A1420; }
 @media (max-height: 640px) { .dr-ht .crest { width: 72px; height: 72px; } .dr-host h2 { font-size: 34px; } .dr-hb { min-height: 60px; } }
+
+.dr-host .dr-hprac { width: auto; margin: 0; padding: calc(5px + env(safe-area-inset-top)) 12px 5px; text-align: center; }

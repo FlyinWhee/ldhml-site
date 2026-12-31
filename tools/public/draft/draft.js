@@ -19,7 +19,8 @@
       whoH: 'Quelle est votre équipe ?', look: 'Regarder sans choisir d’équipe', submit: 'Soumettre', submitL: 'Soumettre {n}', submitThis: 'Soumettre ce choix', w_sent: 'Choix envoyé', w_said: 'Choix confirmé', send: 'Envoyer', cancel: 'Annuler', askP: 'Un choix envoyé ne peut plus être changé.', backBar: 'Le présentateur vous a remis votre choix. Soumettez un joueur.', sayIt: 'Dites votre choix au présentateur.', chooseNow: 'Touchez « Soumettre » à côté d’un joueur.',
       afterP: 'Après ce choix', w_cap: 'Masse salariale de {total}M : {over}M de trop.', w_m: '{n} hommes, la règle est {max}.', w_f: '{n} femmes, la règle est {max}.', w_short: 'Il manque encore {what}, mais il reste seulement {left} choix.', w_g: '{n} gardiens, la règle est {max}.', w_ng: '{n} gardien(s)', w_finish: 'Il resterait {room}M pour {left} choix. Les joueurs les moins chers coûtent {min}M.', notOk: 'Impossible', isFull: 'Complet', askNo: 'Ce choix ne respecte pas les règles de la ligue. Choisissez un autre joueur.', w_nm: '{n} homme(s)', w_nf: '{n} femme(s)',
       e_sub_off: 'Les choix par téléphone sont fermés. Dites votre choix au présentateur.', e_sub_turn: 'Ce n’est plus votre tour. La page se met à jour.', e_sub_taken: 'Ce joueur n’est plus disponible.', e_sub_sent: 'Votre choix est déjà envoyé.', e_sub_rules: 'Ce choix ne respecte pas les règles de la ligue. Choisissez un autre joueur.', noFit: 'Aucun joueur ne respecte les règles de votre équipe. Voyez avec le présentateur.',
-      simu: 'Simulation', simuP: 'Pour s’exercer, seul : une page à part. Rien n’est envoyé à la ligue.' },
+      simu: 'Simulation', simuP: 'Pour s’exercer, seul : une page à part. Rien n’est envoyé à la ligue.',
+      prac: 'Pratique', pracP: 'Rien ne compte', all1: 'Jouer toutes les équipes', all1P: 'La page passe toute seule à l’équipe au tour, après chaque choix.', allOn: 'Vous jouez toutes les équipes. La page suit l’équipe au tour.' },
     en: { draft: 'Draft', loading: 'Loading…', offline: 'Connection lost. The page will update by itself.',
       soon: 'The draft starts soon', round: 'Round', pick: 'Pick', onClock: 'On the clock', theyHave: 'Already on the team', selects: 'selects',
       m: 'Men', f: 'Women', g: 'Goalies', m1: 'Man', f1: 'Woman', g1: 'Goalie', s1: 'Player', next: 'Coming up', last: 'Latest events', teams: 'Teams', trade: 'Trade', gives: 'gives', nothing: 'nothing', via: 'from {t}', passed: 'passes', noneYet: 'Nothing yet.', slot: 'R{r} · pick {n}',
@@ -30,7 +31,8 @@
       whoH: 'Which team is yours?', look: 'Watch without a team', submit: 'Submit', submitL: 'Submit {n}', submitThis: 'Submit this pick', w_sent: 'Pick sent', w_said: 'Pick confirmed', send: 'Send', cancel: 'Cancel', askP: 'A sent pick cannot be changed.', backBar: 'The host gave your pick back. Submit a player.', sayIt: 'Tell the host your pick.', chooseNow: 'Tap “Submit” beside a player.',
       afterP: 'After this pick', w_cap: 'Payroll of {total}M: {over}M too much.', w_m: '{n} men, the rule is {max}.', w_f: '{n} women, the rule is {max}.', w_short: 'Still missing {what}, but only {left} pick(s) left.', w_g: '{n} goalies, the rule is {max}.', w_ng: '{n} goalie(s)', w_finish: '{room}M would be left for {left} pick(s). The cheapest players cost {min}M.', notOk: 'Not possible', isFull: 'Full', askNo: 'This pick breaks the rules of the league. Choose another player.', w_nm: '{n} man/men', w_nf: '{n} woman/women',
       e_sub_off: 'Picks by phone are closed. Tell the host your pick.', e_sub_turn: 'It is not your turn any more. The page is updating.', e_sub_taken: 'This player is not available any more.', e_sub_sent: 'Your pick is already sent.', e_sub_rules: 'This pick breaks the rules of the league. Choose another player.', noFit: 'No player fits the rules of your team. See the host.',
-      simu: 'Simulation', simuP: 'To practise, alone: a page of its own. Nothing is sent to the league.' }
+      simu: 'Simulation', simuP: 'To practise, alone: a page of its own. Nothing is sent to the league.',
+      prac: 'Practice', pracP: 'Nothing counts', all1: 'Play every team', all1P: 'The page goes to the team on the clock by itself, after each pick.', allOn: 'You play every team. The page follows the team on the clock.' }
   };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* storage can be blocked */ } return null; };
   var lang = store('ldhml-lang') === 'en' ? 'en' : 'fr';
@@ -222,7 +224,7 @@
     return (small() || s.draft.status !== 'live' ? '' : '<p class="dc-turn' + (myTurn(tm) ? ' dc-hot' : '') + '">' + esc(turnTxt(tm)) + '</p>') +
       '<div class="dc-big"' + tc(tm) + '>' + crest(tm, 'lg') + '<div><h2>' + esc(tm.name) + '</h2>' + (s.cap ? '<i class="dc-bar" style="--p:' + Math.min(1, x.pay.total / s.cap) + '"></i>' : '') + '<p>' + esc(s.cap == null ? t('payroll') + ' ' + money(x.pay.total) : t('ofCap', { v: money(x.pay.total), c: money(s.cap) })) + (x.room == null ? '' : ' · <b' + (x.room < 0 ? ' class="dn-over"' : '') + '>' + esc(x.room < 0 ? t('overBy', { v: money(-x.room) }) : t('left', { v: money(x.room) })) + '</b>') + (x.pay.missing ? ' · ' + esc(t('noSal', { n: x.pay.missing })) : '') + '</p></div></div>' +
       '<div class="dc-three">' + cell('m') + cell('f') + cell('g') + '</div><h2 class="dc-h">' + esc(t('myPlayers')) + '</h2>' + (x.list.length ? rosterRows(x) : '<p class="dn-note dc-pad">' + esc(t('noneYet')) + '</p>') +
-      (x.next.length ? '<h2 class="dc-h">' + esc(t('mine')) + '</h2><ul class="dc-chips">' + x.next.map(function (k) { var on = cur && k.id === cur.id; return '<li' + (on ? ' class="dc-now"' : '') + '>R' + k.round + ' · ' + k.no + (k.orig_team ? ' <small>' + esc(t('via', { t: K.team(s, k.orig_team).abb })) + '</small>' : '') + (on && !s.draft.reveal && s.draft.status === 'live' ? ' · ' + esc(t('now')) : '') + '</li>'; }).join('') + '</ul>' : '') + '<div class="dc-pad dc-ch">' + pickTeam() + '</div>';
+      (playAll() ? '<p class="dn-note dc-pad">' + esc(t('allOn')) + '</p>' : '') + (x.next.length ? '<h2 class="dc-h">' + esc(t('mine')) + '</h2><ul class="dc-chips">' + x.next.map(function (k) { var on = cur && k.id === cur.id; return '<li' + (on ? ' class="dc-now"' : '') + '>R' + k.round + ' · ' + k.no + (k.orig_team ? ' <small>' + esc(t('via', { t: K.team(s, k.orig_team).abb })) + '</small>' : '') + (on && !s.draft.reveal && s.draft.status === 'live' ? ' · ' + esc(t('now')) : '') + '</li>'; }).join('') + '</ul>' : '') + '<div class="dc-pad dc-ch">' + pickTeam() + '</div>';
   }
   /* Every team at a glance (owner, 2026-12-25): what is left under the cap, who is missing, its next pick; a tap shows its players and picks. */
   function teamsView() {
@@ -258,17 +260,31 @@
   }
   /* The name of the history tab, with the number of picks made since my last one. */
   var histTab = function () { var n = newer(); return esc(t('picks')) + (n ? ' <em>' + n + '</em>' : ''); };
+  /* A practice season (owner, 2026-12-31: "a practice season should have a clear flag on it"): a striped band on every page of its draft.
+   * In the captains' view it has one switch, off until somebody asks: one person plays every captain, and the page goes to the team on the
+   * clock by itself, so the presenter's page can be tried by two people. The real draft never has it. */
+  var practice = function () { return !!(s && s.season.practice); }, playAll = function () { return practice() && s.view === 'captain' && !!V.every; };
+  var setPlayAll = function (on) { V.every = !!on; store('ldhml-draft-every-' + s.draft.id, on ? '1' : '0'); };
+  function pracBand() {
+    if (!practice()) return ''; var cap = s.view === 'captain';
+    return '<div class="dn-prac' + (cap ? '' : ' dn-prac-s') + '"><b>' + esc(t('prac')) + '</b><span>' + esc(t('pracP')) + '</span>' + (cap ? '<label title="' + esc(t('all1P')) + '"><input type="checkbox" data-f="every"' + (V.every ? ' checked' : '') + '> ' + esc(t('all1')) + '</label>' : '') + '</div>';
+  }
+  /* The team on the clock becomes mine. Not while a pick is presented: its captain reads "Choix confirmé" first. */
+  function follow() {
+    var cur = playAll() && s.draft.status === 'live' && !s.draft.reveal && K.current(s); if (!cur || cur.team_id === V.team) return false;
+    V.tab = 'pool'; V.q = V.past = ''; setTeam(cur.team_id); return true;
+  }
   /* The first page with the code: which team is mine. */
   function chooser() {
     return '<section class="dc-who"><h1>' + esc(t('whoH')) + '</h1><ul>' + s.teams.map(function (tm) { return '<li><button type="button" data-a="team" data-v="' + tm.id + '"' + tc(tm) + '>' + crest(tm, 'lg') + '<b>' + esc(tm.name) + '</b></button></li>'; }).join('') + '</ul><p><button type="button" class="dc-lnk" data-a="look">' + esc(t('look')) + '</button></p></section>';
   }
   function captain() {
     var d = s.draft, wait = d.status === 'setup', cur = K.current(s), rev = K.pick(s, d.reveal), live = d.status === 'live', k = live && (rev || cur), tm = k && K.team(s, k.team_id), p = rev && K.player(s, rev.person_id), kick = k && t('slot', { r: k.round, n: k.no });
-    var top = '<div class="dc-l1">' + (tm ? crest(tm, 'lg') : logo()) + '<p><small>' + esc(!k ? s.league.name + ' · ' + s.season.name : p ? kick + ' · ' + tm.name + ' ' + t('selects') : t('onClock') + ' · ' + kick) + '</small><b>' + esc(!k ? live ? overTxt() : t(d.status === 'done' ? 'done' : small() ? 'soonS' : 'soon') : p ? p.name : tm.name) + '</b></p>' + (k && !p && d.pick_seconds ? '<span class="dn-clock" data-clock></span>' : '') + (wait ? '<a class="dc-simu" href="/mock/#' + esc(key) + '" title="' + esc(t('simuP')) + '">' + esc(t('simu')) + '</a>' : '') + (small() ? '' : tools()) + night() + '</div>';
+    var top = pracBand() + '<div class="dc-l1">' + (tm ? crest(tm, 'lg') : logo()) + '<p><small>' + esc(!k ? s.league.name + ' · ' + s.season.name : p ? kick + ' · ' + tm.name + ' ' + t('selects') : t('onClock') + ' · ' + kick) + '</small><b>' + esc(!k ? live ? overTxt() : t(d.status === 'done' ? 'done' : small() ? 'soonS' : 'soon') : p ? p.name : tm.name) + '</b></p>' + (k && !p && d.pick_seconds ? '<span class="dn-clock" data-clock></span>' : '') + (wait ? '<a class="dc-simu" href="/mock/#' + esc(key) + '" title="' + esc(t('simuP')) + '">' + esc(t('simu')) + '</a>' : '') + (small() ? '' : tools()) + night() + '</div>';
     var told = !flash ? '' : '<div class="dn-told" role="status"><b>' + esc(t('trade')) + '</b>' + K.trade(s, flash).map(function (x) { return '<span>' + esc(x.team.name + ' ' + t('gives') + ' : ' + (give(x).join(', ') || t('nothing'))) + '</span>'; }).join('') + '</div>';
     if (wait && V.tab === 'picks') V.tab = 'pool';   // no history before the first pick
     var hold = holdKey(), stay = hold.indexOf('sent') === 0; if (hold && !stay && hold === V.past) hold = ''; if (hold) hold = holdPage(hold); stay = stay && hold;
-    if (!mineTm() && !V.look) return '<header class="dc-top">' + top + '</header>' + chooser();
+    if (!mineTm() && !V.look && !playAll()) return '<header class="dc-top">' + top + '</header>' + chooser();
     if (!small()) return '<header class="dc-top">' + top + (hold ? '' : sendBar()) + '</header>' + told + '<div class="dc-cols"><section class="dc-box dc-my" data-scr="mine">' + myTeam() + '</section><section class="dc-box dc-mid" data-scr="' + (hold ? 'sent' : V.tab === 'picks' ? 'picks' : 'pool') + '">' + (wait || stay ? '' : '<div class="dc-two">' + ['pool', 'picks'].map(function (k) { return '<button type="button" data-a="tab" data-v="' + k + '" aria-pressed="' + (!hold && (V.tab === 'picks') === (k === 'picks')) + '">' + (k === 'picks' ? histTab() : esc(t(k))) + '</button>'; }).join('') + '</div>') + (hold || (V.tab === 'picks' ? histView() : poolView())) + '</section><section class="dc-box" data-scr="teams">' + teamsView() + upNext() + '</section></div>';
     var TABS = [['pool', '☰', 'pool'], ['mine', '★', 'myTeam'], ['teams', '▦', 'teams'], ['picks', '↺', 'picks']].slice(0, wait ? 3 : 4);
     return '<header class="dc-top">' + top + myLine(stay) + (hold ? '' : sendBar()) + told + '</header><div class="dc-body" data-scr="' + (hold ? 'sent' : V.tab) + '">' + (hold ? hold : V.tab === 'mine' ? myTeam() + tools() : V.tab === 'teams' ? teamsView() + upNext() : V.tab === 'picks' ? histView() : poolView()) + '</div>' + (stay ? '' :
@@ -399,7 +415,7 @@
     main.className = 'dn dn-' + s.view + ' dn-st-' + s.draft.status + (moves() ? ' dn-move' : '');
     if (s.art && s.art.bg) main.style.setProperty('--art', 'url(' + L.logoSrc(s.art.bg) + ')'); else main.style.removeProperty('--art');
     var at2 = {}; [].forEach.call(main.querySelectorAll('[data-scr]'), function (n) { at2[n.getAttribute('data-scr')] = n.scrollTop; });   // each column keeps its place
-    var page = (s.view === 'captain' ? captain() : screen()) + (off ? '<p class="dn-off" role="alert">' + esc(t('offline')) + '</p>' : ''), was = moves() && main.querySelector('.dn-scene') ? places() : null;
+    var page = (s.view === 'captain' ? captain() : screen() + pracBand()) + (off ? '<p class="dn-off" role="alert">' + esc(t('offline')) + '</p>' : ''), was = moves() && main.querySelector('.dn-scene') ? places() : null;
     if (s.view === 'captain') putList(page); else put(page);
     var bd = main.querySelector('.dc-body'), now = bd ? bd.getAttribute('data-scr') : ''; barH(); if (barRo) { barRo.disconnect(); var hd = main.querySelector('.dc-top'); if (hd) barRo.observe(hd); }
     if (info && info.ask && holdKey()) closeInfo();   // my pick arrived but its answer was lost: nothing more to send
@@ -491,8 +507,9 @@
       if (sub0 && !s.draft.sub && !V.own && s.draft.current === sub0.pick && !s.draft.reveal) V.back = sub0.pick; V.own = false;   // an admin gave the pick back
       if (first && s.view === 'captain') {
         keep([{ key: key, name: s.league.name }].concat(kept().filter(function (x) { return x.key !== key; })));
-        V.team = Number(store('ldhml-draft-team-' + s.draft.id)) || 0; if (V.team) load();
+        V.team = Number(store('ldhml-draft-team-' + s.draft.id)) || 0; V.every = practice() && store('ldhml-draft-every-' + s.draft.id) === '1'; if (V.team) load();
       }
+      if (follow()) changed = true;
       // a trade just made, or announced again by an admin: shown for a while on every draft page. Two or three in a row wait for their turn.
       var an = s.draft.announce, at = an ? an.at : 0, fresh = seen ? s.trades.filter(function (x) { return !seen[x.id]; }).map(function (x) { return x.id; }) : [];
       if (an && (an.hold ? !flash || flash.id !== an.trade : heard === null ? s.now - at < 12 : at !== heard) && fresh.indexOf(an.trade) < 0) fresh.push(an.trade);
@@ -533,7 +550,7 @@
     else if (a === 'sort') { V.sort = v; draw(); }
     else if (a === 'info') openInfo(Number(v));
     else if (a === 'ask') openInfo(Number(v), true);
-    else if (a === 'team') setTeam(Number(v));
+    else if (a === 'team') { if (playAll()) setPlayAll(false); setTeam(Number(v)); }
     else if (a === 'look') { V.look = true; draw(); }
     else if (a === 'grp') { V.grp = v; draw(); if (small()) toTop(); }
     else if (a === 'reset') { V.q = V.grp = V.min = V.max = ''; V.taken = false; draw(); }
@@ -543,7 +560,8 @@
   var field = function (e) {
     var x = e.target, k = x.getAttribute('data-f'); if (e.type === 'change' && x.tagName === 'INPUT' && x.type !== 'checkbox') return;   // already done at each letter; to draw the list again when the field loses the focus loses the tap on a player
      if (e.type === 'input' && x.hasAttribute('data-c') && /^\d{4}$/.test(x.value)) { enterCode(x.value); return; } if (!k) return;
-    if (k === 'team') { setTeam(Number(x.value)); return; }
+    if (k === 'team') { if (playAll()) setPlayAll(false); setTeam(Number(x.value)); return; }
+    if (k === 'every') { if (e.type === 'change') return; setPlayAll(x.checked); if (!follow()) draw(); return; }
     V[k] = x.type === 'checkbox' ? x.checked : x.value;
     var box = main.querySelector('[data-pool]'); if (box) { box.innerHTML = poolRows(); if (small()) toTop(); }
   };
