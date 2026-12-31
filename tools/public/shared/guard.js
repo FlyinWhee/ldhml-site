@@ -16,10 +16,13 @@
     m.appendChild(p);
   }
   // a page script that fails to load (capture: load errors do not bubble), or a script error before the page is ready
+  // Only our own files count (owner, 2026-12-31): Cloudflare adds its visitor counter to the page, our security rule blocks it, and
+  // the page said it could not start while it was only loading. The same goes for the scripts of an extension.
+  var ours = function (u) { try { return new URL(u, location.href).origin === location.origin; } catch (x) { return false; } };
   window.addEventListener('error', function (e) {
     var t = e.target;
-    if (t && t.tagName === 'SCRIPT') say('script ' + (t.getAttribute('src') || '?'));
-    else if (e.message) say(e.message);
+    if (t && t.tagName === 'SCRIPT') { if (ours(t.src)) say('script ' + t.getAttribute('src')); }
+    else if (e.message && e.filename && ours(e.filename)) say(e.message);
   }, true);
   window.addEventListener('unhandledrejection', function (e) { say(String((e.reason && e.reason.message) || e.reason || '?')); });
   setTimeout(function () { say('timeout'); }, 15000);

@@ -841,6 +841,17 @@ const scripts = { '/assets/look.js': await readFile(path.join(root, 'dist-tools/
   '/assets/parsers.js': await readFile(path.join(root, 'dist-tools/assets/parsers.js'), 'utf8'), '/assets/refresh.js': await readFile(path.join(root, 'dist-tools/assets/refresh.js'), 'utf8'),
   '/admin/refresh-run.js': await readFile(path.join(root, 'dist-tools/admin/refresh-run.js'), 'utf8') };
 for (const f of ['/shared/playerfile.js', '/shared/value.js', '/shared/scale.js', '/shared/draft-core.js', '/admin/images.js', '/admin/import.js', '/admin/draft.js', '/admin/pick.js', '/admin/pages.js', '/admin/teams.js', '/admin/careers.js', '/admin/site.js']) scripts[f] = await readFile(path.join(root, 'dist-tools' + f), 'utf8');
+// The guard (shared/guard.js): a script of somebody else that does not load, or fails, is not our page that cannot start; ours is.
+{
+  const g = new JSDOM('<main id="main"><p>Chargement</p></main><script>' + scripts['/shared/guard.js'] + '</script>', { url: 'https://admin.example.test/', runScripts: 'dangerously', pretendToBeVisual: true }).window;
+  const lost = (src) => { const s = g.document.createElement('script'); Object.defineProperty(s, 'src', { value: src }); s.setAttribute('src', src); g.document.body.appendChild(s); s.dispatchEvent(new g.Event('error')); };
+  const main = () => g.document.getElementById('main').textContent;
+  lost('https://static.cloudflareinsights.com/beacon.min.js/x'); lost('chrome-extension://abc/x.js');
+  g.dispatchEvent(new g.ErrorEvent('error', { message: 'Script error.', filename: '' })); g.dispatchEvent(new g.ErrorEvent('error', { message: 'boom', filename: 'chrome-extension://abc/x.js' }));
+  assert.equal(main(), 'Chargement', 'a script that is not ours never says that the page could not start');
+  lost('https://admin.example.test/admin/admin.js'); assert.match(main(), /n’a pas pu démarrer \(script https:\/\/admin\.example\.test\/admin\/admin\.js\)/, 'our own script does');
+  g.close();
+}
 const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', (e) => errors.push(String(e.stack || e)));
 const jar = {};
 // Outside the Worker: raw.githubusercontent.com serves this checkout; admin.nbhpa.com is a fake league server (set per test).
