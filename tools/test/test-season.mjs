@@ -101,6 +101,7 @@ const page = (kept) => new JSDOM(html, { runScripts: 'dangerously', url: ORIGIN 
   x.fetch = async (u, o = {}) => worker.fetch(new Request(new URL(u, ORIGIN), { method: o.method || 'GET', body: o.body, headers: { ...(o.headers || {}), Origin: ORIGIN, Cookie: jar, 'CF-Connecting-IP': '203.0.113.7' } }), env);
 } }).window, w = page(), d = w.document, $ = (q) => d.querySelector(q), ev = (el, k) => el.dispatchEvent(new w.Event(k, { bubbles: true, cancelable: true }));
 await wait(() => $('[data-act="season-new"]'), 'Configuration'); assert.match(d.body.textContent, /2026-03/);
+assert.match($('#main').textContent, /sans numéro d’ordre est une saison de pratique/, 'the list says what an empty order number means');
 $('[data-act="season-new"]').click(); const f = $('#f-season').elements;
 assert.deepEqual([f.name.value, f.seq.value, d.querySelectorAll('#f-season input, #f-season select').length], ['', '2028-01', 2], 'a name and an order number, nothing else');
 f.name.value = 'La grosse saison'; f.seq.value = '2028'; ev($('#f-season'), 'submit'); await wait(() => /Numéro d’ordre invalide/.test(d.body.textContent) && $('#f-season'), 'a wrong number is explained');
