@@ -691,5 +691,29 @@ for (const tb of ['drafts', 'draft_picks', 'draft_trades']) assert.equal((await 
   h.d.dispatchEvent(new h.w.Event('visibilitychange')); await new Promise((z) => setTimeout(z, 120)); assert.ok(h.$('.dr-hcard .dc-log')); h.w.history.back(); await wait(() => !h.$('.dr-hcard'), 'closed by Back'); assert.ok(h.$('.dr-hon')); assert.deepEqual(h.errors, []); h.w.close();
 }
 
+// ---------- a turn that is skipped (owner, 2027-01-01: "a fallback in case something unexpected happens"): a team with no money left never stops the draft ----------
+{
+  const sk = (await A('/seasons', { name: 'Hiver 2037', status: 'upcoming' })).data.id; await A('/teams/copy', { from_season: old, season_id: sk, league: 'retro' });
+  await A('/import/players', { season_id: sk, league: 'retro', source: 'test', rows: ['Kim', 'Lou', 'Max', 'Noa', 'Oli', 'Pia', 'Rae', 'Sam', 'Ted'].map((n) => ({ name: n + ' Passé', sex: 'm', pos: 's', salary: 5 })) });
+  const g = (await A('/drafts', { season_id: sk, league: 'retro' })).data, dk = g.state.draft.id, T = g.state.teams, D = (a, b = {}) => A('/drafts/' + dk + '/' + a, b), st = async () => (await A('/drafts?season=' + sk + '&league=retro')).data.state, who = g.state.players.filter((p) => / Passé$/.test(p.name)).map((p) => p.id);
+  await D('order', { picks: [1, 2].flatMap((q) => T.map((t) => ({ round: q, team_id: t.id }))) }); await A('/rules', { season_id: sk, league: 'retro', salary_cap: 6 }); await D('place', { person_id: who[0], team_id: T[0].id }); await D('options', { captain_picks: true }); await D('status', { status: 'live' });
+  const send = async (id) => { const x = await st(); return call('/api/public/draft/submit', { k: g.keys.captain, team_id: x.picks.find((k) => k.id === x.draft.current).team_id, pick_id: x.draft.current, person_id: id }, ''); };
+  for (const id of who.slice(1)) assert.ok((await send(id)).status >= 400, 'over the cap: the captain can send nobody');
+  const h = await open('admin/index.html', '#/saison/' + sk + '/draft/retro/draft/presenter', jar), beat = () => h.d.dispatchEvent(new h.w.Event('visibilitychange')), calm = () => new Promise((z) => setTimeout(z, 720)), said = []; let yes = false; h.w.confirm = (m) => { said.push(m); return yes; };
+  const turn = (i) => h.txt('.dr-ht h1') === T[i].name, tap = async (q) => { await calm(); h.$(q).click(); };
+  await wait(() => h.$('.dr-hsmall [data-dr="pass"]') && turn(0), 'the presenter can skip'); const first = (await st()).draft.current; await tap('[data-dr="pass"]'); assert.match(said[0], /repris plus tard/); assert.equal((await st()).draft.current, first, 'asked first: "no" changes nothing');
+  yes = true; await tap('[data-dr="pass"]'); await wait(() => turn(1), 'the next team'); assert.ok(h.txt('.dr-hskip').includes(T[0].name), 'the skipped turn stays in sight');
+  // the next captain works as usual; the skipped turn waits. A pick on the page: no "Reprendre" beside it (it would throw that pick away)
+  assert.equal((await send(who[1])).status, 200); beat(); await wait(() => h.$('[data-dr="present"]'), 'a pick came in'); assert.ok(!h.$('[data-dr="retake"]') && h.$('[data-dr="pass"]')); await tap('[data-dr="present"]'); await wait(() => h.$('.dr-hon'), 'on the screen'); assert.ok(!h.$('[data-dr="pass"]'), 'nothing to skip: the pick is made'); await tap('[data-dr="next"]');
+  await wait(() => turn(2) && h.$('[data-dr="retake"]'), 'the third team'); await tap('[data-dr="retake"]'); await wait(() => turn(0), 'the skipped team again'); assert.ok(!h.$('.dr-hskip')); assert.equal((await st()).draft.current, first);
+  // the presenter goes over the cap, with the warning, then the draft is back where it was
+  assert.equal((await D('pick', { pick_id: first, person_id: who[2] })).status, 200); await D('next'); beat(); await wait(() => turn(2), 'back to the team that waited');
+  // at the end: the turn is still offered, and "Terminer" says it
+  for (let i = 3, x = await st(); x.draft.current; x = await st()) { if (x.picks.filter((k) => !k.person_id && !k.passed).length === 1) await D('pass'); else { assert.equal((await D('pick', { person_id: who[i++] })).status, 200); await D('next'); } }
+  const left = (await st()).picks.filter((k) => k.passed); assert.equal(left.length, 1); beat(); await wait(() => h.$('[data-dr="finish"]') && h.$('.dr-hskip'), 'the end, with one turn skipped');
+  yes = false; await tap('[data-dr="finish"]'); assert.match(said.at(-1), /1 tour\(s\) passé\(s\)/); assert.ok(said.at(-1).includes(T.find((t) => t.id === left[0].team_id).name)); assert.equal((await st()).draft.status, 'live');
+  await tap('[data-dr="retake"]'); await wait(() => h.$('.dr-ht h1') && h.$('[data-dr="host-choose"]'), 'the last turn is open again'); assert.equal((await st()).draft.current, left[0].id); assert.deepEqual(h.errors, []); h.w.close();
+}
+
 console.log('Draft test passed: file reader, import, draft engine, trades, public pages, admin pages.');
 process.exit(0);
