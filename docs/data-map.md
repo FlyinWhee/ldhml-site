@@ -106,6 +106,7 @@
 |---|---|---|
 | The captain belongs to the team, not to the sign-up | One mark (captain or protected) moves from **Sign-up** to **Lineup place**. No new table. | Your yes, and the end of the drafts of 3 January 2027. |
 | A page that says what is complete and what is missing, per league | No change expected: it only reads. | The end of the drafts. |
+| Make a practice season from a real one | Probably none: the same tables, copied to the practice season. To confirm in the plan. | The end of the drafts, then a plan. |
 | Prices and payments | No change expected: the tables are there. The amounts must be corrected. | The real prices from the league. |
 | Pages of the past seasons on the site | Not decided: a frozen copy in files, or the database. | A proposal from Claude, then your choice. |
 | Protected players named by the captains, and the rules of an expansion team | The mark exists. The rules may need new fields. | The rules, written with you first. |

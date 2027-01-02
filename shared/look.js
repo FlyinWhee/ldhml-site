@@ -29,7 +29,8 @@
       GOO: ['#D9B51E', '#1A1604'],  // Goonies: gold
       GHO: ['#C8202F', '#FFFFFF'],  // Ghostbusters: red
       JAW: ['#2A9FCF', '#FFFFFF'],  // Jaws: ocean blue
-      MAS: ['#3162E0', '#FFFFFF'],  // Masters of the Universe: royal blue
+      MAS: ['#3162E0', '#FFFFFF'],  // Masters of the Universe: royal blue (until fall 2026)
+      HOT: ['#F4DCB8', '#1C120C'],  // Hot Wheels (from winter 2027, in the place of the Masters): the cream of the logo; its red and its yellow are taken
       TMN: ['#2FA84F', '#FFFFFF'],  // TMNT: green
       TRA: ['#EA4A2B', '#FFFFFF'],  // Transformers: Autobot red-orange
       TOP: ['#66748A', '#FFFFFF']   // Top Gun: steel silver
